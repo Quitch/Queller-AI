@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v5.26.7 - 2026-11-28
 
 - Gold and above no longer send Legion's bigger warships off to scout
 - Uber counts Legion Nova scouts before sending other units to scout
