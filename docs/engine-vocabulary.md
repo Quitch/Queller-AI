@@ -25,7 +25,7 @@ Evaluation cadence, per the wiki: every 2 seconds for every base by default. Som
 
 | Value               | Source | Used here | Base AI | Parameters used here | Notes                                                                                                                                                                         |
 | ------------------- | ------ | --------- | ------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `HasPersonalityTag` | binary | 174       | 189     | `boolean`, `string0` | True when the personality declares the tag in `string0`. The wiki names the parameter `string8`, which is a typo - the engine, the base game and this repo all use `string0`. |
+| `HasPersonalityTag` | binary | 182       | 189     | `boolean`, `string0` | True when the personality declares the tag in `string0`. The wiki names the parameter `string8`, which is a typo - the engine, the base game and this repo all use `string0`. |
 
 ### Economy
 
@@ -48,25 +48,25 @@ Evaluation cadence, per the wiki: every 2 seconds for every base by default. Som
 | Value                         | Source | Used here | Base AI | Parameters used here                                           | Notes                                                                                                                           |
 | ----------------------------- | ------ | --------- | ------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `UnitRatio`                   | binary | -         | -       | -                                                              | Ratio of `unit_type_string0` to `unit_type_string1`. Includes partially built units.                                            |
-| `UnitRatioOnPlanet`           | binary | 395       | 72      | `compare0`, `unit_type_string0`, `unit_type_string1`, `value0` | Ratio of `unit_type_string0` to `unit_type_string1`. Includes partially built units.                                            |
+| `UnitRatioOnPlanet`           | binary | 401       | 72      | `compare0`, `unit_type_string0`, `unit_type_string1`, `value0` | Ratio of `unit_type_string0` to `unit_type_string1`. Includes partially built units.                                            |
 | `UnitPoolRatio`               | binary | -         | -       | -                                                              | -                                                                                                                               |
 | `UnitCount`                   | binary | 27        | 19      | `compare0`, `unit_type_string0`, `value0`                      | `boolean` restricts the count to fully built units.                                                                             |
-| `UnitCountOnPlanet`           | binary | 889       | 318     | `compare0`, `unit_type_string0`, `value0`                      | `boolean` restricts the count to fully built units.                                                                             |
+| `UnitCountOnPlanet`           | binary | 892       | 318     | `compare0`, `unit_type_string0`, `value0`                      | `boolean` restricts the count to fully built units.                                                                             |
 | `UnitPoolCount`               | binary | 404       | 114     | `compare0`, `unit_type_string0`, `value0`                      | `boolean` restricts the count to fully built units.                                                                             |
 | `UnitCountPerPlanetRadius`    | binary | 182       | 18      | `compare0`, `unit_type_string0`, `value0`                      | -                                                                                                                               |
-| `AlliedUnitCountOnPlanet`     | binary | 60        | 5       | `boolean`, `compare0`, `unit_type_string0`, `value0`           | `boolean` restricts the count to fully built units.                                                                             |
+| `AlliedUnitCountOnPlanet`     | binary | 68        | 5       | `boolean`, `compare0`, `unit_type_string0`, `value0`           | `boolean` restricts the count to fully built units.                                                                             |
 | `UnitCountInCelestialTransit` | binary | 32        | 2       | `compare0`, `unit_type_string0`, `value0`                      | -                                                                                                                               |
-| `UnitCountInBase`             | binary | 698       | 190     | `compare0`, `unit_type_string0`, `value0`                      | `value1` is an optional alliance and defaults to allies.                                                                        |
+| `UnitCountInBase`             | binary | 702       | 190     | `compare0`, `unit_type_string0`, `value0`                      | `value1` is an optional alliance and defaults to allies.                                                                        |
 | `UnitCountAroundBase`         | binary | 41        | 15      | `compare0`, `string0`, `unit_type_string0`, `value0`, `value1` | `string0` is the alliance (defaults to allies), `value0` the radius (defaults to the outer base radius) and `value1` the count. |
 
 ### Presence
 
 | Value                                 | Source | Used here | Base AI | Parameters used here | Notes                                                                                                                                               |
 | ------------------------------------- | ------ | --------- | ------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AloneOnPlanet`                       | binary | 1063      | 154     | `boolean`            | Checks armies on the planet using land, naval and air only - subs, orbital, economy, nuke, anti-nuke and anti-planet units do not count towards it. |
+| `AloneOnPlanet`                       | binary | 1067      | 154     | `boolean`            | Checks armies on the planet using land, naval and air only - subs, orbital, economy, nuke, anti-nuke and anti-planet units do not count towards it. |
 | `EnemyPresenceOnPlanet`               | binary | 25        | 9       | `boolean`            | -                                                                                                                                                   |
 | `EnemySurfacePresenceOnPlanet`        | binary | 569       | 70      | `boolean`            | -                                                                                                                                                   |
-| `EnemyAirPresenceOnPlanet`            | binary | 204       | 23      | `boolean`            | -                                                                                                                                                   |
+| `EnemyAirPresenceOnPlanet`            | binary | 208       | 23      | `boolean`            | -                                                                                                                                                   |
 | `EnemyOrbitalPresenceOnPlanet`        | binary | 28        | 3       | `boolean`            | -                                                                                                                                                   |
 | `HaveFullPlanetIntel`                 | binary | 60        | 15      | `boolean`            | -                                                                                                                                                   |
 | `PlanetWithoutPresence`               | binary | 49        | 13      | `boolean`            | -                                                                                                                                                   |
@@ -88,14 +88,14 @@ Evaluation cadence, per the wiki: every 2 seconds for every base by default. Som
 
 | Value                            | Source | Used here | Base AI | Parameters used here | Notes |
 | -------------------------------- | ------ | --------- | ------- | -------------------- | ----- |
-| `PlanetHasUseablePlanetWeapon`   | binary | 31        | 5       | `boolean`            | -     |
-| `PlanetCanBeUsedAsKineticWeapon` | binary | 20        | 2       | `boolean`            | -     |
-| `HaveThrustToMovePlanet`         | binary | 18        | 2       | `boolean`            | -     |
-| `PlanetCount`                    | binary | 50        | 6       | `compare0`, `value0` | -     |
+| `PlanetHasUseablePlanetWeapon`   | binary | 32        | 5       | `boolean`            | -     |
+| `PlanetCanBeUsedAsKineticWeapon` | binary | 22        | 2       | `boolean`            | -     |
+| `HaveThrustToMovePlanet`         | binary | 20        | 2       | `boolean`            | -     |
+| `PlanetCount`                    | binary | 52        | 6       | `compare0`, `value0` | -     |
 | `SpawnablePlanetCount`           | binary | -         | -       | -                    | -     |
 | `PlanetIsGasGiant`               | binary | 160       | 24      | `boolean`            | -     |
-| `PlanetIsMainEcoBase`            | binary | 116       | 3       | `boolean`            | -     |
-| `PlanetIsRespawnable`            | binary | 443       | 4       | `boolean`            | -     |
+| `PlanetIsMainEcoBase`            | binary | 118       | 3       | `boolean`            | -     |
+| `PlanetIsRespawnable`            | binary | 449       | 4       | `boolean`            | -     |
 
 ### Metal
 
@@ -127,10 +127,10 @@ Evaluation cadence, per the wiki: every 2 seconds for every base by default. Som
 
 | Value                     | Source | Used here | Base AI | Parameters used here | Notes                                                                    |
 | ------------------------- | ------ | --------- | ------- | -------------------- | ------------------------------------------------------------------------ |
-| `CanAffordPotentialDrain` | binary | 720       | 138     | `string0`            | `string0` names the unit whose drain is being tested, as a unit map key. |
-| `CanAffordBuildDemand`    | binary | 537       | 340     | -                    | Based on the build arm with tool type `TOOL_BuildArm`.                   |
-| `CanFindPlaceToBuild`     | binary | 1180      | 239     | `string0`            | -                                                                        |
-| `CanDeployLandFromBase`   | binary | 407       | 65      | `boolean`            | -                                                                        |
+| `CanAffordPotentialDrain` | binary | 724       | 138     | `string0`            | `string0` names the unit whose drain is being tested, as a unit map key. |
+| `CanAffordBuildDemand`    | binary | 538       | 340     | -                    | Based on the build arm with tool type `TOOL_BuildArm`.                   |
+| `CanFindPlaceToBuild`     | binary | 1186      | 239     | `string0`            | -                                                                        |
+| `CanDeployLandFromBase`   | binary | 411       | 65      | `boolean`            | -                                                                        |
 | `CanDeployNavalFromBase`  | binary | 290       | 33      | `boolean`            | -                                                                        |
 
 ### Factories
@@ -198,7 +198,7 @@ Evaluation cadence, per the wiki: every 2 seconds for every base by default. Som
 | `SystemToPlanetThreatRatio`         | binary | 19        | 11      | `compare0`, `string0`, `string1`, `value0` | -     |
 | `PlanetThreatRatio`                 | binary | -         | -       | -                                          | -     |
 | `BaseThreatRatio`                   | binary | 13        | 6       | `compare0`, `string0`, `string1`, `value0` | -     |
-| `FocusTargetThreatRatio`            | binary | 8         | -       | `compare0`, `string0`, `string1`, `value0` | -     |
+| `FocusTargetThreatRatio`            | binary | 12        | -       | `compare0`, `string0`, `string1`, `value0` | -     |
 | `PlanetHighestEnemyArmyThreatRatio` | binary | 238       | 23      | `compare0`, `string0`, `string1`, `value0` | -     |
 
 ### Threat vision
@@ -239,16 +239,16 @@ Every key the engine reads from a condition object. Which of them a given condit
 
 | Value               | Source | Used here | Base AI | Notes |
 | ------------------- | ------ | --------- | ------- | ----- |
-| `boolean`           | binary | 5376      | 977     | -     |
-| `compare0`          | binary | 3943      | 965     | -     |
+| `boolean`           | binary | 5417      | 977     | -     |
+| `compare0`          | binary | 3970      | 965     | -     |
 | `compare1`          | binary | -         | -       | -     |
-| `string0`           | binary | 3203      | 779     | -     |
-| `string1`           | binary | 503       | 124     | -     |
+| `string0`           | binary | 3225      | 779     | -     |
+| `string1`           | binary | 507       | 124     | -     |
 | `string2`           | binary | 34        | 10      | -     |
-| `test_type`         | binary | 12076     | 2800    | -     |
-| `unit_type_string0` | binary | 3044      | 859     | -     |
-| `unit_type_string1` | binary | 395       | 72      | -     |
-| `value0`            | binary | 3943      | 965     | -     |
+| `test_type`         | binary | 12147     | 2800    | -     |
+| `unit_type_string0` | binary | 3065      | 859     | -     |
+| `unit_type_string1` | binary | 401       | 72      | -     |
+| `value0`            | binary | 3970      | 965     | -     |
 | `value1`            | binary | 41        | 15      | -     |
 
 <sub>Meanings: engine string table.</sub>
@@ -459,11 +459,11 @@ These are one or two characters, below the minimum length the binary string scan
 | Value | Source     | Used here | Base AI | Notes                     |
 | ----- | ---------- | --------- | ------- | ------------------------- |
 | `!=`  | documented | -         | -       | Not equal to.             |
-| `<`   | base data  | 2393      | 506     | Less than.                |
-| `<=`  | base data  | 271       | 34      | Less than or equal to.    |
+| `<`   | base data  | 2405      | 506     | Less than.                |
+| `<=`  | base data  | 277       | 34      | Less than or equal to.    |
 | `==`  | documented | 35        | -       | Equal to.                 |
-| `>`   | base data  | 726       | 316     | Greater than.             |
-| `>=`  | base data  | 1427      | 306     | Greater than or equal to. |
+| `>`   | base data  | 732       | 316     | Greater than.             |
+| `>=`  | base data  | 1430      | 306     | Greater than or equal to. |
 
 <sub>Meanings: base game AI data; `==`/`!=` documented in the generator.</sub>
 
