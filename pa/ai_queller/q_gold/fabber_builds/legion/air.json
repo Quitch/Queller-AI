@@ -227,6 +227,10 @@
       "build_conditions": [
         [
           {
+            "test_type": "PlanetIsRespawnable",
+            "boolean": false
+          },
+          {
             "test_type": "PresenceOnOtherPlanet",
             "boolean": true
           },
