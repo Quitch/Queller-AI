@@ -20,6 +20,8 @@
 - Gold, Platinum, and Uber MLA compare the enemy's navy with their own navy before building more than four naval factories
 - Uber MLA builds one basic factory at a time when it arrives on a new planet
 - Uber MLA leaves less space around its naval factories
+- Gold and Platinum sweep and scout for Legion and faction mod mines
+- Uber Legion scouts for the mine layers of faction mods
 
 ## v5.26.7 - 2026-11-28
 
