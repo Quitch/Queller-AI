@@ -20,6 +20,8 @@
 - Gold, Platinum, and Uber MLA compare the enemy's navy with their own navy before building more than four naval factories
 - Uber MLA builds one basic factory at a time when it arrives on a new planet
 - Uber MLA leaves less space around its naval factories
+- Uber Legion gives moving an orbital fabber to a safe planet the same priority as moving it to any other planet
+- Uber Legion gives a Gustav in a base without a shield the same priority as MLA gives a Holkins
 
 ## v5.26.7 - 2026-11-28
 
