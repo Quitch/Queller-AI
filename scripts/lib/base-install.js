@@ -36,6 +36,16 @@ function findBaseInstall(explicit) {
   return null;
 }
 
+// The PA build number, from `build.txt` beside the media folder. Null when the install
+// has none, so a caller that needs it decides whether that is fatal.
+function readBuild(mediaPath) {
+  const file = path.join(path.dirname(mediaPath), "build.txt");
+  if (!fs.existsSync(file)) {
+    return null;
+  }
+  return fs.readFileSync(file, "utf8").trim() || null;
+}
+
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) {
     return out;
@@ -69,4 +79,4 @@ function resolveSpecPath(mediaPath, specId) {
   return null;
 }
 
-module.exports = { findBaseInstall, walk, resolveSpecPath };
+module.exports = { findBaseInstall, readBuild, walk, resolveSpecPath };

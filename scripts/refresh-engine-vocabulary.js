@@ -30,12 +30,12 @@
 //  3. DOCUMENTED below - a hand-maintained list for values that neither source yields.
 //     Kept deliberately tiny; every entry carries its justification.
 //
-// The output records which values came from where, so a reviewer can audit the whitelist
-// without re-running the extraction.
+// The output records which values came from where, and the PA build they were read
+// from, so a reviewer can audit the whitelist without re-running the extraction.
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { findBaseInstall, walk } = require("./lib/base-install.js");
+const { findBaseInstall, readBuild, walk } = require("./lib/base-install.js");
 const prettier = require("prettier");
 const { renderMarkdown } = require("./lib/vocabulary-reference.js");
 
@@ -508,6 +508,7 @@ async function main() {
       "is trusted.",
     generatedFrom: {
       server: path.basename(exe),
+      build: readBuild(mediaPath),
       strings: strings.length,
     },
     vocabulary,
@@ -552,6 +553,11 @@ async function main() {
 
   console.log(`Wrote ${path.relative(process.cwd(), OUTPUT)}`);
   console.log(`Wrote ${path.relative(process.cwd(), MARKDOWN_OUTPUT)}`);
+  console.log(
+    output.generatedFrom.build
+      ? `  read from PA build ${output.generatedFrom.build}`
+      : "  no build.txt beside the media folder - the PA build is not recorded"
+  );
   // Printed rather than silent: a check that passed and a check that never ran look the
   // same otherwise, which is the same reasoning as Findings.note in the validators.
   console.log(
