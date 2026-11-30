@@ -10,13 +10,11 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
+            "test_type": "EnemyAirPresenceOnPlanet",
+            "boolean": true
           },
           {
-            "test_type": "PlanetHighestEnemyArmyThreat",
-            "string0": "Air",
-            "compare0": ">",
-            "value0": 0
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "DistFromMainBase",
@@ -75,6 +73,10 @@
       ],
       "build_conditions": [
         [
+          {
+            "test_type": "EnemyAirPresenceOnPlanet",
+            "boolean": true
+          },
           {
             "test_type": "CanAffordBuildDemand"
           },
@@ -185,6 +187,10 @@
       "build_conditions": [
         [
           {
+            "test_type": "EnemyAirPresenceOnPlanet",
+            "boolean": true
+          },
+          {
             "test_type": "CanAffordBuildDemand"
           },
           {
@@ -198,7 +204,7 @@
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Advanced & AirDefense",
             "compare0": "<",
-            "value0": 4
+            "value0": 1
           },
           {
             "test_type": "UnitCountInBase",

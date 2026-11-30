@@ -49,7 +49,7 @@
       ]
     },
     {
-      "name": "Sputnik - This Planet",
+      "name": "Sputnik",
       "to_build": "LegionOrbitalBasicRadar",
       "instance_count": 1,
       "max_num_assisters": 10,
@@ -83,7 +83,7 @@
       ]
     },
     {
-      "name": "Spectre - This Planet",
+      "name": "Spectre",
       "to_build": "LegionOrbitalBasicScout",
       "instance_count": 1,
       "priority": 97,
@@ -184,7 +184,7 @@
       ]
     },
     {
-      "name": "Kosmos - This Planet",
+      "name": "Kosmos",
       "to_build": "LegionOrbitalAdvancedRadar",
       "instance_count": 1,
       "max_num_assisters": 10,

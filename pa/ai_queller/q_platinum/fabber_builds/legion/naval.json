@@ -309,20 +309,6 @@
             "string0": "LegionFactoryAdvancedNaval"
           },
           {
-            "test_type": "PlanetHighestEnemyArmyThreatRatio",
-            "string0": "Naval",
-            "string1": "Naval",
-            "compare0": "<",
-            "value0": 1
-          },
-          {
-            "test_type": "PlanetHighestEnemyArmyThreatRatio",
-            "string0": "AntiSub",
-            "string1": "Naval",
-            "compare0": "<",
-            "value0": 1
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Basic & Fabber) - Orbital - Land",
             "compare0": ">=",

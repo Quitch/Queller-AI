@@ -20,6 +20,21 @@
 - Gold, Platinum, and Uber MLA compare the enemy's navy with their own navy before building more than four naval factories
 - Uber MLA builds one basic factory at a time when it arrives on a new planet
 - Uber MLA leaves less space around its naval factories
+- Uber Legion no longer rushes a Walker Foundry when it arrives on a planet it has to itself
+- Gold Legion no longer rushes a Flyer Foundry when it arrives on an asteroid
+- Platinum Legion no longer sends an orbital fabber to a new planet just because it has an orbital factory
+- Platinum Legion builds an Advanced Naval Foundry whatever the size of the enemy's navy
+- Uber Legion builds one Archer in a base, not four
+- Platinum Legion's commander follows the same rules as its fabbers when it builds an Armor Foundry to reinforce another planet
+- Casual Legion builds an Iron Dome in each base, not one on each planet
+- Bronze Legion builds Centurions in its bases on planets it has to itself
+- Casual and Bronze Legion build Archers, Decimators, and Tsunamis in bases that have an energy plant and no factory
+- Casual and Bronze Legion build a Radar on a planet even when they have orbital recon units there
+- Platinum MLA no longer builds Pelters on asteroids
+- Gold MLA builds an orbital fabber for each orbital factory only at gas giants
+- Bronze MLA builds fewer Sparks when it builds land units for another planet
+- Bronze MLA no longer builds Solar Arrays while enemy orbital units threaten its base
+- Platinum MLA fabbers assist less when metal storage is almost empty
 - Gold and Platinum sweep and scout for faction mod mines and mine layers
 - Uber Legion scouts for faction mod mine layers
 

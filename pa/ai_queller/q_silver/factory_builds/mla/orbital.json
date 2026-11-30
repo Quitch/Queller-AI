@@ -218,7 +218,7 @@
       ]
     },
     {
-      "name": "Advanced Radar Satellite - This Planet",
+      "name": "Advanced Radar Satellite",
       "to_build": "AdvancedRadarSattelite",
       "instance_count": 1,
       "max_num_assisters": 10,
