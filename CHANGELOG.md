@@ -20,6 +20,11 @@
 - Gold, Platinum, and Uber MLA compare the enemy's navy with their own navy before building more than four naval factories
 - Uber MLA builds one basic factory at a time when it arrives on a new planet
 - Uber MLA leaves less space around its naval factories
+- Platinum MLA no longer builds Pelters on asteroids
+- Gold MLA builds an orbital fabber for each orbital factory only at gas giants
+- Bronze MLA builds fewer Sparks when it builds land units for another planet
+- Bronze MLA no longer builds Solar Arrays while enemy orbital units threaten its base
+- Platinum MLA fabbers assist less when metal storage is almost empty
 
 ## v5.26.7 - 2026-11-28
 
