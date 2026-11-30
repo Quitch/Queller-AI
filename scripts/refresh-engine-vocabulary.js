@@ -556,7 +556,7 @@ async function main() {
   console.log(
     output.generatedFrom.build
       ? `  read from PA build ${output.generatedFrom.build}`
-      : "  no build.txt beside the media folder - the PA build is not recorded"
+      : "  no PA build number in build.txt beside the media folder - not recorded"
   );
   // Printed rather than silent: a check that passed and a check that never ran look the
   // same otherwise, which is the same reasoning as Findings.note in the validators.
