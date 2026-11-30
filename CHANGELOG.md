@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Gold builds metal extractors and storage closer to enemy forces, like every other difficulty
+
 ## v5.26.7 - 2026-11-28
 
 - Gold and above no longer send Legion's bigger warships off to scout
