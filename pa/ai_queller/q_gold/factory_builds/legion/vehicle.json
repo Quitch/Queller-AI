@@ -78,7 +78,7 @@
       ]
     },
     {
-      "name": "Guardian - Minesweeper",
+      "name": "Guardian",
       "to_build": "LegionVehicleBasicCFab",
       "instance_count": 1,
       "max_num_assisters": 10,
