@@ -10,6 +10,8 @@
 - Silver waits for five fabbers before building an Advanced Vehicle Factory on a contested planet
 - Bronze checks its economy before building more advanced factories
 - Gold builds metal extractors and storage closer to enemy forces, like every other difficulty
+- Gold, Platinum, and Uber MLA compare the enemy's navy with their own navy when deciding to add naval factories
+- Uber Legion no longer adds naval factories when the enemy's naval strength only equals its own
 
 ## v5.26.7 - 2026-11-28
 
