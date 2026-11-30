@@ -45,7 +45,7 @@
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
-            "value0": 2
+            "value0": 1
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -115,7 +115,7 @@
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
-            "value0": 2
+            "value0": 1
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -128,7 +128,7 @@
         "placement_type": "FromBaseCenter",
         "unit_count_rules": [
           {
-            "unit_type_string": "Structure & (EnergyProduction | Factory)",
+            "unit_type_string": "Structure & MetalProduction",
             "alliance": "Ally",
             "compare_type": ">=",
             "range": 35,
