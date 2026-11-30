@@ -62,10 +62,10 @@
             "string0": "LegionFactoryBasicVehicle"
           },
           {
-            "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "(Bot | Naval) & Factory & Basic",
-            "compare0": ">=",
-            "value0": 1
+            "test_type": "UnitCountPerPlanetRadius",
+            "unit_type_string0": "Factory & Basic - Orbital - Air",
+            "compare0": "<=",
+            "value0": 250
           },
           {
             "test_type": "CanFindPlaceToBuild",
