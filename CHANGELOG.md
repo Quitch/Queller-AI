@@ -11,7 +11,7 @@
 - Bronze checks its economy before building more advanced factories
 - Gold builds metal extractors and storage closer to enemy forces, like every other difficulty
 - Platinum Legion builds a Starship Projector when it can't expand and there is a planet it isn't on
-- Platinum Legion builds its first Radar on a planet it has to itself
+- Platinum Legion builds a Radar on any planet where it has none, whether or not it is alone there
 - Gold Legion gives the Archer the same priority as its other advanced base defences
 - Casual Legion builds Jackals at outlying metal extractors sooner
 - Uber Legion builds Tsunamis at outlying metal extractors, and needs only one extractor there for a Ripple or Tsunami
