@@ -228,7 +228,7 @@
     {
       "name": "Move Orbital Fabber To Safe Planet - Legion",
       "instance_count": 1,
-      "priority": 810,
+      "priority": 800,
       "base_sort": "FromBuilder",
       "builders": ["LegionOrbitalBasicFabber"],
       "build_conditions": [
