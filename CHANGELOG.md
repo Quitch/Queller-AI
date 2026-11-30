@@ -10,7 +10,6 @@
 - Silver waits for five fabbers before building an Advanced Vehicle Factory on a contested planet
 - Bronze checks its economy before building more advanced factories
 - Gold builds metal extractors and storage closer to enemy forces, like every other difficulty
-- Uber Legion keeps building Fabrication Starships, Sputniks, Spectres, and Kosmos while enemy orbital units are over its base
 - Platinum Legion builds a Starship Projector when it can't expand and there is a planet it isn't on
 - Platinum Legion builds its first Radar on a planet it has to itself
 - Gold Legion gives the Archer the same priority as its other advanced base defences
