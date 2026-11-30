@@ -154,7 +154,7 @@
       "instance_count": 1,
       "max_num_assisters": 10,
       "priority": 97,
-      "builders": ["LegionFactoryAdvancedOrbital"],
+      "builders": ["AnyLegionFactoryOrbital"],
       "build_conditions": [
         [
           {
