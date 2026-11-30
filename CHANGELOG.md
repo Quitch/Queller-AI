@@ -37,6 +37,8 @@
 - Platinum MLA fabbers assist less when metal storage is almost empty
 - Uber Legion gives moving an orbital fabber to a safe planet the same priority as moving it to any other planet
 - Uber Legion gives a Gustav in a base without a shield the same priority as MLA gives a Holkins
+- Gold and Platinum sweep and scout for faction mod mines and mine layers
+- Uber Legion scouts for faction mod mine layers
 
 ## v5.26.7 - 2026-11-28
 

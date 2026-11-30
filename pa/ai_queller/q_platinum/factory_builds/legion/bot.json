@@ -175,7 +175,7 @@
           },
           {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "((Construction & Mobile) - Fabber - Commander) | (CombatFabBuild & Defense)",
+            "unit_type_string0": "(Construction & Mobile - Fabber - Commander - Custom6 - (Naval & Advanced)) | (Fabber & Custom2 & FactoryBuild - Orbital) | (Custom6 & RadarJammer & Mobile) | (Defense & (CombatFabBuild | (Land & Naval)) - NoBuild)",
             "boolean": true
           },
           {
