@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+- An anti-nuke launcher no longer counts towards a base's orbital defence limit
+- Uber no longer overbuilds Catapults
+- Gold no longer overbuilds Anchors at outlying metal extractors
+
 ## v5.26.7 - 2026-11-28
 
 - Gold and above no longer send Legion's bigger warships off to scout
