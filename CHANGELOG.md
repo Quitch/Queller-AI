@@ -30,6 +30,11 @@
 - Bronze Legion builds Centurions in its bases on planets it has to itself
 - Casual and Bronze Legion build Archers, Decimators, and Tsunamis in bases that have an energy plant and no factory
 - Casual and Bronze Legion build a Radar on a planet even when they have orbital recon units there
+- Platinum MLA no longer builds Pelters on asteroids
+- Gold MLA builds an orbital fabber for each orbital factory only at gas giants
+- Bronze MLA builds fewer Sparks when it builds land units for another planet
+- Bronze MLA no longer builds Solar Arrays while enemy orbital units threaten its base
+- Platinum MLA fabbers assist less when metal storage is almost empty
 
 ## v5.26.7 - 2026-11-28
 

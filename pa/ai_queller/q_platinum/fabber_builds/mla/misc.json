@@ -23,6 +23,11 @@
             "value0": 1
           },
           {
+            "test_type": "MetalStorageFrac",
+            "compare0": ">",
+            "value0": 0.1
+          },
+          {
             "test_type": "CurrentEnergyEfficiency",
             "compare0": ">",
             "value0": 1

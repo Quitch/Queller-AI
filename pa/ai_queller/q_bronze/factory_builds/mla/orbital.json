@@ -198,6 +198,12 @@
             "test_type": "PotentialEnergyEfficiency",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "BaseThreat",
+            "string0": "Orbital",
+            "compare0": "<=",
+            "value0": 0
           }
         ],
         [
