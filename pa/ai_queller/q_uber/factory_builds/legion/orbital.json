@@ -51,12 +51,6 @@
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "LegionOrbitalBasicFabber"
-          },
-          {
-            "test_type": "BaseThreat",
-            "string0": "Orbital",
-            "compare0": "<=",
-            "value0": 0
           }
         ]
       ]
@@ -83,12 +77,6 @@
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "LegionOrbitalBasicRadar"
-          },
-          {
-            "test_type": "BaseThreat",
-            "string0": "Orbital",
-            "compare0": "<=",
-            "value0": 0
           }
         ]
       ]
@@ -108,12 +96,6 @@
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "LegionOrbitalBasicScout"
-          },
-          {
-            "test_type": "BaseThreat",
-            "string0": "Orbital",
-            "compare0": "<=",
-            "value0": 0
           }
         ]
       ]
@@ -135,12 +117,6 @@
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "LegionOrbitalBasicScout"
-          },
-          {
-            "test_type": "BaseThreat",
-            "string0": "Orbital",
-            "compare0": "<=",
-            "value0": 0
           }
         ]
       ]
@@ -307,12 +283,6 @@
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "LegionOrbitalAdvancedRadar"
-          },
-          {
-            "test_type": "BaseThreat",
-            "string0": "Orbital",
-            "compare0": "<=",
-            "value0": 0
           }
         ]
       ]
@@ -339,12 +309,6 @@
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "LegionOrbitalAdvancedRadar"
-          },
-          {
-            "test_type": "BaseThreat",
-            "string0": "Orbital",
-            "compare0": "<=",
-            "value0": 0
           }
         ]
       ]
