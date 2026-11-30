@@ -17,6 +17,7 @@
 - Uber Legion builds Tsunamis at outlying metal extractors, and needs only one extractor there for a Ripple or Tsunami
 - Silver Legion builds Vipers when an enemy has orbital units anywhere in the system
 - Casual Legion builds Chariots from the Starship Projector
+- Gold, Platinum, and Uber MLA compare the enemy's navy with their own navy before building more than four naval factories
 
 ## v5.26.7 - 2026-11-28
 

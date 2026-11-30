@@ -114,7 +114,7 @@
           {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Naval",
-            "string1": "AntiSub",
+            "string1": "Naval",
             "compare0": ">",
             "value0": 1
           },
@@ -236,7 +236,7 @@
           {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Naval",
-            "string1": "AntiSub",
+            "string1": "Naval",
             "compare0": ">",
             "value0": 1
           },
