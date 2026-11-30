@@ -89,7 +89,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 4
           },
@@ -161,7 +161,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -189,7 +189,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -211,7 +211,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 75,
@@ -249,7 +249,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 2
           },
@@ -281,7 +281,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -309,7 +309,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 75,
@@ -345,7 +345,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -373,7 +373,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 100,
@@ -416,7 +416,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -448,7 +448,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -463,7 +463,7 @@
         "placement_type": "FromBaseCenter",
         "unit_count_rules": [
           {
-            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 75,
