@@ -28,7 +28,7 @@
 - Platinum Legion's commander follows the same rules as its fabbers when it builds an Armor Foundry to reinforce another planet
 - Casual Legion builds an Iron Dome in each base, not one on each planet
 - Bronze Legion builds Centurions in its bases on planets it has to itself
-- Casual and Bronze Legion build advanced defences in bases that have an energy plant and no factory
+- Casual and Bronze Legion build Archers, Decimators, and Tsunamis in bases that have an energy plant and no factory
 - Casual and Bronze Legion build a Radar on a planet even when they have orbital recon units there
 
 ## v5.26.7 - 2026-11-28
