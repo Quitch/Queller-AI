@@ -240,7 +240,7 @@
           },
           {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "(Construction & Mobile) - Fabber - Commander",
+            "unit_type_string0": "(Construction & Mobile - Fabber - Commander - Custom6 - (Naval & Advanced)) | (Fabber & Custom2 & FactoryBuild - Orbital) | (Custom6 & RadarJammer & Mobile)",
             "boolean": true
           },
           {
