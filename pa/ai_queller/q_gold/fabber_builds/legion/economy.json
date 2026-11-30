@@ -35,7 +35,7 @@
         "threat": {
           "influence_type": "AntiSurface",
           "compare_type": "<",
-          "radius": 110,
+          "radius": 10,
           "value": 50
         }
       },
@@ -74,7 +74,7 @@
         "threat": {
           "influence_type": "AntiSurface",
           "compare_type": "<",
-          "radius": 110,
+          "radius": 10,
           "value": 50
         }
       },
@@ -162,7 +162,7 @@
         "threat": {
           "influence_type": "AntiSurface",
           "compare_type": "<",
-          "radius": 110,
+          "radius": 10,
           "value": 50
         }
       },
@@ -194,7 +194,7 @@
         "threat": {
           "influence_type": "AntiSurface",
           "compare_type": "<",
-          "radius": 110,
+          "radius": 10,
           "value": 50
         }
       },
@@ -438,7 +438,7 @@
         "threat": {
           "influence_type": "AntiSurface",
           "compare_type": "<",
-          "radius": 110,
+          "radius": 10,
           "value": 50
         }
       }

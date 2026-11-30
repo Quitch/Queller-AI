@@ -9,6 +9,7 @@
 - Silver builds metal storage when it has spare metal, not spare energy
 - Silver waits for five fabbers before building an Advanced Vehicle Factory on a contested planet
 - Bronze checks its economy before building more advanced factories
+- Gold builds metal extractors and storage closer to enemy forces, like every other difficulty
 
 ## v5.26.7 - 2026-11-28
 
