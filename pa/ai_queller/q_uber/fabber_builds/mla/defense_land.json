@@ -429,7 +429,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval" Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -457,7 +457,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval" Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -621,7 +621,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval",
+            "unit_type_string0": "Structure Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval" Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 1
           },
