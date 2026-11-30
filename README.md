@@ -126,15 +126,14 @@ When you need to increase the challenge, but don't want to increase the difficul
 
 Comparison between vanilla difficulty and Queller difficulty:
 
-| Vanilla    | Queller  |
-| ---------- | -------- |
-| Easy       | Casual   |
-| Normal     |          |
-| Normal+    | Bronze   |
-| Hard       | Silver   |
-| Relentless | Gold     |
-| Absurd     | Platinum |
-|            | Uber     |
+| Vanilla    | Queller       |
+| ---------- | ------------- |
+| Easy       | Casual        |
+| Normal     |               |
+| Normal+    | Bronze        |
+| Hard       | Silver        |
+| Relentless |               |
+| Absurd     | Gold/Platinum |
 
 Suggestions based on 1v1 ranked position or challenge sought:
 
