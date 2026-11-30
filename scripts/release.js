@@ -8,7 +8,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { REPO_ROOT } = require("./lib/ai-data.js");
-const { findBaseInstall } = require("./lib/base-install.js");
+const { findBaseInstall, readBuild } = require("./lib/base-install.js");
 const { run, tagExists } = require("./lib/commands.js");
 const { localDate, releaseHeading, stampModinfo } = require("./lib/release.js");
 
@@ -33,11 +33,13 @@ function installBuild() {
   if (!media) {
     throw new Error("no PA install found; set PA_MEDIA_PATH");
   }
-  const file = path.join(path.dirname(media), "build.txt");
-  if (!fs.existsSync(file)) {
-    throw new Error("no PA build number at " + file);
+  const build = readBuild(media);
+  if (!build) {
+    throw new Error(
+      "no PA build number in " + path.join(path.dirname(media), "build.txt")
+    );
   }
-  return fs.readFileSync(file, "utf8").trim();
+  return build;
 }
 
 function main() {

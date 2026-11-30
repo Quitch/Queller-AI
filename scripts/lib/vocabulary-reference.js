@@ -493,6 +493,16 @@ function renderCategory(category, entry, usage, parameters) {
   return out;
 }
 
+function sourceLine(generatedFrom) {
+  const scanned =
+    generatedFrom.strings.toLocaleString("en-GB") + " strings scanned";
+  return generatedFrom.build
+    ? `Extracted from \`${generatedFrom.server}\` of PA build ` +
+        `${generatedFrom.build} (${scanned}).`
+    : `Extracted from \`${generatedFrom.server}\` (${scanned}; ` +
+        "the PA build was not recorded).";
+}
+
 function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
   const lines = [
     "# Engine vocabulary",
@@ -520,9 +530,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "documented meaning was found, not that the value does nothing. Nothing in this " +
       "column is inferred from the value's name.",
     "",
-    `Extracted from \`${generatedFrom.server}\` (${generatedFrom.strings.toLocaleString(
-      "en-GB"
-    )} strings scanned).`,
+    sourceLine(generatedFrom),
     "",
   ];
   for (const category of CATEGORIES) {
@@ -537,4 +545,10 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
   return lines.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
 }
 
-module.exports = { CATEGORIES, NOTES, TEST_TYPE_GROUPS, renderMarkdown };
+module.exports = {
+  CATEGORIES,
+  NOTES,
+  TEST_TYPE_GROUPS,
+  renderMarkdown,
+  sourceLine,
+};

@@ -11,7 +11,7 @@ Every whitelist `scripts/validate/ai-schema.js` enforces against `pa/ai_queller/
 - **Base AI** - occurrences in the base game's own `pa/ai` and `pa_ex1/ai`.
 - **Notes** - only present where a cited source says something. A `-` means no documented meaning was found, not that the value does nothing. Nothing in this column is inferred from the value's name.
 
-Extracted from `server.exe` (67,421 strings scanned).
+Extracted from `server.exe` of PA build 124743 (67,421 strings scanned).
 
 ## Build condition types
 

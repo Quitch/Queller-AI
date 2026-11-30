@@ -90,7 +90,8 @@ engine's own enum string tables, then unions in whatever the base game's `pa/ai`
 uses — needed because the linker de-duplicates strings, so an enum member spelled the
 same as a member of another enum has no separate copy to find. `task_type: "Nuke"`,
 `task_type: "Artillery"` and squad `"Artillery"` are all missing from their tables for
-that reason and are all valid. The generated file records which values came from where.
+that reason and are all valid. The generated file records which values came from where,
+and the PA build it was read from.
 Re-run it after a PA patch; the extraction asserts its own anchors and fails loudly
 rather than emitting a truncated whitelist.
 
