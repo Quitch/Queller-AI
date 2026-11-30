@@ -5,6 +5,10 @@
 - An anti-nuke launcher no longer counts towards a base's orbital defence limit
 - Uber no longer overbuilds Catapults
 - Gold no longer overbuilds Anchors at outlying metal extractors
+- Platinum builds ARKYDs for other planets only when they need scouting
+- Silver builds metal storage when it has spare metal, not spare energy
+- Silver waits for five fabbers before building an Advanced Vehicle Factory on a contested planet
+- Bronze checks its economy before building more advanced factories
 
 ## v5.26.7 - 2026-11-28
 

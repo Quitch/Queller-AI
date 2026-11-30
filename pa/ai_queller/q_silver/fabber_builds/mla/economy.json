@@ -295,7 +295,7 @@
       "build_conditions": [
         [
           {
-            "test_type": "CurrentEnergyEfficiency",
+            "test_type": "CurrentMetalEfficiency",
             "compare0": ">=",
             "value0": 1
           },
