@@ -42,7 +42,7 @@ npm run verify                # everything CI checks: lint:js + format:check + v
 npm run lint:js               # eslint .
 npm run format:check          # prettier --check .
 npm run format:write          # prettier --write .
-npm run validate              # all four validate:* checks below, in sequence
+npm run validate              # all five validate:* checks below, in sequence
 npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads
 npm run validate:refs         # cross-references: to_build/builders/condition targets, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
@@ -201,9 +201,8 @@ in `eslint.config.mjs`'s `globals` block, and nothing local loads a file that us
 
 ### Diagnostics
 
-Lint and format say nothing about whether the AI data is _correct_ — no tooling here
-resolves a `to_build` against a unit map or a platoon template. The engine does, and it
-will tell you, but only if asked. Launch PA (or a dedicated server) with:
+The validators check the data as written; none of them runs the engine. The engine
+says what it could not load, but only if asked. Launch PA (or a dedicated server) with:
 
 | flag         | effect                                                                                                             |
 | ------------ | ------------------------------------------------------------------------------------------------------------------ |
