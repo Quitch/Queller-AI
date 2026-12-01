@@ -388,6 +388,7 @@
         "Artillery",
         "Commander",
         "Economy",
+        "EconomyProduction",
         "Land",
         "Naval",
         "Nuke",
@@ -404,14 +405,15 @@
         "AntiSurface",
         "Artillery",
         "Commander",
+        "EconomyProduction",
         "Land",
         "Naval",
         "Nuke",
         "Orbital",
         "Sub"
       ],
-      "fromBaseDataOnly": [],
-      "documentedOnly": ["Economy"],
+      "fromBaseDataOnly": ["Economy"],
+      "documentedOnly": [],
       "documentedReasons": {
         "Economy": "docs + tail-merged in binary with CEconomy"
       }

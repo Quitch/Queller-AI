@@ -166,6 +166,15 @@ const TEST_TYPE_GROUPS = {
   Assistance: ["CanProvideAirSupportWithPoolUnits", "OnTaskType"],
 };
 
+// The conditions that name an influence type: `string0` on all of them, and `string1`
+// as well on the ratio forms. The usage tally and the schema check both read these, so
+// the document's counts and the validator's whitelist cover the same fields.
+const THREAT_RATIO_TESTS = new Set(TEST_TYPE_GROUPS["Threat ratios"]);
+const THREAT_TESTS = new Set([
+  ...TEST_TYPE_GROUPS.Threats,
+  ...THREAT_RATIO_TESTS,
+]);
+
 const THREAT_NOTE =
   "`string0` is an influence type, `compare0` a comparison and `value0` a number.";
 const NEURAL_ATTACK_NOTE =
@@ -333,11 +342,12 @@ const CATEGORIES = [
     fields: [
       "`build_list[].placement_rules.threat.influence_type`",
       "`...build_conditions[][].string0` on the threat conditions",
+      "`...build_conditions[][].string1` on the threat ratio conditions",
     ],
     summary:
       "Which threat map a threat test or placement rule reads. The engine diagnoses an " +
       "unknown one - `BuildCondition: Unknown influence type %s` is in the binary.",
-    source: "engine string table; `Economy` per this repo's CLAUDE.md",
+    source: "engine string table, plus the base game's own AI data",
   },
   {
     key: "world_layer",
@@ -549,6 +559,8 @@ module.exports = {
   CATEGORIES,
   NOTES,
   TEST_TYPE_GROUPS,
+  THREAT_RATIO_TESTS,
+  THREAT_TESTS,
   renderMarkdown,
   sourceLine,
 };

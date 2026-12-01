@@ -37,7 +37,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { findBaseInstall, readBuild, walk } = require("./lib/base-install.js");
 const prettier = require("prettier");
-const { renderMarkdown } = require("./lib/vocabulary-reference.js");
+const {
+  renderMarkdown,
+  THREAT_RATIO_TESTS,
+  THREAT_TESTS,
+} = require("./lib/vocabulary-reference.js");
 
 const REPO_ROOT = path.join(__dirname, "..");
 const AI_ROOT = path.join(REPO_ROOT, "pa", "ai_queller");
@@ -48,13 +52,17 @@ const MARKDOWN_OUTPUT = path.join(REPO_ROOT, "docs", "engine-vocabulary.md");
 // game's own AI data. Each needs a reason - this list is where a wrong entry would hide.
 const DOCUMENTED = {
   influence_type: {
-    // Listed in the influence-type table on planetaryannihilation.com/ai/ and used 6
-    // times by this repo. It is absent from the binary's influence run only because of
-    // linker tail-merging: "CEconomy" sits immediately before that run, and a pointer
-    // one byte into it yields exactly "Economy", so the enum entry shares storage with
-    // a longer string instead of getting its own. The engine does diagnose a bad value
+    // Listed in the influence-type table on planetaryannihilation.com/ai/ and used by
+    // this repo. It is absent from the binary's influence run only because of linker
+    // tail-merging: "CEconomy" sits immediately before that run, and a pointer one byte
+    // into it yields exactly "Economy", so the enum entry shares storage with a longer
+    // string instead of getting its own. The engine does diagnose a bad value
     // ("BuildCondition: Unknown influence type %s" is in the binary), so this is worth
     // re-confirming with --ai-log if it is ever in doubt.
+    //
+    // The base game's threat conditions use it too, so the tally below now recovers it
+    // as base data and this entry is only the fallback: it keeps the value whitelisted
+    // if a patch ever takes those uses away.
     Economy: "docs + tail-merged in binary with CEconomy",
   },
   compare: {
@@ -85,8 +93,12 @@ const RUNS = {
     last: "FromPerimeter",
     after: "Ally",
   },
+  // The run starts one string earlier than it looks: "EconomyProduction" sits between
+  // the tail-merged "Economy" (see DOCUMENTED) and "Commander". The PA dev team name it
+  // as an influence type - PlanetIsMainEcoBase sums it with Economy - and no shipped
+  // data uses it, so the binary is the only place to recover it from.
   influence_type: {
-    first: "Commander",
+    first: "EconomyProduction",
     last: "AntiPlanet",
     after: "platoon_templates",
   },
@@ -309,6 +321,12 @@ function tallyTree(roots) {
     }
   };
 
+  const addInfluence = (value) => {
+    if (typeof value === "string") {
+      bump(counts.influence_type, value);
+    }
+  };
+
   const observePlacement = (rules) => {
     if (!rules) {
       return;
@@ -335,6 +353,15 @@ function tallyTree(roots) {
     addLayer(condition.string0);
     addLayer(condition.string1);
     addLayer(condition.string2);
+    // Without this the influence-type tally sees only `placement_rules.threat`, and
+    // reports a type as unused that the threat conditions use throughout: `Economy`
+    // appears in no placement rule in either tree.
+    if (THREAT_TESTS.has(condition.test_type)) {
+      addInfluence(condition.string0);
+    }
+    if (THREAT_RATIO_TESTS.has(condition.test_type)) {
+      addInfluence(condition.string1);
+    }
     // Which parameters this test_type is written with in practice. The engine's key
     // table says what a condition object *may* contain; this says what each condition
     // type actually does contain, which is the more useful thing to document.
