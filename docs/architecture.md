@@ -348,13 +348,13 @@ the AI believes its own side is when the network decides - see
 
 ## 9. Validation
 
-Four checks, run together by `npm run validate` and again by `npm test`. They exist
-because none of this data is typed: `to_build`, `builders`, template names and
-`test_type` are plain strings the engine looks up at load and silently drops when they
-miss. A rename applied to one file and not another produces no error and no visible
-symptom beyond a build never firing. A `test_type` that differs only in case is not a
-miss - the engine matches it - but the validator rejects it, so that each name has one
-spelling.
+Five checks, run together by `npm run validate`; `npm test` runs the four that read the
+AI data again. They exist because none of this data is typed: `to_build`, `builders`,
+template names and `test_type` are plain strings the engine looks up at load and
+silently drops when they miss. A rename applied to one file and not another produces no
+error and no visible symptom beyond a build never firing. A `test_type` that differs
+only in case is not a miss - the engine matches it - but the validator rejects it, so
+that each name has one spelling.
 
 | Check                   | Catches                                                                                                                                                                                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

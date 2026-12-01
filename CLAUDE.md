@@ -48,7 +48,7 @@ npm run validate:refs         # cross-references: to_build/builders/condition ta
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
 npm run validate:base-install # spec_ids, unit types, map features, Commander builders, shadow coverage - needs the base game, skips without it
-npm test                      # node --test (every validator, plus unit tests for the scanner and release edits)
+npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner and release edits)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
 npm run release               # on develop: refresh generated docs, stamp modinfo.json, verify
@@ -362,8 +362,8 @@ and supported by the engine but appears nowhere in this repo or in the base game
 data.
 
 Template names are the contract between `platoon_templates/` and `platoon_builds/`;
-they are plain strings with no validation, so a rename in one place and not the other
-fails silently (see "Data integrity").
+they are plain strings the engine does not validate, so a rename in one place and not
+the other fails silently in game. `validate:refs` reports it (see "Data integrity").
 
 ### Personalities and subpersonality tags
 
