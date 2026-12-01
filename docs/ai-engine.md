@@ -641,6 +641,28 @@ divided by damage per second: roughly the seconds it would take to kill what the
 has. `Economy` and `EconomyProduction` are covered in
 [engine vocabulary](engine-vocabulary.md#influence-types).
 
+#### Getting the numbers for a threshold
+
+The list above says what each value is, not how large it is. To set or review a threat
+threshold, print the numbers for the units involved:
+
+1. Launch `PA.exe` with `--ai-debug` and start a game that has an AI army. A local
+   skirmish against one AI is enough, and it can be closed once it reaches the landing
+   phase: the lines are written once, as that phase starts.
+2. Enable Legion, or any other mod that adds units, for that game if its units are
+   wanted. The engine writes a line for each entry in the server's unit list that
+   loaded, and a server mod's units are in that list.
+3. Find the server log: the newest `server-<timestamp>.txt` in the PA data directory.
+   The client log under `log/` does not have the lines.
+4. Run `npm run threat-table -- <server log> [output file]`. It prints one row for each
+   unit spec: its reach, then its value on each influence type, blank where the value
+   is 0. Without an output file the table goes to the terminal. It is wide, so a file
+   is easier to read.
+
+No table is kept in this repo. The values come from unit specs, so a balance patch to
+PA or to a mod changes them, and only a running game can produce the log. Make a new
+log when the numbers are needed.
+
 ### Threat memory
 
 **Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, the
