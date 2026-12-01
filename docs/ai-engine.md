@@ -542,9 +542,13 @@ binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strin
 
 The reference also lists a `debug` key on a condition, which prints the condition's
 result each time it is checked when the build entry's own `debug` is true as well. The
-dev team confirmed that the public release reads both. Neither key is in the binary's
-key runs that the whitelists are extracted from, and no shipped data uses either, so
-`validate:schema` still rejects both.
+dev team confirmed that the public release reads both, and both were seen working on the
+labs build on 2026-12-01. Under `--ai-debug` the server log prints
+`Army: <ai> - <ai> <planet> <entry name> <test_type> true` or `false` at every check,
+and for a false result a second line,
+`BuildItem [<entry name>] condition [<test_type>] returned false`. Neither key is in the
+binary's key runs that the whitelists are extracted from, so they are whitelisted as
+documented values, and `validate:schema` rejects a `debug` that is left `true`.
 
 ### Which build a claim describes
 
@@ -579,8 +583,8 @@ the owner's own jammers. And a unit removed outright, not killed in the normal w
 remembered until the AI sees it is gone, where the release forgets it at once.
 
 Everything else in the reference is the same in the release: every test, field and
-default, the `debug` key, and the world layers and task name that the whitelists lack -
-see [engine vocabulary](engine-vocabulary.md#world-layers).
+default, the `debug` key, and the world layers and task name that the binary's runs
+lack - see [engine vocabulary](engine-vocabulary.md#world-layers).
 
 Two limits remain. That statement covers build conditions. Of the dev team's other
 answers, threat memory, base selection, the unit pool, `micro_type`, `neural_data_mod`
