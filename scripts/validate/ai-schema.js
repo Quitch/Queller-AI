@@ -9,14 +9,33 @@
 // visible without launching the game.
 //
 // Every whitelist it enforces comes from scripts/lib/engine-vocabulary.json, which is
-// extracted from the engine itself - see scripts/refresh-engine-vocabulary.js. Nothing
-// here is a house rule; it is all "would the engine recognise this".
+// extracted from the engine itself - see scripts/refresh-engine-vocabulary.js. The checks
+// on what each build condition reads are in scripts/lib/build-contract.js, and come from
+// the PA dev team's build-condition reference.
+//
+// It is stricter than the engine in four places, on purpose. One spelling per name keeps
+// greps, GW-AI-Overhaul's by-name operations and diffs between tiers reliable:
+//
+//  - a name must be written in the engine's own casing, where the engine matches
+//    `test_type`, layers, influence types and the rest without regard to case;
+//  - a world layer must carry its `WL_` prefix, where the engine also takes the bare name;
+//  - a placement `threat` must name an `influence_type`, where the engine reads a missing
+//    one as the sum of every type;
+//  - a parameter a test reads must be written out, where the engine would default a
+//    missing number to 0.
 
 const {
+  conditionsOf,
   findDuplicateKeys,
   loadTiers,
   runAsScript,
 } = require("../lib/ai-data.js");
+const {
+  checkConditionContract,
+  checkEntryContract,
+  ignoredParameters,
+  kindOf,
+} = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
 const {
   THREAT_RATIO_TESTS,
@@ -208,7 +227,8 @@ function checkThreatInfluence(at, name, condition, findings) {
   }
 }
 
-function checkCondition(at, name, condition, findings) {
+// `kind` is the build list the entry sits in - see kindOf.
+function checkCondition(at, name, condition, findings, kind) {
   if (!condition || typeof condition !== "object") {
     findings.error(at, `"${name}" has a condition that is not an object`);
     return;
@@ -247,6 +267,7 @@ function checkCondition(at, name, condition, findings) {
     }
   }
   checkThreatInfluence(at, name, condition, findings);
+  checkConditionContract(at, name, condition, kind, findings);
 }
 
 function checkBuildScalars(at, name, entry, findings) {
@@ -326,7 +347,7 @@ function checkBuildKeys(at, name, entry, findings) {
   }
 }
 
-function checkBuildConditions(at, name, conditions, findings) {
+function checkBuildConditions(at, name, conditions, findings, kind) {
   if (conditions === undefined) {
     return;
   }
@@ -343,7 +364,7 @@ function checkBuildConditions(at, name, conditions, findings) {
       continue;
     }
     for (const condition of group) {
-      checkCondition(at, name, condition, findings);
+      checkCondition(at, name, condition, findings, kind);
     }
   }
 }
@@ -361,11 +382,43 @@ function checkBuild(tier, build, findings) {
   if (entry.placement_rules) {
     checkPlacement(at, name, entry.placement_rules, findings);
   }
-  checkBuildConditions(at, name, entry.build_conditions, findings);
+  checkBuildConditions(
+    at,
+    name,
+    entry.build_conditions,
+    findings,
+    kindOf(file)
+  );
+  checkEntryContract(tier, build, findings);
+}
+
+// A parameter a test does not read does nothing. One warning per file, test and key: a
+// line per condition would bury everything else the run prints.
+function tallyIgnored(tally, at, entry) {
+  if (!Array.isArray(entry.build_conditions)) {
+    return;
+  }
+  for (const condition of conditionsOf(entry)) {
+    for (const key of ignoredParameters(condition)) {
+      const id = [at, condition.test_type, key].join("\n");
+      tally.set(id, (tally.get(id) || 0) + 1);
+    }
+  }
+}
+
+function reportIgnored(tally, findings) {
+  for (const [id, count] of tally) {
+    const [at, test, key] = id.split("\n");
+    findings.warn(
+      at,
+      `${count} condition(s) set ${key} on ${test}, which does not read it`
+    );
+  }
 }
 
 function run(findings) {
   const tiers = loadTiers();
+  const ignored = new Map();
   let files = 0;
   let builds = 0;
 
@@ -392,15 +445,23 @@ function run(findings) {
     for (const build of tier.builds) {
       builds++;
       checkBuild(tier, build, findings);
+      tallyIgnored(ignored, `${tier.name}/${build.file}`, build.entry);
     }
   }
+  reportIgnored(ignored, findings);
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
 // checkBuildScalars and checkCondition are exported for test/ai_data.test.js, which
 // exercises them against synthetic entries. The tree is clean, so "run() reports
 // nothing" cannot tell a working check from one that never fires.
-module.exports = { run, checkBuildScalars, checkCondition };
+module.exports = {
+  run,
+  checkBuildScalars,
+  checkCondition,
+  reportIgnored,
+  tallyIgnored,
+};
 
 if (require.main === module) {
   runAsScript("ai-schema", run);

@@ -143,7 +143,11 @@ test("Economy and EconomyProduction are legal influence types", () => {
 
 test("string0 is not read as an influence type on other conditions", () => {
   assert.deepStrictEqual(
-    conditionErrors({ test_type: "HasPersonalityTag", string0: "queller" }),
+    conditionErrors({
+      test_type: "HasPersonalityTag",
+      string0: "queller",
+      boolean: true,
+    }),
     []
   );
 });
@@ -214,6 +218,350 @@ test("a snapshot path not shipped here is a warning, not an error", () => {
       findings.warnings.map((w) => w.location),
       ["pa/ai_queller/q_uber/removed.json"]
     );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// The build-contract checks. The tree passes all of them, so each is driven directly:
+// a clean run cannot tell a working check from one that never fires.
+const {
+  checkConditionContract,
+  checkEntryContract,
+  ignoredParameters,
+} = require("../scripts/lib/build-contract.js");
+const { vocabulary } = require("../scripts/lib/engine-vocabulary.json");
+
+const contractErrors = (condition, kind) => {
+  const findings = new Findings("test");
+  checkConditionContract("tier/file.json", "Entry", condition, kind, findings);
+  return findings.errors.map((e) => e.message);
+};
+
+test("a parameter the test reads has to be set", () => {
+  const errors = contractErrors({
+    test_type: "UnitCountOnPlanet",
+    unit_type_string0: "Tank",
+    value0: 1,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /does not set compare0, which the test reads/);
+});
+
+test("an empty unit type expression is flagged", () => {
+  const errors = contractErrors({
+    test_type: "UnitCountOnPlanet",
+    unit_type_string0: " ",
+    compare0: "<",
+    value0: 1,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /empty unit_type_string0/);
+});
+
+test("a yes/no test has to set boolean", () => {
+  const errors = contractErrors({ test_type: "AloneOnPlanet" });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /does not set boolean/);
+  assert.deepStrictEqual(
+    contractErrors({ test_type: "AloneOnPlanet", boolean: false }),
+    []
+  );
+});
+
+test("an attack test needs a world layer in each key it reads", () => {
+  const bare = contractErrors({
+    test_type: "CanAttackWithPoolUnitsLand",
+    string0: "AnySurface",
+    string1: "WL_AnySurface",
+  });
+  assert.strictEqual(bare.length, 1);
+  assert.match(bare[0], /"AnySurface" in string0, which is not a world layer/);
+
+  const missing = contractErrors({
+    test_type: "CanAttackWithPoolUnitsFighter",
+    string0: "WL_Air",
+  });
+  assert.strictEqual(missing.length, 1);
+  assert.match(missing[0], /does not set string1/);
+
+  assert.deepStrictEqual(
+    contractErrors({ test_type: "CanAttackWithPoolUnits", string0: "WL_Air" }),
+    []
+  );
+});
+
+test("UnitCountAroundBase takes Ally or Enemy", () => {
+  const errors = contractErrors({
+    test_type: "UnitCountAroundBase",
+    string0: "Self",
+    unit_type_string0: "Tank",
+    compare0: "<",
+    value0: 1,
+    value1: 100,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /neither Ally nor Enemy/);
+});
+
+test("UnitCountPerPlanetRadius cannot divide by zero or less", () => {
+  const errors = contractErrors({
+    test_type: "UnitCountPerPlanetRadius",
+    unit_type_string0: "Tank",
+    compare0: "<",
+    value0: 0,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /must be above 0/);
+});
+
+test("OnTaskType takes a task name, Commander included", () => {
+  const onTask = (task) =>
+    contractErrors({ test_type: "OnTaskType", string0: task, boolean: true });
+  assert.deepStrictEqual(onTask("Commander"), []);
+  assert.deepStrictEqual(onTask("LandAttack"), []);
+  assert.match(onTask("Commandr")[0], /not a task name/);
+  // It is an argument of the test only: a build entry may not carry it.
+  assert.ok(!vocabulary.task_type.values.includes("Commander"));
+});
+
+test("a test that reads the builder is an error in a platoon build", () => {
+  const condition = { test_type: "CanAffordBuildDemand" };
+  assert.match(
+    contractErrors(condition, "platoon_builds")[0],
+    /a platoon build has none/
+  );
+  assert.deepStrictEqual(contractErrors(condition, "fabber_builds"), []);
+});
+
+test("CanFindPlaceToBuild is an error in a factory build", () => {
+  const condition = { test_type: "CanFindPlaceToBuild", string0: "Wall" };
+  assert.match(
+    contractErrors(condition, "factory_builds")[0],
+    /always fails in a factory build/
+  );
+  assert.deepStrictEqual(contractErrors(condition, "fabber_builds"), []);
+});
+
+test("a test only the labs build has is an error", () => {
+  const errors = contractErrors({
+    test_type: "AllEnergySpotsFull",
+    boolean: true,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /only Steam's labs build has/);
+});
+
+test("debug is a known key that may not ship switched on", () => {
+  assert.ok(vocabulary.condition_key.values.includes("debug"));
+  assert.ok(vocabulary.build_spec_key.values.includes("debug"));
+  const condition = { test_type: "AloneOnPlanet", boolean: true };
+  assert.match(contractErrors({ ...condition, debug: true })[0], /debug on/);
+  assert.deepStrictEqual(contractErrors({ ...condition, debug: false }), []);
+});
+
+test("a parameter the test does not read is reported as ignored", () => {
+  assert.deepStrictEqual(
+    ignoredParameters({
+      test_type: "CanAttackWithPoolUnitsLand",
+      string0: "WL_AnySurface",
+      string1: "WL_AnySurface",
+      unit_type_string0: "Mobile",
+    }),
+    ["unit_type_string0"]
+  );
+  assert.deepStrictEqual(
+    ignoredParameters({
+      test_type: "UnitCountInBase",
+      unit_type_string0: "Tank",
+      compare0: "<",
+      value0: 1,
+      value1: 2,
+      boolean: true,
+    }),
+    ["value1", "boolean"]
+  );
+  assert.deepStrictEqual(
+    ignoredParameters({ test_type: "AloneOnPlanet", boolean: true }),
+    []
+  );
+});
+
+// The one ignored parameter the tree sets today. This pins what the warnings are until
+// the data is cleaned up, so a new kind cannot arrive unnoticed among them.
+test("the only ignored parameter in the tree is the neural tests' unit filter", () => {
+  const findings = new Findings("ai-schema");
+  require("../scripts/validate/ai-schema.js").run(findings);
+  for (const warning of findings.warnings) {
+    assert.match(
+      warning.message,
+      /set unit_type_string0 on CanAttackWithPoolUnits(Land|Bomber|Fighter),/
+    );
+  }
+});
+
+const fakeTier = () => ({
+  name: "tier",
+  unitMap: new Map([
+    ["Commander", { entry: { unit_types: "Commander & Custom58" } }],
+    ["AnyBasicFabber", { entry: { unit_types: "Fabber & Basic" } }],
+  ]),
+  templates: new Map([
+    [
+      "One_Gun",
+      { definition: { units: [{ unit_types: "Artillery", max_count: 1 }] } },
+    ],
+    [
+      "Two_Guns",
+      { definition: { units: [{ unit_types: "Artillery", max_count: 2 }] } },
+    ],
+    ["Walkers", { definition: { units: [{ unit_types: "Land & Mobile" }] } }],
+    ["Statues", { definition: { units: [{ unit_types: "Land - Mobile" }] } }],
+  ]),
+});
+
+const entryErrors = (file, entry) => {
+  const findings = new Findings("test");
+  checkEntryContract(fakeTier(), { file, entry, index: 0 }, findings);
+  return findings.errors.map((e) => e.message);
+};
+
+test("base_sort is flagged outside a fabber build", () => {
+  const entry = { name: "Sorted", base_sort: "FromBuilder" };
+  assert.match(
+    entryErrors("factory_builds/a.json", entry)[0],
+    /only a fabber build reads/
+  );
+  assert.deepStrictEqual(entryErrors("fabber_builds/a.json", entry), []);
+});
+
+test("base sort modes and placement types are separate whitelists", () => {
+  assert.deepStrictEqual(vocabulary.base_sort.values, [
+    "FromBuilder",
+    "FromMainBase",
+    "FromPerimeter",
+  ]);
+  for (const value of vocabulary.placement_type.values) {
+    assert.ok(!vocabulary.base_sort.values.includes(value), value);
+  }
+});
+
+test("the layers the binary's run lacks are whitelisted, except the alias", () => {
+  for (const layer of ["AnyLand", "DeepWater", "Underwater", "Structure"]) {
+    assert.ok(vocabulary.world_layer.values.includes("WL_" + layer), layer);
+  }
+  assert.ok(!vocabulary.world_layer.values.includes("WL_Land"));
+});
+
+test("a unit_count_rules range above the engine's maximum is flagged", () => {
+  const entry = (range) => ({
+    name: "Spaced",
+    placement_rules: { unit_count_rules: [{ range }] },
+  });
+  assert.match(
+    entryErrors("fabber_builds/a.json", entry(250))[0],
+    /range of 250, above the engine's maximum of 200/
+  );
+  assert.deepStrictEqual(entryErrors("fabber_builds/a.json", entry(200)), []);
+});
+
+test("a fabber build that waits for a threatened base needs a Commander", () => {
+  const entry = (builders) => ({
+    name: "Bunker",
+    builders,
+    build_conditions: [[{ test_type: "BaseThreatened", boolean: true }]],
+  });
+  assert.match(
+    entryErrors("fabber_builds/a.json", entry(["AnyBasicFabber"]))[0],
+    /only when the builder is a Commander/
+  );
+  assert.deepStrictEqual(
+    entryErrors("fabber_builds/a.json", entry(["AnyBasicFabber", "Commander"])),
+    []
+  );
+  // A factory builds whatever its base's state, so the test can pass there.
+  assert.deepStrictEqual(
+    entryErrors("factory_builds/a.json", entry(["AnyBasicFabber"])),
+    []
+  );
+});
+
+test("artillery and teleport platoons need templates they can use up", () => {
+  const platoon = (task, template) =>
+    entryErrors("platoon_builds/a.json", {
+      name: "Platoon",
+      task_type: task,
+      to_build: template,
+    });
+  assert.deepStrictEqual(platoon("Artillery", "One_Gun"), []);
+  assert.match(
+    platoon("Artillery", "Two_Guns")[0],
+    /one squad with max_count 1/
+  );
+  assert.deepStrictEqual(platoon("TeleportLandToPlanet", "Walkers"), []);
+  assert.match(
+    platoon("TeleportLandToPlanet", "Statues")[0],
+    /every squad must require Mobile/
+  );
+});
+
+test("debug left on a build entry is flagged", () => {
+  assert.match(
+    entryErrors("fabber_builds/a.json", { name: "Loud", debug: true })[0],
+    /debug on/
+  );
+});
+
+test("CanFindPlaceToBuild may not name a unit that needs a map feature", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkPlacementFeatures,
+  } = require("../scripts/validate/ai-base-install.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-feature-"));
+  try {
+    const write = (relative, json) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(json));
+    };
+    // The requirement is inherited, which is the case a shallow check would miss.
+    write("pa/units/base_mex/base_mex.json", {
+      feature_requirements: ["metal_spot"],
+    });
+    write("pa/units/mex/mex.json", {
+      base_spec: "/pa/units/base_mex/base_mex.json",
+    });
+    write("pa/units/wall/wall.json", {});
+    const condition = (key) => ({
+      test_type: "CanFindPlaceToBuild",
+      string0: key,
+    });
+    const tier = {
+      name: "tier",
+      unitMap: new Map([
+        ["Mex", { entry: { spec_id: "/pa/units/mex/mex.json" } }],
+        ["Wall", { entry: { spec_id: "/pa/units/wall/wall.json" } }],
+      ]),
+      builds: [
+        {
+          file: "fabber_builds/a.json",
+          entry: {
+            name: "Both",
+            build_conditions: [[condition("Mex"), condition("Wall")]],
+          },
+        },
+      ],
+    };
+    const findings = new Findings("test");
+    checkPlacementFeatures([tier], tmp, null, findings);
+    assert.strictEqual(findings.errors.length, 1);
+    assert.match(
+      findings.errors[0].message,
+      /needs a map feature \(metal_spot\)/
+    );
+    assert.match(findings.errors[0].message, /mex\.json/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

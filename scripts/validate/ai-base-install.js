@@ -20,6 +20,7 @@ const {
 } = require("../lib/ai-data.js");
 const {
   findBaseInstall,
+  findLegionInstall,
   resolveSpecPath,
   walk,
 } = require("../lib/base-install.js");
@@ -153,6 +154,82 @@ function checkUnitTypes(tiers, mediaPath, findings) {
   );
 }
 
+// Whether a unit can only be built on a map feature - a metal spot or a control point.
+// The requirement can sit anywhere up the `base_spec` chain.
+function neededFeature(specId, resolve, seen = new Set()) {
+  const file = resolve(specId);
+  if (!file || seen.has(specId)) {
+    return null;
+  }
+  seen.add(specId);
+  let spec;
+  try {
+    spec = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+  const features = spec.feature_requirements;
+  if (Array.isArray(features) && features.length) {
+    return features.join(", ");
+  }
+  return spec.base_spec ? neededFeature(spec.base_spec, resolve, seen) : null;
+}
+
+// `CanFindPlaceToBuild` looks for open ground. Per the PA dev team's reference, naming
+// a unit that needs a feature switches the condition off for the whole game; the
+// metal-spot and control-point tests are the ones that look for a feature.
+function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
+  const named = new Map(); // spec id -> first place a condition named it
+  let expressions = 0;
+  for (const tier of tiers) {
+    for (const { file, entry } of tier.builds) {
+      for (const condition of conditionsOf(entry)) {
+        if (condition.test_type !== "CanFindPlaceToBuild") {
+          continue;
+        }
+        const found = tier.unitMap.get(condition.string0);
+        const specId = found && found.entry.spec_id;
+        if (specId && !named.has(specId)) {
+          named.set(
+            specId,
+            `${tier.name}/${file} ("${entry.name}", ${condition.string0})`
+          );
+        } else if (found && !specId) {
+          expressions++;
+        }
+      }
+    }
+  }
+  const resolve = (specId) =>
+    resolveSpecPath(mediaPath, specId) ||
+    (legionPath && resolveSpecPath(legionPath, specId));
+  let checked = 0;
+  let skipped = 0;
+  for (const [specId, at] of named) {
+    if (!resolve(specId)) {
+      skipped++;
+      continue;
+    }
+    checked++;
+    const feature = neededFeature(specId, resolve);
+    if (feature) {
+      findings.error(
+        at,
+        `CanFindPlaceToBuild names a unit that needs a map feature (${feature}), ` +
+          `which switches the condition off - "${specId}"`
+      );
+    }
+  }
+  findings.note(
+    `${checked} unit(s) named by CanFindPlaceToBuild checked for a map feature; ` +
+      `${skipped} skipped, their specs not found` +
+      (legionPath
+        ? ""
+        : " (Legion Expansion is not installed beside this repo)") +
+      `; ${expressions} use(s) of a unit-type key not checked`
+  );
+}
+
 const SHIPPED_ROOT = path.join(__dirname, "..", "..", "pa", "ai_queller");
 
 // PA's VFS unions directory listings across mounts. A file this mod ships wins over the
@@ -196,18 +273,25 @@ function run(findings) {
   if (!mediaPath) {
     findings.note(
       "SKIPPED - no base game install found. Pass its media folder as an argument " +
-        "or set $PA_MEDIA_PATH to run the spec_id, unit-type and shadow-coverage checks."
+        "or set $PA_MEDIA_PATH to run the spec_id, unit-type, map-feature and " +
+        "shadow-coverage checks."
     );
     return "skipped";
   }
   const tiers = loadTiers();
   checkSpecIds(tiers, mediaPath, findings);
   checkUnitTypes(tiers, mediaPath, findings);
+  checkPlacementFeatures(
+    tiers,
+    mediaPath,
+    findLegionInstall(path.join(__dirname, "..", "..", "..")),
+    findings
+  );
   checkShadowCoverage(mediaPath, findings);
   return `against ${mediaPath}`;
 }
 
-module.exports = { checkShadowCoverage, run };
+module.exports = { checkPlacementFeatures, checkShadowCoverage, run };
 
 if (require.main === module) {
   runAsScript("ai-base-install", run);
