@@ -180,10 +180,23 @@ const ADJACENCY = {
     protects: "Where the networks load from",
     contains: "/pa/ai/neural_networks/",
   },
+  // The message a tree gets when it ships a neural_networks folder with a missing or
+  // broken file, and an attack platoon builds an untrained network in its place.
+  neural_untrained_log: {
+    protects: "Where the networks load from",
+    contains: "Initializing new land_attack neural network.",
+  },
   // docs/ai-engine.md "ai_config.json" - unit_cap is the only key the engine reads.
   ai_config_key: {
     protects: "ai_config.json",
     contains: "unit_cap",
+  },
+  // docs/ai-engine.md "Defaults and switched-off conditions" - the one line of the dev
+  // team's build-condition reference the shipped binary can be seen to support: a test
+  // that compares with no comparison operator logs this and fails.
+  compare_missing_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "Invalid compare type passed into compare()",
   },
 };
 
