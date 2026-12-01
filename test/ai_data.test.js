@@ -360,7 +360,19 @@ test("debug is a known key that may not ship switched on", () => {
   assert.deepStrictEqual(contractErrors({ ...condition, debug: false }), []);
 });
 
-test("a parameter the test does not read is reported as ignored", () => {
+test("a parameter the test does not read is an error", () => {
+  const errors = contractErrors({
+    test_type: "CanAttackWithPoolUnitsLand",
+    string0: "WL_AnySurface",
+    string1: "WL_AnySurface",
+    unit_type_string0: "Mobile | Structure",
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(
+    errors[0],
+    /sets unit_type_string0, which the test does not read/
+  );
+
   assert.deepStrictEqual(
     ignoredParameters({
       test_type: "CanAttackWithPoolUnitsLand",
@@ -385,19 +397,6 @@ test("a parameter the test does not read is reported as ignored", () => {
     ignoredParameters({ test_type: "AloneOnPlanet", boolean: true }),
     []
   );
-});
-
-// The one ignored parameter the tree sets today. This pins what the warnings are until
-// the data is cleaned up, so a new kind cannot arrive unnoticed among them.
-test("the only ignored parameter in the tree is the neural tests' unit filter", () => {
-  const findings = new Findings("ai-schema");
-  require("../scripts/validate/ai-schema.js").run(findings);
-  for (const warning of findings.warnings) {
-    assert.match(
-      warning.message,
-      /set unit_type_string0 on CanAttackWithPoolUnits(Land|Bomber|Fighter),/
-    );
-  }
 });
 
 const fakeTier = () => ({
@@ -571,7 +570,7 @@ test("a test_type named after an inherited property is not looked up", () => {
 
 test("a parameter of the wrong JSON type is flagged", () => {
   const errors = contractErrors({
-    test_type: "UnitCountPerPlanetRadius",
+    test_type: "UnitCountOnPlanet",
     unit_type_string0: "Tank",
     compare0: "<",
     value0: "0",

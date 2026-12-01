@@ -803,8 +803,9 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "for two seconds of game time; cached per base, or planet-wide, which means " +
       "evaluated against the planet's main base and shared by every base on the " +
       "planet. `none` means the test " +
-      "reads no parameter. A key under Parameters used here that is missing from Reads " +
-      "is set in this repo and ignored by the engine. `boolean` marked own meaning is " +
+      "reads no parameter. Parameters used here never holds a key that is missing " +
+      "from Reads: the engine would ignore it, and `validate:schema` rejects it. " +
+      "`boolean` marked own meaning is " +
       "read, but not as the expected answer; the note says how. A `-` means the " +
       "reference below does not list the test.",
     "- **Reference:** - in a note, and in both columns above, the source is the " +

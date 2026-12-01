@@ -13,7 +13,7 @@
 // on what each build condition reads are in scripts/lib/build-contract.js, and come from
 // the PA dev team's build-condition reference.
 //
-// It is stricter than the engine in four places, on purpose. One spelling per name keeps
+// It is stricter than the engine in five places, on purpose. One spelling per name keeps
 // greps, GW-AI-Overhaul's by-name operations and diffs between tiers reliable:
 //
 //  - a name must be written in the engine's own casing, where the engine matches
@@ -22,10 +22,10 @@
 //  - a placement `threat` must name an `influence_type`, where the engine reads a missing
 //    one as the sum of every type;
 //  - a parameter a test reads must be written out, where the engine would default a
-//    missing number to 0.
+//    missing number to 0;
+//  - a parameter a test does not read must not be set, where the engine ignores it.
 
 const {
-  conditionsOf,
   findDuplicateKeys,
   loadTiers,
   runAsScript,
@@ -33,7 +33,6 @@ const {
 const {
   checkConditionContract,
   checkEntryContract,
-  ignoredParameters,
   kindOf,
 } = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
@@ -406,33 +405,8 @@ function checkBuild(tier, build, findings) {
   checkEntryContract(tier, build, findings);
 }
 
-// A parameter a test does not read does nothing. One warning per file, test and key: a
-// line per condition would bury everything else the run prints.
-function tallyIgnored(tally, at, entry) {
-  if (!Array.isArray(entry.build_conditions)) {
-    return;
-  }
-  for (const condition of conditionsOf(entry)) {
-    for (const key of ignoredParameters(condition)) {
-      const id = [at, condition.test_type, key].join("\n");
-      tally.set(id, (tally.get(id) || 0) + 1);
-    }
-  }
-}
-
-function reportIgnored(tally, findings) {
-  for (const [id, count] of tally) {
-    const [at, test, key] = id.split("\n");
-    findings.warn(
-      at,
-      `${count} condition(s) set ${key} on ${test}, which does not read it`
-    );
-  }
-}
-
 function run(findings) {
   const tiers = loadTiers();
-  const ignored = new Map();
   let files = 0;
   let builds = 0;
 
@@ -459,10 +433,8 @@ function run(findings) {
     for (const build of tier.builds) {
       builds++;
       checkBuild(tier, build, findings);
-      tallyIgnored(ignored, `${tier.name}/${build.file}`, build.entry);
     }
   }
-  reportIgnored(ignored, findings);
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
@@ -474,8 +446,6 @@ module.exports = {
   checkBuildScalars,
   checkCondition,
   checkPlacement,
-  reportIgnored,
-  tallyIgnored,
 };
 
 if (require.main === module) {

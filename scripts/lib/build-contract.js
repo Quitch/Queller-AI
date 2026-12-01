@@ -206,6 +206,12 @@ function checkConditionContract(at, name, condition, kind, findings) {
     return;
   }
   checkReads(report, condition, reference);
+  for (const key of ignoredParameters(condition)) {
+    // A key of the wrong type already has its error.
+    if (typeof condition[key] === KEY_TYPES[key]) {
+      report(`sets ${key}, which the test does not read`);
+    }
+  }
   checkKind(report, condition, reference, kind);
   if (!sound) {
     return;
@@ -218,7 +224,9 @@ function checkConditionContract(at, name, condition, kind, findings) {
 }
 
 // The parameters a condition sets that its test never reads. They do nothing, and
-// usually mark a belief about the test that is not true.
+// usually mark a belief about the test that is not true. The tree had one: the neural
+// attack tests carried a `unit_type_string0` that probes in a running game showed to
+// change no result (labs build 124743, 2026-12-01).
 function ignoredParameters(condition) {
   const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
   if (!reference) {

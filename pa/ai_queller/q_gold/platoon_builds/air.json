@@ -32,8 +32,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -62,8 +61,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ]
       ],
@@ -101,8 +99,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -131,8 +128,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ]
       ],
@@ -170,8 +166,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -200,8 +195,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ]
       ],
@@ -239,8 +233,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -269,8 +262,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ]
       ],
@@ -302,8 +294,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsBomber",
             "string0": "WL_AnySurface",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ]
       ],
@@ -335,8 +326,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -359,8 +349,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -442,8 +431,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -466,8 +454,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -549,8 +536,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -573,8 +559,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -656,8 +641,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -680,8 +664,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
@@ -757,8 +740,7 @@
           {
             "test_type": "CanAttackWithPoolUnitsFighter",
             "string0": "WL_Air",
-            "string1": "WL_Air",
-            "unit_type_string0": "Mobile | Structure"
+            "string1": "WL_Air"
           }
         ],
         [
