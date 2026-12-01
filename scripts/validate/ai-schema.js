@@ -146,6 +146,34 @@ function checkTemplates(tier, findings) {
   }
 }
 
+function checkUnitCountRules(at, name, countRules, report, findings) {
+  if (countRules !== undefined && !Array.isArray(countRules)) {
+    findings.error(at, `"${name}" unit_count_rules is not an array`);
+  }
+  for (const rule of Array.isArray(countRules) ? countRules : []) {
+    if (!rule || typeof rule !== "object") {
+      findings.error(
+        at,
+        `"${name}" has a unit_count_rules member that is not an object`
+      );
+      continue;
+    }
+    report(rule);
+    if (!KNOWN.alliance.has(rule.alliance)) {
+      findings.error(
+        at,
+        `"${name}" unit_count_rules has unknown alliance "${rule.alliance}"`
+      );
+    }
+    if (!KNOWN.compare.has(rule.compare_type)) {
+      findings.error(
+        at,
+        `"${name}" unit_count_rules has unknown compare_type "${rule.compare_type}"`
+      );
+    }
+  }
+}
+
 function checkPlacement(at, name, rules, findings) {
   const report = (object) => {
     for (const key of Object.keys(object)) {
@@ -182,32 +210,7 @@ function checkPlacement(at, name, rules, findings) {
       );
     }
   }
-  const countRules = rules.unit_count_rules;
-  if (countRules !== undefined && !Array.isArray(countRules)) {
-    findings.error(at, `"${name}" unit_count_rules is not an array`);
-  }
-  for (const rule of Array.isArray(countRules) ? countRules : []) {
-    if (!rule || typeof rule !== "object") {
-      findings.error(
-        at,
-        `"${name}" has a unit_count_rules member that is not an object`
-      );
-      continue;
-    }
-    report(rule);
-    if (!KNOWN.alliance.has(rule.alliance)) {
-      findings.error(
-        at,
-        `"${name}" unit_count_rules has unknown alliance "${rule.alliance}"`
-      );
-    }
-    if (!KNOWN.compare.has(rule.compare_type)) {
-      findings.error(
-        at,
-        `"${name}" unit_count_rules has unknown compare_type "${rule.compare_type}"`
-      );
-    }
-  }
+  checkUnitCountRules(at, name, rules.unit_count_rules, report, findings);
 }
 
 // The threat conditions name an influence type in `string0`, and the ratio forms a
