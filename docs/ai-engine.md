@@ -646,12 +646,12 @@ has. `Economy` and `EconomyProduction` are covered in
 The list above says what each value is, not how large it is. To set or review a threat
 threshold, print the numbers for the units involved:
 
-1. Launch `PA.exe` with `--ai-debug` and start a game that has an AI army. A local
+1. Enable Legion, or any other mod that adds units, if its units are wanted. The
+   engine writes a line for each entry in the server's unit list that loaded, and a
+   server mod's units are in that list.
+2. Launch `PA.exe` with `--ai-debug` and start a game that has an AI army. A local
    skirmish against one AI is enough, and it can be closed once it reaches the landing
    phase: the lines are written once, as that phase starts.
-2. Enable Legion, or any other mod that adds units, for that game if its units are
-   wanted. The engine writes a line for each entry in the server's unit list that
-   loaded, and a server mod's units are in that list.
 3. Find the server log: the newest `server-<timestamp>.txt` in the PA data directory.
    The client log under `log/` does not have the lines.
 4. Run `npm run threat-table -- <server log> [output file]`. It prints one row for each
