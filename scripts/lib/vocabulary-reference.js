@@ -408,7 +408,11 @@ const CATEGORIES = [
       "`ui/main/game/system_editor/system_editor.js` and the maps in " +
       "`ui/main/shared/systems`; the Reads and Evaluated columns and " +
       "every **Reference:** note per the PA dev team's build-condition reference, read " +
-      "from the engine's main branch (2026-12-01)",
+      "from the engine's main branch (2026-12-01), except the notes on " +
+      "`PlanetHasUseablePlanetWeapon`, `PlanetCanBeUsedAsKineticWeapon`, " +
+      "`HaveThrustToMovePlanet` and `NoWhereToRun` and the last sentence on " +
+      "`UnableToExpand`, which are worded from the dev team's answers of the same day " +
+      "to further questions",
   },
   {
     key: "condition_key",
@@ -809,7 +813,9 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "read, but not as the expected answer; the note says how. A `-` means the " +
       "reference below does not list the test.",
     "- **Reference:** - in a note, and in both columns above, the source is the " +
-      "build-condition reference the PA dev team wrote on 2026-12-01. It was read from " +
+      "build-condition reference the PA dev team wrote on 2026-12-01, or, for the " +
+      "four planet tests named in the source line, their answers of the same day to " +
+      "further questions. It was read from " +
       "`main`, the engine's current development branch, and then checked by the dev " +
       "team against the source of the public release: a note that says `main` only " +
       "marks a place they differ. Nothing in it was tested in a running game - " +
