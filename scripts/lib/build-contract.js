@@ -112,8 +112,8 @@ function checkReads(report, condition, reference) {
 
 const typeName = (value) => (value === null ? "null" : typeof value);
 
-// Returns whether every key holds its type. The other checks read the values, so they
-// are skipped for a condition that fails this one.
+// Returns whether every key holds its type. The checks that read a value as a name or
+// a number are skipped for a condition that fails this one.
 function checkTypes(report, condition) {
   let sound = true;
   for (const [key, type] of Object.entries(KEY_TYPES)) {
@@ -183,9 +183,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
   const report = (message) =>
     findings.error(at, `"${name}" ${message} (test_type ${test})`);
 
-  if (!checkTypes(report, condition)) {
-    return;
-  }
+  const sound = checkTypes(report, condition);
   if (condition.debug === true) {
     report(
       "has debug on, which prints the result at every check - remove it before " +
@@ -204,12 +202,15 @@ function checkConditionContract(at, name, condition, kind, findings) {
     return;
   }
   checkReads(report, condition, reference);
+  checkKind(report, condition, reference, kind);
+  if (!sound) {
+    return;
+  }
   checkLayers(report, condition);
   const specific = own(SPECIFIC, test);
   if (specific) {
     specific(report, condition);
   }
-  checkKind(report, condition, reference, kind);
 }
 
 // The parameters a condition sets that its test never reads. They do nothing, and

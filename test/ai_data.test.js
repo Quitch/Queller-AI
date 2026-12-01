@@ -759,7 +759,13 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
     write("pa/units/land/fabber/fabber.json", {
       unit_types: ["UNITTYPE_Fabber", "UNITTYPE_Mobile"],
     });
+    // The base game keeps a spec that is not a Commander in its commanders folder.
+    write("pa/units/commanders/avatar/avatar.json", {
+      unit_types: ["UNITTYPE_Fabber", "UNITTYPE_Air", "UNITTYPE_Debug"],
+    });
     const keys = {
+      LegionFabber: { unit_types: "(Fabber & Basic & Custom1) - Orbital" },
+      LegionCommander: { unit_types: "Commander & Custom1" },
       AnyFabber: { unit_types: "(Fabber & (Basic | Debug)) & Custom58" },
       Faction: { unit_types: "Custom58" },
       Builders: { unit_types: "Construction & Mobile" },
@@ -793,8 +799,10 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
     };
     assert.strictEqual(errors(["AnyFabber"]), 1);
     assert.strictEqual(errors(["AnyFabber", "FabberSpec"]), 1);
+    assert.strictEqual(errors(["LegionFabber"]), 1);
     // Each of these can be a Commander, or cannot be shown not to be one.
     for (const key of [
+      "LegionCommander",
       "Faction",
       "Builders",
       "NotCommander",
@@ -809,4 +817,44 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("a wrong type does not hide what the other checks find", () => {
+  const errors = contractErrors(
+    { test_type: "CanFindPlaceToBuild", string0: 5, debug: true },
+    "platoon_builds"
+  );
+  assert.strictEqual(errors.length, 3);
+  assert.match(errors[0], /string0 of type number/);
+  assert.match(errors[1], /debug on/);
+  assert.match(errors[2], /a platoon build has none/);
+});
+
+test("malformed entries are left to validate:schema, not thrown on", () => {
+  const { conditionsOf } = require("../scripts/lib/ai-data.js");
+  const {
+    collectUnitTypeTokens,
+  } = require("../scripts/validate/ai-base-install.js");
+  assert.deepStrictEqual([...conditionsOf({ build_conditions: 5 })], []);
+  const tier = (rules) => ({
+    name: "tier",
+    unitMap: new Map(),
+    templates: new Map(),
+    builds: [
+      {
+        file: "fabber_builds/a.json",
+        entry: {
+          name: "Entry",
+          build_conditions: 5,
+          placement_rules: { unit_count_rules: rules },
+        },
+      },
+    ],
+  });
+  assert.strictEqual(collectUnitTypeTokens([tier([null])]).size, 0);
+  assert.strictEqual(collectUnitTypeTokens([tier({})]).size, 0);
+  assert.deepStrictEqual(
+    [...collectUnitTypeTokens([tier([{ unit_type_string: "Tank" }])]).keys()],
+    ["Tank"]
+  );
 });

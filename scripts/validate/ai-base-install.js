@@ -106,8 +106,10 @@ function* unitTypeExpressions(tier) {
   }
   for (const { file, entry } of tier.builds) {
     const at = `${tier.name}/${file} ("${entry.name}")`;
-    for (const rule of entry.placement_rules?.unit_count_rules || []) {
-      yield [rule.unit_type_string, at];
+    // ai-schema.js reports rules that are not an array of objects.
+    const rules = entry.placement_rules?.unit_count_rules;
+    for (const rule of Array.isArray(rules) ? rules : []) {
+      yield [rule?.unit_type_string, at];
     }
     for (const condition of conditionsOf(entry)) {
       yield [condition.unit_type_string0, at];
@@ -188,9 +190,13 @@ function inherited(specId, key, resolve, seen = new Set()) {
 
 const stripped = (type) => String(type).replace(/^UNITTYPE_/, "");
 
-// Every unit type a Commander carries, in the base game and in Legion where found.
+// Every unit type a Commander carries, in the base game and in Legion where found,
+// plus the tags the faction mods give theirs: a faction's Commander is a Commander
+// whether or not that faction is installed here. The `commanders` folders also hold
+// specs that are not Commanders, so each spec is asked.
 function commanderTypes(mediaPath, legionPath) {
   const types = new Set();
+  const resolve = specResolvers(mediaPath, legionPath).at(-1);
   const roots = [
     path.join(mediaPath, "pa", "units", "commanders"),
     path.join(mediaPath, "pa_ex1", "units", "commanders"),
@@ -200,12 +206,23 @@ function commanderTypes(mediaPath, legionPath) {
     if (!file.endsWith(".json")) {
       continue;
     }
+    let spec;
     try {
-      const spec = JSON.parse(fs.readFileSync(file, "utf8"));
-      (spec.unit_types || []).forEach((type) => types.add(stripped(type)));
+      spec = JSON.parse(fs.readFileSync(file, "utf8"));
     } catch {
-      // Not a unit spec.
+      continue;
     }
+    const carried = (
+      Array.isArray(spec.unit_types)
+        ? spec.unit_types
+        : inherited(spec.base_spec, "unit_types", resolve) || []
+    ).map(stripped);
+    if (carried.includes("Commander")) {
+      carried.forEach((type) => types.add(type));
+    }
+  }
+  if (types.size) {
+    FACTION_UNIT_TYPES.forEach((type) => types.add(type));
   }
   return types;
 }
@@ -411,6 +428,7 @@ module.exports = {
   checkPlacementFeatures,
   checkShadowCoverage,
   checkThreatenedFabberBuilds,
+  collectUnitTypeTokens,
   run,
 };
 
