@@ -684,6 +684,44 @@ requests, and the base status check. Three consequences:
 seen in plain sight on the planet, and it misses a unit first spotted on radar or in
 space.
 
+### Planet engines and the planet weapon
+
+**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, not
+from play, and the same in the public release (124731) and on `main`. The one indirect
+difference is the threat memory above, which can change the planet the AI picks to hit
+and when a base counts as lost.
+
+A build list decides only where engines and Catalysts are built. Firing and launching
+are the engine's own decisions, made outside the build lists.
+
+- **The planet weapon.** The AI fires it by itself once it holds all the Catalysts.
+  `PlanetHasUseablePlanetWeapon` does not look at who holds them;
+  `PlanetCanBeUsedAsKineticWeapon` does.
+- **The launch.** On every AI tick, for each planet that is not moving and whose thrust
+  the AI controls, the AI runs the `PlanetCanBeUsedAsKineticWeapon` check again and
+  looks for a target.
+- **Targets it skips.** The planet itself and dead planets; asteroids, unless the
+  launched planet is an asteroid too; planets already moving, already being launched, or
+  already marked as someone's target, except the AI's current choice; gas giants;
+  planets where the AI knows of no army; and planets where the economy and Commander
+  value of the AI and its allies is at least the enemy's.
+- **The score.** The enemy's economy and Commander value, minus the AI's and its
+  allies'. The enemy army the AI is focusing on counts 10 times. The highest score
+  wins.
+- **The wait.** If the AI's own finished Commander is on the launched planet or on the
+  target, the AI waits and marks the planet as pending. Otherwise it launches at once.
+- **After the launch.** The game fires that army's engines and sends the planet at the
+  target. If the AI loses control of the thrust before impact is imminent, the game
+  cancels the move. Both planets are destroyed on impact.
+
+A gas giant is never chosen as the target of a launch or of a planet-weapon shot. The
+dev team did not establish whether a system can give a gas giant a required thrust, or
+whether an engine can ever be placed on one; `HaveThrustToMovePlanet` is false there in
+practice, because the Halley is a surface structure.
+
+The wording of the four tests' notes in [the vocabulary](engine-vocabulary.md) comes
+from these answers, not from the dev team's own table.
+
 ---
 
 ## 7. Placement
