@@ -202,13 +202,34 @@ const NOTES = {
     UnitPoolCount: "`boolean` restricts the count to fully built units.",
     AlliedUnitCountOnPlanet:
       "`boolean` restricts the count to fully built units.",
-    UnitCountInBase: "`value1` is an optional alliance and defaults to allies.",
+    UnitCountInBase:
+      "Per the PA dev team: uses only the unit types, `compare0` and `value0`. The " +
+      "wiki documents `value1` as an optional alliance, but this condition never " +
+      "reads it, so setting it does nothing. Counts every unit matching " +
+      "`unit_type_string0` within the base's outer radius of the base's location, " +
+      "mobile units included, not only structures. It counts the AI's own and " +
+      "allied units and never enemy or neutral ones. It searches the surface layers " +
+      "only (land and water surface) unless a unit in the filter has an air move " +
+      "type, when it searches every layer; whether orbital units count as air there " +
+      "is unchecked. A unit counts if it is visible, a ghost or a radar blip, which " +
+      "is in practice always true of own and allied units. Counting stops once it " +
+      "passes `value0`, without changing the result. False outright if the platoon " +
+      "has no base to measure from.",
     UnitCountAroundBase:
       "`string0` is the alliance (defaults to allies), `value0` the radius (defaults to " +
       "the outer base radius) and `value1` the count.",
     AloneOnPlanet:
       "Checks armies on the planet using land, naval and air only - subs, orbital, " +
       "economy, nuke, anti-nuke and anti-planet units do not count towards it.",
+    PlanetIsMainEcoBase:
+      "Per the PA dev team: true on at most one planet per AI, the one where the sum " +
+      "of the AI's own `Economy` and `EconomyProduction` influence is highest. " +
+      "Re-evaluated on every AI update across the AI's planets that have terrain, so " +
+      "gas giants are skipped. Only a strictly higher sum takes it, so on an exact " +
+      "tie the planet earlier in the AI's planet list keeps it. False on every " +
+      "planet while no planet's sum is above zero - and because the Commander adds " +
+      "to neither type, that includes the home planet before the first other economy " +
+      "unit exists. Not tied to where the Commander or the factories are.",
     AllMetalSpotsFull:
       "A planet-wide check of the main base and any non-threatened bases.",
     DistFromNearestEnemyThreat:
@@ -222,7 +243,15 @@ const NOTES = {
     GravWellThreat: THREAT_NOTE,
     SystemThreat: THREAT_NOTE,
     PlanetThreat: THREAT_NOTE,
-    BaseThreat: THREAT_NOTE,
+    BaseThreat:
+      THREAT_NOTE +
+      " Per the PA dev team: sums the AI's remembered hostile threat of that type " +
+      "around one base - for a platoon build, the planet's main base. The area is a " +
+      "circle on the base centre at the base's outer radius, a little larger than " +
+      "the base, and an enemy counts when its longest weapon range overlaps that " +
+      "circle, so a unit standing outside the base whose weapons reach it counts. " +
+      "It reads what the AI has seen, not only what is there now - see " +
+      "[threat memory](ai-engine.md#threat-memory).",
     FocusTargetThreat: THREAT_NOTE,
     PlanetHighestEnemyArmyThreat: THREAT_NOTE,
     HaveSeenEnemyUnits: "Takes `unit_type_string0`.",
@@ -236,6 +265,18 @@ const NOTES = {
       "come from the platoon template. `boolean` use naval rally point. Bypasses the " +
       "neural network the `...Land`/`...Bomber`/`...Fighter` variants go through, and " +
       "only those variants also use the layer for the pool units' weapons.",
+  },
+  influence_type: {
+    Economy:
+      "Scores every non-commander unit that produces resources or has a build arm - " +
+      "fabbers and factories, with unit cannons counted double - scaled by build " +
+      "cost and production. A teleporter is a flat 100. The Commander's build arm " +
+      "and resource production are skipped, so this can be zero on a planet the " +
+      "Commander stands on.",
+    EconomyProduction:
+      "Scores only non-mobile resource producers - extractors, generators and other " +
+      "producing structures. The Commander is skipped. A planet with only mobile " +
+      "producers can have `Economy` above zero while this stays at zero.",
   },
   alliance: {
     Ally: "Also accepted as `Allied`.",
@@ -266,13 +307,18 @@ const CATEGORIES = [
     extra:
       "Evaluation cadence, per the wiki: every 2 seconds for every base by default. " +
       "Some conditions are real time (every tick), some planet wide (once per planet) " +
-      "and some system fixed (evaluated once at start).",
+      "and some system fixed (evaluated once at start). The PA dev team's reading of " +
+      "the engine source refines this: most condition results are reused for about " +
+      "two seconds, while platoon builds are checked every sim tick - see " +
+      "[how conditions are evaluated](ai-engine.md#how-conditions-are-evaluated).",
     source:
       "palobby wiki, AI Build Conditions (oldid 3483); the `CanAttackWithPoolUnits` " +
       'layer per the PA dev team after testing: "The layer is only a target filter" ' +
       'and "WL_Orbital waits for a known enemy orbital unit of any kind" ' +
       "([first statement](https://discord.com/channels/467998465004273674/1493674807902994463/1575582393476059207); " +
-      "[follow-up](https://discord.com/channels/467998465004273674/1493674807902994463/1575620930254676122))",
+      "[follow-up](https://discord.com/channels/467998465004273674/1493674807902994463/1575620930254676122)); " +
+      "`BaseThreat`, `UnitCountInBase` and `PlanetIsMainEcoBase` per the PA dev team, " +
+      "reading the engine source (2026-12-01)",
   },
   {
     key: "condition_key",
@@ -347,7 +393,10 @@ const CATEGORIES = [
     summary:
       "Which threat map a threat test or placement rule reads. The engine diagnoses an " +
       "unknown one - `BuildCondition: Unknown influence type %s` is in the binary.",
-    source: "engine string table, plus the base game's own AI data",
+    source:
+      "engine string table, plus the base game's own AI data; what `Economy` and " +
+      "`EconomyProduction` score per the PA dev team, reading the engine source " +
+      "(2026-12-01)",
   },
   {
     key: "world_layer",

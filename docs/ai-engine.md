@@ -348,6 +348,76 @@ Two things about it worth knowing up front:
   never passes, which is indistinguishable from a condition that is merely unmet. This
   is why a casing typo like `UnitCountonPlanet` can survive for years.
 
+### How conditions are evaluated
+
+**Reported (dev team).** Everything in this subsection is the PA dev team's reading of
+the engine source, given on 2026-12-01. None of it was measured, and whether any of the
+cost is noticeable beside the rest of the AI's work is unknown.
+
+- **Order.** Conditions in a group run in file order and the group stops at its first
+  failing condition. An item is accepted as soon as any one group passes.
+- **Fabber and factory builds check `builders` first.** An AI none of whose units match
+  an item's `builders` skips the item after a name check and never evaluates its
+  conditions.
+- **Platoon builds have no such filter.** Every AI that loads a platoon build checks its
+  conditions every sim tick, whatever its faction.
+- **Results are reused.** Most condition results are reused for about two seconds, and
+  identical conditions are shared between builds rather than computed once each. Some
+  conditions are recomputed every tick instead - the enemy-presence checks were the
+  example given.
+- **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
+  pool-count condition walks only the pool. A threat condition reads values the AI
+  already holds. `HasPersonalityTag` is cheaper than either count.
+- **What costs nothing in play.** A platoon template no build forms is never evaluated.
+  Its cost is memory and a slower AI start-up, because each AI keeps its own copy of
+  everything it loaded.
+
+The ongoing cost therefore follows how many _different_ conditions are actually reached,
+not how many are written.
+
+### Filtering a faction's platoon builds
+
+**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01; not
+measured.
+
+A mod that adds a faction ships its own build lists into a shared AI tree. Its fabber and
+factory builds are fenced off by `builders`, which costs another faction's AI only the
+name check. Its platoon builds are not, so every AI in the tree evaluates them. The
+advice below is about that cost only: [section 8](#8-unit-maps) still describes how a
+faction's content is gated for correctness.
+
+- A filter has to lead **every** group, because any one passing group accepts the item.
+- The filter does not need to be a separate condition. If the first condition of each
+  group already names the faction's `Custom` type and is written identically in every
+  build, it is computed once, shared, and fails as cheaply for another faction's AI as a
+  dedicated pre-check would.
+- A dedicated pre-check that names only the faction's `Custom` type pays off in two
+  cases: when the conditions after it differ from build to build, or when a condition
+  that is expensive or recomputed every tick would otherwise run before them.
+- Keep the full check even then. Having some of the faction's units in the pool does not
+  mean having the right ones.
+- Filter on a pool count, not a unit count. A personality-tag test is cheaper than
+  either, if the faction's AI personality carries a tag.
+
+### Threat memory
+
+**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01.
+
+`BaseThreat` sums what the AI has seen, not only what is there now.
+
+- A mobile unit that drops out of sight keeps its full weight for four minutes, then
+  fades out over one more.
+- A structure never fades until the AI sees its spot empty.
+- A remembered unit is dropped at once if the AI regains vision or radar of its spot and
+  finds it gone.
+- A radar blip counts with small placeholder values until it is seen properly.
+- An unfinished factory-built unit does not count.
+- The result is reused for up to about two seconds between checks.
+
+**Open question.** The dev team described this for `BaseThreat`. Whether the other threat
+conditions and the `placement_rules` threat test read the same memory was not asked.
+**Settled by:** asking the dev team.
+
 ---
 
 ## 7. Placement
@@ -593,7 +663,7 @@ is the cross-check that makes this table trustworthy. `ai_path` is read separate
 | `personality_tags`                                                                                  | Free-form flags read by `HasPersonalityTag`. **The primary hook for swapping behaviour.** |
 | `metal_drain_check`, `energy_drain_check`                                                           | How deep into a stall the AI will commit. Backs `CanAffordBuildDemand`.                   |
 | `metal_demand_check`, `energy_demand_check`                                                         | Backs `CanAffordPotentialDrain`.                                                          |
-| `micro_type`                                                                                        | `0` none, `1` platoon-level, `2` squad-level.                                             |
+| `micro_type`                                                                                        | `0` none, `1` platoon-level, `2` squad-level. Land attack platoons only - see below.      |
 | `go_for_the_kill`                                                                                   | Commit to finishing rather than consolidating.                                            |
 | `priority_scout_metal_spots`                                                                        | Scouting prioritises metal spots.                                                         |
 | `enable_commander_danger_responses`                                                                 | Commander flees when threatened.                                                          |
@@ -613,6 +683,32 @@ is the cross-check that makes this table trustworthy. `ai_path` is read separate
 
 `econ_rate` is **not** a personality field - it is a raw economy multiplier attached to
 the army. Galactic War uses it heavily, and the neural-net training config sets it to 2.
+
+### `micro_type`
+
+**Reported (dev team).** From the PA dev team's reading of the engine source, 2026-12-01.
+
+| Value | A land attack platoon may choose                                  |
+| ----- | ----------------------------------------------------------------- |
+| `0`   | Plain attacks only.                                               |
+| `1`   | Plain attacks, and "keep at range" attacks with its ranged units. |
+| `2`   | Both of those, and the full "micro" attacks.                      |
+
+Every attack choice goes through that check, so `0` does switch both off. Three things
+can still look like micro at `0`:
+
+- **The setting covers land attack platoons only.** Air, naval and orbital platoons have
+  no micro setting at all.
+- **An unset `micro_type` is `2`**, full micro. Values above `2` wrap round, so `3`
+  behaves as `0`.
+- **Some movement belongs to the unit, not the AI** - firing while moving, for example.
+
+**Inferred (behaviour).** The three levels match the three variants each target class
+has among `land_attack`'s outputs in [section 9](#9-neural-networks): `Attack Weakest`,
+`Attack Weakest Range` and `Attack Weakest Micro`, and so on for every class. The
+evidence is the naming in `land_attack.json`'s `outputNames` beside the dev team's
+description; the dev team did not name the outputs. **Settled by:** asking the dev team
+whether `micro_type` masks the `Range` and `Micro` outputs.
 
 ### The stock roster
 
@@ -723,3 +819,8 @@ In decreasing order of currency. Where they disagree, the game files win.
    `_Implementation` page is the component hierarchy in section 1), archived
    2021-09-05 - still the only published source for some full enumerations. Fetch with
    `curl` and strip the HTML; `action=raw` 404s there.
+
+Outside that ranking: the PA dev team, answering questions from the engine source. That
+source is closed, so nothing they report can be re-checked here. Such claims are marked
+`Reported (dev team)` and dated - see
+[how to read these documents](README.md#confidence-markers).
