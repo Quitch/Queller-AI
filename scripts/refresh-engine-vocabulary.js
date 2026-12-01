@@ -137,7 +137,7 @@ const RUNS = {
   },
 };
 
-// Layout claims that `docs/ai-engine.md` states as evidence but that produce no
+// Layout claims that the documentation states as evidence but that produce no
 // whitelist. They are asserted here, and only here, because this script already reads
 // server.exe and already fails loudly when the layout moves - so the documentation's
 // evidence is re-checked by the same command that refreshes the vocabulary, rather than
@@ -146,7 +146,8 @@ const RUNS = {
 // `sequence` is a run of strings that must appear in this order, each immediately
 // following the last. `contains` is a string that must exist somewhere. Every entry
 // names the documentation section whose claim it protects, so a failure says what is now
-// unsourced rather than just what moved.
+// unsourced rather than just what moved. The section is in docs/ai-engine.md unless the
+// entry names another `document`.
 const ADJACENCY = {
   // docs/ai-engine.md "The load pipeline" - the order the engine reads an AI tree in.
   // This is the whole basis for saying ai_config comes first and the neural nets load
@@ -180,10 +181,42 @@ const ADJACENCY = {
     protects: "Where the networks load from",
     contains: "/pa/ai/neural_networks/",
   },
+  // The message a tree gets when it ships a neural_networks folder with a missing or
+  // broken file, and an attack platoon builds an untrained network in its place.
+  neural_untrained_log: {
+    protects: "Where the networks load from",
+    contains: "Initializing new land_attack neural network.",
+  },
+  // docs/engine-vocabulary.md "World layers" - the layer name the reference lists that
+  // sits immediately after the run the whitelist is extracted from.
+  world_layer_after_run: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["AnyLayer", "WL_", "AnyLand"],
+  },
   // docs/ai-engine.md "ai_config.json" - unit_cap is the only key the engine reads.
   ai_config_key: {
     protects: "ai_config.json",
     contains: "unit_cap",
+  },
+  // docs/ai-engine.md "Defaults and switched-off conditions" - the messages behind the
+  // failure cases in the dev team's build-condition reference that the binary can be
+  // seen to support. The unknown-condition message is asserted by the test_type run.
+  compare_missing_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "Invalid compare type passed into compare()",
+  },
+  unknown_comparison_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "BuildCondition: Unknown comparison type: %s",
+  },
+  unknown_influence_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "BuildCondition: Unknown influence type %s",
+  },
+  unknown_alliance_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "BuildCondition: Unknown alliance type %s",
   },
 };
 
@@ -248,11 +281,12 @@ function extractRun(strings, name, spec) {
 // holds, with the documentation section named so the failure is actionable.
 function checkAdjacency(strings) {
   for (const [name, spec] of Object.entries(ADJACENCY)) {
+    const document = spec.document || "docs/ai-engine.md";
     if (spec.contains) {
       if (!strings.includes(spec.contains)) {
         throw new Error(
           `${name}: "${spec.contains}" is no longer in server.exe - ` +
-            `docs/ai-engine.md "${spec.protects}" cites it as evidence and is now ` +
+            `${document} "${spec.protects}" cites it as evidence and is now ` +
             `unsourced`
         );
       }
@@ -274,7 +308,7 @@ function checkAdjacency(strings) {
       const run = spec.sequence.map((s) => '"' + s + '"').join(" -> ");
       throw new Error(
         `${name}: the string run ${run} is no longer contiguous in server.exe - ` +
-          `docs/ai-engine.md "${spec.protects}" cites this layout as evidence and is ` +
+          `${document} "${spec.protects}" cites this layout as evidence and is ` +
           `now unsourced`
       );
     }

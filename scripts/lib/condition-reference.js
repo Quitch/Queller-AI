@@ -1,0 +1,894 @@
+"use strict";
+
+// What each build condition reads and when the engine recomputes it.
+//
+// Transcribed from a reference the PA dev team wrote on 2026-12-01 by reading the engine
+// source. Three limits on it, which docs/engine-vocabulary.md repeats:
+//
+//  - It describes `main`, the engine's current development branch, as of 2026-12-01.
+//    The dev team checked it against the source of the public release, 124731, and
+//    found one difference for build conditions, held in MAIN_ONLY below. The rest of the
+//    vocabulary is extracted from whatever install the refresh runs against, which at
+//    the time was Steam's `labs` build, 124743; that build has the tests in
+//    NOT_IN_REFERENCE, and no other build does.
+//  - Nothing in it was tested in a running game.
+//  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
+//
+// Kept as data, apart from the prose in vocabulary-reference.js, so that the document
+// and any later check of the AI data read one table.
+
+// `reads` lists the condition keys the test uses, other than `boolean`.
+//
+// `boolean` is one of:
+//   "expected"  the condition passes when the measured fact equals `boolean`, which
+//               defaults to false
+//   "ignored"   the test never reads it, so `false` does not invert the result
+//   "special"   the test reads it with a meaning of its own, given in `note`
+//
+// `timing` is "tick" (recomputed each time it is queried at a new simulation time) or
+// "2s" (reused for two seconds of game time). `scope` is "base" (one cached result per
+// base) or "planet" (evaluated against the planet's main base, one result shared by
+// every base on the planet).
+//
+// `neverShared` marks a test whose conditions always get their own instance, where
+// identical conditions of other tests are merged into one. `usesBuilder` marks a test
+// whose result depends on the builder; the cache is per base, not per builder, so a
+// check at the same base and moment can return the result computed for another builder.
+const TEST_TYPE_REFERENCE = {};
+
+const COMPARE = ["compare0", "value0"];
+const UNITS = ["unit_type_string0"];
+const RATIO_UNITS = ["unit_type_string0", "unit_type_string1"];
+const INFLUENCE = ["string0", ...COMPARE];
+const INFLUENCE_RATIO = ["string0", "string1", ...COMPARE];
+
+function add(names, spec, notes = {}) {
+  for (const name of names) {
+    if (TEST_TYPE_REFERENCE[name]) {
+      throw new Error(`condition-reference: ${name} is listed twice`);
+    }
+    TEST_TYPE_REFERENCE[name] = {
+      reads: spec.reads || [],
+      boolean: spec.boolean,
+      timing: spec.timing,
+      scope: spec.scope,
+      neverShared: Boolean(spec.neverShared),
+      usesBuilder: Boolean(spec.usesBuilder),
+      note: notes[name] || spec.note || "",
+    };
+  }
+}
+
+// The behaviour the dev team found on `main` that the public release does not have. The
+// same change alters which intel points count as having metal, which the
+// HaveFullPlanetIntel note describes.
+const MAIN_ONLY =
+  " On `main` only: just the spots inside the base's radius count. The public " +
+  "release, 124731, and the labs build take a base's spots from a square box around " +
+  "that radius, so a spot a little beyond it also counts.";
+
+// Economy
+
+const POTENTIAL =
+  "Production divided by potential drain, compared with `value0`. Potential drain " +
+  "is a worst case in which every builder runs flat out: every finished fabber and " +
+  "Commander, busy or idle, at 85% of its build-arm rate for air units and 78% for " +
+  "the rest; every finished factory at 90%, but only on planets where the AI has " +
+  "enemies or could send land units to a planet that asked; and teleporter energy. " +
+  "It is then adjusted for builds assigned but not finished: a pending structure " +
+  "adds its production and subtracts its upkeep and build arm.";
+const DESIRE =
+  "The desire is one flag for the whole AI, not a reading of the economy. A failed " +
+  "`CanAffordPotentialDrain` sets it for the resource that was short, and a failed " +
+  "`CanAffordBuildDemand` can. Only one thing clears it: assigning a build that " +
+  "changes the economy, which clears both resources whatever was built. It never " +
+  "times out. So which entries run those two checks, and in what order, decides " +
+  "whether it ever turns on.";
+
+add(
+  [
+    "PotentialEnergyEfficiency",
+    "PotentialMetalEfficiency",
+    "CurrentEnergyEfficiency",
+    "CurrentMetalEfficiency",
+    "MetalStorageFrac",
+    "EnergyStorageFrac",
+  ],
+  { reads: COMPARE, boolean: "ignored", timing: "tick", scope: "base" },
+  {
+    PotentialEnergyEfficiency: POTENTIAL,
+    PotentialMetalEfficiency: POTENTIAL,
+    CurrentEnergyEfficiency:
+      "Production divided by what the economy is spending now, compared with " +
+      "`value0`. It reads 2 when nothing is spent, and 0 when nothing is produced.",
+    CurrentMetalEfficiency:
+      "Production divided by what the economy is spending now, compared with " +
+      "`value0`. It reads 2 when nothing is spent, and 0 when nothing is produced.",
+    MetalStorageFrac: "The fraction of metal storage that is full.",
+    EnergyStorageFrac: "The fraction of energy storage that is full.",
+  }
+);
+add(
+  ["DesireMetal", "DesireEnergy"],
+  { boolean: "ignored", timing: "tick", scope: "base" },
+  {
+    DesireMetal: "Passes while the AI's metal desire is set. " + DESIRE,
+    DesireEnergy: "Passes while the AI's energy desire is set. " + DESIRE,
+  }
+);
+add(["CanAffordPotentialDrain"], {
+  reads: ["string0"],
+  boolean: "ignored",
+  timing: "tick",
+  scope: "base",
+  note:
+    "Passes if, after adding that unit's build drain and running cost to what is " +
+    "already planned, energy and metal efficiency both stay above the personality's " +
+    "`energy_drain_check` and `metal_drain_check`. The unit map key is " +
+    "case-sensitive, and the check is on what it resolves to: a type expression " +
+    "that matches exactly one unit counts as that unit. A key that is missing, or " +
+    "that matches no unit or more than one, switches the condition off.",
+});
+add(["CanAffordBuildDemand"], {
+  boolean: "ignored",
+  timing: "tick",
+  scope: "base",
+  neverShared: true,
+  usesBuilder: true,
+  note:
+    "Uses the builder's build arm and the entry's `to_build`, against the " +
+    "personality's `energy_demand_check` and `metal_demand_check`. It compares " +
+    "production with current demand plus the build arms of fabbers that have an " +
+    "order but have not reached their target, anything assigned earlier in the " +
+    "same update, and the new build arm; storage may then cover the gap. With " +
+    "spare metal income and enough energy it passes outright. Fails if the builder " +
+    "has no build arm.",
+});
+add(
+  ["MetalStorageToProductionRatio", "EnergyStorageToProductionRatio"],
+  { reads: COMPARE, boolean: "ignored", timing: "tick", scope: "planet" },
+  {
+    MetalStorageToProductionRatio:
+      "Metal storage divided by metal production. With zero production the ratio is " +
+      "infinite or undefined.",
+    EnergyStorageToProductionRatio:
+      "Energy storage divided by energy production. With zero production the ratio " +
+      "is infinite or undefined.",
+  }
+);
+add(["HaveEcoForAdvanced"], {
+  boolean: "expected",
+  timing: "tick",
+  scope: "planet",
+  note:
+    "True when metal income is at least the drain of the first advanced factory plus " +
+    "the first advanced fabber, times the personality's advanced-eco modifier; a " +
+    "different modifier applies when alone on the planet. False if the AI has no " +
+    "advanced factory type.",
+});
+
+// Unit counts
+
+// Shared by the two base counts, which search the same way.
+const BASE_SEARCH =
+  "Units still being built count: only dead units are skipped. Whether a unit still " +
+  "inside a factory is in the area yet is not confirmed. The layer check goes by how " +
+  "the unit types move, not by the `Air` unit type, and orbital movement counts as " +
+  "air: if any type in the expression flies or orbits, the search covers every " +
+  "layer. Otherwise it covers the surface only, so air, orbital and submerged units " +
+  "in the area are not counted.";
+
+const UNFINISHED =
+  "`boolean` false, the default, counts finished units only; true also counts units " +
+  "still being built. The wiki says the reverse.";
+
+add(
+  ["UnitCount", "UnitCountOnPlanet", "AlliedUnitCountOnPlanet"],
+  {
+    reads: [...UNITS, ...COMPARE],
+    boolean: "special",
+    timing: "2s",
+    scope: "planet",
+  },
+  {
+    UnitCount: "Counts the AI's own units anywhere. " + UNFINISHED,
+    UnitCountOnPlanet:
+      "Counts the AI's own units on this planet. " + UNFINISHED,
+    AlliedUnitCountOnPlanet:
+      "Counts allies' units on this planet, not the AI's own. " + UNFINISHED,
+  }
+);
+add(
+  ["UnitRatio", "UnitRatioOnPlanet"],
+  {
+    reads: [...RATIO_UNITS, ...COMPARE],
+    boolean: "ignored",
+    timing: "2s",
+    scope: "planet",
+  },
+  {
+    UnitRatio:
+      "The AI's own units anywhere, unfinished ones included. If the denominator " +
+      "count is 0, the result is the numerator count.",
+    UnitRatioOnPlanet:
+      "The AI's own units on this planet, unfinished ones included. If the " +
+      "denominator count is 0, the result is the numerator count.",
+  }
+);
+add(["UnitPoolCount"], {
+  reads: [...UNITS, ...COMPARE],
+  boolean: "special",
+  timing: "2s",
+  scope: "base",
+  note:
+    "Counts units in this planet's unit pool - see " +
+    "[the unit pool](ai-engine.md#the-unit-pool) for what enters and leaves it. " +
+    "A unit carried in a transport or loaded in a unit cannon is counted, though " +
+    "it cannot be drafted. `boolean` true counts idle units only; " +
+    "the wiki says it restricts the count to fully built units. Units still waiting " +
+    "to roll off a factory are never counted.",
+});
+add(["UnitPoolRatio"], {
+  reads: [...RATIO_UNITS, ...COMPARE],
+  boolean: "special",
+  timing: "2s",
+  scope: "base",
+  note:
+    "Pool counts as a ratio. If the denominator count is 0, the result is the " +
+    "numerator count. `boolean` true counts idle units only, for both counts.",
+});
+add(["UnitCountInBase"], {
+  reads: [...UNITS, ...COMPARE],
+  boolean: "ignored",
+  timing: "2s",
+  scope: "base",
+  note:
+    "The unit types are looked up against every army's units. `string0` is " +
+    "ignored, as `value1` is. " +
+    BASE_SEARCH,
+});
+add(["UnitCountAroundBase"], {
+  reads: ["string0", "value0", "value1", "compare0", ...UNITS],
+  boolean: "ignored",
+  timing: "2s",
+  scope: "base",
+  note:
+    "`string0` is the alliance: `Ally` counts the AI's own and allied units, `Enemy` " +
+    "counts hostile armies' units, and any other value, or none, switches the " +
+    "condition off; the wiki says it defaults to allies. `value0` is the radius from " +
+    "the base centre, with no upper limit, unlike the `range` of a placement rule. " +
+    "The count is compared with `value1` using `compare0`. The unit types are looked " +
+    "up against every army's units. A unit counts if the AI can see it or holds it " +
+    "as a ghost or radar blip. " +
+    BASE_SEARCH,
+});
+add(["UnitCountPerPlanetRadius"], {
+  reads: [...UNITS, ...COMPARE],
+  boolean: "ignored",
+  timing: "2s",
+  scope: "base",
+  note:
+    "Compares the number of the AI's finished units on the planet with the planet " +
+    "radius divided by `value0`, rounded down. `value0` must be above 0; 0 or a " +
+    "negative number gives an undefined result.",
+});
+add(["UnitCountInCelestialTransit"], {
+  reads: [...UNITS, ...COMPARE],
+  boolean: "ignored",
+  timing: "tick",
+  scope: "planet",
+  note: "Counts the AI's units in platoons currently travelling to any planet.",
+});
+add(
+  ["MetMinBasicFabberCount", "MetMinAdvancedFabberCount"],
+  { boolean: "expected", timing: "tick", scope: "base" },
+  {
+    MetMinBasicFabberCount:
+      "True when the AI's basic fabbers on this planet - land, air or naval, where " +
+      "the wiki says tank, bot and air - number at least the personality's minimum, " +
+      "scaled by its alone-on-planet modifier when alone.",
+    MetMinAdvancedFabberCount:
+      "True when the AI's advanced fabbers on this planet - land, air or naval, " +
+      "where the wiki says tank, bot and air - number at least the personality's " +
+      "minimum, scaled by its alone-on-planet modifier when alone.",
+  }
+);
+
+// Threat and enemy knowledge
+
+const RATIO_RULE =
+  "`string0` is the enemy's influence type and `string1` the friendly one. The " +
+  "result is the enemy threat divided by the friendly threat; if the friendly threat " +
+  "is 0 or less, it is 2 when there is any enemy threat and 0 otherwise. ";
+const ALLIED_SIDE =
+  " The allied threat is this planet's total for every friendly unit the AI " +
+  "tracks: its own army's and its allies'.";
+
+add(
+  [
+    "GravWellThreat",
+    "SystemThreat",
+    "PlanetThreat",
+    "FocusTargetThreat",
+    "PlanetHighestEnemyArmyThreat",
+  ],
+  { reads: INFLUENCE, boolean: "ignored", timing: "2s", scope: "planet" },
+  {
+    GravWellThreat:
+      "Meant to total the enemy threat across the planets in the same gravity well. " +
+      "As written, it adds this planet's enemy threat once for each matching live " +
+      "planet the AI tracks, and never reads the other planets' own threat.",
+    SystemThreat:
+      "The enemy threat summed over every live planet the AI tracks.",
+    PlanetThreat:
+      "The enemy threat on this planet, from remembered enemy units that are on " +
+      "it. The other planet totals also count enemy units in space that the AI has " +
+      "seen heading there.",
+    FocusTargetThreat:
+      "The focus-target army's threat on this planet. With no focus target it " +
+      "passes, without reading `string0` or comparing.",
+    PlanetHighestEnemyArmyThreat:
+      "The highest threat of any single non-friendly army on this planet.",
+  }
+);
+add(["BaseThreat"], {
+  reads: INFLUENCE,
+  boolean: "ignored",
+  timing: "2s",
+  scope: "base",
+});
+add(
+  [
+    "GravWellToPlanetThreatRatio",
+    "SystemToPlanetThreatRatio",
+    "PlanetThreatRatio",
+  ],
+  { reads: INFLUENCE_RATIO, boolean: "ignored", timing: "2s", scope: "planet" },
+  {
+    GravWellToPlanetThreatRatio:
+      RATIO_RULE +
+      "Here: the enemy threat summed over the planets in the same gravity well, " +
+      "divided by the allied threat on this planet." +
+      ALLIED_SIDE,
+    SystemToPlanetThreatRatio:
+      RATIO_RULE +
+      "Here: the enemy threat over every tracked planet, divided by the allied " +
+      "threat on this planet." +
+      ALLIED_SIDE,
+    PlanetThreatRatio:
+      RATIO_RULE +
+      "Here: the enemy threat divided by the allied threat, both on this planet." +
+      ALLIED_SIDE,
+  }
+);
+add(
+  [
+    "BaseThreatRatio",
+    "FocusTargetThreatRatio",
+    "PlanetHighestEnemyArmyThreatRatio",
+  ],
+  { reads: INFLUENCE_RATIO, boolean: "ignored", timing: "2s", scope: "base" },
+  {
+    BaseThreatRatio:
+      RATIO_RULE +
+      "Here: the hostile threat divided by the friendly threat, both within the " +
+      "base's outer radius.",
+    FocusTargetThreatRatio:
+      RATIO_RULE +
+      "Here: the focus target's threat divided by the AI's own army's threat on " +
+      "this planet. With no focus target the enemy threat counts as 0.",
+    PlanetHighestEnemyArmyThreatRatio:
+      RATIO_RULE +
+      "Here: the strongest enemy army's threat divided by the AI's own army's " +
+      "threat on this planet.",
+  }
+);
+add(["BaseThreatened"], {
+  boolean: "expected",
+  timing: "tick",
+  scope: "base",
+  note:
+    "True when the base's status is anything but Active. The statuses are Active, " +
+    "Alerted, Threatened and Inactive, the last meaning overrun, or left with no " +
+    "factories and no economy. Every five seconds a base with no enemy " +
+    "`AntiSurface` threat in its outer radius, about 1.4 times the base radius, " +
+    "becomes Active; any amount above zero makes it Alerted or worse. An ordinary " +
+    "fabber build only tries Active bases, so this cannot be true there. It can be " +
+    "true for a Commander on a planet shared with an enemy, which tries the main " +
+    "base whatever its status, and in a factory build, which measures the " +
+    "factory's own base.",
+});
+add(["DistFromNearestEnemyThreat"], {
+  reads: COMPARE,
+  boolean: "ignored",
+  timing: "2s",
+  scope: "base",
+  note:
+    "The distance from the base to the nearest known enemy on the " +
+    "`EconomyProduction` threat layer. Infinite when none is known.",
+});
+add(["HaveSeenEnemyUnits"], {
+  reads: UNITS,
+  boolean: "expected",
+  timing: "2s",
+  scope: "base",
+  note:
+    "True when the AI has ever seen units of those types in plain sight on this " +
+    "planet. It is a permanent record, not current memory, and it misses a unit " +
+    "first spotted on radar, in space on its way to the planet, or carried over " +
+    "from another planet's memory. It does not check whose unit it is, so the dev " +
+    "team expects an ally's units to be recorded too. The types are looked up " +
+    "against every army's units. An empty expression is never true.",
+});
+add(["HaveHadANukeEvent"], {
+  boolean: "expected",
+  timing: "2s",
+  scope: "base",
+  note: "True when a nuke event has been recorded on this planet.",
+});
+
+// Planets and presence
+
+const PRESENCE =
+  " Reads the AI's remembered picture of the enemy. It passes on remembered threat " +
+  "of those kinds above zero, or on any remembered enemy unit of a matching type, " +
+  "so a unit with no threat value, such as a factory, counts, and so does a " +
+  "radar-only contact the AI has never identified.";
+
+add(
+  ["AloneOnPlanet", "EnemyPresenceOnPlanet"],
+  { boolean: "expected", timing: "tick", scope: "planet" },
+  {
+    AloneOnPlanet:
+      "True only if the AI has had sight or radar over every intel point - every " +
+      "one with metal, on a planet that has metal - and its list of enemy armies on " +
+      "the planet is empty. On a starting planet every enemy army starts on the " +
+      "list. An army comes off at most every 30 seconds, while intel over the whole " +
+      "planet is fresh, when it has nothing remembered with land, air or naval " +
+      "value: mobile units, ground defences and teleporters. So an enemy left with " +
+      "only economy buildings and factories does not stop it.",
+    EnemyPresenceOnPlanet: "Enemy land, air or naval presence." + PRESENCE,
+  }
+);
+add(
+  [
+    "EnemySurfacePresenceOnPlanet",
+    "EnemyAirPresenceOnPlanet",
+    "EnemyOrbitalPresenceOnPlanet",
+  ],
+  { boolean: "expected", timing: "tick", scope: "base" },
+  {
+    EnemySurfacePresenceOnPlanet:
+      "Enemy land, naval or sub presence." + PRESENCE,
+    EnemyAirPresenceOnPlanet: "Enemy air presence." + PRESENCE,
+    EnemyOrbitalPresenceOnPlanet:
+      "Enemy orbital presence; a unit cannon counts as orbital." + PRESENCE,
+  }
+);
+add(
+  [
+    "HaveFullPlanetIntel",
+    "PlanetHasUseablePlanetWeapon",
+    "PlanetIsGasGiant",
+    "PlanetIsMainEcoBase",
+    "PlanetIsRespawnable",
+  ],
+  { boolean: "expected", timing: "2s", scope: "planet" },
+  {
+    HaveFullPlanetIntel:
+      "True when every intel point that matters has been seen recently by radar or " +
+      "vision, the AI's or an ally's. On a planet with metal, only points with a " +
+      "metal spot within one base radius matter; on one with none, and on a gas " +
+      "giant, every point does. Recently is one second for every 10,000 square " +
+      "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
+      "On `main` only: a metal spot counts for a point only if its centre is inside " +
+      "that radius; the release counts spots up to about 1.7 base radii away.",
+    PlanetIsGasGiant: "True when this planet has no terrain.",
+    PlanetIsRespawnable:
+      "Reads only the planet's `respawn` setting from the system file.",
+  }
+);
+add(
+  [
+    "PlanetWithoutPresence",
+    "SafePlanetWithoutPresence",
+    "PlanetOrGasGiantWithoutPresence",
+    "SafePlanetOrGasGiantWithoutPresence",
+    "PlanetWithoutFabberWithTeleporter",
+    "PresenceOnOtherPlanet",
+    "WantCommanderOffPlanet",
+    "WantCommanderOffPlanetByTeleporter",
+    "PlanetCanBeUsedAsKineticWeapon",
+    "HaveThrustToMovePlanet",
+    "NoWhereToRun",
+    "UnableToExpand",
+  ],
+  { boolean: "expected", timing: "tick", scope: "planet" },
+  {
+    PlanetWithoutPresence:
+      "True when there is a planet to occupy. Gas giants are excluded.",
+    SafePlanetWithoutPresence:
+      "True when there is a safe planet to occupy. Gas giants are excluded.",
+    PlanetOrGasGiantWithoutPresence:
+      "True when there is a planet or gas giant to occupy.",
+    SafePlanetOrGasGiantWithoutPresence:
+      "True when there is a safe planet or gas giant to occupy.",
+    PlanetWithoutFabberWithTeleporter:
+      "True when another live planet has the AI's teleporter, but no fabber on it " +
+      "and none in transit to it.",
+    PresenceOnOtherPlanet:
+      "True when another live planet has an active base. With `boolean` false it " +
+      "passes only if other planets exist and none of them has an active base.",
+    WantCommanderOffPlanet:
+      "False whenever the personality disables commander danger responses.",
+    WantCommanderOffPlanetByTeleporter:
+      "The `WantCommanderOffPlanet` check, for evacuating the Commander by " +
+      "teleporter.",
+    UnableToExpand:
+      "True when the AI wants a new base on this planet and has failed to find a " +
+      "spot for `unable_to_expand_delay` seconds. It wants one when no usable base " +
+      "has build space and can make a factory, or, on a planet with metal, when no " +
+      "such base has half its metal spots free. It first waits `per_expansion_delay` " +
+      "seconds, then looks each second for an intel point at least one base radius " +
+      "from every base, with no net enemy ground or air threat. Updated once a " +
+      "second, and only while the AI has an Active base and a fabber on the planet; " +
+      "otherwise it keeps its last value. Cleared when an expansion succeeds or is " +
+      "no longer wanted.",
+  }
+);
+add(["PlanetCount"], {
+  reads: COMPARE,
+  boolean: "ignored",
+  timing: "tick",
+  scope: "planet",
+  note: "The number of live planets in the system.",
+});
+add(["SpawnablePlanetCount"], {
+  reads: COMPARE,
+  boolean: "ignored",
+  timing: "tick",
+  scope: "base",
+  note: "The number of live starting planets.",
+});
+
+// Interplanetary help
+
+const HELP_REQUEST =
+  "Each planet holds at most one request of each kind. They are evaluated about " +
+  "once a second, only while the AI is on more than one planet. A request is " +
+  "dropped when the need has gone, and counts as fulfilled as soon as another " +
+  "planet sends help, not when the help arrives; a fresh one is raised if the need " +
+  "remains. None times out.";
+const OTHER_PLANET =
+  " Every planet that asks sees the same request at once, and distance plays no " +
+  "part. The test checks nothing about whether this planet can help, so the other " +
+  "conditions in the group must.";
+const FOCUS =
+  "the open request from the planet with the highest focus priority: first where " +
+  "the AI's Commander is fighting a stronger enemy, then where an enemy Commander " +
+  "is, then where the enemy outnumbers the AI. A planet with its own request of " +
+  "that kind sees another's only if that planet's priority is strictly higher.";
+
+add(
+  [
+    "OtherPlanetNeedsReconAssistance",
+    "OtherPlanetNeedsLandUnitAssistance",
+    "OtherPlanetNeedsOrbitalUnitAssistance",
+    "OtherPlanetCanReceiveLandUnitAssistance",
+    "OtherPlanetCanProvideLandUnitAssistance",
+    "CanProvideLandUnitAssistance",
+    "ThisPlanetNeedsLandUnitAssistance",
+    "ThisPlanetNeedsReconAssistance",
+    "ThisPlanetNeedsOrbitalUnitAssistance",
+  ],
+  { boolean: "expected", timing: "tick", scope: "planet" },
+  {
+    OtherPlanetNeedsReconAssistance:
+      "True when another planet has an open recon request; it sees the oldest." +
+      OTHER_PLANET,
+    OtherPlanetNeedsLandUnitAssistance:
+      "True when another planet has an open land-unit request. It sees " +
+      FOCUS +
+      OTHER_PLANET,
+    OtherPlanetNeedsOrbitalUnitAssistance:
+      "True when another planet has an open orbital-unit request. It sees " +
+      FOCUS +
+      OTHER_PLANET,
+    OtherPlanetCanReceiveLandUnitAssistance:
+      "True when another live planet has an unfulfilled land-unit request and a " +
+      "teleporter.",
+    OtherPlanetCanProvideLandUnitAssistance:
+      "True when another live planet can provide land units.",
+    CanProvideLandUnitAssistance:
+      "True when this planet can provide land units.",
+    ThisPlanetNeedsLandUnitAssistance:
+      "True while this planet has an open request for land units. " +
+      HELP_REQUEST +
+      " This one needs a base on the planet that is not Inactive, and " +
+      "`AloneOnPlanet` false. It is raised unless the AI's and its allies' `Land` " +
+      "threat is at least 3 times the enemy's, or 10 times when another of the " +
+      "AI's planets can feed units. The enemy's side is its `Land` total, units " +
+      "heading in included, plus a tenth of the `Economy` of its non-orbital units " +
+      "that the AI has seen. A remembered enemy Commander always raises it. " +
+      "`AntiSurface` plays no part, and a gas giant never asks.",
+    ThisPlanetNeedsOrbitalUnitAssistance:
+      "True while this planet has an open request for orbital units. " +
+      HELP_REQUEST +
+      " This one works as the land request does, with `Orbital` threat, a tenth " +
+      "of the `Economy` of the enemy's orbital units, and a margin of 3 times. A " +
+      "gas giant can ask.",
+    ThisPlanetNeedsReconAssistance:
+      "True while this planet has an open request for recon. " +
+      HELP_REQUEST +
+      " This one uses no threat. It is raised on a planet with terrain unless the " +
+      "AI has an orbital factory there, has orbital recon or scout units at a " +
+      "density of at least one per 350 of planet radius, or has one on the way.",
+  }
+);
+
+// Pool units and attacks. The pool units are the units in this planet's unit pool that
+// fit the platoon template the entry's `to_build` names.
+
+const POOL =
+  "The pool units are those in this planet's unit pool that fit the `to_build` " +
+  "platoon template; the condition fails if the template does not exist or the pool " +
+  "cannot fill it. ";
+const RALLY =
+  "`boolean` true starts from the naval rally point, false from the land one.";
+const neuralAttack = (network) =>
+  POOL +
+  "Uses the `" +
+  network +
+  "` network. `string0` is the layer to attack, as on the plain test: only places " +
+  "with enemies on that layer are considered, and only the platoon's weapons that " +
+  "can hit that layer count, both for its range and for what the network sees of " +
+  "its own strength. So bombers take `WL_AnySurface`, not `WL_Air`. It is " +
+  "required: a missing, empty or unknown one switches the condition off, with no " +
+  "default. `string1` picks which of the enemy's data the network reads about the " +
+  "target: `WL_Air` gives the enemy's air strength around it, which for bombers " +
+  "is what they would fly into, and any other valid layer gives the enemy's " +
+  "surface strength. It is read only when the network is loaded, and an unknown " +
+  "or empty one then switches the condition off. Without the network the test " +
+  "falls back to the plain `CanAttackWithPoolUnits` search and `string1` is not " +
+  "used. " +
+  "`unit_type_string0` is passed along and never used, and `string2` is not read, " +
+  "though the wiki documents it. " +
+  RALLY;
+
+add(["CanAttackWithPoolUnits"], {
+  reads: ["string0"],
+  boolean: "special",
+  timing: "2s",
+  scope: "planet",
+  neverShared: true,
+  note:
+    POOL +
+    "`string0` is the enemy layer to look for: only places where an enemy occupies " +
+    "that layer are considered. An unknown or empty one switches the condition " +
+    "off. `string1` and " +
+    "`unit_type_string0` are ignored. " +
+    RALLY,
+});
+add(
+  [
+    "CanAttackWithPoolUnitsLand",
+    "CanAttackWithPoolUnitsBomber",
+    "CanAttackWithPoolUnitsFighter",
+  ],
+  {
+    reads: ["string0", "string1"],
+    boolean: "special",
+    timing: "2s",
+    scope: "planet",
+    neverShared: true,
+  },
+  {
+    CanAttackWithPoolUnitsLand: neuralAttack("land_attack"),
+    CanAttackWithPoolUnitsBomber: neuralAttack("bomber_attack"),
+    CanAttackWithPoolUnitsFighter: neuralAttack("fighter_attack"),
+  }
+);
+add(["CanProvideAirSupportWithPoolUnits"], {
+  reads: ["string0", "string1", "string2", ...UNITS],
+  boolean: "ignored",
+  timing: "2s",
+  scope: "planet",
+  neverShared: true,
+  note:
+    POOL +
+    "They must all be air units. `string0` names a neural network, such as " +
+    "`fighter_attack`; if it is empty or names no loaded network the condition " +
+    "fails without switching off. `string1` is the friendly layer and `string2` the " +
+    "enemy layer, read only once the network is found; an unknown one switches the " +
+    "condition off. `unit_type_string0` filters the targets, not the pool units: " +
+    "around each of the AI's platoons with an open air-support request, it selects " +
+    "the hostile units of those types that the AI can see or holds as a ghost or " +
+    "radar blip. They are the network's enemy input, and an empty expression " +
+    "counts none.",
+});
+
+// Bases, build sites and factories
+
+add(
+  ["IsMainBase", "CanDeployLandFromBase", "CanDeployNavalFromBase"],
+  { boolean: "expected", timing: "2s", scope: "base" },
+  {
+    IsMainBase: "True when this base is the planet's main base.",
+    CanDeployLandFromBase:
+      "A route test: true when land units (the small land movement class) can get from the base's rally spot to " +
+      "any place the AI knows has enemy threat or economy. Before the AI knows " +
+      "where any enemy is, it is true when the planet has land. On a mirrored map " +
+      "it tests a route to the mirrored start positions instead. The route is " +
+      "recomputed at most every ten seconds.",
+    CanDeployNavalFromBase:
+      "A route test: true when naval units (the deep-water movement class) can get from the base's rally spot to " +
+      "any place the AI knows has enemy threat or economy. Before the AI knows " +
+      "where any enemy is, it is true when the planet has water. On a mirrored map " +
+      "it tests a route to the mirrored start positions instead. The route is " +
+      "recomputed at most every ten seconds.",
+  }
+);
+add(["DistFromMainBase"], {
+  reads: COMPARE,
+  boolean: "ignored",
+  timing: "2s",
+  scope: "base",
+  note:
+    "The surface distance from this base to the main base. Fails if there is no " +
+    "main base.",
+});
+add(
+  ["BaseHasEmptyMetalSpotForBasic", "BaseHasEmptyMetalSpotForAdvanced"],
+  { boolean: "expected", timing: "tick", scope: "base" },
+  {
+    BaseHasEmptyMetalSpotForBasic:
+      "True when the base has an open metal spot for a basic extractor." +
+      MAIN_ONLY,
+    BaseHasEmptyMetalSpotForAdvanced:
+      "True when the base has an open metal spot for an advanced extractor." +
+      MAIN_ONLY,
+  }
+);
+add(
+  [
+    "CanFindMetalSpotToBuildBasic",
+    "CanFindMetalSpotToBuildAdvanced",
+    "FactorySlotsEmpty",
+  ],
+  { boolean: "expected", timing: "tick", scope: "base", usesBuilder: true },
+  {
+    CanFindMetalSpotToBuildBasic:
+      "True when the builder can path to one of the base's open basic metal spots. " +
+      "Fails if the builder does not move by pathing." +
+      MAIN_ONLY,
+    CanFindMetalSpotToBuildAdvanced:
+      "True when the builder can path to one of the base's open advanced metal " +
+      "spots. Fails if the builder does not move by pathing." +
+      MAIN_ONLY,
+    FactorySlotsEmpty:
+      "True when the builder holds no completed factory object and has no build " +
+      "target.",
+  }
+);
+add(["CanFindControlPointToBuild"], {
+  boolean: "expected",
+  timing: "tick",
+  scope: "planet",
+  usesBuilder: true,
+  note:
+    "True when the builder can reach an open control point. Needs a `ControlModule` " +
+    "unit map key, or the condition switches off.",
+});
+add(["AllMetalSpotsFull"], {
+  boolean: "expected",
+  timing: "tick",
+  scope: "planet",
+  note:
+    "True when the main base and every active base have no open metal spot, basic " +
+    "or advanced." +
+    MAIN_ONLY,
+});
+add(["CanFindPlaceToBuild"], {
+  reads: ["string0"],
+  boolean: "ignored",
+  timing: "tick",
+  scope: "base",
+  usesBuilder: true,
+  note:
+    "Passes if the builder can path to a build location for the unit `string0` " +
+    "names, at this base, under the entry's `placement_rules`. The unit map key is " +
+    "case-sensitive and must map to exactly one unit that needs no feature such as " +
+    "a metal spot, or the condition switches off. Fails if the planet's build " +
+    "restrictions forbid the unit. It works in fabber builds only: in a factory " +
+    "build it always fails, because a factory cannot path, and in a platoon build " +
+    "there is no builder, which can take the server down. Identical conditions are shared, so entries with " +
+    "different `placement_rules` can reuse each other's result within one tick at " +
+    "the same base.",
+});
+add(["FactoryHasOpenSlot"], {
+  boolean: "ignored",
+  timing: "tick",
+  scope: "base",
+  usesBuilder: true,
+  note: "Passes if the builder, a factory, has an open slot.",
+});
+
+// Fabbers and factories needed
+
+const WANTS = "Passes when the AI's strategy logic wants another one.";
+const FACTORY_RATIO =
+  " `boolean` does not invert the result: true also applies the personality's " +
+  "basic-to-advanced factory ratio, which refuses a basic factory once the ratio is " +
+  "above the personality's value and an advanced one while it is below.";
+
+add(
+  [
+    "NeedBasicVehicleFabber",
+    "NeedAdvancedVehicleFabber",
+    "NeedBasicBotFabber",
+    "NeedAdvancedBotFabber",
+    "NeedBasicAirFabber",
+    "NeedAdvancedAirFabber",
+    "NeedOrbitalLauncher",
+    "NeedOrbitalFactory",
+  ],
+  { boolean: "ignored", timing: "tick", scope: "planet", note: WANTS }
+);
+add(
+  [
+    "NeedBasicVehicleFactory",
+    "NeedAdvancedVehicleFactory",
+    "NeedBasicBotFactory",
+    "NeedAdvancedBotFactory",
+    "NeedBasicAirFactory",
+    "NeedAdvancedAirFactory",
+    "NeedBasicNavalFactory",
+    "NeedAdvancedNavalFactory",
+  ],
+  {
+    boolean: "special",
+    timing: "tick",
+    scope: "planet",
+    note: WANTS + FACTORY_RATIO,
+  }
+);
+add(["NeedBasicLandFactory", "NeedAdvancedLandFactory"], {
+  boolean: "special",
+  timing: "2s",
+  scope: "base",
+  note: "Passes on a vehicle need or a bot need." + FACTORY_RATIO,
+});
+
+// Miscellaneous
+
+add(["OnTaskType"], {
+  reads: ["string0"],
+  boolean: "expected",
+  timing: "tick",
+  scope: "base",
+  usesBuilder: true,
+  note:
+    "True when the builder's platoon is on the task type `string0` names. An " +
+    "unknown name switches the condition off.",
+});
+add(["HasPersonalityTag"], {
+  reads: ["string0"],
+  boolean: "expected",
+  timing: "2s",
+  scope: "planet",
+  note: "The tag is matched case-insensitively.",
+});
+
+// Tests only the labs build has, so the whitelist holds them only when the vocabulary
+// was last extracted from that build: the energy-spot counterparts of the metal-spot tests,
+// each reading only `boolean`, from a map-making feature that has not been released. The
+// reference names them and gives no timing or scope, so they carry no entry. They stay
+// whitelisted, because the whitelist follows the binary. Data that used one would work
+// on labs only.
+const NOT_IN_REFERENCE = [
+  "AllEnergySpotsFull",
+  "BaseHasEmptyEnergySpot",
+  "CanFindEnergySpotToBuild",
+];
+
+module.exports = { NOT_IN_REFERENCE, TEST_TYPE_REFERENCE };

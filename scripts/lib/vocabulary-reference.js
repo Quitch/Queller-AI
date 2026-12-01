@@ -19,7 +19,14 @@
 //   https://wiki.palobby.com/wiki/Planetary_Annihilation_AI_Build_Conditions (oldid 3483)
 // Its sibling page, .../Planetary_Annihilation_AI_Build_Specs, was unreachable when this
 // was compiled (HTTP 500), which is why the build-spec-side categories below carry
-// structural notes rather than per-value prose. Fill them in if it comes back up.
+// structural notes rather than per-value prose. It was back on 2026-12-01 (oldid 3485)
+// and gave the base sort and placement type notes; it has no per-value prose for task
+// types or squads.
+
+const {
+  NOT_IN_REFERENCE,
+  TEST_TYPE_REFERENCE,
+} = require("./condition-reference.js");
 
 // Section headings the wiki files each build condition under. Reproduced because "which
 // part of the AI does this ask about" is most of what a reader needs, and the engine's
@@ -178,10 +185,22 @@ const THREAT_TESTS = new Set([
 const THREAT_NOTE =
   "`string0` is an influence type, `compare0` a comparison and `value0` a number.";
 const NEURAL_ATTACK_NOTE =
-  "Neural-network backed. `string0` friendly world layer, `string1` enemy world layer, " +
-  "`string2` optional target layer (defaults to the friendly layer), `boolean` use naval " +
-  "rally point. Max weapon range comes from the target layer; search range is 50% of the " +
-  "platoon radius plus max weapon range.";
+  "Neural-network backed. The wiki calls `string0` the friendly world layer and " +
+  "`string1` the enemy world layer, and documents `string2` as an optional target " +
+  "layer that defaults to the friendly layer; it says max weapon range comes from " +
+  "the target layer, and search range is 50% of the platoon radius plus max weapon " +
+  "range. The dev team's reference below gives what the engine does with them.";
+
+// What `--ai-debug` prints for each unit at game start - see docs/ai-engine.md,
+// "What the influence types score".
+const HEALTH_NOTE =
+  "The unit's `max_health`, on the type for the layer the unit lives on. Factories, " +
+  "economy structures, radar and the strategic launchers score 0.";
+const DAMAGE_NOTE =
+  "Damage per second against that kind of target: rate of fire times damage for a " +
+  "simple weapon.";
+const COUNT_NOTE =
+  "1 for each unit with that ability, and 0 otherwise: a count, not a strength.";
 
 const NOTES = {
   test_type: {
@@ -197,30 +216,28 @@ const NOTES = {
       "Ratio of `unit_type_string0` to `unit_type_string1`. Includes partially built units.",
     UnitRatioOnPlanet:
       "Ratio of `unit_type_string0` to `unit_type_string1`. Includes partially built units.",
-    UnitCount: "`boolean` restricts the count to fully built units.",
-    UnitCountOnPlanet: "`boolean` restricts the count to fully built units.",
-    UnitPoolCount: "`boolean` restricts the count to fully built units.",
-    AlliedUnitCountOnPlanet:
-      "`boolean` restricts the count to fully built units.",
     UnitCountInBase:
-      "Per the PA dev team: uses only the unit types, `compare0` and `value0`. The " +
-      "wiki documents `value1` as an optional alliance, but this condition never " +
+      "Per the PA dev team: uses only `unit_type_string0`, `compare0` and `value0`. " +
+      "The wiki documents `value1` as an optional alliance, but this condition never " +
       "reads it, so setting it does nothing. Counts every unit matching " +
       "`unit_type_string0` within the base's outer radius of the base's location, " +
       "mobile units included, not only structures. It counts the AI's own and " +
       "allied units and never enemy or neutral ones. It searches the surface layers " +
       "only (land and water surface) unless a unit in the filter has an air move " +
-      "type, when it searches every layer; whether orbital units count as air there " +
-      "is unchecked. A unit counts if it is visible, a ghost or a radar blip, which " +
+      "type, when it searches every layer. A unit counts if it is visible, a ghost or a radar blip, which " +
       "is in practice always true of own and allied units. Counting stops once it " +
       "passes `value0`, without changing the result. False outright if the platoon " +
       "has no base to measure from.",
-    UnitCountAroundBase:
-      "`string0` is the alliance (defaults to allies), `value0` the radius (defaults to " +
-      "the outer base radius) and `value1` the count.",
     AloneOnPlanet:
       "Checks armies on the planet using land, naval and air only - subs, orbital, " +
       "economy, nuke, anti-nuke and anti-planet units do not count towards it.",
+    PlanetIsRespawnable:
+      "A planet in a system spec carries a `respawn` flag. The stock system editor " +
+      "sets it on every asteroid of an asteroid belt, with `start_destroyed` and " +
+      "spawn delays beside it, and on a planet given the asteroid biome. In the maps " +
+      "the game ships, every planet with the flag is an asteroid, though some " +
+      "asteroid-biome planets do not have it, and a map maker can set it on any " +
+      "planet.",
     PlanetIsMainEcoBase:
       "Per the PA dev team: true on at most one planet per AI, the one where the sum " +
       "of the AI's own `Economy` and `EconomyProduction` influence is highest. " +
@@ -235,11 +252,9 @@ const NOTES = {
     DistFromNearestEnemyThreat:
       "Based on economy influence, so per the wiki it may not be a good threat indicator.",
     MetMinBasicFabberCount:
-      "Applies only to tank, bot and air, using " +
-      "`min_basic_fabbers * fabber_alone_on_planet_mod` from the personality.",
+      "Uses `min_basic_fabbers * fabber_alone_on_planet_mod` from the personality.",
     MetMinAdvancedFabberCount:
-      "Applies only to tank, bot and air, using " +
-      "`min_advanced_fabbers * fabber_alone_on_planet_mod` from the personality.",
+      "Uses `min_advanced_fabbers * fabber_alone_on_planet_mod` from the personality.",
     GravWellThreat: THREAT_NOTE,
     SystemThreat: THREAT_NOTE,
     PlanetThreat: THREAT_NOTE,
@@ -250,11 +265,10 @@ const NOTES = {
       "circle on the base centre at the base's outer radius, a little larger than " +
       "the base, and an enemy counts when its longest weapon range overlaps that " +
       "circle, so a unit standing outside the base whose weapons reach it counts. " +
-      "It reads what the AI has seen, not only what is there now - see " +
+      "It reads what the AI remembers, not only what is there now - see " +
       "[threat memory](ai-engine.md#threat-memory).",
     FocusTargetThreat: THREAT_NOTE,
     PlanetHighestEnemyArmyThreat: THREAT_NOTE,
-    HaveSeenEnemyUnits: "Takes `unit_type_string0`.",
     CanAttackWithPoolUnitsLand: NEURAL_ATTACK_NOTE,
     CanAttackWithPoolUnitsBomber: NEURAL_ATTACK_NOTE,
     CanAttackWithPoolUnitsFighter: NEURAL_ATTACK_NOTE,
@@ -267,6 +281,20 @@ const NOTES = {
       "only those variants also use the layer for the pool units' weapons.",
   },
   influence_type: {
+    Land: HEALTH_NOTE,
+    Air: HEALTH_NOTE,
+    Naval: HEALTH_NOTE,
+    Sub: HEALTH_NOTE,
+    Orbital: HEALTH_NOTE,
+    AntiSurface: DAMAGE_NOTE + " A fabber scores 1.",
+    AntiAir: DAMAGE_NOTE,
+    AntiSub: DAMAGE_NOTE,
+    AntiOrbital: DAMAGE_NOTE,
+    Artillery: COUNT_NOTE,
+    Nuke: COUNT_NOTE,
+    AntiNuke: COUNT_NOTE,
+    AntiPlanet: COUNT_NOTE,
+    Commander: "A fixed 100000 for each Commander, and 0 for everything else.",
     Economy:
       "Scores every non-commander unit that produces resources or has a build arm - " +
       "fabbers and factories, with unit cannons counted double - scaled by build " +
@@ -277,6 +305,20 @@ const NOTES = {
       "Scores only non-mobile resource producers - extractors, generators and other " +
       "producing structures. The Commander is skipped. A planet with only mobile " +
       "producers can have `Economy` above zero while this stays at zero.",
+  },
+  base_sort: {
+    FromMainBase:
+      "The default. Per the PA dev team: the main base first, then the rest nearest " +
+      "to it, not the main base alone.",
+    FromPerimeter:
+      "Furthest from the main base. Per the PA dev team, a bug: it sorts " +
+      "furthest-first only if it is the first sorting entry for that fabber, and " +
+      "otherwise inherits the previous entry's order.",
+    FromBuilder:
+      "Closest to the builder. Per the PA dev team: ties have no fixed order.",
+  },
+  placement_type: {
+    FromBaseCenter: "The default.",
   },
   alliance: {
     Ally: "Also accepted as `Allied`.",
@@ -307,10 +349,29 @@ const CATEGORIES = [
     extra:
       "Evaluation cadence, per the wiki: every 2 seconds for every base by default. " +
       "Some conditions are real time (every tick), some planet wide (once per planet) " +
-      "and some system fixed (evaluated once at start). The PA dev team's reading of " +
-      "the engine source refines this: most condition results are reused for about " +
-      "two seconds, while platoon builds are checked every sim tick - see " +
-      "[how conditions are evaluated](ai-engine.md#how-conditions-are-evaluated).",
+      "and some system fixed (evaluated once at start). The Evaluated column gives the " +
+      "PA dev team's per-test reading, which has two kinds and no evaluated-once kind: " +
+      "recomputed every tick, or reused for two seconds of game time - see " +
+      "[how conditions are evaluated](ai-engine.md#how-conditions-are-evaluated). Per " +
+      "the same reference, names are matched case-insensitively and no test has an " +
+      "alias.",
+    // Only said when the extracted whitelist holds one of those tests, which depends on
+    // the build the refresh ran against.
+    extraFor: (entry) => {
+      const present = NOT_IN_REFERENCE.filter((name) =>
+        entry.values.includes(name)
+      );
+      if (!present.length) {
+        return "";
+      }
+      return (
+        "The reference does not describe " +
+        present.map((name) => "`" + name + "`").join(", ") +
+        ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
+        "metal-spot tests, each reading only `boolean`, and exist only in Steam's " +
+        "`labs` build. Data that used one would work on labs only."
+      );
+    },
     source:
       "palobby wiki, AI Build Conditions (oldid 3483); the `CanAttackWithPoolUnits` " +
       'layer per the PA dev team after testing: "The layer is only a target filter" ' +
@@ -318,7 +379,11 @@ const CATEGORIES = [
       "([first statement](https://discord.com/channels/467998465004273674/1493674807902994463/1575582393476059207); " +
       "[follow-up](https://discord.com/channels/467998465004273674/1493674807902994463/1575620930254676122)); " +
       "`BaseThreat`, `UnitCountInBase` and `PlanetIsMainEcoBase` per the PA dev team, " +
-      "reading the engine source (2026-12-01)",
+      "reading the engine source (2026-12-01); the `respawn` flag per " +
+      "`ui/main/game/system_editor/system_editor.js` and the maps in " +
+      "`ui/main/shared/systems`; the Reads and Evaluated columns and " +
+      "every **Reference:** note per the PA dev team's build-condition reference, read " +
+      "from the engine's main branch (2026-12-01)",
   },
   {
     key: "condition_key",
@@ -343,30 +408,48 @@ const CATEGORIES = [
     summary:
       "What the thing being built is then told to do. On a platoon build, `to_build` " +
       "names a platoon template; on `AreaBuild` it names a unit map key instead.",
+    extra:
+      "The PA dev team's build-condition reference (2026-12-01) lists the task names " +
+      "`OnTaskType` accepts: this table's values plus `Commander`, which the dev team " +
+      "confirmed the public release accepts. `Commander` is not in the binary's run, " +
+      "so it is not whitelisted. " +
+      "The reference says its list may not be complete.",
     source:
-      "engine string table (the wiki's AI Build Specs page was unreachable)",
+      "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
+      "per-value prose for these)",
   },
   {
     key: "base_sort",
     title: "Base sort modes",
     fields: ["`build_list[].base_sort`"],
     summary:
-      "Which point build locations are ordered from. `FromMainBase` is the default.",
+      "The order in which a fabber build takes the planet's bases. The wiki lists it " +
+      "under fabber build specs only, and factory and platoon builds ignore it - see " +
+      "[which base an item is measured against](ai-engine.md#which-base-an-item-is-measured-against).",
     shareNote:
       "The engine keeps base sort modes and placement types in a single run of " +
       "adjacent strings, so the extraction cannot tell which values belong to which " +
-      "field and both whitelists get all seven. The Used columns show which are " +
-      "actually used where.",
-    source: "engine string table; default per this repo's CLAUDE.md",
+      "field and both whitelists get all seven. The wiki does tell them apart: it " +
+      "lists `FromMainBase`, `FromPerimeter` and `FromBuilder` under `base_sort` and " +
+      "the other four under `placement_type`.",
+    source:
+      "engine string table; meanings per the palobby wiki, AI Build Specs (oldid " +
+      "3485), and the PA dev team, reading the engine source (2026-12-01)",
   },
   {
     key: "placement_type",
     title: "Placement types",
     fields: ["`build_list[].placement_rules.placement_type`"],
-    summary: "What the `buffer` distance in a placement rule is measured from.",
+    summary:
+      "What the candidate build sites are ordered from. The build is always placed " +
+      "in the base that passed; with `FromMainBaseCenter` or " +
+      "`FromMainBasePerimeter` the sites are still inside that base, and only their " +
+      "order is measured from the main base.",
     shareNote:
       "Shares its string run with base sort modes - see the note there.",
-    source: "engine string table",
+    source:
+      "engine string table; default per the palobby wiki, AI Build Specs (oldid " +
+      "3485); what it orders per the PA dev team's reference (2026-12-01)",
   },
   {
     key: "placement_key",
@@ -393,10 +476,16 @@ const CATEGORIES = [
     summary:
       "Which threat map a threat test or placement rule reads. The engine diagnoses an " +
       "unknown one - `BuildCondition: Unknown influence type %s` is in the binary.",
+    extra:
+      "Per the PA dev team's build-condition reference (2026-12-01), the names are " +
+      "matched case-insensitively, the engine accepts exactly the names in this " +
+      "table, and an unknown or empty one switches the condition off for the rest of " +
+      "the game.",
     source:
       "engine string table, plus the base game's own AI data; what `Economy` and " +
       "`EconomyProduction` score per the PA dev team, reading the engine source " +
-      "(2026-12-01)",
+      "(2026-12-01); the other types from the per-unit values the server logs under " +
+      "`--ai-debug`, read on the labs build 124743 (2026-12-01)",
   },
   {
     key: "world_layer",
@@ -405,6 +494,14 @@ const CATEGORIES = [
     summary:
       "Which layer of the world an attack condition looks at. The engine stores these " +
       "without the prefix and prepends `WL_`, which is why the extraction adds it back.",
+    extra:
+      "Per the PA dev team's build-condition reference (2026-12-01), the `WL_` prefix " +
+      "is optional and the names are matched case-insensitively. The reference also " +
+      "lists `AnyLand`, `Land`, `DeepWater`, `Underwater` and `Structure`, and the dev " +
+      "team confirmed that the public release accepts them. They are not in the " +
+      "binary's run - `AnyLand` sits just after it, which the refresh asserts - so " +
+      "they are not whitelisted. The reference does " +
+      "not list `Unpathable`.",
     source: "engine string table",
   },
   {
@@ -417,7 +514,9 @@ const CATEGORIES = [
     summary: "Whose units a count includes.",
     extra:
       "The wiki additionally documents `Self`. It is absent from the engine's alliance " +
-      "string run and unused by the base game, so it is not whitelisted.",
+      "string run and unused by the base game, so it is not whitelisted. For " +
+      "`UnitCountAroundBase`, the PA dev team's build-condition reference " +
+      "(2026-12-01) accepts only `Ally` and `Enemy`, case-insensitively.",
     source: "engine string table; spellings per the wiki",
   },
   {
@@ -434,8 +533,16 @@ const CATEGORIES = [
     extra:
       "These are one or two characters, below the minimum length the binary string " +
       "scanner can tell from noise, so unlike every other whitelist here they cannot be " +
-      "recovered from the executable. The set comes from the base game's own usage.",
-    source: "base game AI data; `==`/`!=` documented in the generator",
+      "recovered from the executable. The set comes from the base game's own usage. " +
+      "The PA dev team's build-condition reference (2026-12-01) lists all six, and the " +
+      "word forms `Greater`, `GreaterOrEqual`, `Equal`, `LessOrEqual`, `Less` and " +
+      "`NotEqual`, matched case-insensitively; the word forms are not whitelisted " +
+      "because no data uses them. Per the same reference, a comparing test with no " +
+      "`compare0` always fails, and an unrecognised `compare0` or `compare1` switches " +
+      "the whole condition off, even on a test that compares nothing.",
+    source:
+      "base game AI data; `==`/`!=` documented in the generator and listed by the PA " +
+      "dev team's reference",
   },
   {
     key: "squad",
@@ -443,7 +550,8 @@ const CATEGORIES = [
     fields: ["`platoon_templates.<name>.units[].squad`"],
     summary: "The role a squad plays inside a platoon.",
     source:
-      "engine string table (the wiki's AI Build Specs page was unreachable)",
+      "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
+      "per-value prose for these)",
   },
   {
     key: "template_unit_key",
@@ -468,6 +576,55 @@ function provenance(entry, value) {
   return "binary";
 }
 
+// The reference's two columns, and its note, for one build condition type. A test the
+// reference does not list gets a dash, not a guess.
+function readsCell(value) {
+  const reference = TEST_TYPE_REFERENCE[value];
+  if (!reference) {
+    return "-";
+  }
+  const fields = reference.reads.map((field) => code(field));
+  if (reference.boolean === "expected") {
+    fields.push(code("boolean"));
+  }
+  if (reference.boolean === "special") {
+    fields.push(code("boolean") + " (own meaning)");
+  }
+  return fields.length ? fields.join(", ") : "none";
+}
+
+function evaluatedCell(value) {
+  const reference = TEST_TYPE_REFERENCE[value];
+  if (!reference) {
+    return "-";
+  }
+  const parts = [
+    (reference.timing === "tick" ? "every tick" : "reused 2 s") +
+      ", " +
+      (reference.scope === "base" ? "per base" : "planet-wide"),
+  ];
+  if (reference.neverShared) {
+    parts.push("never shared");
+  }
+  if (reference.usesBuilder) {
+    parts.push("uses the builder");
+  }
+  return parts.join("; ");
+}
+
+function noteCell(category, notes, value) {
+  const parts = [];
+  if (notes[value]) {
+    parts.push(notes[value]);
+  }
+  const reference =
+    category.key === "test_type" ? TEST_TYPE_REFERENCE[value] : null;
+  if (reference && reference.note) {
+    parts.push("**Reference:** " + reference.note);
+  }
+  return parts.length ? parts.join(" ") : "-";
+}
+
 function renderRows(category, entry, usage, parameters, notes, values) {
   const rows = [];
   const withParameters = category.key === "test_type";
@@ -485,10 +642,12 @@ function renderRows(category, entry, usage, parameters, notes, values) {
       cells.push(
         observed && observed.length
           ? observed.map((p) => code(p)).join(", ")
-          : "-"
+          : "-",
+        readsCell(value),
+        evaluatedCell(value)
       );
     }
-    cells.push(escape(notes[value] || "-"));
+    cells.push(escape(noteCell(category, notes, value)));
     rows.push(`| ${cells.join(" | ")} |`);
   }
   return rows;
@@ -498,10 +657,10 @@ function renderCategory(category, entry, usage, parameters) {
   const notes = NOTES[category.key] || {};
   const withParameters = category.key === "test_type";
   const header = withParameters
-    ? "| Value | Source | Used here | Base AI | Parameters used here | Notes |"
+    ? "| Value | Source | Used here | Base AI | Parameters used here | Reads | Evaluated | Notes |"
     : "| Value | Source | Used here | Base AI | Notes |";
   const divider = withParameters
-    ? "| --- | --- | --- | --- | --- | --- |"
+    ? "| --- | --- | --- | --- | --- | --- | --- | --- |"
     : "| --- | --- | --- | --- | --- |";
 
   const out = [
@@ -517,6 +676,10 @@ function renderCategory(category, entry, usage, parameters) {
   }
   if (category.extra) {
     out.push(category.extra, "");
+  }
+  const extraForEntry = category.extraFor ? category.extraFor(entry) : "";
+  if (extraForEntry) {
+    out.push(extraForEntry, "");
   }
 
   const rowFor = (values) =>
@@ -572,7 +735,8 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
     "",
     "**Generated - do not hand-edit.** Run `npm run refresh:vocabulary` to rebuild " +
       "this and `scripts/lib/engine-vocabulary.json` together, and do it after a PA " +
-      "patch. Prose lives in `scripts/lib/vocabulary-reference.js`; edit it there.",
+      "patch. Prose lives in `scripts/lib/vocabulary-reference.js`, and the per-test " +
+      "reference in `scripts/lib/condition-reference.js`; edit them there.",
     "",
     "## How to read these tables",
     "",
@@ -591,6 +755,24 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
     "- **Notes** - only present where a cited source says something. A `-` means no " +
       "documented meaning was found, not that the value does nothing. Nothing in this " +
       "column is inferred from the value's name.",
+    "- **Reads** and **Evaluated** - build condition types only. Which keys the engine " +
+      "uses for that test, and when it recomputes the result: every tick, or reused " +
+      "for two seconds of game time; cached per base, or planet-wide, which means " +
+      "evaluated against the planet's main base and shared by every base on the " +
+      "planet. `none` means the test " +
+      "reads no parameter. A key under Parameters used here that is missing from Reads " +
+      "is set in this repo and ignored by the engine. `boolean` marked own meaning is " +
+      "read, but not as the expected answer; the note says how. A `-` means the " +
+      "reference below does not list the test.",
+    "- **Reference:** - in a note, and in both columns above, the source is the " +
+      "build-condition reference the PA dev team wrote on 2026-12-01. It was read from " +
+      "`main`, the engine's current development branch, and then checked by the dev " +
+      "team against the source of the public release: a note that says `main` only " +
+      "marks a place they differ. Nothing in it was tested in a running game - " +
+      "see [which build a claim describes](ai-engine.md#which-build-a-claim-describes). " +
+      "Where it disagrees with a tested fact, the tested " +
+      "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
+      "unlike the whitelists, cannot be regenerated after a PA patch.",
     "",
     sourceLine(generatedFrom),
     "",
@@ -609,6 +791,8 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
 
 module.exports = {
   CATEGORIES,
+  NOT_IN_REFERENCE,
+  TEST_TYPE_REFERENCE,
   NOTES,
   TEST_TYPE_GROUPS,
   THREAT_RATIO_TESTS,
