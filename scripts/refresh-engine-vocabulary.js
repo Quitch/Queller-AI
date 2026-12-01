@@ -213,11 +213,11 @@ const ADJACENCY = {
       "/platoon_builds",
     ],
   },
-  // docs/ai-engine.md "Where the networks load from" - the open question. `ai_path`
-  // immediately followed by a *relative* "/neural_networks/" is the evidence that the
-  // lookup is ai_path-relative; the absolute default is asserted separately below. If
-  // either stops holding, the doc's inference is no longer supported and must be
-  // re-marked before anyone trusts it.
+  // docs/ai-engine.md "Where the networks load from" - the layout that agrees with what
+  // the PA dev team reported. `ai_path` immediately followed by a *relative*
+  // "/neural_networks/" fits a lookup under the ai_path; the absolute default is
+  // asserted separately below. If either stops holding, the doc cites layout that is
+  // no longer there.
   neural_path_relative: {
     protects: "Where the networks load from",
     sequence: ["ai_path", "/neural_networks/"],

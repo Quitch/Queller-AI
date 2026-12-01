@@ -352,17 +352,19 @@ Four checks, run together by `npm run validate` and again by `npm test`. They ex
 because none of this data is typed: `to_build`, `builders`, template names and
 `test_type` are plain strings the engine looks up at load and silently drops when they
 miss. A rename applied to one file and not another produces no error and no visible
-symptom beyond a build never firing.
+symptom beyond a build never firing. A `test_type` that differs only in case is not a
+miss - the engine matches it - but the validator rejects it, so that each name has one
+spelling.
 
-| Check                   | Catches                                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, and what each build condition reads |
-| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                      |
-| `validate:conditions`   | condition groups that cannot affect the outcome                                                                |
-| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                      |
-| `validate:base-install` | unresolvable `spec_id`s, unknown unit types; warns on shadow-coverage gaps (needs the game)                    |
+| Check                   | Catches                                                                                                                                                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, and what each build condition reads                                                                                                                                        |
+| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                                                                                                                                                             |
+| `validate:conditions`   | condition groups that cannot affect the outcome                                                                                                                                                                                                       |
+| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                                                                                                                                                             |
+| `validate:base-install` | unresolvable `spec_id`s, unknown unit types, a `CanFindPlaceToBuild` that names a unit needing a map feature, a fabber build that waits for a threatened base with no builder that can be a Commander; warns on shadow-coverage gaps (needs the game) |
 
-A July 2026 sweep found seven such breaks, all years old and all still present in the
+A July 2026 sweep found seven such slips, six of them breaks, all years old and all still present in the
 base game's snapshot. That sweep is now these checks. `CLAUDE.md` has the detail.
 
 None of it evaluates whether a condition is _sensible_. A threshold set too high is

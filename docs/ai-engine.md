@@ -504,8 +504,8 @@ dev team then checked it against the source of the public release: see
 [which build a claim describes](#which-build-a-claim-describes). Nothing in it was
 tested in a running game. Several of its failure cases have a matching message in the
 binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strings in
-[section 12](#12-diagnostics), and `Invalid compare type passed into compare()`, which
-`npm run refresh:vocabulary` asserts.
+[section 12](#12-diagnostics), and `Invalid compare type passed into compare()`.
+`npm run refresh:vocabulary` asserts each of them.
 
 | Key                                      | If omitted                                                     |
 | ---------------------------------------- | -------------------------------------------------------------- |
