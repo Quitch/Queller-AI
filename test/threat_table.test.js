@@ -174,6 +174,16 @@ describe("main", () => {
     });
   });
 
+  it("does not read an output path that is not a file", () => {
+    withLog(FACTORY + "\n", (log) => {
+      const folder = path.dirname(log);
+      assert.throws(
+        () => main([log, folder]),
+        (error) => error.syscall === "open" && error.message.includes(folder)
+      );
+    });
+  });
+
   it("refuses a log with no unit lines", () => {
     withLog(OTHER_LINES.join("\r\n"), (log, output) => {
       assert.throws(() => main([log, output]), /no per-unit threat lines/);

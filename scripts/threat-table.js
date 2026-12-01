@@ -16,15 +16,15 @@
 const fs = require("node:fs");
 const { formatThreatTable, parseThreatLog } = require("./lib/threat-table.js");
 
+// Only a regular file is read: a pipe or a device as the output would be read to its
+// end before anything is written.
 function holdsUnitLines(file) {
-  try {
-    return parseThreatLog(fs.readFileSync(file, "utf8")).length > 0;
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return false;
-    }
-    throw error;
-  }
+  const stat = fs.statSync(file, { throwIfNoEntry: false });
+  return (
+    stat !== undefined &&
+    stat.isFile() &&
+    parseThreatLog(fs.readFileSync(file, "utf8")).length > 0
+  );
 }
 
 function main(argv) {
