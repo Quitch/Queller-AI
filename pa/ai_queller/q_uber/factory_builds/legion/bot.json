@@ -883,7 +883,7 @@
       "to_build": "LegionBotAdvancedAA",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 200,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedBot"],
       "build_conditions": [
         [

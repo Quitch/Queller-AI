@@ -398,7 +398,7 @@
       "to_build": "AdvancedAssaultBot",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["AdvancedBotFactory"],
       "build_conditions": [
         [
@@ -428,7 +428,7 @@
       "to_build": "AdvancedArtilleryBot",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["AdvancedBotFactory"],
       "build_conditions": [
         [
@@ -462,7 +462,7 @@
       "to_build": "TMLBot",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["AdvancedBotFactory"],
       "build_conditions": [
         [

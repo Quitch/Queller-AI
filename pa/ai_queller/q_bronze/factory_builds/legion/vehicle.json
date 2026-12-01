@@ -258,7 +258,7 @@
       "to_build": "LegionVehicleAdvancedArmor",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedVehicle"],
       "build_conditions": [
         [
@@ -292,7 +292,7 @@
       "to_build": "LegionVehicleAdvancedLaser",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedVehicle"],
       "build_conditions": [
         [
@@ -326,7 +326,7 @@
       "to_build": "LegionVehicleAdvancedSniper",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedVehicle"],
       "build_conditions": [
         [
@@ -360,7 +360,7 @@
       "to_build": "LegionVehicleAdvancedSwarm",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedVehicle"],
       "build_conditions": [
         [
@@ -394,7 +394,7 @@
       "to_build": "LegionVehicleAdvancedHover",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedVehicle"],
       "build_conditions": [
         [

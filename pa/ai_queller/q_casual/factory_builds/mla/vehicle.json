@@ -247,7 +247,7 @@
       "to_build": "AdvancedLaserTank",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["AdvancedVehicleFactory"],
       "build_conditions": [
         [
@@ -281,7 +281,7 @@
       "to_build": "AdvancedArmorTank",
       "instance_count": 1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["AdvancedVehicleFactory"],
       "build_conditions": [
         [
@@ -315,7 +315,7 @@
       "to_build": "AdvancedArtilleryVehicle",
       "instance_count": 1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["AdvancedVehicleFactory"],
       "build_conditions": [
         [
@@ -349,7 +349,7 @@
       "to_build": "FlakTank",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["AdvancedVehicleFactory"],
       "build_conditions": [
         [
