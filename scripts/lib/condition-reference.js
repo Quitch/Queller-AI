@@ -14,6 +14,11 @@
 //  - Nothing in it was tested in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //
+// The notes on PlanetHasUseablePlanetWeapon, PlanetCanBeUsedAsKineticWeapon,
+// HaveThrustToMovePlanet and NoWhereToRun, and the last sentence on UnableToExpand, are
+// not from that reference. They are worded from the dev team's answers of the same day
+// to the questions in issue #231, which the same limits apply to.
+//
 // Kept as data, apart from the prose in vocabulary-reference.js, so that the document
 // and any later check of the AI data read one table.
 
@@ -483,6 +488,13 @@ add(
       "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
       "On `main` only: a metal spot counts for a point only if its centre is inside " +
       "that radius; the release counts spots up to about 1.7 base radii away.",
+    PlanetHasUseablePlanetWeapon:
+      "True when the planet has control points and every one it started with " +
+      "still exists. Free points, built Catalysts, who controls the weapon and " +
+      "whether it is ready to fire are not checked, and nothing about the AI " +
+      "enters into it. Control points cannot be damaged or reclaimed, so in " +
+      "practice it means a metal planet of radius 500 or more, which is where the " +
+      "game places them. The fact is refreshed once a second. False on a gas giant.",
     PlanetIsGasGiant: "True when this planet has no terrain.",
     PlanetIsRespawnable:
       "Reads only the planet's `respawn` setting from the system file.",
@@ -524,6 +536,37 @@ add(
     WantCommanderOffPlanetByTeleporter:
       "The `WantCommanderOffPlanet` check, for evacuating the Commander by " +
       "teleporter.",
+    PlanetCanBeUsedAsKineticWeapon:
+      "True when all of these hold. The system gives the planet a required thrust " +
+      "above 0. More than two planets are alive, counting this one, gas giants and " +
+      "asteroids. The planet is not on a collision course, is not the target of one " +
+      "or of a planet-weapon shot, and has no Ragnarok on it that the AI knows of, " +
+      "any army's, its own included. If the planet has control points, an enemy " +
+      "controls all of them: on a metal planet nobody holds, or one the AI or an " +
+      "ally holds, it is false. Apart from who holds the Catalysts and that " +
+      "Ragnarok, nothing on the planet is looked at: not the AI's Commander, its " +
+      "bases, allies or enemies. Size, being a starting planet and having a target " +
+      "to hit play no part. Building engines does not change it, nor does a move to " +
+      "a new orbit that is not a collision course. An asteroid is treated the same, " +
+      "and so is a gas giant: true only if the system gives it a required thrust.",
+    HaveThrustToMovePlanet:
+      "True when the AI's army controls the planet's thrust: its own finished " +
+      "engines reach the required thrust, no other army, ally or enemy, has more " +
+      "(on a tie the army listed first in the game wins), and it leads every " +
+      "non-allied army by at least the required thrust. Allies' engines do not add " +
+      "to the AI's, and an engine under construction does not count. Each Halley " +
+      "gives 1 thrust.",
+    NoWhereToRun:
+      "Set at the planet's base check, every 5 s, or every 30 s when every base on " +
+      "the planet is Inactive. It becomes true when the main base is not Active and either no other base on " +
+      "the planet is Active, so the AI sets the main base back to Active, or the " +
+      "main base was lost before, within 3 minutes of the first loss in a series; " +
+      "in that case it is true even if another Active base takes over as main. It " +
+      "becomes false at the first check that finds the main base Active, or when " +
+      "the AI has no presence left on the planet: no fabbers, no Commander, fewer " +
+      "than 10 army units, no teleporters, no factories. The Commander evacuation " +
+      "checks do not read it. It works the same on a gas giant, for bases the AI " +
+      "has there.",
     UnableToExpand:
       "True when the AI wants a new base on this planet and has failed to find a " +
       "spot for `unable_to_expand_delay` seconds. It wants one when no usable base " +
@@ -533,7 +576,8 @@ add(
       "from every base, with no net enemy ground or air threat. Updated once a " +
       "second, and only while the AI has an Active base and a fabber on the planet; " +
       "otherwise it keeps its last value. Cleared when an expansion succeeds or is " +
-      "no longer wanted.",
+      "no longer wanted. While `NoWhereToRun` is true, both space and metal count " +
+      "as wanted.",
   }
 );
 add(["PlanetCount"], {

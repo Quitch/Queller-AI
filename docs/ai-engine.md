@@ -587,8 +587,9 @@ default, the `debug` key, and the world layers and task name that the binary's r
 lack - see [engine vocabulary](engine-vocabulary.md#world-layers).
 
 Two limits remain. That statement covers build conditions. Of the dev team's other
-answers, threat memory, base selection, the unit pool, `micro_type`, `neural_data_mod`
-and network loading were each confirmed the same in the release; the first answers, on
+answers, threat memory, base selection, the unit pool, `micro_type`, `neural_data_mod`,
+network loading, and the planet weapon and planet launch were each confirmed the same in
+the release; the first answers, on
 the area `BaseThreat` covers, `PlanetIsMainEcoBase` and what `Economy` and
 `EconomyProduction` score, were read from `main` and not compared. And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
@@ -705,6 +706,55 @@ requests, and the base status check. Three consequences:
 `HaveSeenEnemyUnits` is the exception: it is a permanent record of what has ever been
 seen in plain sight on the planet, and it misses a unit first spotted on radar or in
 space.
+
+### Planet engines and the planet weapon
+
+**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, not
+from play, and the same in the public release (124731) and on `main`. The one indirect
+difference is in what the AI gets to see: on `main` an allied radar jammer hides a unit,
+and a unit removed outright is remembered until the AI sees it is gone - see
+[which build a claim describes](#which-build-a-claim-describes). That can change the
+planet the AI picks to hit and when a base counts as lost, not how the tests work.
+
+The build lists decide only the building of engines and Catalysts: whether, when and
+where. Firing and launching are the engine's own decisions, made outside the build
+lists.
+
+- **The planet weapon.** The AI fires it by itself once it holds all the Catalysts.
+  `PlanetHasUseablePlanetWeapon` does not look at who holds them;
+  `PlanetCanBeUsedAsKineticWeapon` does.
+- **The launch.** On every AI tick, for each planet that is not moving and whose thrust
+  the AI controls, the AI runs the `PlanetCanBeUsedAsKineticWeapon` check again and
+  looks for a target.
+- **Targets it skips.** The planet itself and dead planets; asteroids, unless the
+  launched planet is an asteroid too; planets already moving, already being launched, or
+  already marked as someone's target, except the AI's current choice; gas giants;
+  planets where the AI knows of no army; and planets where the economy and Commander
+  value of the AI and its allies is at least the enemy's.
+- **The score.** The enemy's economy and Commander value, minus the AI's and its
+  allies'. The enemy army the AI is focusing on counts 10 times. The highest score
+  wins.
+- **The wait.** If the AI's own finished Commander is on the launched planet or on the
+  target, the AI waits and marks the planet as pending. Otherwise it launches at once.
+- **After the launch.** The game fires that army's engines and sends the planet at the
+  target. If the AI loses control of the thrust before impact is imminent, the game
+  cancels the move. Both planets are destroyed on impact.
+
+On a gas giant, `PlanetHasUseablePlanetWeapon` is false, because control points exist
+only on metal planets. `PlanetCanBeUsedAsKineticWeapon` follows the same rules as
+anywhere, so it is true only if the system gives the gas giant a required thrust.
+`HaveThrustToMovePlanet` is false in practice, because the Halley is a surface
+structure. `NoWhereToRun` works as on any planet, for bases the AI has there. A gas giant
+is never chosen as the target of a launch or of a planet-weapon shot.
+
+**Open question.** The dev team did not establish whether a system can give a gas giant
+a required thrust, or whether an engine can ever be placed on one. Both can be settled
+without the engine source: set `required_thrust_to_move` on a gas giant in a system file
+and watch a `debug` probe on `PlanetCanBeUsedAsKineticWeapon` there, and try to place a
+Halley on a gas giant in a sandbox game.
+
+The wording of the four tests' notes in [the vocabulary](engine-vocabulary.md) comes
+from these answers, not from the dev team's own table.
 
 ---
 
