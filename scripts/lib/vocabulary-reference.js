@@ -320,6 +320,31 @@ const NOTES = {
   placement_type: {
     FromBaseCenter: "The default.",
   },
+  world_layer: {
+    WL_AnyLand:
+      "Not in the binary's layer run. Listed by the PA dev team's reference, and " +
+      "used by the base game's unit specs, though not by its AI data.",
+    WL_DeepWater:
+      "Not in the binary's layer run. Listed by the PA dev team's reference, and " +
+      "used by the base game's unit specs, though not by its AI data.",
+    WL_Underwater:
+      "Not in the binary's layer run. Listed by the PA dev team's reference, and " +
+      "used by the base game's unit specs, though not by its AI data.",
+    WL_Structure:
+      "Not in the binary's layer run. Listed by the PA dev team's reference only: " +
+      "no base game file uses it, and it is untested in an AI condition.",
+  },
+  condition_key: {
+    debug:
+      "With the build entry's own `debug` also true, the server log prints the " +
+      "condition's result at every check under `--ai-debug`. `validate:schema` " +
+      "rejects a shipped `true`.",
+  },
+  build_spec_key: {
+    debug:
+      "Switches on the printing of the entry's conditions that set `debug` " +
+      "themselves. `validate:schema` rejects a shipped `true`.",
+  },
   alliance: {
     Ally: "Also accepted as `Allied`.",
     Enemy: "Also accepted as `Hostile`.",
@@ -392,14 +417,19 @@ const CATEGORIES = [
     summary:
       "Every key the engine reads from a condition object. Which of them a given " +
       "condition uses depends on its `test_type` - see the parameter columns above.",
-    source: "engine string table",
+    source:
+      "engine string table; `debug` per the PA dev team's build-condition reference " +
+      "(2026-12-01), and seen working on the labs build 124743 the same day",
   },
   {
     key: "build_spec_key",
     title: "Build spec keys",
     fields: ["`build_list[].*`"],
     summary: "Every key the engine reads from a build list entry.",
-    source: "engine string table, plus the base game's own AI data",
+    source:
+      "engine string table, plus the base game's own AI data; `debug` per the PA " +
+      "dev team's build-condition reference (2026-12-01), and seen working on the " +
+      "labs build 124743 the same day",
   },
   {
     key: "task_type",
@@ -412,7 +442,9 @@ const CATEGORIES = [
       "The PA dev team's build-condition reference (2026-12-01) lists the task names " +
       "`OnTaskType` accepts: this table's values plus `Commander`, which the dev team " +
       "confirmed the public release accepts. `Commander` is not in the binary's run, " +
-      "so it is not whitelisted. " +
+      "and nothing says a build entry may carry it as its own `task_type`, so it is " +
+      "not in this whitelist; `validate:schema` accepts it as the argument of " +
+      "`OnTaskType` only. " +
       "The reference says its list may not be complete.",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
@@ -429,9 +461,12 @@ const CATEGORIES = [
     shareNote:
       "The engine keeps base sort modes and placement types in a single run of " +
       "adjacent strings, so the extraction cannot tell which values belong to which " +
-      "field and both whitelists get all seven. The wiki does tell them apart: it " +
-      "lists `FromMainBase`, `FromPerimeter` and `FromBuilder` under `base_sort` and " +
-      "the other four under `placement_type`.",
+      "field. The wiki does: it lists `FromMainBase`, `FromPerimeter` and " +
+      "`FromBuilder` under `base_sort` and the other four under `placement_type`, " +
+      "and the base game's own data uses each value only in its own field. The " +
+      "whitelists are split that way, and the refresh fails if the run or the base " +
+      "game's data stops agreeing. Per the PA dev team's reference, the engine reads " +
+      "an unknown `base_sort` as `FromMainBase` and says nothing.",
     source:
       "engine string table; meanings per the palobby wiki, AI Build Specs (oldid " +
       "3485), and the PA dev team, reading the engine source (2026-12-01)",
@@ -446,7 +481,8 @@ const CATEGORIES = [
       "`FromMainBasePerimeter` the sites are still inside that base, and only their " +
       "order is measured from the main base.",
     shareNote:
-      "Shares its string run with base sort modes - see the note there.",
+      "Shares its string run with base sort modes, and is split from them as the " +
+      "note there describes.",
     source:
       "engine string table; default per the palobby wiki, AI Build Specs (oldid " +
       "3485); what it orders per the PA dev team's reference (2026-12-01)",
@@ -496,13 +532,20 @@ const CATEGORIES = [
       "without the prefix and prepends `WL_`, which is why the extraction adds it back.",
     extra:
       "Per the PA dev team's build-condition reference (2026-12-01), the `WL_` prefix " +
-      "is optional and the names are matched case-insensitively. The reference also " +
-      "lists `AnyLand`, `Land`, `DeepWater`, `Underwater` and `Structure`, and the dev " +
-      "team confirmed that the public release accepts them. They are not in the " +
-      "binary's run - `AnyLand` sits just after it, which the refresh asserts - so " +
-      "they are not whitelisted. The reference does " +
-      "not list `Unpathable`.",
-    source: "engine string table",
+      "is optional and the names are matched case-insensitively; `validate:schema` " +
+      "wants the prefix and the casing below, so that each layer has one spelling. " +
+      "The reference also lists `AnyLand`, `Land`, `DeepWater`, `Underwater` and " +
+      "`Structure`, and the dev team confirmed that the public release accepts them. " +
+      "They are not in the binary's run. `AnyLand` sits just after it; `DeepWater` " +
+      "and `Underwater` sit together elsewhere, and `Structure` among the unit " +
+      "types, all of which the refresh asserts. Four are whitelisted as documented " +
+      "values; the refresh also asserts that the base game's unit specs still use " +
+      "the three whose notes say so. " +
+      "`Land` is not: the reference gives it as a second spelling of " +
+      "`LandHorizontal`. The reference does not list `Unpathable`.",
+    source:
+      "engine string table; the documented values per the PA dev team's " +
+      "build-condition reference (2026-12-01) and the base game's unit specs",
   },
   {
     key: "alliance",

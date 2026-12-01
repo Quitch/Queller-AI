@@ -146,7 +146,11 @@ function findDuplicateKeys(text) {
 // except ai-conditions.js. Nested three deep at four call sites, they were most of what
 // made those functions unreadable.
 function* conditionsOf(entry) {
-  for (const group of entry.build_conditions || []) {
+  // ai-schema.js reports a build_conditions that is not an array.
+  const groups = Array.isArray(entry.build_conditions)
+    ? entry.build_conditions
+    : [];
+  for (const group of groups) {
     if (!Array.isArray(group)) {
       continue;
     }

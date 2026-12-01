@@ -884,11 +884,17 @@ add(["HasPersonalityTag"], {
 // each reading only `boolean`, from a map-making feature that has not been released. The
 // reference names them and gives no timing or scope, so they carry no entry. They stay
 // whitelisted, because the whitelist follows the binary. Data that used one would work
-// on labs only.
+// on labs only, so build-contract.js makes using one an error.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
   "BaseHasEmptyEnergySpot",
   "CanFindEnergySpotToBuild",
 ];
 
-module.exports = { NOT_IN_REFERENCE, TEST_TYPE_REFERENCE };
+// Task names `OnTaskType` accepts that the task-type whitelist lacks. The reference
+// lists `Commander` for that test, and the dev team confirmed the public release accepts
+// it. Nothing says a build entry may carry it as its own `task_type`, so it stays out of
+// that whitelist.
+const ON_TASK_TYPE_ONLY = ["Commander"];
+
+module.exports = { NOT_IN_REFERENCE, ON_TASK_TYPE_ONLY, TEST_TYPE_REFERENCE };

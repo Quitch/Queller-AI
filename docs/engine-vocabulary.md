@@ -251,21 +251,22 @@ Present in the engine but not filed under any heading on the wiki.
 
 Every key the engine reads from a condition object. Which of them a given condition uses depends on its `test_type` - see the parameter columns above.
 
-| Value               | Source | Used here | Base AI | Notes |
-| ------------------- | ------ | --------- | ------- | ----- |
-| `boolean`           | binary | 5424      | 977     | -     |
-| `compare0`          | binary | 3959      | 965     | -     |
-| `compare1`          | binary | -         | -       | -     |
-| `string0`           | binary | 3212      | 779     | -     |
-| `string1`           | binary | 503       | 124     | -     |
-| `string2`           | binary | 34        | 10      | -     |
-| `test_type`         | binary | 12144     | 2800    | -     |
-| `unit_type_string0` | binary | 3067      | 859     | -     |
-| `unit_type_string1` | binary | 402       | 72      | -     |
-| `value0`            | binary | 3959      | 965     | -     |
-| `value1`            | binary | 41        | 15      | -     |
+| Value               | Source     | Used here | Base AI | Notes                                                                                                                                                                     |
+| ------------------- | ---------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `boolean`           | binary     | 5424      | 977     | -                                                                                                                                                                         |
+| `compare0`          | binary     | 3959      | 965     | -                                                                                                                                                                         |
+| `compare1`          | binary     | -         | -       | -                                                                                                                                                                         |
+| `debug`             | documented | -         | -       | With the build entry's own `debug` also true, the server log prints the condition's result at every check under `--ai-debug`. `validate:schema` rejects a shipped `true`. |
+| `string0`           | binary     | 3212      | 779     | -                                                                                                                                                                         |
+| `string1`           | binary     | 503       | 124     | -                                                                                                                                                                         |
+| `string2`           | binary     | 34        | 10      | -                                                                                                                                                                         |
+| `test_type`         | binary     | 12144     | 2800    | -                                                                                                                                                                         |
+| `unit_type_string0` | binary     | 3067      | 859     | -                                                                                                                                                                         |
+| `unit_type_string1` | binary     | 402       | 72      | -                                                                                                                                                                         |
+| `value0`            | binary     | 3959      | 965     | -                                                                                                                                                                         |
+| `value1`            | binary     | 41        | 15      | -                                                                                                                                                                         |
 
-<sub>Meanings: engine string table.</sub>
+<sub>Meanings: engine string table; `debug` per the PA dev team's build-condition reference (2026-12-01), and seen working on the labs build 124743 the same day.</sub>
 
 ## Build spec keys
 
@@ -273,24 +274,25 @@ Every key the engine reads from a condition object. Which of them a given condit
 
 Every key the engine reads from a build list entry.
 
-| Value                       | Source    | Used here | Base AI | Notes |
-| --------------------------- | --------- | --------- | ------- | ----- |
-| `base_sort`                 | binary    | 408       | 65      | -     |
-| `build_conditions`          | binary    | 1930      | 405     | -     |
-| `builders`                  | binary    | 1681      | 303     | -     |
-| `cross_planet_shared_count` | binary    | 45        | 11      | -     |
-| `enabled`                   | binary    | -         | -       | -     |
-| `instance_count`            | binary    | 1930      | 405     | -     |
-| `max_num_assisters`         | binary    | 1426      | 164     | -     |
-| `min_num_assisters`         | binary    | 323       | 77      | -     |
-| `name`                      | base data | 1930      | 405     | -     |
-| `placement_rules`           | binary    | 790       | 177     | -     |
-| `priority`                  | base data | 1930      | 405     | -     |
-| `shared_instance_count`     | binary    | 714       | 160     | -     |
-| `task_type`                 | binary    | 365       | 131     | -     |
-| `to_build`                  | binary    | 1854      | 394     | -     |
+| Value                       | Source     | Used here | Base AI | Notes                                                                                                                       |
+| --------------------------- | ---------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `base_sort`                 | binary     | 408       | 65      | -                                                                                                                           |
+| `build_conditions`          | binary     | 1930      | 405     | -                                                                                                                           |
+| `builders`                  | binary     | 1681      | 303     | -                                                                                                                           |
+| `cross_planet_shared_count` | binary     | 45        | 11      | -                                                                                                                           |
+| `debug`                     | documented | -         | -       | Switches on the printing of the entry's conditions that set `debug` themselves. `validate:schema` rejects a shipped `true`. |
+| `enabled`                   | binary     | -         | -       | -                                                                                                                           |
+| `instance_count`            | binary     | 1930      | 405     | -                                                                                                                           |
+| `max_num_assisters`         | binary     | 1426      | 164     | -                                                                                                                           |
+| `min_num_assisters`         | binary     | 323       | 77      | -                                                                                                                           |
+| `name`                      | base data  | 1930      | 405     | -                                                                                                                           |
+| `placement_rules`           | binary     | 790       | 177     | -                                                                                                                           |
+| `priority`                  | base data  | 1930      | 405     | -                                                                                                                           |
+| `shared_instance_count`     | binary     | 714       | 160     | -                                                                                                                           |
+| `task_type`                 | binary     | 365       | 131     | -                                                                                                                           |
+| `to_build`                  | binary     | 1854      | 394     | -                                                                                                                           |
 
-<sub>Meanings: engine string table, plus the base game's own AI data.</sub>
+<sub>Meanings: engine string table, plus the base game's own AI data; `debug` per the PA dev team's build-condition reference (2026-12-01), and seen working on the labs build 124743 the same day.</sub>
 
 ## Task types
 
@@ -298,7 +300,7 @@ Every key the engine reads from a build list entry.
 
 What the thing being built is then told to do. On a platoon build, `to_build` names a platoon template; on `AreaBuild` it names a unit map key instead.
 
-The PA dev team's build-condition reference (2026-12-01) lists the task names `OnTaskType` accepts: this table's values plus `Commander`, which the dev team confirmed the public release accepts. `Commander` is not in the binary's run, so it is not whitelisted. The reference says its list may not be complete.
+The PA dev team's build-condition reference (2026-12-01) lists the task names `OnTaskType` accepts: this table's values plus `Commander`, which the dev team confirmed the public release accepts. `Commander` is not in the binary's run, and nothing says a build entry may carry it as its own `task_type`, so it is not in this whitelist; `validate:schema` accepts it as the argument of `OnTaskType` only. The reference says its list may not be complete.
 
 | Value                           | Source    | Used here | Base AI | Notes |
 | ------------------------------- | --------- | --------- | ------- | ----- |
@@ -337,17 +339,13 @@ The PA dev team's build-condition reference (2026-12-01) lists the task names `O
 
 The order in which a fabber build takes the planet's bases. The wiki lists it under fabber build specs only, and factory and platoon builds ignore it - see [which base an item is measured against](ai-engine.md#which-base-an-item-is-measured-against).
 
-**Note:** The engine keeps base sort modes and placement types in a single run of adjacent strings, so the extraction cannot tell which values belong to which field and both whitelists get all seven. The wiki does tell them apart: it lists `FromMainBase`, `FromPerimeter` and `FromBuilder` under `base_sort` and the other four under `placement_type`.
+**Note:** The engine keeps base sort modes and placement types in a single run of adjacent strings, so the extraction cannot tell which values belong to which field. The wiki does: it lists `FromMainBase`, `FromPerimeter` and `FromBuilder` under `base_sort` and the other four under `placement_type`, and the base game's own data uses each value only in its own field. The whitelists are split that way, and the refresh fails if the run or the base game's data stops agreeing. Per the PA dev team's reference, the engine reads an unknown `base_sort` as `FromMainBase` and says nothing.
 
-| Value                   | Source | Used here | Base AI | Notes                                                                                                                                                                                      |
-| ----------------------- | ------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `FromBaseCenter`        | binary | -         | -       | -                                                                                                                                                                                          |
-| `FromBasePerimeter`     | binary | -         | -       | -                                                                                                                                                                                          |
-| `FromBuilder`           | binary | 297       | 34      | Closest to the builder. Per the PA dev team: ties have no fixed order.                                                                                                                     |
-| `FromMainBase`          | binary | -         | -       | The default. Per the PA dev team: the main base first, then the rest nearest to it, not the main base alone.                                                                               |
-| `FromMainBaseCenter`    | binary | -         | -       | -                                                                                                                                                                                          |
-| `FromMainBasePerimeter` | binary | -         | -       | -                                                                                                                                                                                          |
-| `FromPerimeter`         | binary | 111       | 31      | Furthest from the main base. Per the PA dev team, a bug: it sorts furthest-first only if it is the first sorting entry for that fabber, and otherwise inherits the previous entry's order. |
+| Value           | Source | Used here | Base AI | Notes                                                                                                                                                                                      |
+| --------------- | ------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `FromBuilder`   | binary | 297       | 34      | Closest to the builder. Per the PA dev team: ties have no fixed order.                                                                                                                     |
+| `FromMainBase`  | binary | -         | -       | The default. Per the PA dev team: the main base first, then the rest nearest to it, not the main base alone.                                                                               |
+| `FromPerimeter` | binary | 111       | 31      | Furthest from the main base. Per the PA dev team, a bug: it sorts furthest-first only if it is the first sorting entry for that fabber, and otherwise inherits the previous entry's order. |
 
 <sub>Meanings: engine string table; meanings per the palobby wiki, AI Build Specs (oldid 3485), and the PA dev team, reading the engine source (2026-12-01).</sub>
 
@@ -357,17 +355,14 @@ The order in which a fabber build takes the planet's bases. The wiki lists it un
 
 What the candidate build sites are ordered from. The build is always placed in the base that passed; with `FromMainBaseCenter` or `FromMainBasePerimeter` the sites are still inside that base, and only their order is measured from the main base.
 
-**Note:** Shares its string run with base sort modes - see the note there.
+**Note:** Shares its string run with base sort modes, and is split from them as the note there describes.
 
 | Value                   | Source | Used here | Base AI | Notes        |
 | ----------------------- | ------ | --------- | ------- | ------------ |
 | `FromBaseCenter`        | binary | 609       | 20      | The default. |
 | `FromBasePerimeter`     | binary | 53        | -       | -            |
-| `FromBuilder`           | binary | -         | -       | -            |
-| `FromMainBase`          | binary | -         | -       | -            |
 | `FromMainBaseCenter`    | binary | -         | 64      | -            |
 | `FromMainBasePerimeter` | binary | -         | 23      | -            |
-| `FromPerimeter`         | binary | -         | -       | -            |
 
 <sub>Meanings: engine string table; default per the palobby wiki, AI Build Specs (oldid 3485); what it orders per the PA dev team's reference (2026-12-01).</sub>
 
@@ -429,30 +424,34 @@ Per the PA dev team's build-condition reference (2026-12-01), the names are matc
 
 Which layer of the world an attack condition looks at. The engine stores these without the prefix and prepends `WL_`, which is why the extraction adds it back.
 
-Per the PA dev team's build-condition reference (2026-12-01), the `WL_` prefix is optional and the names are matched case-insensitively. The reference also lists `AnyLand`, `Land`, `DeepWater`, `Underwater` and `Structure`, and the dev team confirmed that the public release accepts them. They are not in the binary's run - `AnyLand` sits just after it, which the refresh asserts - so they are not whitelisted. The reference does not list `Unpathable`.
+Per the PA dev team's build-condition reference (2026-12-01), the `WL_` prefix is optional and the names are matched case-insensitively; `validate:schema` wants the prefix and the casing below, so that each layer has one spelling. The reference also lists `AnyLand`, `Land`, `DeepWater`, `Underwater` and `Structure`, and the dev team confirmed that the public release accepts them. They are not in the binary's run. `AnyLand` sits just after it; `DeepWater` and `Underwater` sit together elsewhere, and `Structure` among the unit types, all of which the refresh asserts. Four are whitelisted as documented values; the refresh also asserts that the base game's unit specs still use the three whose notes say so. `Land` is not: the reference gives it as a second spelling of `LandHorizontal`. The reference does not list `Unpathable`.
 
-| Value                                  | Source    | Used here | Base AI | Notes |
-| -------------------------------------- | --------- | --------- | ------- | ----- |
-| `WL_Air`                               | base data | 176       | 57      | -     |
-| `WL_AirOrOrbital`                      | binary    | -         | -       | -     |
-| `WL_AnyGround`                         | binary    | -         | -       | -     |
-| `WL_AnyGroundOrWater`                  | binary    | -         | -       | -     |
-| `WL_AnyHorizontalGround`               | binary    | -         | -       | -     |
-| `WL_AnyHorizontalGroundOrWaterSurface` | binary    | -         | -       | -     |
-| `WL_AnyLayer`                          | binary    | -         | -       | -     |
-| `WL_AnySurface`                        | binary    | 298       | 115     | -     |
-| `WL_AnyUnderWater`                     | binary    | -         | -       | -     |
-| `WL_AnyWater`                          | binary    | -         | -       | -     |
-| `WL_AnyWaterOrSeaFloor`                | binary    | -         | -       | -     |
-| `WL_LandHorizontal`                    | binary    | -         | -       | -     |
-| `WL_LandVertical`                      | binary    | -         | -       | -     |
-| `WL_Lava`                              | binary    | -         | -       | -     |
-| `WL_Orbital`                           | base data | 8         | 4       | -     |
-| `WL_Seafloor`                          | binary    | -         | -       | -     |
-| `WL_Unpathable`                        | binary    | -         | -       | -     |
-| `WL_WaterSurface`                      | binary    | -         | -       | -     |
+| Value                                  | Source     | Used here | Base AI | Notes                                                                                                                                        |
+| -------------------------------------- | ---------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WL_Air`                               | base data  | 176       | 57      | -                                                                                                                                            |
+| `WL_AirOrOrbital`                      | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnyGround`                         | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnyGroundOrWater`                  | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnyHorizontalGround`               | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnyHorizontalGroundOrWaterSurface` | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnyLand`                           | documented | -         | -       | Not in the binary's layer run. Listed by the PA dev team's reference, and used by the base game's unit specs, though not by its AI data.     |
+| `WL_AnyLayer`                          | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnySurface`                        | binary     | 298       | 115     | -                                                                                                                                            |
+| `WL_AnyUnderWater`                     | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnyWater`                          | binary     | -         | -       | -                                                                                                                                            |
+| `WL_AnyWaterOrSeaFloor`                | binary     | -         | -       | -                                                                                                                                            |
+| `WL_DeepWater`                         | documented | -         | -       | Not in the binary's layer run. Listed by the PA dev team's reference, and used by the base game's unit specs, though not by its AI data.     |
+| `WL_LandHorizontal`                    | binary     | -         | -       | -                                                                                                                                            |
+| `WL_LandVertical`                      | binary     | -         | -       | -                                                                                                                                            |
+| `WL_Lava`                              | binary     | -         | -       | -                                                                                                                                            |
+| `WL_Orbital`                           | base data  | 8         | 4       | -                                                                                                                                            |
+| `WL_Seafloor`                          | binary     | -         | -       | -                                                                                                                                            |
+| `WL_Structure`                         | documented | -         | -       | Not in the binary's layer run. Listed by the PA dev team's reference only: no base game file uses it, and it is untested in an AI condition. |
+| `WL_Underwater`                        | documented | -         | -       | Not in the binary's layer run. Listed by the PA dev team's reference, and used by the base game's unit specs, though not by its AI data.     |
+| `WL_Unpathable`                        | binary     | -         | -       | -                                                                                                                                            |
+| `WL_WaterSurface`                      | binary     | -         | -       | -                                                                                                                                            |
 
-<sub>Meanings: engine string table.</sub>
+<sub>Meanings: engine string table; the documented values per the PA dev team's build-condition reference (2026-12-01) and the base game's unit specs.</sub>
 
 ## Alliance filters
 

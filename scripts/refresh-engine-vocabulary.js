@@ -74,6 +74,51 @@ const DOCUMENTED = {
     "==": "engine diagnoses unknown operators; used by this repo",
     "!=": "symmetry with ==; unused today",
   },
+  // Layer names the PA dev team's build-condition reference lists (2026-12-01) that the
+  // binary's layer run lacks. server.exe stores `DeepWater` and `Underwater` together
+  // away from that run, and `Structure` among the unit types - ADJACENCY asserts both -
+  // so the linker's de-duplication is the likely reason. Three are also used by the
+  // base game's unit specs, which UNIT_SPEC_LAYERS asserts.
+  // `Land` is left out: per the reference it is a second spelling of `LandHorizontal`.
+  world_layer: {
+    WL_AnyLand:
+      "PA dev team's reference; used by the base game's unit specs; sits just " +
+      "after the binary's layer run",
+    WL_DeepWater: "PA dev team's reference; used by the base game's unit specs",
+    WL_Underwater:
+      "PA dev team's reference; used by the base game's unit specs",
+    WL_Structure:
+      "PA dev team's reference only - no base game file uses it, and it is " +
+      "untested in an AI condition",
+  },
+  // In neither key run and in no shipped data. The reference lists it on a condition
+  // and on a build entry, and with both set the server log printed every check of the
+  // condition under --ai-debug (labs build 124743, 2026-12-01).
+  condition_key: {
+    debug: "PA dev team's reference; seen working under --ai-debug",
+  },
+  build_spec_key: {
+    debug: "PA dev team's reference; seen working under --ai-debug",
+  },
+};
+
+// The DOCUMENTED layers whose evidence is "the base game's unit specs use it". Checked
+// at every refresh, so the claim cannot outlive the data it rests on.
+const UNIT_SPEC_LAYERS = ["WL_AnyLand", "WL_DeepWater", "WL_Underwater"];
+
+// The binary keeps base sort modes and placement types in one run, which cannot say
+// which value belongs to which field. The palobby wiki's AI Build Specs page (oldid
+// 3485) does, and the PA dev team's reference agrees: an unknown `base_sort` silently
+// means FromMainBase. The split is asserted against the run and against the base game's
+// own data, so a value that turns up in the other field fails the refresh.
+const PLACEMENT_RUN_FIELDS = {
+  base_sort: ["FromBuilder", "FromMainBase", "FromPerimeter"],
+  placement_type: [
+    "FromBaseCenter",
+    "FromBasePerimeter",
+    "FromMainBaseCenter",
+    "FromMainBasePerimeter",
+  ],
 };
 
 // Each run is a contiguous slice of the extracted string list, [first .. last]
@@ -194,6 +239,18 @@ const ADJACENCY = {
     protects: "World layers",
     sequence: ["AnyLayer", "WL_", "AnyLand"],
   },
+  // docs/engine-vocabulary.md "World layers" - where the binary keeps three of the
+  // documented layer names that its layer run lacks.
+  world_layer_water_names: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["DeepWater", "Underwater"],
+  },
+  world_layer_structure_name: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["Teleporter", "Structure", "Hover"],
+  },
   // docs/ai-engine.md "ai_config.json" - unit_cap is the only key the engine reads.
   ai_config_key: {
     protects: "ai_config.json",
@@ -219,6 +276,48 @@ const ADJACENCY = {
     contains: "BuildCondition: Unknown alliance type %s",
   },
 };
+
+function splitPlacementRun(run, observed) {
+  const assigned = new Set(Object.values(PLACEMENT_RUN_FIELDS).flat());
+  const unassigned = run.filter((value) => !assigned.has(value));
+  const missing = [...assigned].filter((value) => !run.includes(value));
+  if (unassigned.length || missing.length) {
+    throw new Error(
+      "placement_and_sort: the run no longer matches PLACEMENT_RUN_FIELDS " +
+        `(new: ${unassigned.join(", ") || "none"}; gone: ` +
+        `${missing.join(", ") || "none"}) - assign each value to a field`
+    );
+  }
+  // A value outside the run is not this function's business: `merge` takes it as
+  // base data, which is how a member the linker de-duplicated is recovered.
+  for (const [field, values] of Object.entries(PLACEMENT_RUN_FIELDS)) {
+    const stray = [...observed[field]].filter(
+      (v) => assigned.has(v) && !values.includes(v)
+    );
+    if (stray.length) {
+      throw new Error(
+        `${field}: the base game uses ${stray.join(", ")}, which ` +
+          "PLACEMENT_RUN_FIELDS gives to the other field - the split is wrong"
+      );
+    }
+  }
+  return PLACEMENT_RUN_FIELDS;
+}
+
+function assertUnitSpecLayers(mediaPath) {
+  const specs = ["pa", "pa_ex1"]
+    .flatMap((root) => walk(path.join(mediaPath, root, "units")))
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => fs.readFileSync(file, "utf8"));
+  for (const layer of UNIT_SPEC_LAYERS) {
+    if (!specs.some((text) => text.includes(`"${layer}"`))) {
+      throw new Error(
+        `${layer}: no base-game unit spec uses it any more - DOCUMENTED.world_layer ` +
+          "cites that use as evidence and is now unsourced"
+      );
+    }
+  }
+}
 
 // Minimum run of printable ASCII treated as a string. 3 is low enough to catch short
 // enum members ("Air", "Sub", "Nuke") and high enough to keep the noise manageable.
@@ -530,35 +629,47 @@ async function main() {
     runs[name] = extractRun(strings, name, spec);
   }
 
-  // The binary keeps placement types and base-sort modes in one run; the two fields
-  // draw from overlapping halves of it. Split by what the base game actually puts in
-  // each field, and let anything else in the run be legal for either - the run as a
-  // whole is the engine's vocabulary for "where does this go", and being stricter than
-  // that would be guessing.
+  assertUnitSpecLayers(mediaPath);
   const baseTally = tallyTree([
     path.join(mediaPath, "pa", "ai"),
     path.join(mediaPath, "pa_ex1", "ai"),
   ]);
   const modTally = tallyTree([AI_ROOT]);
   const observed = valueSets(baseTally);
-  const placementRun = runs.placement_and_sort;
+  const placementRun = splitPlacementRun(runs.placement_and_sort, observed);
 
   const vocabulary = {
     test_type: merge(runs.test_type, observed.test_type, null),
     task_type: merge(runs.task_type, observed.task_type, null),
     squad: merge(runs.squad, observed.squad, null),
-    base_sort: merge(placementRun, observed.base_sort, null),
-    placement_type: merge(placementRun, observed.placement_type, null),
+    base_sort: merge(placementRun.base_sort, observed.base_sort, null),
+    placement_type: merge(
+      placementRun.placement_type,
+      observed.placement_type,
+      null
+    ),
     influence_type: merge(
       runs.influence_type,
       observed.influence_type,
       DOCUMENTED.influence_type
     ),
-    world_layer: merge(runs.world_layer, observed.world_layer, null),
+    world_layer: merge(
+      runs.world_layer,
+      observed.world_layer,
+      DOCUMENTED.world_layer
+    ),
     alliance: merge(runs.alliance, observed.alliance, null),
     compare: merge([], observed.compare, DOCUMENTED.compare),
-    build_spec_key: merge(runs.build_spec_key, observed.build_spec_key, null),
-    condition_key: merge(runs.condition_key, observed.condition_key, null),
+    build_spec_key: merge(
+      runs.build_spec_key,
+      observed.build_spec_key,
+      DOCUMENTED.build_spec_key
+    ),
+    condition_key: merge(
+      runs.condition_key,
+      observed.condition_key,
+      DOCUMENTED.condition_key
+    ),
     placement_key: merge(runs.placement_key, observed.placement_key, null),
     template_unit_key: merge(
       runs.template_unit_key,
