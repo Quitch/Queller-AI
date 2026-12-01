@@ -354,13 +354,13 @@ because none of this data is typed: `to_build`, `builders`, template names and
 miss. A rename applied to one file and not another produces no error and no visible
 symptom beyond a build never firing.
 
-| Check                   | Catches                                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, and what each build condition reads |
-| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                      |
-| `validate:conditions`   | condition groups that cannot affect the outcome                                                                |
-| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                      |
-| `validate:base-install` | unresolvable `spec_id`s, unknown unit types; warns on shadow-coverage gaps (needs the game)                    |
+| Check                   | Catches                                                                                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, and what each build condition reads                                                  |
+| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                                                                       |
+| `validate:conditions`   | condition groups that cannot affect the outcome                                                                                                                 |
+| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                                                                       |
+| `validate:base-install` | unresolvable `spec_id`s, unknown unit types, units that need a map feature, builders that cannot be a Commander; warns on shadow-coverage gaps (needs the game) |
 
 A July 2026 sweep found seven such breaks, all years old and all still present in the
 base game's snapshot. That sweep is now these checks. `CLAUDE.md` has the detail.

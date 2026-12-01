@@ -43,11 +43,11 @@ npm run lint:js               # eslint .
 npm run format:check          # prettier --check .
 npm run format:write          # prettier --write .
 npm run validate              # all four validate:* checks below, in sequence
-npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys
+npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads
 npm run validate:refs         # cross-references: to_build/builders/condition targets, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
-npm run validate:base-install # spec_ids, unit types, shadow coverage - needs the base game, skips without it
+npm run validate:base-install # spec_ids, unit types, map features, Commander builders, shadow coverage - needs the base game, skips without it
 npm test                      # node --test (every validator, plus unit tests for the scanner and release edits)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
@@ -77,6 +77,18 @@ recognises; every object key is one the engine reads; no JSON object has a dupli
 no build entry sits at `priority` 0; every `HasPersonalityTag` string is declared in
 `new_game.js`; and the `unit_maps/` files stay identical across tiers.
 
+It also checks each build entry against the PA dev team's build-condition reference
+(`scripts/lib/build-contract.js`, from `scripts/lib/condition-reference.js`): a condition
+sets every parameter its test reads and none it does not, a yes/no test sets `boolean`,
+and a test is not used in a build list where it cannot work. That reference is a reading
+of the engine source, not a test.
+
+The validator is **stricter than the engine on purpose**, so that each name has one
+spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.
+The header of `scripts/validate/ai-schema.js` lists where. The one to remember: the
+engine matches `test_type` and the other names without regard to case, and the validator
+does not.
+
 `priority: 0` means the build is never selected — GW-AI-Overhaul's
 `gwaio_upgrade_singlelaserdefensetower.js` uses exactly that to switch a Queller entry
 off at runtime. In a shipped file it is dead data: either the number is wrong or the
@@ -91,7 +103,10 @@ uses — needed because the linker de-duplicates strings, so an enum member spel
 same as a member of another enum has no separate copy to find. `task_type: "Nuke"`,
 `task_type: "Artillery"` and squad `"Artillery"` are all missing from their tables for
 that reason and are all valid. The generated file records which values came from where,
-and the PA build it was read from.
+and the PA build it was read from. A few values come from neither source and are listed,
+each with its reason, under `DOCUMENTED` in the generator; `base_sort` and
+`placement_type` share one string run in the binary and are split by a table there,
+which the refresh checks against the run and the base game's data.
 Re-run it after a PA patch; the extraction asserts its own anchors and fails loudly
 rather than emitting a truncated whitelist.
 
@@ -106,9 +121,10 @@ Both generated files are written through Prettier by the generator, so regenerat
 never breaks `format:check`. Meanings live in `scripts/lib/vocabulary-reference.js`,
 which is curated by hand and follows one rule: a note exists only where a cited source
 says it, never inferred from a value's name — a blank means nobody has documented it,
-not that the value does nothing. Primary source is the palobby wiki's AI Build
-Conditions page; its AI Build Specs sibling was down when the notes were compiled, which
-is why the build-spec-side categories carry structural notes rather than per-value prose.
+not that the value does nothing. Primary sources are the palobby wiki's AI Build
+Conditions and AI Build Specs pages and the PA dev team's build-condition reference of
+2026-12-01. The Build Specs page has no per-value prose for task types or squads, which
+is why those categories carry structural notes only.
 
 `validate:conditions` reports **warnings**, not errors. Nothing it finds is wrong today —
 a duplicated OR-branch changes no behaviour — but it is the fingerprint of an edit
@@ -128,10 +144,11 @@ freshness — that one is generated from `bin_x64/server.exe`, which CI does not
 it prints that it skipped rather than passing quietly. Refresh that one after a PA patch.
 
 `npm run refresh:vocabulary` does one more thing besides emitting whitelists: it asserts
-the `server.exe` string-layout claims that `docs/ai-engine.md` cites as evidence but that
-produce no whitelist, listed in that script's `ADJACENCY` table. If a patch moves them
-the refresh fails and names the documentation section that has become unsourced. Add an
-entry there whenever the docs come to rest on a new layout observation.
+the `server.exe` string-layout claims that the documentation cites as evidence but that
+produce no whitelist, listed in that script's `ADJACENCY` table. Most are in
+`docs/ai-engine.md`; an entry names its document when it is another. If a patch moves
+them the refresh fails and names the document and section that have become unsourced.
+Add an entry there whenever the docs come to rest on a new layout observation.
 
 None of this evaluates whether a condition is _sensible_ — a threshold set too high is
 still only findable with `--ai-log` and play testing (see "Diagnostics").
@@ -200,6 +217,11 @@ will tell you, but only if asked. Launch PA (or a dedicated server) with:
 step whenever a name might not resolve (see "Data integrity"). Reach for it before
 concluding that a build entry "works" because the AI did not visibly break.
 
+To watch one condition, set `"debug": true` on it and on its build entry and run with
+`--ai-debug`: the server log prints the condition's result at every check.
+`docs/ai-engine.md`, "Defaults and switched-off conditions", has the line formats. Do
+this in a throwaway copy of the mod: `validate:schema` rejects a `debug` left `true`.
+
 ## Relationship to the base install
 
 This is the single most important thing to understand before touching `pa/**`.
@@ -267,18 +289,21 @@ convention, not an engine concept — the engine scans an `ai_path` recursively 
 every `.json` it finds. So a new filename **adds**, and a filename matching a base-game
 file **replaces**.
 
-`neural_networks/` was the open case here. Queller ships none, and the three attack
-networks exist only at the base game's `/pa/ai/neural_networks/`. The evidence now points
-to an `ai_path`-relative lookup with a fallback to that fixed path — see
-`docs/ai-engine.md`, "Where the networks load from", which states the evidence, marks it
-as layout inference rather than fact, and names the experiment that would settle it.
-`npm run refresh:vocabulary` asserts that evidence still holds. Queller otherwise
-influences the networks only through the per-personality `neural_data_mod` scalar. **`1.0`
-is neutral, not the bottom of a difficulty ramp** — above it handicaps, below it makes the
-AI more conservative with its forces, and every tier from Uber up sits at exactly `1.0`.
-The lone exception, qUberFFA's `0.85`, is a deliberate FFA behaviour choice rather than a
-strength increase. The underlying mechanism is undocumented, so do not tune this on a
-theory of what it does; see `docs/ai-engine.md`, "`neural_data_mod`".
+`neural_networks/` is the one exception. Queller ships none, and the three attack
+networks exist only at the base game's `/pa/ai/neural_networks/`. Per the PA dev team
+(2026-12-01), the engine looks for a `neural_networks` folder under the `ai_path` and
+falls back to that fixed path when there is none, so Queller runs on the trained stock
+networks. The fallback is for the folder, not for each file: a tree that ships the
+folder with a file missing gets an untrained network of that kind. Do not add the folder
+without all three files. See `docs/ai-engine.md`, "Where the networks load from";
+`npm run refresh:vocabulary` asserts the binary layout that agrees with it. Queller
+otherwise influences the networks only through the per-personality `neural_data_mod`
+scalar. **`1.0` is neutral, not the bottom of a difficulty ramp** — above it handicaps,
+below it makes the AI more conservative with its forces, and every tier from Uber up
+sits at exactly `1.0`. The lone exception, qUberFFA's `0.85`, is a deliberate FFA
+behaviour choice rather than a strength increase. `docs/ai-engine.md`,
+"`neural_data_mod`", has what the dev team says the scalar multiplies; that is a reading
+of the source, so test a change to it in game.
 
 ### The unit map is the indirection layer
 
@@ -451,8 +476,9 @@ shipped — checked against both this repo and the whole base install:
   Queller tier.
 - `percent_land` — the wiki itself flags it as historical; present in a handful of base
   files, unused here.
-- Fabber build spec `include_unsafe_bases`, and the `debug` flag on build conditions —
-  no occurrences anywhere.
+- Fabber build spec `include_unsafe_bases` — no occurrences anywhere, and the PA dev
+  team confirmed on 2026-12-01 that the engine has no such key. The `debug` flag on
+  build conditions used to be listed here and does exist: see "Diagnostics".
 - Platoon template `target_priorities` — supported per the docs, used by neither Queller
   nor the base game's AI data.
 - The `ai_config.json` fallback to `/pa/ai/` for an AI tree that does not ship one. It
@@ -482,7 +508,7 @@ them years old and all still present in the base install's snapshot. They are fi
 | `Swarm_Raid_Small` / `Swarm_Raid_Medium` templates absent                                                                                    | `26623b00`, `d845bb09` |
 | `Teleporter_Attack_Alone_Queller` referenced by `q_casual` but never defined                                                                 | `d40cd03d`             |
 | `AnyLegionBasicFabber` / `AnyLegionAirFactory` — transpositions of `AnyLegionFabberBasic` / `AnyLegionFactoryAir`                            | `9333c932`, `2a65efd9` |
-| `UnitCountonPlanet` (lowercase `o`) in `q_casual/factory_builds/*/orbital.json`                                                              | `c800d3cd`             |
+| `UnitCountonPlanet` (lowercase `o`) in `q_casual/factory_builds/*/orbital.json` - a spelling slip, not a break: see below                    | `c800d3cd`             |
 | `q_silver` `Teleporter_Attack_Queller.units` a JSON object where every other template uses an array                                          | `235596f8`             |
 | `naval` — a `HasPersonalityTag` no personality declared, left over from a deleted `qUberNaval`                                               | `918d70ba`             |
 
@@ -491,9 +517,11 @@ The current tree resolves cleanly: **0** unresolved `to_build`, **0** unresolved
 surviving personality tags declared by some personality.
 
 That sweep is now `npm run validate` (see "Validating the AI data"), so it runs on every
-push rather than when someone thinks to do it. All seven breaks above are in the class it
-catches — including the `UnitCountonPlanet` casing typo, which is the one that most
-looks like working data. Run it after any rename. `--ai-log` (see "Diagnostics") remains
+push rather than when someone thinks to do it. All seven rows above are in the class it
+catches. One of them was never an engine break: the PA dev team's reference (2026-12-01)
+says the engine matches `test_type` without regard to case, so `UnitCountonPlanet`
+worked. The validator still rejects it, as a second spelling of a name. Run it after any
+rename. `--ai-log` (see "Diagnostics") remains
 the authoritative version of the same question and is worth reaching for when the answer
 matters, since it sees the engine's actual resolution rather than a reimplementation of
 it.
