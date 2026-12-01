@@ -358,11 +358,11 @@
       ]
     },
     {
-      "name": "Advanced Armor Fabricator",
+      "name": "Advanced Armor Fabricator - Initial",
       "to_build": "LegionVehicleAdvancedFabber",
       "instance_count": 1,
       "max_num_assisters": 10,
-      "priority": 199,
+      "priority": 200,
       "builders": ["LegionFactoryAdvancedVehicle"],
       "build_conditions": [
         [
@@ -374,7 +374,17 @@
             "test_type": "MetMinAdvancedFabberCount",
             "boolean": false
           }
-        ],
+        ]
+      ]
+    },
+    {
+      "name": "Advanced Armor Fabricator",
+      "to_build": "LegionVehicleAdvancedFabber",
+      "instance_count": 1,
+      "max_num_assisters": 10,
+      "priority": 199,
+      "builders": ["LegionFactoryAdvancedVehicle"],
+      "build_conditions": [
         [
           {
             "test_type": "BaseThreatened",
