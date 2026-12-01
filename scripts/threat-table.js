@@ -58,6 +58,12 @@ function main(argv) {
 }
 
 if (require.main === module) {
+  // A reader such as `head` closes the pipe before the table ends.
+  process.stdout.on("error", (error) => {
+    if (error.code !== "EPIPE") {
+      throw error;
+    }
+  });
   try {
     main(process.argv.slice(2));
   } catch (error) {
