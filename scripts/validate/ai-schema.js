@@ -323,7 +323,7 @@ function checkBuildScalars(at, name, entry, findings) {
   // and q_platinum until f5a55850 ("Gold/Plat should build Walker Foundries with
   // fabs") set it to 376; the base install's frozen snapshot still ships the 0, so a
   // stock install without this mod is still running that dead build today. It is the
-  // same class as the seven breaks in CLAUDE.md's "Data integrity" table.
+  // same class as the breaks in CLAUDE.md's "Data integrity" table.
   //
   // The base game does ship one itself - `Wall` in pa/ai/fabber_builds/
   // fabber_defense_builds.json - which is why the stock AI never builds walls. That is

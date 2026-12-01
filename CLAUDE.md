@@ -499,10 +499,10 @@ than the documented `Custom1`–`Custom4`.
 
 `to_build`, `builders`, `test_type` and template names are plain strings the engine looks
 up at load, so a rename in one file and not another is invisible to `eslint`, to
-`prettier`, and to a casual read. A sweep in July 2026 found seven such breaks, all of
+`prettier`, and to a casual read. A sweep in July 2026 found seven such slips, six of them breaks, all of
 them years old and all still present in the base install's snapshot. They are fixed here:
 
-| break                                                                                                                                        | fixed in               |
+| slip                                                                                                                                         | fixed in               |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | `Boom_Attack_Large` template missing its `_Queller` suffix in all six tiers, while three tiers' builds asked for `Boom_Attack_Large_Queller` | `52f5eefd`             |
 | `Swarm_Raid_Small` / `Swarm_Raid_Medium` templates absent                                                                                    | `26623b00`, `d845bb09` |
