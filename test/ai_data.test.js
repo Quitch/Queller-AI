@@ -779,6 +779,9 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
     write("pa/units/commanders/broken/child.json", {
       base_spec: "/pa/units/commanders/broken/base.json",
     });
+    write("pa/units/commanders/broken/orphan.json", {
+      base_spec: "/pa/units/commanders/broken/null.json",
+    });
     const keys = {
       LegionFabber: { unit_types: "(Fabber & Basic & Custom1) - Orbital" },
       LegionCommander: { unit_types: "Commander & Custom1" },
