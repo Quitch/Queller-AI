@@ -48,9 +48,10 @@ npm run validate:refs         # cross-references: to_build/builders/condition ta
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
 npm run validate:base-install # spec_ids, unit types, map features, Commander builders, shadow coverage - needs the base game, skips without it
-npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner and release edits)
+npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits and the threat table)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
+npm run threat-table -- <log> # per-unit threat values from an --ai-debug server log; nothing is written to the repo
 npm run release               # on develop: refresh generated docs, stamp modinfo.json, verify
 npm run release:master        # build the next master commit from develop; pushes nothing
 ```
@@ -194,8 +195,8 @@ parse-time backstop.
 
 The `eslint-plugin-lodash` `v3` rules apply to shipped code only, because `_` is a PA runtime global the Node tooling does not have. Every non-`prefer-*` rule is on. Of the `prefer-*` rules only `prefer-get`, `prefer-includes`, and `prefer-startswith` are kept, since there the lodash method stands in for a post-ES5 feature Chrome 40 lacks; the other fourteen are off as style preferences over ES5 equivalents. ESLint is held at **9.x**: `eslint-plugin-lodash` calls `context.getSourceCode`, which ESLint 10 removed. `eslint-plugin-es-x` is held at 9.x for the same reason (its 10.x needs ESLint >= 10.6).
 
-`test/` runs the AI-data validators and unit-tests the duplicate-key scanner and the
-release scripts' text edits; there is no harness for `ui/**`, which is why lodash is
+`test/` runs the AI-data validators and unit-tests the duplicate-key scanner, the
+release scripts' text edits and the threat-table parser; there is no harness for `ui/**`, which is why lodash is
 **not** an npm dependency (removed in `a35eeefe`): `_` is a PA runtime global, declared
 in `eslint.config.mjs`'s `globals` block, and nothing local loads a file that uses it.
 
@@ -220,6 +221,10 @@ To watch one condition, set `"debug": true` on it and on its build entry and run
 `--ai-debug`: the server log prints the condition's result at every check.
 `docs/ai-engine.md`, "Defaults and switched-off conditions", has the line formats. Do
 this in a throwaway copy of the mod: `validate:schema` rejects a `debug` left `true`.
+
+`--ai-debug` also logs what each unit is worth on every influence type, and
+`npm run threat-table` prints those lines as a table. Use it when setting or reviewing a
+threat threshold; `docs/ai-engine.md`, "What the influence types score", has the recipe.
 
 ## Relationship to the base install
 

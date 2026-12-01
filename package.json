@@ -15,6 +15,7 @@
     "verify": "npm run lint:js && npm run format:check && npm run validate && npm test",
     "refresh:vocabulary": "node scripts/refresh-engine-vocabulary.js",
     "refresh:inventory": "node scripts/refresh-tier-inventory.js",
+    "threat-table": "node scripts/threat-table.js",
     "release": "node scripts/release.js",
     "release:master": "node scripts/release-master.js"
   },
