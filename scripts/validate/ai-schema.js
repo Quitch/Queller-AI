@@ -18,6 +18,10 @@ const {
   runAsScript,
 } = require("../lib/ai-data.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
+const {
+  THREAT_RATIO_TESTS,
+  THREAT_TESTS,
+} = require("../lib/vocabulary-reference.js");
 
 const REQUIRED_BUILD_KEYS = [
   "name",
@@ -177,6 +181,33 @@ function checkPlacement(at, name, rules, findings) {
   }
 }
 
+// The threat conditions name an influence type in `string0`, and the ratio forms a
+// second one in `string1`. The engine logs an unknown one and the condition then never
+// passes, which reads as a threshold that is merely unmet.
+function checkThreatInfluence(at, name, condition, findings) {
+  const keys = [];
+  if (THREAT_TESTS.has(condition.test_type)) {
+    keys.push("string0");
+  }
+  if (THREAT_RATIO_TESTS.has(condition.test_type)) {
+    keys.push("string1");
+  }
+  for (const key of keys) {
+    const value = condition[key];
+    if (value === undefined) {
+      findings.error(
+        at,
+        `"${name}" has no influence type in ${key} (test_type ${condition.test_type})`
+      );
+    } else if (!KNOWN.influenceType.has(value)) {
+      findings.error(
+        at,
+        `"${name}" has unknown influence type "${value}" in ${key} (test_type ${condition.test_type})`
+      );
+    }
+  }
+}
+
 function checkCondition(at, name, condition, findings) {
   if (!condition || typeof condition !== "object") {
     findings.error(at, `"${name}" has a condition that is not an object`);
@@ -215,6 +246,7 @@ function checkCondition(at, name, condition, findings) {
       findings.error(at, `"${name}" has unknown world layer "${value}"`);
     }
   }
+  checkThreatInfluence(at, name, condition, findings);
 }
 
 function checkBuildScalars(at, name, entry, findings) {
@@ -365,10 +397,10 @@ function run(findings) {
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
-// checkBuildScalars is exported for test/ai_data.test.js, which exercises it against
-// synthetic entries. The tree is clean, so "run() reports nothing" cannot tell a
-// working check from one that never fires.
-module.exports = { run, checkBuildScalars };
+// checkBuildScalars and checkCondition are exported for test/ai_data.test.js, which
+// exercises them against synthetic entries. The tree is clean, so "run() reports
+// nothing" cannot tell a working check from one that never fires.
+module.exports = { run, checkBuildScalars, checkCondition };
 
 if (require.main === module) {
   runAsScript("ai-schema", run);

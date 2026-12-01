@@ -64,6 +64,7 @@ dishonest. So claims carry their confidence inline.
 | _(no marker)_               | **Verified.** Readable directly from a cited artefact - a game script, a string in `server.exe`, a JSON file, an official doc page, or observed `--ai-log` output. |
 | **`Inferred (layout).`**    | Recovered from how the binary is laid out: string adjacency, symbol ordering, membership of a contiguous run.                                                      |
 | **`Inferred (behaviour).`** | Recovered from what the data does and what the game then does.                                                                                                     |
+| **`Reported (dev team).`**  | Stated by the PA dev team from reading the engine source. Not re-checkable here, and not measured unless it says so.                                               |
 | **`Open question.`**        | Named rather than omitted.                                                                                                                                         |
 
 The absence of a marker is itself a claim: it means the statement is verified, not that
@@ -72,7 +73,9 @@ Notes cell means no cited source documented that value, never that the value doe
 nothing.
 
 Every marked claim carries three things in the same paragraph: **the evidence, the
-confidence, and the experiment that would settle it.**
+confidence, and the experiment that would settle it.** A `Reported (dev team)` claim
+carries its date instead: the report is the evidence, and a settling experiment is given
+only where one exists outside the engine source.
 
 Two conventions keep that from rotting:
 
