@@ -895,7 +895,7 @@
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Advanced & Naval & Defense",
             "compare0": "<",
-            "value0": 6
+            "value0": 4
           },
           {
             "test_type": "UnitCountInBase",
