@@ -231,7 +231,12 @@ function checkCondition(at, name, condition, findings) {
   }
   for (const key of influenceKeys) {
     const value = condition[key];
-    if (value !== undefined && !KNOWN.influenceType.has(value)) {
+    if (value === undefined) {
+      findings.error(
+        at,
+        `"${name}" has no influence type in ${key} (test_type ${condition.test_type})`
+      );
+    } else if (!KNOWN.influenceType.has(value)) {
       findings.error(
         at,
         `"${name}" has unknown influence type "${value}" in ${key} (test_type ${condition.test_type})`
@@ -388,9 +393,9 @@ function run(findings) {
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
-// checkBuildScalars is exported for test/ai_data.test.js, which exercises it against
-// synthetic entries. The tree is clean, so "run() reports nothing" cannot tell a
-// working check from one that never fires.
+// checkBuildScalars and checkCondition are exported for test/ai_data.test.js, which
+// exercises them against synthetic entries. The tree is clean, so "run() reports
+// nothing" cannot tell a working check from one that never fires.
 module.exports = { run, checkBuildScalars, checkCondition };
 
 if (require.main === module) {

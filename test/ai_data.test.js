@@ -116,6 +116,17 @@ test("a threat ratio condition has both influence types checked", () => {
   assert.match(errors[0], /unknown influence type "AntiAirr" in string1/);
 });
 
+test("a threat condition with no influence type is flagged", () => {
+  const errors = conditionErrors({
+    test_type: "BaseThreatRatio",
+    string0: "Air",
+    compare0: "<",
+    value0: 1,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /no influence type in string1/);
+});
+
 test("Economy and EconomyProduction are legal influence types", () => {
   for (const type of ["Economy", "EconomyProduction"]) {
     assert.deepStrictEqual(
