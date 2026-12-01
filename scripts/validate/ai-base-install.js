@@ -308,29 +308,31 @@ function neededFeature(specId, resolve) {
     : null;
 }
 
+function* placementConditions(tiers) {
+  for (const tier of tiers) {
+    for (const { file, entry } of tier.builds) {
+      for (const condition of conditionsOf(entry)) {
+        if (condition.test_type === "CanFindPlaceToBuild") {
+          yield { tier, file, entry, key: condition.string0 };
+        }
+      }
+    }
+  }
+}
+
 // `CanFindPlaceToBuild` looks for open ground. Per the PA dev team's reference, naming
 // a unit that needs a feature switches the condition off for the whole game; the
 // metal-spot and control-point tests are the ones that look for a feature.
 function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
   const named = new Map(); // spec id -> first place a condition named it
   let expressions = 0;
-  for (const tier of tiers) {
-    for (const { file, entry } of tier.builds) {
-      for (const condition of conditionsOf(entry)) {
-        if (condition.test_type !== "CanFindPlaceToBuild") {
-          continue;
-        }
-        const found = tier.unitMap.get(condition.string0);
-        const specId = found && found.entry.spec_id;
-        if (specId && !named.has(specId)) {
-          named.set(
-            specId,
-            `${tier.name}/${file} ("${entry.name}", ${condition.string0})`
-          );
-        } else if (found && !specId) {
-          expressions++;
-        }
-      }
+  for (const { tier, file, entry, key } of placementConditions(tiers)) {
+    const found = tier.unitMap.get(key);
+    const specId = found && found.entry.spec_id;
+    if (specId && !named.has(specId)) {
+      named.set(specId, `${tier.name}/${file} ("${entry.name}", ${key})`);
+    } else if (found && !specId) {
+      expressions++;
     }
   }
   // A game without Legion loads the base game's copy of a spec, and a game with it
