@@ -8,24 +8,31 @@ const LOG_LINE = /^\[[^\]]*\] INFO (\/.*)$/;
 const TOKEN = /^\S+$/;
 const PAIR = /^([A-Za-z]+):(\S+)$/;
 
+// Read from the end, because only the spec path is free text: a mod's path may hold a
+// space or a comma.
 function parseUnitLine(line) {
   const logged = LOG_LINE.exec(line);
   if (!logged) {
     return null;
   }
-  const [spec, reach, ...fields] = logged[1].split(", ");
-  if (!TOKEN.test(spec) || !TOKEN.test(reach || "") || fields.length === 0) {
+  const fields = logged[1].split(", ");
+  const values = [];
+  while (fields.length > 2) {
+    const pair = PAIR.exec(fields[fields.length - 1]);
+    if (!pair) {
+      break;
+    }
+    values.unshift({ type: pair[1], value: pair[2] });
+    fields.pop();
+  }
+  if (values.length === 0 || fields.length < 2) {
     return null;
   }
-  const values = [];
-  for (const field of fields) {
-    const pair = PAIR.exec(field);
-    if (!pair) {
-      return null;
-    }
-    values.push({ type: pair[1], value: pair[2] });
+  const reach = fields.pop();
+  if (!TOKEN.test(reach)) {
+    return null;
   }
-  return { spec, reach, values };
+  return { spec: fields.join(", "), reach, values };
 }
 
 // One row per spec, in the log's order. A spec the log repeats keeps its last line.

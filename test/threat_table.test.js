@@ -34,6 +34,8 @@ const OTHER_LINES = [
   '[12:16:58.657] INFO 127.0.0.0:51866: recvCmd msg {"payload":{"files":{"/pa/units/addon/fab_tower/fab_tower.json.player":{"AntiSurface":1, "Land":2}}}}',
   '\t\t\t"commander": "/pa/units/commanders/tank_aeson/tank_aeson.json",',
   "[12:43:28.922] INFO /pa/units/air/air_factory/air_factory.json, 1",
+  "[12:43:28.922] INFO /pa/units/air/air_factory/air_factory.json, Economy:156",
+  "[12:43:28.922] INFO /pa/units/air/air_factory/air_factory.json, 1 2, Economy:156",
   "[12:43:28.922] INFO /pa/units/air/air_factory/air_factory.json, 1, Economy 156",
   "[12:43:28.922] ERROR /pa/units/air/air_factory/air_factory.json, 1, Economy:156",
   "",
@@ -50,6 +52,18 @@ describe("parseUnitLine", () => {
     assert.equal(unit.values.length, 16);
     assert.deepEqual(unit.values[0], { type: "Economy", value: "0" });
     assert.deepEqual(unit.values[12], { type: "AntiAir", value: "1135.15" });
+  });
+
+  it("reads a spec path that holds a space or a comma", () => {
+    const values = [{ type: "Land", value: "1" }];
+    assert.deepEqual(
+      parseUnitLine("[12:43:28.922] INFO /pa/units/a b/x.json, 5, Land:1"),
+      { spec: "/pa/units/a b/x.json", reach: "5", values }
+    );
+    assert.deepEqual(
+      parseUnitLine("[12:43:28.922] INFO /pa/units/a, b:c/x.json, 5, Land:1"),
+      { spec: "/pa/units/a, b:c/x.json", reach: "5", values }
+    );
   });
 
   it("returns null for every other kind of line", () => {
