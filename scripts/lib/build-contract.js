@@ -203,7 +203,10 @@ function checkConditionContract(at, name, condition, kind, findings) {
   }
   checkReads(report, condition, reference);
   for (const key of ignoredParameters(condition)) {
-    report(`sets ${key}, which the test does not read`);
+    // A key of the wrong type already has its error.
+    if (typeof condition[key] === KEY_TYPES[key]) {
+      report(`sets ${key}, which the test does not read`);
+    }
   }
   checkKind(report, condition, reference, kind);
   if (!sound) {

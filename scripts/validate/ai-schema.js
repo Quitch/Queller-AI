@@ -13,7 +13,7 @@
 // on what each build condition reads are in scripts/lib/build-contract.js, and come from
 // the PA dev team's build-condition reference.
 //
-// It is stricter than the engine in four places, on purpose. One spelling per name keeps
+// It is stricter than the engine in five places, on purpose. One spelling per name keeps
 // greps, GW-AI-Overhaul's by-name operations and diffs between tiers reliable:
 //
 //  - a name must be written in the engine's own casing, where the engine matches
@@ -22,7 +22,8 @@
 //  - a placement `threat` must name an `influence_type`, where the engine reads a missing
 //    one as the sum of every type;
 //  - a parameter a test reads must be written out, where the engine would default a
-//    missing number to 0.
+//    missing number to 0;
+//  - a parameter a test does not read must not be set, where the engine ignores it.
 
 const {
   findDuplicateKeys,

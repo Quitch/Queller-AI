@@ -570,7 +570,7 @@ test("a test_type named after an inherited property is not looked up", () => {
 
 test("a parameter of the wrong JSON type is flagged", () => {
   const errors = contractErrors({
-    test_type: "UnitCountPerPlanetRadius",
+    test_type: "UnitCountOnPlanet",
     unit_type_string0: "Tank",
     compare0: "<",
     value0: "0",
@@ -578,9 +578,7 @@ test("a parameter of the wrong JSON type is flagged", () => {
     debug: 1,
   });
   assert.deepStrictEqual(
-    errors
-      .filter((message) => message.includes(" of type "))
-      .map((message) => /has (\w+) of type (\w+)/.exec(message).slice(1)),
+    errors.map((message) => /has (\w+) of type (\w+)/.exec(message).slice(1)),
     [
       ["value0", "string"],
       ["boolean", "string"],
