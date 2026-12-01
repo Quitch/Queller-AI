@@ -261,8 +261,8 @@ template - the two-namespace rule from
 This is also one of the keys the engine looks up by name for its faction-replacement
 pass, so it must exist in every tier.
 
-**7. Where does it go?** `base_sort: "FromBuilder"` orders candidate sites from the
-fabber rather than from the base. `placement_rules` then rejects any site within 10 of
+**7. Where does it go?** `base_sort: "FromBuilder"` takes the bases closest to the
+fabber first, rather than starting from the main base. `placement_rules` then rejects any site within 10 of
 50-or-more anti-surface threat. `CanFindMetalSpotToBuildBasic` already ran the same
 machinery speculatively in step 5, which is what stops the AI committing a fabber to a
 build it cannot place.
@@ -342,9 +342,9 @@ optional (`min_count: 0`), so the platoon forms with whatever matches, up to `ma
 
 `PlatoonManager` pulls matching units from the unassigned pool, assigns each slot's
 `squad` role, and hands the platoon its `LandAttack` task. From there the `land_attack`
-network chooses targeting policy, affected in some way by the personality's
-`neural_data_mod` - see [the engine doc](ai-engine.md#neural_data_mod) for why "in some
-way" is as far as that can honestly be put.
+network chooses targeting policy. The personality's `neural_data_mod` scales how strong
+the AI believes its own side is when the network decides - see
+[the engine doc](ai-engine.md#neural_data_mod).
 
 ---
 

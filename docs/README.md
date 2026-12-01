@@ -40,10 +40,10 @@ already removed entirely. Both were found while writing these documents.
 
 ## Generated documents
 
-| File                   | Rebuild with                 | Prose lives in                            | Needs          |
-| ---------------------- | ---------------------------- | ----------------------------------------- | -------------- |
-| `engine-vocabulary.md` | `npm run refresh:vocabulary` | `scripts/lib/vocabulary-reference.js`     | the PA install |
-| `tier-inventory.md`    | `npm run refresh:inventory`  | `scripts/lib/tier-inventory-reference.js` | the repo alone |
+| File                   | Rebuild with                 | Prose lives in                                                              | Needs          |
+| ---------------------- | ---------------------------- | --------------------------------------------------------------------------- | -------------- |
+| `engine-vocabulary.md` | `npm run refresh:vocabulary` | `scripts/lib/vocabulary-reference.js`, `scripts/lib/condition-reference.js` | the PA install |
+| `tier-inventory.md`    | `npm run refresh:inventory`  | `scripts/lib/tier-inventory-reference.js`                                   | the repo alone |
 
 Do not hand-edit either one; edit the reference module and regenerate. Both write through
 Prettier, so regenerating never breaks `npm run format:check`.
@@ -59,13 +59,13 @@ PA's AI is closed-source C++. Almost everything in [the AI engine](ai-engine.md)
 recovered rather than read from a specification, and pretending otherwise would be
 dishonest. So claims carry their confidence inline.
 
-| Marker                      | Means                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| _(no marker)_               | **Verified.** Readable directly from a cited artefact - a game script, a string in `server.exe`, a JSON file, an official doc page, or observed `--ai-log` output. |
-| **`Inferred (layout).`**    | Recovered from how the binary is laid out: string adjacency, symbol ordering, membership of a contiguous run.                                                      |
-| **`Inferred (behaviour).`** | Recovered from what the data does and what the game then does.                                                                                                     |
-| **`Reported (dev team).`**  | Stated by the PA dev team from reading the engine source. Not re-checkable here, and not measured unless it says so.                                               |
-| **`Open question.`**        | Named rather than omitted.                                                                                                                                         |
+| Marker                      | Means                                                                                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(no marker)_               | **Verified.** Readable directly from a cited artefact - a game script, a string in `server.exe`, a JSON file, an official doc page, or observed `--ai-log` output.           |
+| **`Inferred (layout).`**    | Recovered from how the binary is laid out: string adjacency, symbol ordering, membership of a contiguous run.                                                                |
+| **`Inferred (behaviour).`** | Recovered from what the data does and what the game then does.                                                                                                               |
+| **`Reported (dev team).`**  | Stated by the PA dev team from reading the engine source: the development branch, unless the claim names a build. Not re-checkable here, and not measured unless it says so. |
+| **`Open question.`**        | Named rather than omitted.                                                                                                                                                   |
 
 The absence of a marker is itself a claim: it means the statement is verified, not that
 nobody checked. This mirrors the rule the vocabulary tables already follow - a blank
