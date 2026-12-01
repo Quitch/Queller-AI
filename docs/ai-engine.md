@@ -715,7 +715,7 @@ whether `micro_type` masks the `Range` and `Micro` outputs.
 Eight vanilla personalities: `Idle`, `Easy`, `Normal`, `NormalPlus`, `Hard`,
 `Relentless`, `Absurd`, and `Random` (resolved client-side at game start). Difficulty is
 expressed almost entirely through the numeric fields - `Easy` stalls factories for
-60-180 seconds and barely micros; `Absurd` has no delay and micros per squad.
+60-180 seconds and has `micro_type` `0`; `Absurd` has no delay and `micro_type` `2`.
 
 TITANS additionally defines the Queller personalities in the same file, gated behind
 `api.content.usingTitans()`. They are the only stock personalities that set `ai_path`.
