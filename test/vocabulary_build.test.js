@@ -11,6 +11,11 @@ const path = require("node:path");
 const { REPO_ROOT } = require("../scripts/lib/ai-data.js");
 const { readBuild } = require("../scripts/lib/base-install.js");
 const { sourceLine } = require("../scripts/lib/vocabulary-reference.js");
+const {
+  NOT_IN_REFERENCE,
+  TEST_TYPE_REFERENCE,
+} = require("../scripts/lib/condition-reference.js");
+const { vocabulary } = require("../scripts/lib/engine-vocabulary.json");
 
 function withInstall(buildText, check) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-build-"));
@@ -93,5 +98,57 @@ describe("the committed snapshot", () => {
       "utf8"
     );
     assert.ok(markdown.includes(sourceLine(snapshot.generatedFrom)));
+  });
+});
+
+// The reference is transcribed by hand and cannot be regenerated, so the whitelist is
+// what keeps it honest: a test the engine gains or loses must be put on one list or the
+// other, not left to render as a silent dash.
+describe("the build-condition reference", () => {
+  const whitelisted = vocabulary.test_type.values;
+  const conditionKeys = new Set(vocabulary.condition_key.values);
+
+  it("covers every whitelisted test, or names it as missing", () => {
+    const uncovered = whitelisted.filter(
+      (name) => !TEST_TYPE_REFERENCE[name] && !NOT_IN_REFERENCE.includes(name)
+    );
+    assert.deepEqual(uncovered, []);
+  });
+
+  it("lists no test the engine does not have", () => {
+    const unknown = [
+      ...Object.keys(TEST_TYPE_REFERENCE),
+      ...NOT_IN_REFERENCE,
+    ].filter((name) => !whitelisted.includes(name));
+    assert.deepEqual(unknown, []);
+  });
+
+  it("does not both describe a test and name it as missing", () => {
+    assert.deepEqual(
+      NOT_IN_REFERENCE.filter((name) => TEST_TYPE_REFERENCE[name]),
+      []
+    );
+  });
+
+  it("uses only condition keys and known kinds", () => {
+    for (const [name, entry] of Object.entries(TEST_TYPE_REFERENCE)) {
+      for (const key of entry.reads) {
+        assert.ok(conditionKeys.has(key), `${name} reads unknown key ${key}`);
+      }
+      assert.ok(!entry.reads.includes("boolean"), `${name} lists boolean`);
+      assert.ok(
+        ["expected", "ignored", "special"].includes(entry.boolean),
+        `${name} has boolean kind ${entry.boolean}`
+      );
+      assert.ok(["tick", "2s"].includes(entry.timing), `${name} timing`);
+      assert.ok(["base", "planet"].includes(entry.scope), `${name} scope`);
+      if (entry.boolean === "special") {
+        assert.match(
+          entry.note,
+          /`boolean`/,
+          `${name} does not explain boolean`
+        );
+      }
+    }
   });
 });
