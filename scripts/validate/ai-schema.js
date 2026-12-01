@@ -181,6 +181,33 @@ function checkPlacement(at, name, rules, findings) {
   }
 }
 
+// The threat conditions name an influence type in `string0`, and the ratio forms a
+// second one in `string1`. The engine logs an unknown one and the condition then never
+// passes, which reads as a threshold that is merely unmet.
+function checkThreatInfluence(at, name, condition, findings) {
+  const keys = [];
+  if (THREAT_TESTS.has(condition.test_type)) {
+    keys.push("string0");
+  }
+  if (THREAT_RATIO_TESTS.has(condition.test_type)) {
+    keys.push("string1");
+  }
+  for (const key of keys) {
+    const value = condition[key];
+    if (value === undefined) {
+      findings.error(
+        at,
+        `"${name}" has no influence type in ${key} (test_type ${condition.test_type})`
+      );
+    } else if (!KNOWN.influenceType.has(value)) {
+      findings.error(
+        at,
+        `"${name}" has unknown influence type "${value}" in ${key} (test_type ${condition.test_type})`
+      );
+    }
+  }
+}
+
 function checkCondition(at, name, condition, findings) {
   if (!condition || typeof condition !== "object") {
     findings.error(at, `"${name}" has a condition that is not an object`);
@@ -219,30 +246,7 @@ function checkCondition(at, name, condition, findings) {
       findings.error(at, `"${name}" has unknown world layer "${value}"`);
     }
   }
-  // The threat conditions name an influence type in `string0`, and the ratio forms a
-  // second one in `string1`. The engine logs an unknown one and the condition then
-  // never passes, which reads as a threshold that is merely unmet.
-  const influenceKeys = [];
-  if (THREAT_TESTS.has(condition.test_type)) {
-    influenceKeys.push("string0");
-  }
-  if (THREAT_RATIO_TESTS.has(condition.test_type)) {
-    influenceKeys.push("string1");
-  }
-  for (const key of influenceKeys) {
-    const value = condition[key];
-    if (value === undefined) {
-      findings.error(
-        at,
-        `"${name}" has no influence type in ${key} (test_type ${condition.test_type})`
-      );
-    } else if (!KNOWN.influenceType.has(value)) {
-      findings.error(
-        at,
-        `"${name}" has unknown influence type "${value}" in ${key} (test_type ${condition.test_type})`
-      );
-    }
-  }
+  checkThreatInfluence(at, name, condition, findings);
 }
 
 function checkBuildScalars(at, name, entry, findings) {
