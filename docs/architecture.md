@@ -300,8 +300,7 @@ The combat path, from `pa/ai_queller/q_gold/platoon_builds/land.json`:
       {
         "test_type": "CanAttackWithPoolUnitsLand",
         "string0": "WL_AnySurface",
-        "string1": "WL_AnySurface",
-        "unit_type_string0": "(Mobile | Structure) - Wall - (Naval - Hover)"
+        "string1": "WL_AnySurface"
       }
     ]
   ],
@@ -315,9 +314,8 @@ none) and a lower priority. The highest-priority entry whose conditions pass for
 platoon.
 
 **The fourth condition consults a neural network.** `CanAttackWithPoolUnitsLand` asks the
-`land_attack` network whether the units available in the pool can meaningfully attack the
-given target types across the given world layers. It is a build condition that runs
-inference.
+`land_attack` network whether the units available in the pool can meaningfully attack on
+the given world layers. It is a build condition that runs inference.
 
 `to_build` here _is_ a platoon template, because `LandAttack` forms a platoon. From
 `platoon_templates/land.json`:

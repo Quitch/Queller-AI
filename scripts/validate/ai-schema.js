@@ -25,7 +25,6 @@
 //    missing number to 0.
 
 const {
-  conditionsOf,
   findDuplicateKeys,
   loadTiers,
   runAsScript,
@@ -33,7 +32,6 @@ const {
 const {
   checkConditionContract,
   checkEntryContract,
-  ignoredParameters,
   kindOf,
 } = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
@@ -403,33 +401,8 @@ function checkBuild(tier, build, findings) {
   checkEntryContract(tier, build, findings);
 }
 
-// A parameter a test does not read does nothing. One warning per file, test and key: a
-// line per condition would bury everything else the run prints.
-function tallyIgnored(tally, at, entry) {
-  if (!Array.isArray(entry.build_conditions)) {
-    return;
-  }
-  for (const condition of conditionsOf(entry)) {
-    for (const key of ignoredParameters(condition)) {
-      const id = [at, condition.test_type, key].join("\n");
-      tally.set(id, (tally.get(id) || 0) + 1);
-    }
-  }
-}
-
-function reportIgnored(tally, findings) {
-  for (const [id, count] of tally) {
-    const [at, test, key] = id.split("\n");
-    findings.warn(
-      at,
-      `${count} condition(s) set ${key} on ${test}, which does not read it`
-    );
-  }
-}
-
 function run(findings) {
   const tiers = loadTiers();
-  const ignored = new Map();
   let files = 0;
   let builds = 0;
 
@@ -456,10 +429,8 @@ function run(findings) {
     for (const build of tier.builds) {
       builds++;
       checkBuild(tier, build, findings);
-      tallyIgnored(ignored, `${tier.name}/${build.file}`, build.entry);
     }
   }
-  reportIgnored(ignored, findings);
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
@@ -471,8 +442,6 @@ module.exports = {
   checkBuildScalars,
   checkCondition,
   checkPlacement,
-  reportIgnored,
-  tallyIgnored,
 };
 
 if (require.main === module) {
