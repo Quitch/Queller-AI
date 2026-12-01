@@ -6,7 +6,7 @@ Every whitelist `scripts/validate/ai-schema.js` enforces against `pa/ai_queller/
 
 ## How to read these tables
 
-- **Source** - where the value was recovered from. `binary` means it was read out of the engine's own enum string table. `base data` means the binary scan missed it because the linker de-duplicated it against an identically spelled member of another enum, and it is known good because the shipped base game uses it. `documented` means neither source yields it and the generator trusts it for a stated reason.
+- **Source** - where the value was recovered from. `binary` means it was read out of the engine's own enum string table. `base data` means the binary scan missed it because the linker merged its storage with another string - an identically spelled member of another enum, or the tail of a longer string, as `Economy` is the tail of `CEconomy` - and it is known good because the shipped base game uses it. `documented` means neither source yields it and the generator trusts it for a stated reason.
 - **Used here** - occurrences in `pa/ai_queller/**`. A `-` means this mod does not use the value; it is still legal.
 - **Base AI** - occurrences in the base game's own `pa/ai` and `pa_ex1/ai`.
 - **Notes** - only present where a cited source says something. A `-` means no documented meaning was found, not that the value does nothing. Nothing in this column is inferred from the value's name.
