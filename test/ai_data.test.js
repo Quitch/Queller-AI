@@ -701,6 +701,16 @@ test("a wrong type is reported once, and null by name", () => {
   });
   assert.strictEqual(errors.length, 1);
   assert.match(errors[0], /string0 of type object, expected string/);
+  for (const value of [[], [""], [" "]]) {
+    const wrong = contractErrors({
+      test_type: "UnitCount",
+      unit_type_string0: value,
+      compare0: ">",
+      value0: 1,
+    });
+    assert.strictEqual(wrong.length, 1);
+    assert.match(wrong[0], /unit_type_string0 of type object/);
+  }
   assert.match(
     entryErrors("fabber_builds/a.json", {
       name: "Nulls",
@@ -761,6 +771,12 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
     // The base game keeps a spec that is not a Commander in its commanders folder.
     write("pa/units/commanders/avatar/avatar.json", {
       unit_types: ["UNITTYPE_Fabber", "UNITTYPE_Air", "UNITTYPE_Debug"],
+    });
+    // Files that are not a readable spec are passed over.
+    write("pa/units/commanders/broken/null.json", null);
+    write("pa/units/commanders/broken/base.json", { unit_types: "Commander" });
+    write("pa/units/commanders/broken/child.json", {
+      base_spec: "/pa/units/commanders/broken/base.json",
     });
     const keys = {
       LegionFabber: { unit_types: "(Fabber & Basic & Custom1) - Orbital" },
@@ -829,7 +845,7 @@ test("a wrong type does not hide what the other checks find", () => {
   assert.match(errors[2], /a platoon build has none/);
 });
 
-test("malformed entries are left to validate:schema, not thrown on", () => {
+test("malformed conditions and count rules do not stop the token scan", () => {
   const { conditionsOf } = require("../scripts/lib/ai-data.js");
   const {
     collectUnitTypeTokens,
