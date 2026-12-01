@@ -569,8 +569,9 @@ release. For build conditions, the builds differ in these ways:
   spots up to about 1.7 base radii away. So on `main` `HaveFullPlanetIntel` is a little
   easier to reach, and the AI's start-location and expansion counts shift.
 - **Energy spots, on labs only.** The labs build has energy-spot tests that no other
-  build has, listed under Ungrouped in
-  [engine vocabulary](engine-vocabulary.md#build-condition-types). They belong to a map-making feature that has not been released.
+  build has: `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot` and
+  `CanFindEnergySpotToBuild`. They belong to a map-making feature that has not been
+  released.
 
 Two more differences on `main` change what the AI gets to see, not how a condition works.
 An allied radar jammer now hides a unit from enemy radar, where the release honours only
@@ -941,31 +942,31 @@ The engine's own list is a contiguous string table in `server.exe`, parsed by
 is the cross-check that makes this table trustworthy. `ai_path` is read separately, by
 `AIBrain` rather than by `AIPersonality`.
 
-| Field                                                                                               | Controls                                                                                                                         |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `ai_path`                                                                                           | Root for all seven load locations. Default `/pa/ai`.                                                                             |
-| `idle`                                                                                              | AI does nothing at all.                                                                                                          |
-| `percent_land`, `percent_vehicle`, `percent_bot`, `percent_air`, `percent_naval`, `percent_orbital` | Share of factory output by type.                                                                                                 |
-| `percent_open_vehicle`, `_bot`, `_air`, `_naval`, `_orbital`                                        | Separate ratios for unopposed situations. Engine-supported, unused by stock data.                                                |
-| `personality_tag`                                                                                   | Singular form. Engine-supported, unused; everything uses the plural.                                                             |
-| `personality_tags`                                                                                  | Free-form flags read by `HasPersonalityTag`. **The primary hook for swapping behaviour.**                                        |
-| `metal_drain_check`, `energy_drain_check`                                                           | Back `CanAffordPotentialDrain`: the efficiency that must remain once a unit's drain is added. _Reported (dev team), 2026-12-01._ |
-| `metal_demand_check`, `energy_demand_check`                                                         | Back `CanAffordBuildDemand`. _Reported (dev team), 2026-12-01._                                                                  |
-| `micro_type`                                                                                        | `0` none, `1` platoon, `2` squad, as `ai.js` names them. Land attack platoons only - see below.                                  |
-| `go_for_the_kill`                                                                                   | Commit to finishing rather than consolidating.                                                                                   |
-| `priority_scout_metal_spots`                                                                        | Scouting prioritises metal spots.                                                                                                |
-| `enable_commander_danger_responses`                                                                 | Commander flees when threatened.                                                                                                 |
-| `neural_data_mod`                                                                                   | Multiplies the AI's own strength as the networks see it. `1.0` is neutral - see above.                                           |
-| `adv_eco_mod`, `adv_eco_mod_alone`                                                                  | How much economy before teching. Backs `HaveEcoForAdvanced`.                                                                     |
-| `factory_build_delay_min`, `factory_build_delay_max`                                                | Random stall between factory builds - the main handicap dial.                                                                    |
-| `unable_to_expand_delay`, `per_expansion_delay`                                                     | Seconds of failed attempts before `UnableToExpand` turns true, and the wait before each expansion.                               |
-| `fabber_to_factory_ratio_basic`, `_advanced`                                                        | Back the `Need*Fabber` conditions.                                                                                               |
-| `fabber_alone_on_planet_mod`, `factory_alone_on_planet_mod`                                         | Multipliers applied when alone on a planet.                                                                                      |
-| `basic_to_advanced_factory_ratio`                                                                   | Applied by every `Need*Factory` condition, basic and advanced, when its `boolean` is true. _Reported (dev team), 2026-12-01._    |
-| `min_basic_fabbers`, `max_basic_fabbers`                                                            | Back `MetMinBasicFabberCount`.                                                                                                   |
-| `min_advanced_fabbers`, `max_advanced_fabbers`                                                      | Back `MetMinAdvancedFabberCount`.                                                                                                |
-| `intel_spacing`                                                                                     | Radar spacing. Engine-supported, unused by stock data.                                                                           |
-| `starting_location_evaluation_radius`                                                               | Radius for start-location scoring.                                                                                               |
+| Field                                                                                               | Controls                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai_path`                                                                                           | Root for all seven load locations. Default `/pa/ai`.                                                                                     |
+| `idle`                                                                                              | AI does nothing at all.                                                                                                                  |
+| `percent_land`, `percent_vehicle`, `percent_bot`, `percent_air`, `percent_naval`, `percent_orbital` | Share of factory output by type.                                                                                                         |
+| `percent_open_vehicle`, `_bot`, `_air`, `_naval`, `_orbital`                                        | Separate ratios for unopposed situations. Engine-supported, unused by stock data.                                                        |
+| `personality_tag`                                                                                   | Singular form. Engine-supported, unused; everything uses the plural.                                                                     |
+| `personality_tags`                                                                                  | Free-form flags read by `HasPersonalityTag`. **The primary hook for swapping behaviour.**                                                |
+| `metal_drain_check`, `energy_drain_check`                                                           | Back `CanAffordPotentialDrain`: the efficiency that must remain once a unit's drain is added. _Reported (dev team), 2026-12-01._         |
+| `metal_demand_check`, `energy_demand_check`                                                         | Back `CanAffordBuildDemand`. _Reported (dev team), 2026-12-01._                                                                          |
+| `micro_type`                                                                                        | `0` none, `1` platoon, `2` squad, as `ai.js` names them. Land attack platoons only - see below.                                          |
+| `go_for_the_kill`                                                                                   | Commit to finishing rather than consolidating.                                                                                           |
+| `priority_scout_metal_spots`                                                                        | Scouting prioritises metal spots.                                                                                                        |
+| `enable_commander_danger_responses`                                                                 | Commander flees when threatened.                                                                                                         |
+| `neural_data_mod`                                                                                   | Multiplies the AI's own strength as the networks see it. `1.0` is neutral - see above.                                                   |
+| `adv_eco_mod`, `adv_eco_mod_alone`                                                                  | How much economy before teching. Backs `HaveEcoForAdvanced`.                                                                             |
+| `factory_build_delay_min`, `factory_build_delay_max`                                                | Random stall between factory builds - the main handicap dial.                                                                            |
+| `unable_to_expand_delay`, `per_expansion_delay`                                                     | Seconds of failed attempts before `UnableToExpand` turns true, and the wait before each expansion.                                       |
+| `fabber_to_factory_ratio_basic`, `_advanced`                                                        | Back the `Need*Fabber` conditions.                                                                                                       |
+| `fabber_alone_on_planet_mod`, `factory_alone_on_planet_mod`                                         | Multipliers applied when alone on a planet.                                                                                              |
+| `basic_to_advanced_factory_ratio`                                                                   | Applied by every `NeedBasic*Factory` and `NeedAdvanced*Factory` condition when its `boolean` is true. _Reported (dev team), 2026-12-01._ |
+| `min_basic_fabbers`, `max_basic_fabbers`                                                            | Back `MetMinBasicFabberCount`.                                                                                                           |
+| `min_advanced_fabbers`, `max_advanced_fabbers`                                                      | Back `MetMinAdvancedFabberCount`.                                                                                                        |
+| `intel_spacing`                                                                                     | Radar spacing. Engine-supported, unused by stock data.                                                                                   |
+| `starting_location_evaluation_radius`                                                               | Radius for start-location scoring.                                                                                                       |
 
 `display_name` and `name` are UI-only and never reach the engine.
 
