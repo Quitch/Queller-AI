@@ -642,9 +642,10 @@ function renderRows(category, entry, usage, parameters, notes, values) {
       cells.push(
         observed && observed.length
           ? observed.map((p) => code(p)).join(", ")
-          : "-"
+          : "-",
+        readsCell(value),
+        evaluatedCell(value)
       );
-      cells.push(readsCell(value), evaluatedCell(value));
     }
     cells.push(escape(noteCell(category, notes, value)));
     rows.push(`| ${cells.join(" | ")} |`);
