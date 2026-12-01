@@ -938,7 +938,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & (SurfaceDefense | Tactical) - Shield",
+            "unit_type_string": "Structure & Naval & Defense",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 50,
