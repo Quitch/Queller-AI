@@ -566,3 +566,170 @@ test("CanFindPlaceToBuild may not name a unit that needs a map feature", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("the air-support test has its two layers checked", () => {
+  const support = (friendly, enemy) =>
+    contractErrors({
+      test_type: "CanProvideAirSupportWithPoolUnits",
+      string0: "fighter_attack",
+      string1: friendly,
+      string2: enemy,
+      unit_type_string0: "Air",
+    });
+  assert.deepStrictEqual(support("WL_Air", "WL_Air"), []);
+  const errors = support("AnySurfac", "air");
+  assert.strictEqual(errors.length, 2);
+  assert.match(errors[0], /"AnySurfac" in string1, which is not a world layer/);
+  assert.match(errors[1], /"air" in string2, which is not a world layer/);
+});
+
+test("a test_type named after an inherited property is not looked up", () => {
+  for (const name of ["constructor", "toString", "__proto__"]) {
+    assert.deepStrictEqual(contractErrors({ test_type: name }), []);
+    assert.deepStrictEqual(ignoredParameters({ test_type: name }), []);
+  }
+});
+
+test("a parameter of the wrong JSON type is flagged", () => {
+  const errors = contractErrors({
+    test_type: "UnitCountPerPlanetRadius",
+    unit_type_string0: "Tank",
+    compare0: "<",
+    value0: "0",
+    boolean: "false",
+    debug: 1,
+  });
+  assert.deepStrictEqual(
+    errors.map((message) => /has (\w+) of type (\w+)/.exec(message).slice(1)),
+    [
+      ["value0", "string"],
+      ["boolean", "string"],
+      ["debug", "number"],
+    ]
+  );
+  assert.match(
+    contractErrors({
+      test_type: "UnitCountOnPlanet",
+      unit_type_string0: "Tank",
+      compare0: "<",
+      value0: null,
+    })[0],
+    /value0 of type null, expected number/
+  );
+  assert.match(
+    entryErrors("fabber_builds/a.json", {
+      name: "Spaced",
+      debug: "true",
+      placement_rules: { unit_count_rules: [{ range: "250" }] },
+    }).join("\n"),
+    /debug of type string[\s\S]*range of type string/
+  );
+});
+
+const {
+  canMatchType,
+  requiresType,
+} = require("../scripts/lib/build-contract.js");
+
+// The engine's operator precedence is not documented, so "requires" has to hold under
+// every reading of the expression.
+test("requiresType says yes only where every reading of the expression agrees", () => {
+  const cases = [
+    ["Land & Mobile - Fabber - Titan", true],
+    ["(Land & Mobile)", true],
+    ["Orbital & (Recon | Scout) & Mobile", true],
+    ["((Naval & Mobile) | (Naval & Custom1 & Mobile - Sub)) - Fabber", true],
+    ["Mobile | Structure", false],
+    ["Land - (Air | Mobile)", false],
+    ["Land - Fabber & Mobile", false],
+    ["Land | Air & Mobile", false],
+    ["Land - Mobile", false],
+    ["", false],
+  ];
+  for (const [expression, expected] of cases) {
+    assert.strictEqual(
+      requiresType(expression, "Mobile"),
+      expected,
+      expression
+    );
+  }
+});
+
+test("canMatchType is no only where the type is absent or plainly taken away", () => {
+  const cases = [
+    ["Commander & Custom58", true],
+    ["SupportCommander & Custom58", false],
+    ["Fabber & Basic", false],
+    ["(Fabber & Basic) - Commander", false],
+    ["(Fabber - Commander) & Basic", false],
+    // Reads as Fabber - (Commander & Advanced) under one precedence, which keeps a
+    // basic Commander.
+    ["Fabber - Commander & Advanced", true],
+  ];
+  for (const [expression, expected] of cases) {
+    assert.strictEqual(
+      canMatchType(expression, "Commander"),
+      expected,
+      expression
+    );
+  }
+});
+
+test("an empty feature_requirements clears the one a base spec sets", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkPlacementFeatures,
+  } = require("../scripts/validate/ai-base-install.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-feature-"));
+  try {
+    const write = (root, relative, json) => {
+      const file = path.join(tmp, root, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(json));
+    };
+    write("media", "pa/units/mex/mex.json", {
+      feature_requirements: ["metal_spot"],
+    });
+    write("media", "pa/units/free/free.json", {
+      base_spec: "/pa/units/mex/mex.json",
+      feature_requirements: [],
+    });
+    // A mod's copy of a spec wins over the base game's at the same path.
+    write("legion", "pa/units/mex/mex.json", {});
+    const tier = (key, spec) => ({
+      name: "tier",
+      unitMap: new Map([[key, { entry: { spec_id: spec } }]]),
+      builds: [
+        {
+          file: "fabber_builds/a.json",
+          entry: {
+            name: "Entry",
+            build_conditions: [
+              [{ test_type: "CanFindPlaceToBuild", string0: key }],
+            ],
+          },
+        },
+      ],
+    });
+    const errors = (key, spec, legion) => {
+      const findings = new Findings("test");
+      checkPlacementFeatures(
+        [tier(key, spec)],
+        path.join(tmp, "media"),
+        legion,
+        findings
+      );
+      return findings.errors.length;
+    };
+    assert.strictEqual(errors("Free", "/pa/units/free/free.json", null), 0);
+    assert.strictEqual(errors("Mex", "/pa/units/mex/mex.json", null), 1);
+    assert.strictEqual(
+      errors("Mex", "/pa/units/mex/mex.json", path.join(tmp, "legion")),
+      0
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

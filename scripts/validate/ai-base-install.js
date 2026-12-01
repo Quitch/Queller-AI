@@ -155,7 +155,9 @@ function checkUnitTypes(tiers, mediaPath, findings) {
 }
 
 // Whether a unit can only be built on a map feature - a metal spot or a control point.
-// The requirement can sit anywhere up the `base_spec` chain.
+// The requirement can sit anywhere up the `base_spec` chain, and the nearest spec that
+// sets the key decides: an array in a spec replaces its base's, so an empty one clears
+// the requirement.
 function neededFeature(specId, resolve, seen = new Set()) {
   const file = resolve(specId);
   if (!file || seen.has(specId)) {
@@ -169,8 +171,8 @@ function neededFeature(specId, resolve, seen = new Set()) {
     return null;
   }
   const features = spec.feature_requirements;
-  if (Array.isArray(features) && features.length) {
-    return features.join(", ");
+  if (Array.isArray(features)) {
+    return features.length ? features.join(", ") : null;
   }
   return spec.base_spec ? neededFeature(spec.base_spec, resolve, seen) : null;
 }
@@ -200,9 +202,10 @@ function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
       }
     }
   }
+  // Legion first: in game a mod's file wins over the base game's at the same path.
   const resolve = (specId) =>
-    resolveSpecPath(mediaPath, specId) ||
-    (legionPath && resolveSpecPath(legionPath, specId));
+    (legionPath && resolveSpecPath(legionPath, specId)) ||
+    resolveSpecPath(mediaPath, specId);
   let checked = 0;
   let skipped = 0;
   for (const [specId, at] of named) {

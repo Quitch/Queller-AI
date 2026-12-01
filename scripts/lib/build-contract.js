@@ -41,14 +41,38 @@ const PARAMETER_KEYS = [
 ];
 const UNIT_TYPE_KEYS = new Set(["unit_type_string0", "unit_type_string1"]);
 
-// The keys that hold a world layer. `string0` is the layer to attack on all four tests;
-// `string1` on the three neural ones picks the enemy data the network reads.
+// The JSON type each condition key holds. How the engine reads a value of another type
+// is not known, so one is an error and not a guess.
+const KEY_TYPES = {
+  string0: "string",
+  string1: "string",
+  string2: "string",
+  unit_type_string0: "string",
+  unit_type_string1: "string",
+  compare0: "string",
+  compare1: "string",
+  value0: "number",
+  value1: "number",
+  boolean: "boolean",
+  debug: "boolean",
+};
+
+// The keys that hold a world layer. On the attack tests `string0` is the layer to
+// attack, and `string1` on the three neural ones picks the enemy data the network
+// reads. On the air-support test `string1` is the friendly layer and `string2` the
+// enemy one; its `string0` names a network.
 const LAYER_KEYS = {
   CanAttackWithPoolUnits: ["string0"],
   CanAttackWithPoolUnitsLand: ["string0", "string1"],
   CanAttackWithPoolUnitsBomber: ["string0", "string1"],
   CanAttackWithPoolUnitsFighter: ["string0", "string1"],
+  CanProvideAirSupportWithPoolUnits: ["string1", "string2"],
 };
+
+// A test_type comes from a data file, so it can be the name of something every object
+// inherits, such as "constructor".
+const own = (table, key) =>
+  Object.hasOwn(table, key) ? table[key] : undefined;
 
 // "AIPlacementSpec: Unit count rule range above max of: " is in the binary; the number
 // is the dev team's.
@@ -87,8 +111,18 @@ function checkReads(report, condition, reference) {
   }
 }
 
+function checkTypes(report, condition) {
+  for (const [key, type] of Object.entries(KEY_TYPES)) {
+    const value = condition[key];
+    if (value !== undefined && typeof value !== type) {
+      const found = value === null ? "null" : typeof value;
+      report(`has ${key} of type ${found}, expected ${type}`);
+    }
+  }
+}
+
 function checkLayers(report, condition) {
-  for (const key of LAYER_KEYS[condition.test_type] || []) {
+  for (const key of own(LAYER_KEYS, condition.test_type) || []) {
     const value = condition[key];
     // An unknown name that starts with WL_ is ai-schema.js's to report.
     const prefixed = typeof value === "string" && value.startsWith("WL_");
@@ -144,6 +178,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
   const report = (message) =>
     findings.error(at, `"${name}" ${message} (test_type ${test})`);
 
+  checkTypes(report, condition);
   if (condition.debug === true) {
     report(
       "has debug on, which prints the result at every check - remove it before " +
@@ -157,14 +192,15 @@ function checkConditionContract(at, name, condition, kind, findings) {
     );
     return;
   }
-  const reference = TEST_TYPE_REFERENCE[test];
+  const reference = own(TEST_TYPE_REFERENCE, test);
   if (!reference) {
     return;
   }
   checkReads(report, condition, reference);
   checkLayers(report, condition);
-  if (SPECIFIC[test]) {
-    SPECIFIC[test](report, condition);
+  const specific = own(SPECIFIC, test);
+  if (specific) {
+    specific(report, condition);
   }
   checkKind(report, condition, reference, kind);
 }
@@ -172,7 +208,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
 // The parameters a condition sets that its test never reads. They do nothing, and
 // usually mark a belief about the test that is not true.
 function ignoredParameters(condition) {
-  const reference = TEST_TYPE_REFERENCE[condition.test_type];
+  const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
   if (!reference) {
     return [];
   }
@@ -185,6 +221,68 @@ function ignoredParameters(condition) {
   return ignored;
 }
 
+// A unit-type expression split at its outermost level: the operands, and the operators
+// between them. A parenthesised operand keeps its brackets.
+function topLevel(expression) {
+  const operands = [];
+  const operators = [];
+  let depth = 0;
+  let current = "";
+  for (const char of String(expression || "")) {
+    if (depth === 0 && "&|-".includes(char)) {
+      operands.push(current.trim());
+      operators.push(char);
+      current = "";
+      continue;
+    }
+    if (char === "(") {
+      depth++;
+    } else if (char === ")") {
+      depth--;
+    }
+    current += char;
+  }
+  operands.push(current.trim());
+  return { operands, operators };
+}
+
+const unwrapped = (operand) =>
+  operand.startsWith("(") && operand.endsWith(")")
+    ? operand.slice(1, -1)
+    : null;
+
+// Whether every unit an expression matches carries `type`. The engine's operator
+// precedence is not documented, so this answers yes only where every reading agrees:
+// the type is `&`-joined to everything on its left, or every side of an `|` requires it.
+// An expression that mixes `|` with the other operators at one level gets no.
+function requiresType(expression, type) {
+  const { operands, operators } = topLevel(expression);
+  const requires = (operand) => {
+    const inner = unwrapped(operand);
+    return inner === null ? operand === type : requiresType(inner, type);
+  };
+  if (operators.length && operators.every((operator) => operator === "|")) {
+    return operands.every(requires);
+  }
+  if (operators.includes("|")) {
+    return false;
+  }
+  return operands.some(
+    (operand, index) =>
+      requires(operand) &&
+      operators.slice(0, index).every((operator) => operator === "&")
+  );
+}
+
+// Whether a unit-type expression can match a unit of `type`. It cannot when it never
+// names the type, or names it only as the last thing taken away.
+function canMatchType(expression, type) {
+  const taken = new RegExp(String.raw`-\s*${type}\s*(?=$|\)|-)`, "g");
+  return new RegExp(String.raw`\b${type}\b`).test(
+    String(expression || "").replace(taken, "")
+  );
+}
+
 // A unit map key that can resolve to a Commander. An unresolved key counts as one:
 // ai-refs.js reports it, and this check should not pile on.
 function canBeCommander(tier, key) {
@@ -193,7 +291,7 @@ function canBeCommander(tier, key) {
     return true;
   }
   const { unit_types: types, spec_id: spec } = found.entry;
-  return /\bCommander\b/.test(types || "") || /\/commanders\//.test(spec || "");
+  return canMatchType(types, "Commander") || /\/commanders\//.test(spec || "");
 }
 
 // A fabber build tries only bases that are not threatened, with one exception: a
@@ -214,10 +312,6 @@ function checkThreatenedFabberBuild(report, tier, entry) {
   }
 }
 
-// Requires Mobile: names it, and not as something taken away.
-const requiresMobile = (expression) =>
-  /\bMobile\b/.test(expression || "") && !/-\s*Mobile\b/.test(expression || "");
-
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
 // platoon uses one structure; a teleport platoon uses only what can walk through.
 function checkTemplateShape(report, tier, entry) {
@@ -234,7 +328,7 @@ function checkTemplateShape(report, tier, entry) {
       );
     }
   } else if (TELEPORT_TASKS.has(entry.task_type)) {
-    if (!squads.every((squad) => requiresMobile(squad.unit_types))) {
+    if (!squads.every((squad) => requiresType(squad.unit_types, "Mobile"))) {
       report(
         `forms "${entry.to_build}" for a teleport task - every squad must ` +
           "require Mobile"
@@ -246,7 +340,11 @@ function checkTemplateShape(report, tier, entry) {
 function checkPlacementRange(report, entry) {
   const rules = entry.placement_rules && entry.placement_rules.unit_count_rules;
   for (const rule of Array.isArray(rules) ? rules : []) {
-    if (typeof rule.range === "number" && rule.range > MAX_UNIT_COUNT_RANGE) {
+    if (rule.range !== undefined && typeof rule.range !== "number") {
+      report(
+        `has a unit_count_rules range of type ${typeof rule.range}, expected number`
+      );
+    } else if (rule.range > MAX_UNIT_COUNT_RANGE) {
       report(
         `has a unit_count_rules range of ${rule.range}, above the engine's ` +
           `maximum of ${MAX_UNIT_COUNT_RANGE}`
@@ -262,7 +360,9 @@ function checkEntryContract(tier, build, findings) {
   const report = (message) =>
     findings.error(`${tier.name}/${file}`, `"${name}" ${message}`);
 
-  if (entry.debug === true) {
+  if (entry.debug !== undefined && typeof entry.debug !== "boolean") {
+    report(`has debug of type ${typeof entry.debug}, expected boolean`);
+  } else if (entry.debug === true) {
     report("has debug on - remove it before shipping");
   }
   if (entry.base_sort !== undefined && kind !== "fabber_builds") {
@@ -279,8 +379,10 @@ function checkEntryContract(tier, build, findings) {
 
 module.exports = {
   MAX_UNIT_COUNT_RANGE,
+  canMatchType,
   checkConditionContract,
   checkEntryContract,
   ignoredParameters,
   kindOf,
+  requiresType,
 };

@@ -536,10 +536,11 @@ const CATEGORIES = [
       "wants the prefix and the casing below, so that each layer has one spelling. " +
       "The reference also lists `AnyLand`, `Land`, `DeepWater`, `Underwater` and " +
       "`Structure`, and the dev team confirmed that the public release accepts them. " +
-      "They are not in the binary's run - `AnyLand` sits just after it, which the " +
-      "refresh asserts - and each has a single copy in the binary, stored with " +
-      "another table. Four are whitelisted as documented values; the refresh asserts " +
-      "that the base game's unit specs still use the three whose notes say so. " +
+      "They are not in the binary's run. `AnyLand` sits just after it; `DeepWater` " +
+      "and `Underwater` sit together elsewhere, and `Structure` among the unit " +
+      "types, all of which the refresh asserts. Four are whitelisted as documented " +
+      "values; the refresh also asserts that the base game's unit specs still use " +
+      "the three whose notes say so. " +
       "`Land` is not: the reference gives it as a second spelling of " +
       "`LandHorizontal`. The reference does not list `Unpathable`.",
     source:

@@ -75,9 +75,10 @@ const DOCUMENTED = {
     "!=": "symmetry with ==; unused today",
   },
   // Layer names the PA dev team's build-condition reference lists (2026-12-01) that the
-  // binary's layer run lacks. Each has one copy in server.exe, stored with another table
-  // - movement types, unit types - so the linker's de-duplication is the likely reason.
-  // Three are also used by the base game's unit specs, which UNIT_SPEC_LAYERS asserts.
+  // binary's layer run lacks. server.exe stores `DeepWater` and `Underwater` together
+  // away from that run, and `Structure` among the unit types - ADJACENCY asserts both -
+  // so the linker's de-duplication is the likely reason. Three are also used by the
+  // base game's unit specs, which UNIT_SPEC_LAYERS asserts.
   // `Land` is left out: per the reference it is a second spelling of `LandHorizontal`.
   world_layer: {
     WL_AnyLand:
@@ -238,6 +239,18 @@ const ADJACENCY = {
     protects: "World layers",
     sequence: ["AnyLayer", "WL_", "AnyLand"],
   },
+  // docs/engine-vocabulary.md "World layers" - where the binary keeps three of the
+  // documented layer names that its layer run lacks.
+  world_layer_water_names: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["DeepWater", "Underwater"],
+  },
+  world_layer_structure_name: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["Teleporter", "Structure", "Hover"],
+  },
   // docs/ai-engine.md "ai_config.json" - unit_cap is the only key the engine reads.
   ai_config_key: {
     protects: "ai_config.json",
@@ -275,8 +288,12 @@ function splitPlacementRun(run, observed) {
         `${missing.join(", ") || "none"}) - assign each value to a field`
     );
   }
+  // A value outside the run is not this function's business: `merge` takes it as
+  // base data, which is how a member the linker de-duplicated is recovered.
   for (const [field, values] of Object.entries(PLACEMENT_RUN_FIELDS)) {
-    const stray = [...observed[field]].filter((v) => !values.includes(v));
+    const stray = [...observed[field]].filter(
+      (v) => assigned.has(v) && !values.includes(v)
+    );
     if (stray.length) {
       throw new Error(
         `${field}: the base game uses ${stray.join(", ")}, which ` +
