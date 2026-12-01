@@ -98,7 +98,11 @@ function checkReads(report, condition, reference) {
       if (!isInfluenceKey(test, key)) {
         report(`does not set ${key}, which the test reads`);
       }
-    } else if (UNIT_TYPE_KEYS.has(key) && String(value).trim() === "") {
+    } else if (
+      UNIT_TYPE_KEYS.has(key) &&
+      typeof value === "string" &&
+      value.trim() === ""
+    ) {
       report(`has an empty ${key}, which matches no unit`);
     }
   }

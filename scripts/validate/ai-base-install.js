@@ -166,6 +166,16 @@ function specResolvers(mediaPath, legionPath) {
     : [base];
 }
 
+// A spec file's object. Undefined for a file that cannot be read as one.
+function readSpec(file) {
+  try {
+    const spec = JSON.parse(fs.readFileSync(file, "utf8"));
+    return spec !== null && typeof spec === "object" ? spec : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // The value of a key for a spec: the nearest spec up the `base_spec` chain that sets
 // it. Undefined when the chain cannot be read.
 function inherited(specId, key, resolve, seen = new Set()) {
@@ -174,10 +184,8 @@ function inherited(specId, key, resolve, seen = new Set()) {
     return undefined;
   }
   seen.add(specId);
-  let spec;
-  try {
-    spec = JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
+  const spec = readSpec(file);
+  if (!spec) {
     return undefined;
   }
   if (spec[key] !== undefined) {
@@ -206,17 +214,14 @@ function commanderTypes(mediaPath, legionPath) {
     if (!file.endsWith(".json")) {
       continue;
     }
-    let spec;
-    try {
-      spec = JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch {
+    const spec = readSpec(file);
+    if (!spec) {
       continue;
     }
-    const carried = (
-      Array.isArray(spec.unit_types)
-        ? spec.unit_types
-        : inherited(spec.base_spec, "unit_types", resolve) || []
-    ).map(stripped);
+    const listed = Array.isArray(spec.unit_types)
+      ? spec.unit_types
+      : inherited(spec.base_spec, "unit_types", resolve);
+    const carried = (Array.isArray(listed) ? listed : []).map(stripped);
     if (carried.includes("Commander")) {
       carried.forEach((type) => types.add(type));
     }
