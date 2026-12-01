@@ -392,9 +392,11 @@ add(["BaseThreatened"], {
     "Alerted, Threatened and Inactive, the last meaning overrun, or left with no " +
     "factories and no economy. Every five seconds a base with no enemy " +
     "`AntiSurface` threat in its outer radius, about 1.4 times the base radius, " +
-    "becomes Active; any amount above zero makes it Alerted or worse. A fabber build " +
-    "only tries Active bases, so this cannot be true there; a factory build " +
-    "measures the factory's own base.",
+    "becomes Active; any amount above zero makes it Alerted or worse. An ordinary " +
+    "fabber build only tries Active bases, so this cannot be true there. It can be " +
+    "true for a Commander on a planet shared with an enemy, which tries the main " +
+    "base whatever its status, and in a factory build, which measures the " +
+    "factory's own base.",
 });
 add(["DistFromNearestEnemyThreat"], {
   reads: COMPARE,
@@ -877,7 +879,8 @@ add(["HasPersonalityTag"], {
   note: "The tag is matched case-insensitively.",
 });
 
-// Tests only the labs build has: the energy-spot counterparts of the metal-spot tests,
+// Tests only the labs build has, so the whitelist holds them only when the vocabulary
+// was last extracted from that build: the energy-spot counterparts of the metal-spot tests,
 // each reading only `boolean`, from a map-making feature that has not been released. The
 // reference names them and gives no timing or scope, so they carry no entry. They stay
 // whitelisted, because the whitelist follows the binary. Data that used one would work

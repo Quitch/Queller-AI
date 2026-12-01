@@ -115,11 +115,13 @@ describe("the build-condition reference", () => {
     assert.deepEqual(uncovered, []);
   });
 
-  it("lists no test the engine does not have", () => {
-    const unknown = [
-      ...Object.keys(TEST_TYPE_REFERENCE),
-      ...NOT_IN_REFERENCE,
-    ].filter((name) => !whitelisted.includes(name));
+  // NOT_IN_REFERENCE is not checked here: those tests exist on one branch of the game
+  // only, so whether the whitelist holds them depends on the install the vocabulary was
+  // last extracted from.
+  it("describes no test the engine does not have", () => {
+    const unknown = Object.keys(TEST_TYPE_REFERENCE).filter(
+      (name) => !whitelisted.includes(name)
+    );
     assert.deepEqual(unknown, []);
   });
 

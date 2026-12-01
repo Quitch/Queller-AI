@@ -186,6 +186,12 @@ const ADJACENCY = {
     protects: "Where the networks load from",
     contains: "Initializing new land_attack neural network.",
   },
+  // docs/engine-vocabulary.md "World layers" - the layer name the reference lists that
+  // sits immediately after the run the whitelist is extracted from.
+  world_layer_after_run: {
+    protects: "World layers (engine-vocabulary.md)",
+    sequence: ["AnyLayer", "WL_", "AnyLand"],
+  },
   // docs/ai-engine.md "ai_config.json" - unit_cap is the only key the engine reads.
   ai_config_key: {
     protects: "ai_config.json",

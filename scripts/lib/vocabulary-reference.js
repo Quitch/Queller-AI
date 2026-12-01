@@ -354,12 +354,24 @@ const CATEGORIES = [
       "recomputed every tick, or reused for two seconds of game time - see " +
       "[how conditions are evaluated](ai-engine.md#how-conditions-are-evaluated). Per " +
       "the same reference, names are matched case-insensitively and no test has an " +
-      "alias. It does not list " +
-      NOT_IN_REFERENCE.map((name) => "`" + name + "`").join(", ") +
-      ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
-      "metal-spot tests, each reading only `boolean`, and only Steam's `labs` build, " +
-      "which this document was extracted from, has them. Data that used one would " +
-      "work on labs only.",
+      "alias.",
+    // Only said when the extracted whitelist holds one of those tests, which depends on
+    // the build the refresh ran against.
+    extraFor: (entry) => {
+      const present = NOT_IN_REFERENCE.filter((name) =>
+        entry.values.includes(name)
+      );
+      if (!present.length) {
+        return "";
+      }
+      return (
+        "The reference does not describe " +
+        present.map((name) => "`" + name + "`").join(", ") +
+        ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
+        "metal-spot tests, each reading only `boolean`, and exist only in Steam's " +
+        "`labs` build. Data that used one would work on labs only."
+      );
+    },
     source:
       "palobby wiki, AI Build Conditions (oldid 3483); the `CanAttackWithPoolUnits` " +
       'layer per the PA dev team after testing: "The layer is only a target filter" ' +
@@ -400,10 +412,11 @@ const CATEGORIES = [
       "The PA dev team's build-condition reference (2026-12-01) lists the task names " +
       "`OnTaskType` accepts: this table's values plus `Commander`, which the dev team " +
       "confirmed the public release accepts. `Commander` is not in the binary's run, " +
-      "where it shares storage with an identical string, so it is not whitelisted. " +
+      "so it is not whitelisted. " +
       "The reference says its list may not be complete.",
     source:
-      "engine string table (the wiki's AI Build Specs page was unreachable)",
+      "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
+      "per-value prose for these)",
   },
   {
     key: "base_sort",
@@ -486,8 +499,8 @@ const CATEGORIES = [
       "is optional and the names are matched case-insensitively. The reference also " +
       "lists `AnyLand`, `Land`, `DeepWater`, `Underwater` and `Structure`, and the dev " +
       "team confirmed that the public release accepts them. They are not in the " +
-      "binary's run - `AnyLand` sits just after it, and the others share storage with " +
-      "identical strings elsewhere - so they are not whitelisted. The reference does " +
+      "binary's run - `AnyLand` sits just after it, which the refresh asserts - so " +
+      "they are not whitelisted. The reference does " +
       "not list `Unpathable`.",
     source: "engine string table",
   },
@@ -537,7 +550,8 @@ const CATEGORIES = [
     fields: ["`platoon_templates.<name>.units[].squad`"],
     summary: "The role a squad plays inside a platoon.",
     source:
-      "engine string table (the wiki's AI Build Specs page was unreachable)",
+      "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
+      "per-value prose for these)",
   },
   {
     key: "template_unit_key",
@@ -661,6 +675,10 @@ function renderCategory(category, entry, usage, parameters) {
   }
   if (category.extra) {
     out.push(category.extra, "");
+  }
+  const extraForEntry = category.extraFor ? category.extraFor(entry) : "";
+  if (extraForEntry) {
+    out.push(extraForEntry, "");
   }
 
   const rowFor = (values) =>
