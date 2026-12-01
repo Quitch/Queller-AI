@@ -12,7 +12,10 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const { Findings, findDuplicateKeys } = require("../scripts/lib/ai-data.js");
-const { checkBuildScalars } = require("../scripts/validate/ai-schema.js");
+const {
+  checkBuildScalars,
+  checkCondition,
+} = require("../scripts/validate/ai-schema.js");
 
 const VALIDATORS = [
   ["ai-schema", require("../scripts/validate/ai-schema.js")],
@@ -81,6 +84,57 @@ test("shared_instance_count is a group name, not a count", () => {
   });
   assert.strictEqual(errors.length, 1);
   assert.match(errors[0], /expected a group name string/);
+});
+
+// Every influence type in the tree is legal, so run() cannot show this check fires.
+const conditionErrors = (condition) => {
+  const findings = new Findings("test");
+  checkCondition("tier/file.json", "Threat check", condition, findings);
+  return findings.errors.map((e) => e.message);
+};
+
+test("an unknown influence type on a threat condition is flagged", () => {
+  const errors = conditionErrors({
+    test_type: "BaseThreat",
+    string0: "Orbitall",
+    compare0: ">",
+    value0: 0,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /unknown influence type "Orbitall" in string0/);
+});
+
+test("a threat ratio condition has both influence types checked", () => {
+  const errors = conditionErrors({
+    test_type: "BaseThreatRatio",
+    string0: "Air",
+    string1: "AntiAirr",
+    compare0: "<",
+    value0: 1,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /unknown influence type "AntiAirr" in string1/);
+});
+
+test("Economy and EconomyProduction are legal influence types", () => {
+  for (const type of ["Economy", "EconomyProduction"]) {
+    assert.deepStrictEqual(
+      conditionErrors({
+        test_type: "PlanetThreat",
+        string0: type,
+        compare0: ">",
+        value0: 0,
+      }),
+      []
+    );
+  }
+});
+
+test("string0 is not read as an influence type on other conditions", () => {
+  assert.deepStrictEqual(
+    conditionErrors({ test_type: "HasPersonalityTag", string0: "queller" }),
+    []
+  );
 });
 
 test("findDuplicateKeys finds a repeated key in the same object", () => {

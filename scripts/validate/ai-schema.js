@@ -18,6 +18,10 @@ const {
   runAsScript,
 } = require("../lib/ai-data.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
+const {
+  THREAT_RATIO_TESTS,
+  THREAT_TESTS,
+} = require("../lib/vocabulary-reference.js");
 
 const REQUIRED_BUILD_KEYS = [
   "name",
@@ -215,6 +219,25 @@ function checkCondition(at, name, condition, findings) {
       findings.error(at, `"${name}" has unknown world layer "${value}"`);
     }
   }
+  // The threat conditions name an influence type in `string0`, and the ratio forms a
+  // second one in `string1`. The engine logs an unknown one and the condition then
+  // never passes, which reads as a threshold that is merely unmet.
+  const influenceKeys = [];
+  if (THREAT_TESTS.has(condition.test_type)) {
+    influenceKeys.push("string0");
+  }
+  if (THREAT_RATIO_TESTS.has(condition.test_type)) {
+    influenceKeys.push("string1");
+  }
+  for (const key of influenceKeys) {
+    const value = condition[key];
+    if (value !== undefined && !KNOWN.influenceType.has(value)) {
+      findings.error(
+        at,
+        `"${name}" has unknown influence type "${value}" in ${key} (test_type ${condition.test_type})`
+      );
+    }
+  }
 }
 
 function checkBuildScalars(at, name, entry, findings) {
@@ -368,7 +391,7 @@ function run(findings) {
 // checkBuildScalars is exported for test/ai_data.test.js, which exercises it against
 // synthetic entries. The tree is clean, so "run() reports nothing" cannot tell a
 // working check from one that never fires.
-module.exports = { run, checkBuildScalars };
+module.exports = { run, checkBuildScalars, checkCondition };
 
 if (require.main === module) {
   runAsScript("ai-schema", run);
