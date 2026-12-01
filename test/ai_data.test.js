@@ -465,27 +465,6 @@ test("a unit_count_rules range above the engine's maximum is flagged", () => {
   assert.deepStrictEqual(entryErrors("fabber_builds/a.json", entry(200)), []);
 });
 
-test("a fabber build that waits for a threatened base needs a Commander", () => {
-  const entry = (builders) => ({
-    name: "Bunker",
-    builders,
-    build_conditions: [[{ test_type: "BaseThreatened", boolean: true }]],
-  });
-  assert.match(
-    entryErrors("fabber_builds/a.json", entry(["AnyBasicFabber"]))[0],
-    /only when the builder is a Commander/
-  );
-  assert.deepStrictEqual(
-    entryErrors("fabber_builds/a.json", entry(["AnyBasicFabber", "Commander"])),
-    []
-  );
-  // A factory builds whatever its base's state, so the test can pass there.
-  assert.deepStrictEqual(
-    entryErrors("factory_builds/a.json", entry(["AnyBasicFabber"])),
-    []
-  );
-});
-
 test("artillery and teleport platoons need templates they can use up", () => {
   const platoon = (task, template) =>
     entryErrors("platoon_builds/a.json", {
@@ -626,10 +605,7 @@ test("a parameter of the wrong JSON type is flagged", () => {
   );
 });
 
-const {
-  canMatchType,
-  requiresType,
-} = require("../scripts/lib/build-contract.js");
+const { requiresType } = require("../scripts/lib/build-contract.js");
 
 // The engine's operator precedence is not documented, so "requires" has to hold under
 // every reading of the expression.
@@ -649,26 +625,6 @@ test("requiresType says yes only where every reading of the expression agrees", 
   for (const [expression, expected] of cases) {
     assert.strictEqual(
       requiresType(expression, "Mobile"),
-      expected,
-      expression
-    );
-  }
-});
-
-test("canMatchType is no only where the type is absent or plainly taken away", () => {
-  const cases = [
-    ["Commander & Custom58", true],
-    ["SupportCommander & Custom58", false],
-    ["Fabber & Basic", false],
-    ["(Fabber & Basic) - Commander", false],
-    ["(Fabber - Commander) & Basic", false],
-    // Reads as Fabber - (Commander & Advanced) under one precedence, which keeps a
-    // basic Commander.
-    ["Fabber - Commander & Advanced", true],
-  ];
-  for (const [expression, expected] of cases) {
-    assert.strictEqual(
-      canMatchType(expression, "Commander"),
       expected,
       expression
     );
@@ -725,10 +681,131 @@ test("an empty feature_requirements clears the one a base spec sets", () => {
     };
     assert.strictEqual(errors("Free", "/pa/units/free/free.json", null), 0);
     assert.strictEqual(errors("Mex", "/pa/units/mex/mex.json", null), 1);
+    // Legion's copy needs no feature, but a game without Legion loads the base copy.
     assert.strictEqual(
       errors("Mex", "/pa/units/mex/mex.json", path.join(tmp, "legion")),
-      0
+      1
     );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a wrong type is reported once, and null by name", () => {
+  const errors = contractErrors({
+    test_type: "UnitCountAroundBase",
+    string0: ["Ally"],
+    unit_type_string0: "Tank",
+    compare0: "<",
+    value0: 1,
+    value1: 100,
+  });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /string0 of type object, expected string/);
+  assert.match(
+    entryErrors("fabber_builds/a.json", {
+      name: "Nulls",
+      debug: null,
+      placement_rules: { unit_count_rules: [{ range: null }, null] },
+    }).join("\n"),
+    /debug of type null[\s\S]*range of type null/
+  );
+});
+
+test("a unit_count_rules member that is not an object is reported", () => {
+  const { checkPlacement } = require("../scripts/validate/ai-schema.js");
+  const messages = (rules) => {
+    const findings = new Findings("test");
+    checkPlacement("tier/file.json", "Entry", rules, findings);
+    return findings.errors.map((e) => e.message);
+  };
+  assert.match(
+    messages({ unit_count_rules: [null] })[0],
+    /unit_count_rules member that is not an object/
+  );
+  assert.match(
+    messages({ unit_count_rules: {} })[0],
+    /unit_count_rules is not an array/
+  );
+});
+
+// Decided from unit specs, not from the words in a key's expression: a Commander
+// carries more types than `Commander`, so `Custom58` alone can be one.
+test("a fabber build that waits for a threatened base needs a Commander", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkThreatenedFabberBuilds,
+  } = require("../scripts/validate/ai-base-install.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-commander-"));
+  try {
+    const write = (relative, json) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(json));
+    };
+    write("pa/units/commanders/base_commander/base_commander.json", {
+      unit_types: [
+        "UNITTYPE_Commander",
+        "UNITTYPE_Custom58",
+        "UNITTYPE_Construction",
+        "UNITTYPE_Mobile",
+      ],
+    });
+    write("pa/units/commanders/one/one.json", {
+      base_spec: "/pa/units/commanders/base_commander/base_commander.json",
+    });
+    write("pa/units/land/fabber/fabber.json", {
+      unit_types: ["UNITTYPE_Fabber", "UNITTYPE_Mobile"],
+    });
+    const keys = {
+      AnyFabber: { unit_types: "(Fabber & (Basic | Debug)) & Custom58" },
+      Faction: { unit_types: "Custom58" },
+      Builders: { unit_types: "Construction & Mobile" },
+      NotCommander: { unit_types: "Construction - (Air - Commander)" },
+      FabberSpec: { spec_id: "/pa/units/land/fabber/fabber.json" },
+      CommanderSpec: { spec_id: "/pa/units/commanders/one/one.json" },
+      LegionSpec: { spec_id: "/pa/units/land/l_fabber/l_fabber.json" },
+    };
+    const errors = (builders, file = "fabber_builds/a.json") => {
+      const tier = {
+        name: "tier",
+        unitMap: new Map(
+          Object.entries(keys).map(([key, entry]) => [key, { entry }])
+        ),
+        builds: [
+          {
+            file,
+            entry: {
+              name: "Bunker",
+              builders,
+              build_conditions: [
+                [{ test_type: "BaseThreatened", boolean: true }],
+              ],
+            },
+          },
+        ],
+      };
+      const findings = new Findings("test");
+      checkThreatenedFabberBuilds([tier], tmp, null, findings);
+      return findings.errors.length;
+    };
+    assert.strictEqual(errors(["AnyFabber"]), 1);
+    assert.strictEqual(errors(["AnyFabber", "FabberSpec"]), 1);
+    // Each of these can be a Commander, or cannot be shown not to be one.
+    for (const key of [
+      "Faction",
+      "Builders",
+      "NotCommander",
+      "CommanderSpec",
+      "LegionSpec",
+      "Unmapped",
+    ]) {
+      assert.strictEqual(errors(["AnyFabber", key]), 0, key);
+    }
+    // A factory builds whatever its base's state, so the test can pass there.
+    assert.strictEqual(errors(["AnyFabber"], "factory_builds/a.json"), 0);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

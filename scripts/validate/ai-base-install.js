@@ -18,6 +18,7 @@ const {
   runAsScript,
   toPosix,
 } = require("../lib/ai-data.js");
+const { requiresType } = require("../lib/build-contract.js");
 const {
   findBaseInstall,
   findLegionInstall,
@@ -154,27 +155,140 @@ function checkUnitTypes(tiers, mediaPath, findings) {
   );
 }
 
-// Whether a unit can only be built on a map feature - a metal spot or a control point.
-// The requirement can sit anywhere up the `base_spec` chain, and the nearest spec that
-// sets the key decides: an array in a spec replaces its base's, so an empty one clears
-// the requirement.
-function neededFeature(specId, resolve, seen = new Set()) {
+// How a spec path resolves in a game without Legion and, where Legion is found, in a
+// game with it: a mod's file wins over the base game's at the same path.
+function specResolvers(mediaPath, legionPath) {
+  const base = (specId) => resolveSpecPath(mediaPath, specId);
+  return legionPath
+    ? [base, (specId) => resolveSpecPath(legionPath, specId) || base(specId)]
+    : [base];
+}
+
+// The value of a key for a spec: the nearest spec up the `base_spec` chain that sets
+// it. Undefined when the chain cannot be read.
+function inherited(specId, key, resolve, seen = new Set()) {
   const file = resolve(specId);
   if (!file || seen.has(specId)) {
-    return null;
+    return undefined;
   }
   seen.add(specId);
   let spec;
   try {
     spec = JSON.parse(fs.readFileSync(file, "utf8"));
   } catch {
-    return null;
+    return undefined;
   }
-  const features = spec.feature_requirements;
-  if (Array.isArray(features)) {
-    return features.length ? features.join(", ") : null;
+  if (spec[key] !== undefined) {
+    return spec[key];
   }
-  return spec.base_spec ? neededFeature(spec.base_spec, resolve, seen) : null;
+  return spec.base_spec
+    ? inherited(spec.base_spec, key, resolve, seen)
+    : undefined;
+}
+
+const stripped = (type) => String(type).replace(/^UNITTYPE_/, "");
+
+// Every unit type a Commander carries, in the base game and in Legion where found.
+function commanderTypes(mediaPath, legionPath) {
+  const types = new Set();
+  const roots = [
+    path.join(mediaPath, "pa", "units", "commanders"),
+    path.join(mediaPath, "pa_ex1", "units", "commanders"),
+    legionPath && path.join(legionPath, "pa", "units", "commanders"),
+  ];
+  for (const file of roots.filter(Boolean).flatMap((root) => walk(root))) {
+    if (!file.endsWith(".json")) {
+      continue;
+    }
+    try {
+      const spec = JSON.parse(fs.readFileSync(file, "utf8"));
+      (spec.unit_types || []).forEach((type) => types.add(stripped(type)));
+    } catch {
+      // Not a unit spec.
+    }
+  }
+  return types;
+}
+
+// Whether a unit map key can never resolve to a Commander. Yes for a type expression
+// that requires a type no Commander carries, and for a spec that is not one. A key
+// that cannot be read counts as one that can.
+function cannotBeCommander(found, types, resolvers) {
+  if (!found) {
+    return false;
+  }
+  const { unit_types: expression, spec_id: specId } = found.entry;
+  if (typeof expression === "string") {
+    return expression
+      .split(/[()&|\-\s]+/)
+      .some(
+        (type) => type && !types.has(type) && requiresType(expression, type)
+      );
+  }
+  const carried = resolvers
+    .map((resolve) => inherited(specId, "unit_types", resolve))
+    .filter(Array.isArray);
+  return (
+    carried.length > 0 &&
+    carried.every((list) => !list.map(stripped).includes("Commander"))
+  );
+}
+
+// A fabber build tries only bases that are not threatened, with one exception: a
+// Commander on a planet it shares with an enemy tries its main base whatever its
+// state. So an entry that waits for a threatened base, and that no Commander can take,
+// never builds. Per the PA dev team's reference.
+function checkThreatenedFabberBuilds(tiers, mediaPath, legionPath, findings) {
+  const types = commanderTypes(mediaPath, legionPath);
+  if (!types.has("Commander")) {
+    findings.note(
+      "no Commander spec found in the install - BaseThreatened in fabber builds " +
+        "not checked"
+    );
+    return;
+  }
+  const resolvers = specResolvers(mediaPath, legionPath);
+  let waiting = 0;
+  for (const tier of tiers) {
+    for (const { file, entry } of tier.builds) {
+      const waits =
+        file.startsWith("fabber_builds/") &&
+        [...conditionsOf(entry)].some(
+          (c) => c.test_type === "BaseThreatened" && c.boolean === true
+        );
+      if (!waits) {
+        continue;
+      }
+      waiting++;
+      const builders = Array.isArray(entry.builders) ? entry.builders : [];
+      if (
+        builders.every((key) =>
+          cannotBeCommander(tier.unitMap.get(key), types, resolvers)
+        )
+      ) {
+        findings.error(
+          `${tier.name}/${file} ("${entry.name}")`,
+          "waits for BaseThreatened to be true, which a fabber build sees only " +
+            "when the builder is a Commander, and none of its builders can be one"
+        );
+      }
+    }
+  }
+  findings.note(
+    `${waiting} fabber build(s) wait for a threatened base; each needs a builder ` +
+      "that can be a Commander"
+  );
+}
+
+// Whether a unit can only be built on a map feature - a metal spot or a control point.
+// The requirement can sit anywhere up the `base_spec` chain, and the nearest spec that
+// sets the key decides: an array in a spec replaces its base's, so an empty one clears
+// the requirement.
+function neededFeature(specId, resolve) {
+  const features = inherited(specId, "feature_requirements", resolve);
+  return Array.isArray(features) && features.length
+    ? features.join(", ")
+    : null;
 }
 
 // `CanFindPlaceToBuild` looks for open ground. Per the PA dev team's reference, naming
@@ -202,19 +316,21 @@ function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
       }
     }
   }
-  // Legion first: in game a mod's file wins over the base game's at the same path.
-  const resolve = (specId) =>
-    (legionPath && resolveSpecPath(legionPath, specId)) ||
-    resolveSpecPath(mediaPath, specId);
+  // A game without Legion loads the base game's copy of a spec, and a game with it
+  // loads Legion's copy where Legion ships one. Both are checked.
+  const resolvers = specResolvers(mediaPath, legionPath);
   let checked = 0;
   let skipped = 0;
   for (const [specId, at] of named) {
-    if (!resolve(specId)) {
+    const loads = resolvers.filter((resolve) => resolve(specId));
+    if (!loads.length) {
       skipped++;
       continue;
     }
     checked++;
-    const feature = neededFeature(specId, resolve);
+    const feature = loads
+      .map((resolve) => neededFeature(specId, resolve))
+      .find(Boolean);
     if (feature) {
       findings.error(
         at,
@@ -276,25 +392,27 @@ function run(findings) {
   if (!mediaPath) {
     findings.note(
       "SKIPPED - no base game install found. Pass its media folder as an argument " +
-        "or set $PA_MEDIA_PATH to run the spec_id, unit-type, map-feature and " +
+        "or set $PA_MEDIA_PATH to run the spec_id, unit-type, map-feature, Commander-builder and " +
         "shadow-coverage checks."
     );
     return "skipped";
   }
   const tiers = loadTiers();
+  const legionPath = findLegionInstall(path.join(__dirname, "..", "..", ".."));
   checkSpecIds(tiers, mediaPath, findings);
   checkUnitTypes(tiers, mediaPath, findings);
-  checkPlacementFeatures(
-    tiers,
-    mediaPath,
-    findLegionInstall(path.join(__dirname, "..", "..", "..")),
-    findings
-  );
+  checkPlacementFeatures(tiers, mediaPath, legionPath, findings);
+  checkThreatenedFabberBuilds(tiers, mediaPath, legionPath, findings);
   checkShadowCoverage(mediaPath, findings);
   return `against ${mediaPath}`;
 }
 
-module.exports = { checkPlacementFeatures, checkShadowCoverage, run };
+module.exports = {
+  checkPlacementFeatures,
+  checkShadowCoverage,
+  checkThreatenedFabberBuilds,
+  run,
+};
 
 if (require.main === module) {
   runAsScript("ai-base-install", run);

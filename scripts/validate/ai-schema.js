@@ -183,7 +183,18 @@ function checkPlacement(at, name, rules, findings) {
       );
     }
   }
-  for (const rule of rules.unit_count_rules || []) {
+  const countRules = rules.unit_count_rules;
+  if (countRules !== undefined && !Array.isArray(countRules)) {
+    findings.error(at, `"${name}" unit_count_rules is not an array`);
+  }
+  for (const rule of Array.isArray(countRules) ? countRules : []) {
+    if (!rule || typeof rule !== "object") {
+      findings.error(
+        at,
+        `"${name}" has a unit_count_rules member that is not an object`
+      );
+      continue;
+    }
     report(rule);
     if (!KNOWN.alliance.has(rule.alliance)) {
       findings.error(
@@ -459,6 +470,7 @@ module.exports = {
   run,
   checkBuildScalars,
   checkCondition,
+  checkPlacement,
   reportIgnored,
   tallyIgnored,
 };

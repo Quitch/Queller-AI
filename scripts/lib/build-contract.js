@@ -9,7 +9,6 @@
 // condition-reference.js, which is a reading of the engine source and not a test. The
 // in-game checks behind individual rules are named where they exist.
 
-const { conditionsOf } = require("./ai-data.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
   NOT_IN_REFERENCE,
@@ -111,14 +110,20 @@ function checkReads(report, condition, reference) {
   }
 }
 
+const typeName = (value) => (value === null ? "null" : typeof value);
+
+// Returns whether every key holds its type. The other checks read the values, so they
+// are skipped for a condition that fails this one.
 function checkTypes(report, condition) {
+  let sound = true;
   for (const [key, type] of Object.entries(KEY_TYPES)) {
     const value = condition[key];
     if (value !== undefined && typeof value !== type) {
-      const found = value === null ? "null" : typeof value;
-      report(`has ${key} of type ${found}, expected ${type}`);
+      report(`has ${key} of type ${typeName(value)}, expected ${type}`);
+      sound = false;
     }
   }
+  return sound;
 }
 
 function checkLayers(report, condition) {
@@ -178,7 +183,9 @@ function checkConditionContract(at, name, condition, kind, findings) {
   const report = (message) =>
     findings.error(at, `"${name}" ${message} (test_type ${test})`);
 
-  checkTypes(report, condition);
+  if (!checkTypes(report, condition)) {
+    return;
+  }
   if (condition.debug === true) {
     report(
       "has debug on, which prints the result at every check - remove it before " +
@@ -274,44 +281,6 @@ function requiresType(expression, type) {
   );
 }
 
-// Whether a unit-type expression can match a unit of `type`. It cannot when it never
-// names the type, or names it only as the last thing taken away.
-function canMatchType(expression, type) {
-  const taken = new RegExp(String.raw`-\s*${type}\s*(?=$|\)|-)`, "g");
-  return new RegExp(String.raw`\b${type}\b`).test(
-    String(expression || "").replace(taken, "")
-  );
-}
-
-// A unit map key that can resolve to a Commander. An unresolved key counts as one:
-// ai-refs.js reports it, and this check should not pile on.
-function canBeCommander(tier, key) {
-  const found = tier.unitMap.get(key);
-  if (!found) {
-    return true;
-  }
-  const { unit_types: types, spec_id: spec } = found.entry;
-  return canMatchType(types, "Commander") || /\/commanders\//.test(spec || "");
-}
-
-// A fabber build tries only bases that are not threatened, with one exception: a
-// Commander on a planet it shares with an enemy tries its main base whatever its state.
-function checkThreatenedFabberBuild(report, tier, entry) {
-  const conditions = Array.isArray(entry.build_conditions)
-    ? [...conditionsOf(entry)]
-    : [];
-  const waits = conditions.some(
-    (c) => c.test_type === "BaseThreatened" && c.boolean === true
-  );
-  const builders = Array.isArray(entry.builders) ? entry.builders : [];
-  if (waits && !builders.some((key) => canBeCommander(tier, key))) {
-    report(
-      "waits for BaseThreatened to be true, which a fabber build sees only when " +
-        "the builder is a Commander"
-    );
-  }
-}
-
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
 // platoon uses one structure; a teleport platoon uses only what can walk through.
 function checkTemplateShape(report, tier, entry) {
@@ -340,9 +309,14 @@ function checkTemplateShape(report, tier, entry) {
 function checkPlacementRange(report, entry) {
   const rules = entry.placement_rules && entry.placement_rules.unit_count_rules;
   for (const rule of Array.isArray(rules) ? rules : []) {
+    // ai-schema.js reports a rule that is not an object.
+    if (!rule || typeof rule !== "object") {
+      continue;
+    }
     if (rule.range !== undefined && typeof rule.range !== "number") {
       report(
-        `has a unit_count_rules range of type ${typeof rule.range}, expected number`
+        `has a unit_count_rules range of type ${typeName(rule.range)}, ` +
+          "expected number"
       );
     } else if (rule.range > MAX_UNIT_COUNT_RANGE) {
       report(
@@ -361,7 +335,7 @@ function checkEntryContract(tier, build, findings) {
     findings.error(`${tier.name}/${file}`, `"${name}" ${message}`);
 
   if (entry.debug !== undefined && typeof entry.debug !== "boolean") {
-    report(`has debug of type ${typeof entry.debug}, expected boolean`);
+    report(`has debug of type ${typeName(entry.debug)}, expected boolean`);
   } else if (entry.debug === true) {
     report("has debug on - remove it before shipping");
   }
@@ -369,9 +343,6 @@ function checkEntryContract(tier, build, findings) {
     report("sets base_sort, which only a fabber build reads");
   }
   checkPlacementRange(report, entry);
-  if (kind === "fabber_builds") {
-    checkThreatenedFabberBuild(report, tier, entry);
-  }
   if (kind === "platoon_builds") {
     checkTemplateShape(report, tier, entry);
   }
@@ -379,7 +350,6 @@ function checkEntryContract(tier, build, findings) {
 
 module.exports = {
   MAX_UNIT_COUNT_RANGE,
-  canMatchType,
   checkConditionContract,
   checkEntryContract,
   ignoredParameters,
