@@ -155,6 +155,25 @@ describe("main", () => {
     });
   });
 
+  it("replaces a table it wrote before", () => {
+    withLog(FACTORY + "\n" + AVATAR + "\n", (log, output) => {
+      main([log, output]);
+      fs.writeFileSync(log, FACTORY + "\n");
+      main([log, output]);
+      assert.equal(fs.readFileSync(output, "utf8").split("\n").length, 3);
+    });
+  });
+
+  it("refuses to replace a log, the same one or another", () => {
+    withLog(FACTORY + "\r\n", (log, output) => {
+      assert.throws(() => main([log, log]), /is a server log/);
+      assert.equal(fs.readFileSync(log, "utf8"), FACTORY + "\r\n");
+      fs.writeFileSync(output, AVATAR + "\r\n");
+      assert.throws(() => main([log, output]), /is a server log/);
+      assert.equal(fs.readFileSync(output, "utf8"), AVATAR + "\r\n");
+    });
+  });
+
   it("refuses a log with no unit lines", () => {
     withLog(OTHER_LINES.join("\r\n"), (log, output) => {
       assert.throws(() => main([log, output]), /no per-unit threat lines/);

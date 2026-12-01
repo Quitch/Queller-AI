@@ -6,7 +6,8 @@
 //     node scripts/threat-table.js <server log> [output file]
 //
 // One row per unit spec: its reach, then its value on each influence type, blank where
-// the value is 0. Without an output file the table goes to the terminal.
+// the value is 0. Without an output file the table goes to the terminal. An output file
+// that is itself a log with those lines is refused, so a log is never replaced.
 //
 // Nothing here is committed, by design. The values come from unit specs, so a PA or
 // Legion balance patch changes them, and only a running game can produce the log.
@@ -14,6 +15,17 @@
 
 const fs = require("node:fs");
 const { formatThreatTable, parseThreatLog } = require("./lib/threat-table.js");
+
+function holdsUnitLines(file) {
+  try {
+    return parseThreatLog(fs.readFileSync(file, "utf8")).length > 0;
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return false;
+    }
+    throw error;
+  }
+}
 
 function main(argv) {
   const [logPath, outputPath] = argv;
@@ -32,6 +44,12 @@ function main(argv) {
   }
   const table = formatThreatTable(units) + "\n";
   if (outputPath) {
+    if (holdsUnitLines(outputPath)) {
+      throw new Error(
+        outputPath +
+          " is a server log with per-unit threat lines. Name another output file."
+      );
+    }
     fs.writeFileSync(outputPath, table);
     console.log(units.length + " unit specs written to " + outputPath);
   } else {
