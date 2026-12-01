@@ -275,7 +275,7 @@ Two traps in that table:
 ### Which base an item is measured against
 
 Per the palobby wiki's AI Build Specs page, `base_sort` belongs to fabber build specs
-and has three values: `FromMainBase`, the default; `FromPerimeter`, "furthest from main
+and has these values: `FromMainBase`, the default; `FromPerimeter`, "furthest from main
 base"; and `FromBuilder`, "closest to builder". The same page says platoon conditions
 "are always evaluated against the main base unlike fabbers", and warns against the
 `...InBase` tests in platoon builds for that reason.
@@ -354,7 +354,8 @@ Each planet the AI holds has its own pool. Platoon builds draft from it, and
   transport, when a unit cannon fires it, or when it dies. And when a base is under
   threat, every mobile land and air unit that is not a scout is pulled out into
   threat-response platoons.
-- **Back.** Only when its platoon disbands; ending a task is not enough. The attack
+- **Back.** Only when its platoon disbands; ending a task is not enough. A borrowed
+  transport is the exception: it goes straight back once it has unloaded. The attack
   tasks, threat response and the moves to other planets disband when they finish.
   Patrol, scout and orbital recon platoons never finish, so their units never come back.
   A nuke platoon finishes only once it is empty.
@@ -501,9 +502,10 @@ not how many are written.
 2026-12-01. It was read from `main`, the engine's current development branch, and the
 dev team then checked it against the source of the public release: see
 [which build a claim describes](#which-build-a-claim-describes). Nothing in it was
-tested in a running game. One line of the reference has support in the binary the
-vocabulary is extracted from: `server.exe` holds the string
-`Invalid compare type passed into compare()`, which `npm run refresh:vocabulary` asserts.
+tested in a running game. Several of its failure cases have a matching message in the
+binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strings in
+[section 12](#12-diagnostics), and `Invalid compare type passed into compare()`, which
+`npm run refresh:vocabulary` asserts.
 
 | Key                                      | If omitted                                                     |
 | ---------------------------------------- | -------------------------------------------------------------- |
@@ -548,12 +550,12 @@ key runs that the whitelists are extracted from, and no shipped data uses either
 
 What these documents say about the engine comes from more than one build of it.
 
-| Build                          | What comes from it, or how it differs                                       |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it. |
-| CEF beta, 124739               | The same as the release for build conditions.                               |
-| Steam `labs`, 124743           | Every whitelist, layout claim and error string, read from its `server.exe`. |
-| `main`, the development branch | Every `Reported (dev team)` claim.                                          |
+| Build                          | What comes from it, or how it differs                                          |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it.    |
+| CEF beta, 124739               | The same as the release for build conditions.                                  |
+| Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
+| `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
 from `main`, then checked the build-condition reference against the source of the public
@@ -566,8 +568,9 @@ release. For build conditions, the builds differ in these ways:
   for a point only if its centre is within one base radius, where the release counts
   spots up to about 1.7 base radii away. So on `main` `HaveFullPlanetIntel` is a little
   easier to reach, and the AI's start-location and expansion counts shift.
-- **Energy spots, on labs only.** The labs build has three energy-spot tests that no
-  other build has. They belong to a map-making feature that has not been released.
+- **Energy spots, on labs only.** The labs build has energy-spot tests that no other
+  build has, listed under Ungrouped in
+  [engine vocabulary](engine-vocabulary.md#build-condition-types). They belong to a map-making feature that has not been released.
 
 Two more differences on `main` change what the AI gets to see, not how a condition works.
 An allied radar jammer now hides a unit from enemy radar, where the release honours only
@@ -585,7 +588,7 @@ the area `BaseThreat` covers, `PlanetIsMainEcoBase` and what `Economy` and
 `EconomyProduction` score, were read from `main` and not compared. And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
 branch, so a whitelist can hold a value that a player on the default branch does not
-have: the three energy-spot tests are the known case.
+have: the energy-spot tests are the known case.
 
 ### Filtering a faction's platoon builds
 
@@ -706,11 +709,11 @@ The maximum on `range` is in the binary as the message
 maximum is 200, per the build-condition reference of 2026-12-01, read from the engine's
 main branch. No rule in the stock AI or in Queller goes above it.
 
-**Reported (dev team).** How the `threat` rule relates to the calm-base test in
+**Reported (dev team).** How the `threat` rule relates to the Active-base check in
 [section 5](#which-base-an-item-is-measured-against), from the PA dev team's reading of
 the engine source, 2026-12-01, the same in the public release and on `main`:
 
-- It is checked at each candidate site, separately from the calm-base test. It sums
+- It is checked at each candidate site, separately from the Active-base check. It sums
   threat in a circle of `radius` around the site, which can reach a little past the
   base's area.
 - It can name any influence type. With `influence_type` left out, it sums every type.
@@ -938,31 +941,31 @@ The engine's own list is a contiguous string table in `server.exe`, parsed by
 is the cross-check that makes this table trustworthy. `ai_path` is read separately, by
 `AIBrain` rather than by `AIPersonality`.
 
-| Field                                                                                               | Controls                                                                                                             |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `ai_path`                                                                                           | Root for all seven load locations. Default `/pa/ai`.                                                                 |
-| `idle`                                                                                              | AI does nothing at all.                                                                                              |
-| `percent_land`, `percent_vehicle`, `percent_bot`, `percent_air`, `percent_naval`, `percent_orbital` | Share of factory output by type.                                                                                     |
-| `percent_open_vehicle`, `_bot`, `_air`, `_naval`, `_orbital`                                        | Separate ratios for unopposed situations. Engine-supported, unused by stock data.                                    |
-| `personality_tag`                                                                                   | Singular form. Engine-supported, unused; everything uses the plural.                                                 |
-| `personality_tags`                                                                                  | Free-form flags read by `HasPersonalityTag`. **The primary hook for swapping behaviour.**                            |
-| `metal_drain_check`, `energy_drain_check`                                                           | Back `CanAffordPotentialDrain`: the efficiency that must remain once a unit's drain is added. _Reported (dev team)._ |
-| `metal_demand_check`, `energy_demand_check`                                                         | Back `CanAffordBuildDemand`. _Reported (dev team)._                                                                  |
-| `micro_type`                                                                                        | `0` none, `1` platoon, `2` squad, as `ai.js` names them. Land attack platoons only - see below.                      |
-| `go_for_the_kill`                                                                                   | Commit to finishing rather than consolidating.                                                                       |
-| `priority_scout_metal_spots`                                                                        | Scouting prioritises metal spots.                                                                                    |
-| `enable_commander_danger_responses`                                                                 | Commander flees when threatened.                                                                                     |
-| `neural_data_mod`                                                                                   | Multiplies the AI's own strength as the networks see it. `1.0` is neutral - see above.                               |
-| `adv_eco_mod`, `adv_eco_mod_alone`                                                                  | How much economy before teching. Backs `HaveEcoForAdvanced`.                                                         |
-| `factory_build_delay_min`, `factory_build_delay_max`                                                | Random stall between factory builds - the main handicap dial.                                                        |
-| `unable_to_expand_delay`, `per_expansion_delay`                                                     | Seconds of failed attempts before `UnableToExpand` turns true, and the wait before each expansion.                   |
-| `fabber_to_factory_ratio_basic`, `_advanced`                                                        | Back the `Need*Fabber` conditions.                                                                                   |
-| `fabber_alone_on_planet_mod`, `factory_alone_on_planet_mod`                                         | Multipliers applied when alone on a planet.                                                                          |
-| `basic_to_advanced_factory_ratio`                                                                   | Backs the `NeedAdvanced*Factory` conditions.                                                                         |
-| `min_basic_fabbers`, `max_basic_fabbers`                                                            | Back `MetMinBasicFabberCount`.                                                                                       |
-| `min_advanced_fabbers`, `max_advanced_fabbers`                                                      | Back `MetMinAdvancedFabberCount`.                                                                                    |
-| `intel_spacing`                                                                                     | Radar spacing. Engine-supported, unused by stock data.                                                               |
-| `starting_location_evaluation_radius`                                                               | Radius for start-location scoring.                                                                                   |
+| Field                                                                                               | Controls                                                                                                                         |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ai_path`                                                                                           | Root for all seven load locations. Default `/pa/ai`.                                                                             |
+| `idle`                                                                                              | AI does nothing at all.                                                                                                          |
+| `percent_land`, `percent_vehicle`, `percent_bot`, `percent_air`, `percent_naval`, `percent_orbital` | Share of factory output by type.                                                                                                 |
+| `percent_open_vehicle`, `_bot`, `_air`, `_naval`, `_orbital`                                        | Separate ratios for unopposed situations. Engine-supported, unused by stock data.                                                |
+| `personality_tag`                                                                                   | Singular form. Engine-supported, unused; everything uses the plural.                                                             |
+| `personality_tags`                                                                                  | Free-form flags read by `HasPersonalityTag`. **The primary hook for swapping behaviour.**                                        |
+| `metal_drain_check`, `energy_drain_check`                                                           | Back `CanAffordPotentialDrain`: the efficiency that must remain once a unit's drain is added. _Reported (dev team), 2026-12-01._ |
+| `metal_demand_check`, `energy_demand_check`                                                         | Back `CanAffordBuildDemand`. _Reported (dev team), 2026-12-01._                                                                  |
+| `micro_type`                                                                                        | `0` none, `1` platoon, `2` squad, as `ai.js` names them. Land attack platoons only - see below.                                  |
+| `go_for_the_kill`                                                                                   | Commit to finishing rather than consolidating.                                                                                   |
+| `priority_scout_metal_spots`                                                                        | Scouting prioritises metal spots.                                                                                                |
+| `enable_commander_danger_responses`                                                                 | Commander flees when threatened.                                                                                                 |
+| `neural_data_mod`                                                                                   | Multiplies the AI's own strength as the networks see it. `1.0` is neutral - see above.                                           |
+| `adv_eco_mod`, `adv_eco_mod_alone`                                                                  | How much economy before teching. Backs `HaveEcoForAdvanced`.                                                                     |
+| `factory_build_delay_min`, `factory_build_delay_max`                                                | Random stall between factory builds - the main handicap dial.                                                                    |
+| `unable_to_expand_delay`, `per_expansion_delay`                                                     | Seconds of failed attempts before `UnableToExpand` turns true, and the wait before each expansion.                               |
+| `fabber_to_factory_ratio_basic`, `_advanced`                                                        | Back the `Need*Fabber` conditions.                                                                                               |
+| `fabber_alone_on_planet_mod`, `factory_alone_on_planet_mod`                                         | Multipliers applied when alone on a planet.                                                                                      |
+| `basic_to_advanced_factory_ratio`                                                                   | Applied by every `Need*Factory` condition, basic and advanced, when its `boolean` is true. _Reported (dev team), 2026-12-01._    |
+| `min_basic_fabbers`, `max_basic_fabbers`                                                            | Back `MetMinBasicFabberCount`.                                                                                                   |
+| `min_advanced_fabbers`, `max_advanced_fabbers`                                                      | Back `MetMinAdvancedFabberCount`.                                                                                                |
+| `intel_spacing`                                                                                     | Radar spacing. Engine-supported, unused by stock data.                                                                           |
+| `starting_location_evaluation_radius`                                                               | Radius for start-location scoring.                                                                                               |
 
 `display_name` and `name` are UI-only and never reach the engine.
 
@@ -979,9 +982,11 @@ the army. Galactic War uses it heavily, and the neural-net training config sets 
 | `1`   | Those, and the `... Range` outputs: "keep at range" attacks. |
 | `2`   | Both of those, and the `... Micro` outputs: full micro.      |
 
-Every attack choice goes through that check, so `0` does switch both off. Three things
-can still look like micro at `0`:
+Every attack choice goes through that check, so `0` does forbid the `Range` and `Micro`
+outputs. Micro still appears at `0`, for these reasons:
 
+- **A bug makes most plain outputs run the micro behaviour** - see the last limit below.
+  This is the main one.
 - **The setting covers land attack platoons only.** Air, naval and orbital platoons have
   no micro setting at all.
 - **An unset `micro_type` is `2`**, full micro. Values above `2` wrap round, so `3`
@@ -989,7 +994,7 @@ can still look like micro at `0`:
 - **Some movement belongs to the unit, not the AI** - firing while moving, for example.
 
 The outputs are those of `land_attack` in [section 9](#9-neural-networks), where every
-target class has a plain, a `Range` and a `Micro` variant. Three limits:
+target class has a plain, a `Range` and a `Micro` variant. Its limits:
 
 - **`Range` and `Micro` need a planet with a radius of 300 or more.** The code's only
   stated reason is that keeping range on small planets "doesn't work right". A `Range`
