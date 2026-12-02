@@ -399,6 +399,33 @@ test("a parameter the test does not read is an error", () => {
   );
 });
 
+test("an unread string0 is allowed on the factory slot tests", () => {
+  // Issue #205: it keeps the nuke and anti-nuke entries from sharing a stored result.
+  for (const test_type of ["FactoryHasOpenSlot", "FactorySlotsEmpty"]) {
+    const condition =
+      test_type === "FactorySlotsEmpty"
+        ? { test_type, string0: "antinuke", boolean: true }
+        : { test_type, string0: "nuke" };
+    assert.deepStrictEqual(contractErrors(condition, "factory_builds"), []);
+    assert.deepStrictEqual(ignoredParameters(condition), []);
+
+    const errors = contractErrors(
+      { ...condition, string1: "nuke" },
+      "factory_builds"
+    );
+    assert.strictEqual(errors.length, 1);
+    assert.match(errors[0], /sets string1, which the test does not read/);
+  }
+
+  const elsewhere = contractErrors({
+    test_type: "AloneOnPlanet",
+    string0: "nuke",
+    boolean: true,
+  });
+  assert.strictEqual(elsewhere.length, 1);
+  assert.match(elsewhere[0], /sets string0, which the test does not read/);
+});
+
 const fakeTier = () => ({
   name: "tier",
   unitMap: new Map([

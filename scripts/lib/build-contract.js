@@ -227,13 +227,19 @@ function checkConditionContract(at, name, condition, kind, findings) {
 // usually mark a belief about the test that is not true. The tree had one: the neural
 // attack tests carried a `unit_type_string0` that probes in a running game showed to
 // change no result (labs build 124743, 2026-12-01).
+//
+// A key the reference lists under `separators` is not reported: the data sets it so that
+// two entries do not share one stored result (issue #205).
 function ignoredParameters(condition) {
   const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
   if (!reference) {
     return [];
   }
   const ignored = PARAMETER_KEYS.filter(
-    (key) => condition[key] !== undefined && !reference.reads.includes(key)
+    (key) =>
+      condition[key] !== undefined &&
+      !reference.reads.includes(key) &&
+      !reference.separators.includes(key)
   );
   if (reference.boolean === "ignored" && condition.boolean !== undefined) {
     ignored.push("boolean");

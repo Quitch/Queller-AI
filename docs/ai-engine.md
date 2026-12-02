@@ -486,6 +486,14 @@ noticeable beside the rest of the AI's work is unknown.
   build entry if the condition is shared. `CanFindPlaceToBuild` is the one to watch:
   identical conditions in entries with different `placement_rules` can reuse each
   other's result within one tick at the same base.
+- **A field the test does not read still separates two conditions.** `FactoryHasOpenSlot`
+  and `FactorySlotsEmpty` are the case in this mod. A Nuclear Missile Launcher and an
+  Anti-Nuke Launcher in one base both reach a missile entry with the bare condition, and
+  the one checked first in a tick sets the answer for the other: a full nuke silo
+  refuses the anti-nuke launcher its missiles (dev team, 2026-12-02, and seen in a game
+  on the labs build, issue #205). The missile entries therefore set `string0` to `nuke`
+  or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
+  it on these two tests only. Two silos of the same kind in one base still share.
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.

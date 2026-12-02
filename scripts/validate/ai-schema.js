@@ -23,7 +23,9 @@
 //    one as the sum of every type;
 //  - a parameter a test reads must be written out, where the engine would default a
 //    missing number to 0;
-//  - a parameter a test does not read must not be set, where the engine ignores it.
+//  - a parameter a test does not read must not be set, where the engine ignores it. The
+//    exception is a key the reference lists as a separator: `string0` on the two factory
+//    slot tests, which keeps two entries from sharing one stored result (issue #205).
 
 const {
   findDuplicateKeys,

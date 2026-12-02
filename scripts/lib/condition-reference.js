@@ -39,6 +39,10 @@
 // identical conditions of other tests are merged into one. `usesBuilder` marks a test
 // whose result depends on the builder; the cache is per base, not per builder, so a
 // check at the same base and moment can return the result computed for another builder.
+//
+// `separators` lists keys the test does not read that the data may set all the same.
+// Identical conditions are merged into one, which stores one result for each base, so a
+// key the test ignores is the only way to give two entries a condition of their own.
 const TEST_TYPE_REFERENCE = {};
 
 const COMPARE = ["compare0", "value0"];
@@ -59,6 +63,7 @@ function add(names, spec, notes = {}) {
       scope: spec.scope,
       neverShared: Boolean(spec.neverShared),
       usesBuilder: Boolean(spec.usesBuilder),
+      separators: spec.separators || [],
       note: notes[name] || spec.note || "",
     };
   }
@@ -794,11 +799,7 @@ add(
   }
 );
 add(
-  [
-    "CanFindMetalSpotToBuildBasic",
-    "CanFindMetalSpotToBuildAdvanced",
-    "FactorySlotsEmpty",
-  ],
+  ["CanFindMetalSpotToBuildBasic", "CanFindMetalSpotToBuildAdvanced"],
   { boolean: "expected", timing: "tick", scope: "base", usesBuilder: true },
   {
     CanFindMetalSpotToBuildBasic:
@@ -809,11 +810,30 @@ add(
       "True when the builder can path to one of the base's open advanced metal " +
       "spots. Fails if the builder does not move by pathing." +
       MAIN_ONLY,
-    FactorySlotsEmpty:
-      "True when the builder holds no completed factory object and has no build " +
-      "target.",
   }
 );
+
+// Issue #205: a nuke silo and an anti-nuke silo in one base are both builders of a
+// condition that carries one of these tests, and the first one checked in a tick sets
+// the answer for the other. The dev team's workaround (2026-12-02) is a `string0` that
+// differs between the two kinds of entry. Neither test reads it.
+const SLOT_SHARING =
+  " Identical conditions are shared, and the result is stored for each base and not " +
+  "for each builder, so two factories in one base that reach the same condition in " +
+  "one tick get the answer of the one checked first. A `string0`, which the test " +
+  "does not read, keeps the conditions of two kinds of entry apart.";
+
+add(["FactorySlotsEmpty"], {
+  boolean: "expected",
+  timing: "tick",
+  scope: "base",
+  usesBuilder: true,
+  separators: ["string0"],
+  note:
+    "True when the builder holds no completed factory object and has no build " +
+    "target." +
+    SLOT_SHARING,
+});
 add(["CanFindControlPointToBuild"], {
   boolean: "expected",
   timing: "tick",
@@ -854,7 +874,8 @@ add(["FactoryHasOpenSlot"], {
   timing: "tick",
   scope: "base",
   usesBuilder: true,
-  note: "Passes if the builder, a factory, has an open slot.",
+  separators: ["string0"],
+  note: "Passes if the builder, a factory, has an open slot." + SLOT_SHARING,
 });
 
 // Fabbers and factories needed
