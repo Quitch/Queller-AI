@@ -54,6 +54,7 @@
 - Platinum Legion builds up to twice as many Firebirds and Lockheeds for the size of a planet, like Platinum MLA
 - Gold Legion builds more Mauls, like Gold MLA builds Infernos
 - Bronze Legion gives the Jackal at outlying metal extractors a lower priority than its other basic defences there, like Bronze MLA
+- Gold, Platinum, and Uber always allow the first of some factories, scouts, and ships on a planet too small for their limit, which grows with the size of the planet
 
 ## v5.26.7 - 2026-11-28
 
