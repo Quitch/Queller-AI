@@ -166,7 +166,15 @@
             "boolean": false
           },
           {
-            "test_type": "EnemyPresenceOnPlanet",
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "EnemyAirPresenceOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "EnemyOrbitalPresenceOnPlanet",
             "boolean": false
           },
           {
@@ -200,7 +208,15 @@
             "boolean": false
           },
           {
-            "test_type": "EnemyPresenceOnPlanet",
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "EnemyAirPresenceOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "EnemyOrbitalPresenceOnPlanet",
             "boolean": false
           },
           {

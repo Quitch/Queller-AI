@@ -11,7 +11,8 @@
       "build_conditions": [
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
           }
         ]
       ]
@@ -20,14 +21,14 @@
       "name": "Interceptor",
       "to_build": "LegionDefenseAdvancedAntiNuke",
       "instance_count": -1,
-      "min_num_assisters": 3,
       "max_num_assisters": 12,
       "priority": 152,
       "builders": ["LegionDefenseAdvancedAntiNukeSilo"],
       "build_conditions": [
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "antinuke"
           }
         ]
       ]
@@ -44,6 +45,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
             "boolean": true
           },
           {
@@ -54,6 +56,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
             "boolean": true
           },
           {
@@ -65,7 +68,8 @@
         ],
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "antinuke"
           },
           {
             "test_type": "SystemToPlanetThreatRatio",

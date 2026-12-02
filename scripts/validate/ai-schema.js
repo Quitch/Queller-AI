@@ -23,7 +23,11 @@
 //    one as the sum of every type;
 //  - a parameter a test reads must be written out, where the engine would default a
 //    missing number to 0;
-//  - a parameter a test does not read must not be set, where the engine ignores it.
+//  - a parameter a test does not read must not be set, where the engine ignores it. The
+//    exception is a key the reference lists as a separator: `string0` on the two factory
+//    slot tests, which keeps two entries from sharing one stored result (issue #205).
+//    Entries with different builders must not carry the same condition of those tests,
+//    unless one is under mla/ and the other under legion/.
 
 const {
   findDuplicateKeys,
@@ -33,6 +37,7 @@ const {
 const {
   checkConditionContract,
   checkEntryContract,
+  checkSeparatedConditions,
   kindOf,
 } = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
@@ -434,6 +439,7 @@ function run(findings) {
       builds++;
       checkBuild(tier, build, findings);
     }
+    checkSeparatedConditions(tier, findings);
   }
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }

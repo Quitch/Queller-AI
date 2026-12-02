@@ -209,6 +209,34 @@
           },
           {
             "test_type": "UnitPoolCount",
+            "unit_type_string0": "(Hover & Mobile & Naval) - Amphibious - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
+            "compare0": ">=",
+            "value0": 1
+          },
+          {
+            "test_type": "CanAttackWithPoolUnitsLand",
+            "string0": "WL_AnySurface",
+            "string1": "WL_AnySurface"
+          }
+        ],
+        [
+          {
+            "test_type": "HasPersonalityTag",
+            "string0": "platoon",
+            "boolean": true
+          },
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreat",
+            "string0": "AntiSurface",
+            "compare0": "<",
+            "value0": 840
+          },
+          {
+            "test_type": "UnitPoolCount",
             "unit_type_string0": "(Hover & Mobile) - Fabber - Construction - Deconstruction - Titan",
             "compare0": ">=",
             "value0": 1

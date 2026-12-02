@@ -82,7 +82,10 @@ It also checks each build entry against the PA dev team's build-condition refere
 (`scripts/lib/build-contract.js`, from `scripts/lib/condition-reference.js`): a condition
 sets every parameter its test reads and none it does not, a yes/no test sets `boolean`,
 and a test is not used in a build list where it cannot work. That reference is a reading
-of the engine source, not a test.
+of the engine source, not a test. One exception: the missile entries set an unread
+`string0` on `FactoryHasOpenSlot` and `FactorySlotsEmpty`, so that a nuke silo and an
+anti-nuke silo in one base do not share a stored result (`docs/ai-engine.md`, "How
+conditions are evaluated").
 
 The validator is **stricter than the engine on purpose**, so that each name has one
 spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.
