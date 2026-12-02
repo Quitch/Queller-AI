@@ -100,14 +100,18 @@ const TESTED = {
     "counted Anchors, and `Structure & Factory` counted Orbital Factories. A planet " +
     "with a surface was not tested.",
   UnitCountAroundBase:
-    "Not tested itself. `UnitCountInBase`, which searches the same way, did not " +
-    "keep to the surface at a gas giant: see its note.",
+    "Not tested itself. " +
+    LABS +
+    "`UnitCountInBase`, which searches the same way, did not keep to the surface " +
+    "at a gas giant: see its note.",
   PlanetWithoutPresence: PRESENCE_TESTED,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
-    " The test answered as `PlanetWithoutPresence` did in every check, but no case " +
-    "was set up in which the only planet without presence was unsafe, so the game " +
-    "did not show what `Safe` adds.",
+    " The test answered as `PlanetWithoutPresence` did in every check. For about a " +
+    "second, between the two bot fabbers, the only other planet without presence " +
+    "was the start planet of an idle enemy, with that enemy's Commander on it, and " +
+    "the test was still true for the fourth planet. So an enemy Commander alone " +
+    "did not make a planet unsafe; what does was not tested.",
   PlanetOrGasGiantWithoutPresence: GAS_GIANT_PRESENCE_TESTED,
   SafePlanetOrGasGiantWithoutPresence:
     GAS_GIANT_PRESENCE_TESTED +
