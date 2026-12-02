@@ -107,11 +107,12 @@ const TESTED = {
   PlanetWithoutPresence: PRESENCE_TESTED,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
-    " The test answered as `PlanetWithoutPresence` did in every check. For about a " +
-    "second, between the two bot fabbers, the only other planet without presence " +
-    "was the start planet of an idle enemy, with that enemy's Commander on it, and " +
-    "the test was still true for the fourth planet. So an enemy Commander alone " +
-    "did not make a planet unsafe; what does was not tested.",
+    " The test answered as `PlanetWithoutPresence` did in every check. For 23 " +
+    "checks (about two seconds), between the first and the second bot fabber, the " +
+    "only other planet without presence was the start planet of an idle enemy, " +
+    "which had its Commander there. The AI's three tanks and energy plant were on " +
+    "that planet too, and the test was still true for the fourth planet. So that " +
+    "planet did not count as unsafe; what makes a planet unsafe was not tested.",
   PlanetOrGasGiantWithoutPresence: GAS_GIANT_PRESENCE_TESTED,
   SafePlanetOrGasGiantWithoutPresence:
     GAS_GIANT_PRESENCE_TESTED +
