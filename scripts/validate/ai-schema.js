@@ -13,8 +13,9 @@
 // on what each build condition reads are in scripts/lib/build-contract.js, and come from
 // the PA dev team's build-condition reference.
 //
-// It is stricter than the engine in six places, on purpose. One spelling per name keeps
-// greps, GW-AI-Overhaul's by-name operations and diffs between tiers reliable:
+// It is stricter than the engine in six places, on purpose. The first five give each name
+// one spelling, which keeps greps, GW-AI-Overhaul's by-name operations and diffs between
+// tiers reliable. The sixth fixes an order:
 //
 //  - a name must be written in the engine's own casing, where the engine matches
 //    `test_type`, layers, influence types and the rest without regard to case;
@@ -29,7 +30,8 @@
 //    Entries with different builders must not carry the same condition of those tests,
 //    unless one is under mla/ and the other under legion/;
 //  - `CanFindPlaceToBuild` must be the last test of its condition group, where the engine
-//    takes it anywhere (issue #206).
+//    takes it anywhere, so that the site search runs only when every other test of the
+//    group has passed (ruling on issue #206).
 
 const {
   findDuplicateKeys,

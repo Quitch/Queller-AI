@@ -88,11 +88,11 @@ of the engine source, not a test. One exception: the missile entries set an unre
 anti-nuke silo in one base do not share a stored result (`docs/ai-engine.md`, "How
 conditions are evaluated").
 
-The validator is **stricter than the engine on purpose**, so that each name has one
-spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.
-The header of `scripts/validate/ai-schema.js` lists where. The one to remember: the
+The validator is **stricter than the engine on purpose**, mostly so that each name has
+one spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between
+tiers. The header of `scripts/validate/ai-schema.js` lists where. The one to remember: the
 engine matches `test_type` and the other names without regard to case, and the validator
-does not.
+does not. One rule is about order: `CanFindPlaceToBuild` is the last test of its group.
 
 `priority: 0` means the build is never selected — GW-AI-Overhaul's
 `gwaio_upgrade_singlelaserdefensetower.js` uses exactly that to switch a Queller entry
