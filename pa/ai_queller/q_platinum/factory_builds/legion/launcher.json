@@ -11,7 +11,8 @@
       "build_conditions": [
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
           }
         ]
       ]
@@ -27,7 +28,8 @@
       "build_conditions": [
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
           },
           {
             "test_type": "FocusTargetThreat",
@@ -49,7 +51,8 @@
       "build_conditions": [
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "antinuke"
           }
         ]
       ]
@@ -66,6 +69,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
             "boolean": true
           },
           {
@@ -78,6 +82,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
             "boolean": true
           },
           {
