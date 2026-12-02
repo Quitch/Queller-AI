@@ -75,6 +75,9 @@
 - Uber fabbers on a movable asteroid assist without an economy check only once Uber has started a Halley or Diplomat there, and only until it controls the asteroid's thrust
 - Bronze MLA no longer builds bot fabbers while its base is threatened, like its vehicle fabbers and Bronze Legion
 - Bronze counts Flak Cannons and Archers towards the limit on Galata Turrets and Shredders in its bases
+- Gold, Platinum, and Uber sweep and scout for mines when they see a Legion Sea Urchin or an Exiles Hail
+- Uber no longer sweeps for mines when it sees a Bug Faction Charging Portal
+- Uber MLA scouts for mines when it sees a Legion Remora
 - A full Nuclear Missile Launcher no longer stops an Anti-Nuke Launcher in the same base from building missiles, and the Legion Supernova no longer stops the Iron Dome
 
 ## v5.26.7 - 2026-11-28
