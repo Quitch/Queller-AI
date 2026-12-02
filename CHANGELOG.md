@@ -54,6 +54,27 @@
 - Platinum Legion builds up to twice as many Firebirds and Lockheeds for the size of a planet, like Platinum MLA
 - Gold Legion builds more Mauls, like Gold MLA builds Infernos
 - Bronze Legion gives the Jackal at outlying metal extractors a lower priority than its other basic defences there, like Bronze MLA
+- Casual MLA gives a Naval Factory the same priority as Casual Legion gives a Ship Foundry
+- Platinum Legion gives a Tsunami in a base the same priority as Platinum MLA gives an Advanced Torpedo Launcher
+- Platinum MLA gives its second round of metal extractor expansion the same priority as Platinum Legion and Uber
+- Uber Legion builds Scarabs at outlying metal extractors closer together, at the priority Uber MLA gives Laser Defense Towers there
+- Platinum MLA builds Torpedo Launchers at outlying metal extractors closer together, like Platinum Legion builds Ripples
+- Gold Legion keeps Centurions in a base further apart, like Gold MLA keeps Anchors
+- Uber Legion no longer holds at least three fabbers on each Interceptor missile, like Uber MLA
+- Uber MLA lets five fabbers assist an Omega, not ten, like Uber Legion's Imperator
+- Platinum Legion lets two fabbers assist a Power Catalyst, not one, like Platinum MLA's Basic Energy Generator
+- Silver Legion lets at most three fabbers assist an Omni Silo, like Silver MLA's storage
+- Casual attacks with hover units once it has eight hover ships or thirty hover units of any kind, not eight hover units of any kind
+- Uber attacks with hover ships in smaller groups than it needs of other hover units, like every other difficulty
+- Casual and Bronze Legion build Arsonists in bases that have an energy plant and no factory
+- Casual, Bronze, Gold, and Platinum MLA count Flak Cannons towards the limit on Galata Turrets at outlying metal extractors, and Casual MLA in its bases too, like Legion counts Archers
+- Platinum MLA builds Vanguards as a share of its land army, not one for every ten Shellers
+- Uber MLA no longer builds a Catapult in a base because of a naval threat
+- Gold and Platinum MLA stop building ships to look for a hidden enemy once they know of its submarines or orbital units, like Legion
+- Platinum MLA stops building Strykers to look for a hidden enemy once it knows of its air or orbital units
+- Uber fabbers on a movable asteroid assist without an economy check only while a Halley or Diplomat is being built there and the asteroid cannot move yet
+- Bronze MLA no longer builds bot fabbers beyond its minimum while its base is threatened, like its vehicle fabbers and Bronze Legion
+- Bronze counts Flak Cannons and Archers towards the limit on Galata Turrets and Shredders in its bases
 
 ## v5.26.7 - 2026-11-28
 
