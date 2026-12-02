@@ -34,8 +34,9 @@
 //    group has passed (ruling on issue #206);
 //  - only an economy test or a site test may come after the first affordability test of
 //    its condition group, where the engine takes any order. A failed affordability test
-//    sets a desire flag, so it runs as late as it can: every other test of the group
-//    decides first whether the flag is set (ruling on issue #206, issue #249).
+//    sets a desire flag, so it runs as late as it can, but not after another economy
+//    test: each test that is neither an economy test nor a site test decides first
+//    whether the flag is set (ruling on issue #206, issue #249).
 
 const {
   findDuplicateKeys,
