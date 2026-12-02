@@ -138,6 +138,10 @@ describe("the build-condition reference", () => {
         assert.ok(conditionKeys.has(key), `${name} reads unknown key ${key}`);
       }
       assert.ok(!entry.reads.includes("boolean"), `${name} lists boolean`);
+      for (const key of entry.separators) {
+        assert.ok(conditionKeys.has(key), `${name} separator ${key}`);
+        assert.ok(!entry.reads.includes(key), `${name} reads ${key}`);
+      }
       assert.ok(
         ["expected", "ignored", "special"].includes(entry.boolean),
         `${name} has boolean kind ${entry.boolean}`

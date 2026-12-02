@@ -9,6 +9,7 @@
 // condition-reference.js, which is a reading of the engine source and not a test. The
 // in-game checks behind individual rules are named where they exist.
 
+const { byName } = require("./ai-data.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
   NOT_IN_REFERENCE,
@@ -227,13 +228,20 @@ function checkConditionContract(at, name, condition, kind, findings) {
 // usually mark a belief about the test that is not true. The tree had one: the neural
 // attack tests carried a `unit_type_string0` that probes in a running game showed to
 // change no result (labs build 124743, 2026-12-01).
+//
+// A key the reference lists under `separators` is not reported: the data sets it so that
+// two entries do not share one stored result (issue #205). checkSeparatedConditions
+// checks that it does that.
 function ignoredParameters(condition) {
   const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
   if (!reference) {
     return [];
   }
   const ignored = PARAMETER_KEYS.filter(
-    (key) => condition[key] !== undefined && !reference.reads.includes(key)
+    (key) =>
+      condition[key] !== undefined &&
+      !reference.reads.includes(key) &&
+      !reference.separators.includes(key)
   );
   if (reference.boolean === "ignored" && condition.boolean !== undefined) {
     ignored.push("boolean");
@@ -361,10 +369,111 @@ function checkEntryContract(tier, build, findings) {
   }
 }
 
+// What the engine compares when it merges identical conditions: every field but
+// `debug`, strings without regard to case. An empty string counts as a missing one.
+function conditionIdentity(condition) {
+  const fields = Object.keys(condition)
+    .filter((key) => key !== "debug" && condition[key] !== "")
+    .sort(byName)
+    .map((key) => {
+      const value = condition[key];
+      return [key, typeof value === "string" ? value.toLowerCase() : value];
+    });
+  return JSON.stringify(fields);
+}
+
+// Issue #205. A test with a separator key stores one result for each base, and that
+// result depends on the builder. So entries with different builders must not carry
+// the same condition: a full nuke silo then answers for an anti-nuke launcher beside
+// it. This is what the separator is for, and nothing else checks that it is used.
+//
+// The engine reads a tier as one flat list, so every entry is compared with every other.
+// The one pair that may share is an entry under `mla/` and one under `legion/`: an army
+// has the units of one faction, so one base never holds the builders of both. A folder
+// such as `subpersonalities/` holds both factions, and its entries get no such pass.
+//
+// Not checked: one entry that lists several builders. An entry builds one unit, so its
+// builders are silos of one kind, and those share by the ruling on the issue.
+const FACTION_FOLDERS = ["mla", "legion"];
+const factionOf = (file) =>
+  file.split("/").find((part) => FACTION_FOLDERS.includes(part)) || null;
+
+// An entry of another shape is skipped: this check compares builder names, and it is
+// not the place to report a wrong type. Nothing here turns a value into a string,
+// because a JSON object can hold a `toString` key.
+const hasComparableShape = (entry) =>
+  Boolean(entry) &&
+  Array.isArray(entry.builders) &&
+  entry.builders.every((builder) => typeof builder === "string") &&
+  Array.isArray(entry.build_conditions);
+
+// The conditions of one entry whose test has a separator key: identity -> test name.
+function separatedConditions(entry) {
+  const found = new Map();
+  for (const condition of entry.build_conditions.flat()) {
+    const reference =
+      condition &&
+      typeof condition.test_type === "string" &&
+      own(TEST_TYPE_REFERENCE, condition.test_type);
+    if (reference && reference.separators.length) {
+      found.set(conditionIdentity(condition), condition.test_type);
+    }
+  }
+  return found;
+}
+
+const mayShare = (one, two) =>
+  one.builders === two.builders ||
+  Boolean(one.faction && two.faction && one.faction !== two.faction);
+
+function reportShared(tier, group, findings) {
+  for (const user of group) {
+    const other = group.find((item) => !mayShare(user, item));
+    if (other) {
+      const keys = own(TEST_TYPE_REFERENCE, user.test).separators;
+      findings.error(
+        `${tier.name}/${user.file}`,
+        `"${user.name}" has the same ${user.test} condition as "${other.name}", ` +
+          `which has other builders (${other.builders}), so the two share one ` +
+          `stored result - give each kind of entry its own ${keys.join(" or ")}`
+      );
+    }
+  }
+}
+
+function checkSeparatedConditions(tier, findings) {
+  const users = new Map();
+  for (const build of tier.builds) {
+    const { file, entry } = build;
+    if (!hasComparableShape(entry)) {
+      continue;
+    }
+    const user = {
+      file,
+      name:
+        typeof entry.name === "string" && entry.name
+          ? entry.name
+          : `#${build.index}`,
+      builders: [...new Set(entry.builders)].sort(byName).join(", "),
+      faction: factionOf(file),
+    };
+    for (const [identity, test] of separatedConditions(entry)) {
+      if (!users.has(identity)) {
+        users.set(identity, []);
+      }
+      users.get(identity).push({ ...user, test });
+    }
+  }
+  for (const group of users.values()) {
+    reportShared(tier, group, findings);
+  }
+}
+
 module.exports = {
   MAX_UNIT_COUNT_RANGE,
   checkConditionContract,
   checkEntryContract,
+  checkSeparatedConditions,
   ignoredParameters,
   kindOf,
   requiresType,

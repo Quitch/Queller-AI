@@ -11,7 +11,8 @@
       "build_conditions": [
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
           }
         ]
       ]
@@ -27,7 +28,8 @@
       "build_conditions": [
         [
           {
-            "test_type": "FactoryHasOpenSlot"
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "antinuke"
           }
         ]
       ]
