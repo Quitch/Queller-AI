@@ -832,10 +832,11 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
-    "- **Tested:** - in a note, what a running game on Steam's `labs` build, 124743, " +
-      "showed on 2026-12-02, where that adds to the note before it or disagrees with " +
-      "it. It is not from the dev team, and it says what was not tested. It is in " +
-      "the same file as the reference.",
+    "- **Tested:** - in a note, what a running game showed, where that adds to the " +
+      "note before it or disagrees with it. It is not from the dev team. Each note " +
+      "names the build and the day of its game, and says what was not tested. Where " +
+      "two tests share a reference note and one was tested, the other points to it. " +
+      "The notes are in the same file as the reference.",
     "",
     sourceLine(generatedFrom),
     "",
