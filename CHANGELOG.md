@@ -55,6 +55,7 @@
 - Gold Legion builds more Mauls, like Gold MLA builds Infernos
 - Bronze Legion gives the Jackal at outlying metal extractors a lower priority than its other basic defences there, like Bronze MLA
 - Gold, Platinum, and Uber always allow the first of some factories, scouts, and ships on a planet too small for their limit, which grows with the size of the planet
+- Platinum scouts with its first fighter on a planet under radius 500, as it does on larger planets
 
 ## v5.26.7 - 2026-11-28
 
