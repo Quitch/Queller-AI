@@ -21,9 +21,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Economy",
             "compare0": ">",
@@ -34,6 +31,9 @@
             "unit_type_string0": "Fabber - Orbital",
             "compare0": ">=",
             "value0": 15
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -72,9 +72,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Economy",
             "compare0": ">",
@@ -85,6 +82,9 @@
             "unit_type_string0": "Fabber - Orbital",
             "compare0": ">=",
             "value0": 15
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -122,9 +122,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Economy",
             "compare0": ">",
@@ -142,6 +139,9 @@
             "unit_type_string0": "Fabber - Orbital",
             "compare0": ">=",
             "value0": 15
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",

@@ -12,13 +12,13 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Recon & Structure",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -49,13 +49,13 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Recon & ((Structure - Basic) | Orbital)",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
