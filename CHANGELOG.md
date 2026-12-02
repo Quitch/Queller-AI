@@ -78,6 +78,8 @@
 - Gold, Platinum, and Uber sweep and scout for mines when they see a Legion Sea Urchin or an Exiles Hail
 - Uber no longer sweeps for mines when it sees a Bug Faction Charging Portal
 - Uber MLA scouts for mines when it sees a Legion Remora
+- Q-Uber Platoon and Q-Uber FFA attack with extra-large and huge groups of hover units, like the other Uber personalities
+- Uber builds its Anti-Nuke Launcher or Iron Dome against an orbital threat while there is a planet it has not settled, not while one of its planets asks for a scout
 
 ## v5.26.7 - 2026-11-28
 

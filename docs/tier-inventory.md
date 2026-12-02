@@ -19,7 +19,7 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 | `q_silver`   | 61    | 271           | 30        | 234           | {"unit_cap":3000} |
 | `q_gold`     | 71    | 335           | 40        | 234           | {"unit_cap":3000} |
 | `q_platinum` | 71    | 347           | 40        | 234           | {"unit_cap":3000} |
-| `q_uber`     | 78    | 421           | 42        | 234           | {"unit_cap":3000} |
+| `q_uber`     | 78    | 423           | 42        | 234           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -47,7 +47,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 203    |
 | `factory_builds` | 135      | 133      | 118      | 135    | 135        | 149    |
-| `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 69     |
+| `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 71     |
 
 ## Where the tiers diverge
 
@@ -107,7 +107,7 @@ Set on a build item to say what the resulting platoon does, or - on a fabber ite
 
 | Task type                       | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------------------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `LandAttack`                    | 5        | 9        | 14       | 21     | 20         | 37     |
+| `LandAttack`                    | 5        | 9        | 14       | 21     | 20         | 39     |
 | `AreaBuild`                     | -        | -        | 4        | 8      | 14         | 14     |
 | `BomberAttack`                  | 2        | 2        | 2        | 6      | 7          | 7      |
 | `Scout`                         | 1        | 3        | 3        | 5      | 6          | 7      |
@@ -151,7 +151,7 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 | Tag           | Declared by                | Positive | Negative | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------- | -------------------------- | -------- | -------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `queller`     | 16 personalities           | 61       | -        | 23       | 20       | 5        | 5      | 5          | 3      |
-| `platoon`     | `qUberFFA`, `qUberPlatoon` | 18       | 22       | -        | -        | -        | -      | -          | 40     |
+| `platoon`     | `qUberFFA`, `qUberPlatoon` | 22       | 22       | -        | -        | -        | -      | -          | 44     |
 | `tank`        | `qUberTank`                | 4        | 16       | -        | -        | -        | -      | -          | 20     |
 | `air`         | `qUberAir`                 | 4        | 14       | -        | -        | -        | -      | -          | 18     |
 | `bot`         | `qUberBot`                 | 2        | 12       | -        | -        | -        | -      | -          | 14     |
