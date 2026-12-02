@@ -265,11 +265,6 @@
             "boolean": false
           },
           {
-            "test_type": "PlanetCount",
-            "compare0": ">",
-            "value0": 2
-          },
-          {
             "test_type": "CanAffordBuildDemand"
           },
           {
@@ -317,11 +312,6 @@
           {
             "test_type": "HaveThrustToMovePlanet",
             "boolean": false
-          },
-          {
-            "test_type": "PlanetCount",
-            "compare0": ">",
-            "value0": 2
           },
           {
             "test_type": "AlliedUnitCountOnPlanet",
