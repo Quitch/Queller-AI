@@ -23,6 +23,11 @@
 // that reference either. It is the dev team's answer of 2026-12-02 on issue #205, and
 // the refusal it describes was seen in a game on the labs build.
 //
+// TESTED, below, is not from the dev team at all. It holds what a running game showed
+// where that adds to a note or disagrees with it, and each entry names its build. The
+// document prints it after the note as **Tested:**, and where the two disagree the
+// tested fact wins.
+//
 // Kept as data, apart from the prose in vocabulary-reference.js, so that the document
 // and any later check of the AI data read one table.
 
@@ -55,6 +60,66 @@ const RATIO_UNITS = ["unit_type_string0", "unit_type_string1"];
 const INFLUENCE = ["string0", ...COMPARE];
 const INFLUENCE_RATIO = ["string0", "string1", ...COMPARE];
 
+// What a running game showed. Each entry names the build and the day of its game, and
+// says what was set up and what was not tested, because one game is not the engine
+// source.
+const LABS = "On Steam's `labs` build, 124743, on 2026-12-02: ";
+
+const PRESENCE_SETUP =
+  "in a sandbox on Pax (PR #253), the AI had its base on one planet, with its " +
+  "Commander, a factory and a fabber. Three tanks, an energy plant and then one bot " +
+  "fabber were made for it on each of two more planets, and three tanks and an " +
+  "energy plant on the fourth.";
+
+const PRESENCE_TESTED =
+  LABS +
+  PRESENCE_SETUP +
+  " The fourth planet then answered false and the other three true in the same " +
+  "ticks. So the planet the test is evaluated for is left out: the test asks " +
+  "whether another planet has no presence of the AI's. One bot fabber on the fourth " +
+  "planet made all four false within a tick. So presence is not any unit: the tanks " +
+  "and the energy plant did not count, and the fabber did. A Commander alone, a " +
+  "factory alone and an advanced fabber were not tested.";
+
+const GAS_GIANT_PRESENCE_TESTED =
+  LABS +
+  "in a sandbox on Pax (PR #253), the test was true on all four planets while the " +
+  "AI had nothing at the gas giant, also when each of the four had a fabber of the " +
+  "AI's. Three orbital fighters were then made for the AI at the gas giant. " +
+  "Evaluated there, the test was false, and it stayed true on the four planets. So " +
+  "the body the test is evaluated for is left out, as the `PlanetWithoutPresence` " +
+  "note describes, and orbital fighters are not presence. What does count as " +
+  "presence at a gas giant was not tested.";
+
+const TESTED = {
+  UnitCountInBase:
+    LABS +
+    "at a gas giant, which has no surface, the surface-only rule did not hold " +
+    "(issue #215). A structure-only expression counted structures in orbit: " +
+    "`Structure & MetalProduction` counted Jigs, `Structure & OrbitalDefense` " +
+    "counted Anchors, and `Structure & Factory` counted Orbital Factories. A planet " +
+    "with a surface was not tested.",
+  UnitCountAroundBase:
+    "Not tested itself. " +
+    LABS +
+    "`UnitCountInBase`, which searches the same way, did not keep to the surface " +
+    "at a gas giant: see its note.",
+  PlanetWithoutPresence: PRESENCE_TESTED,
+  SafePlanetWithoutPresence:
+    PRESENCE_TESTED +
+    " The test answered as `PlanetWithoutPresence` did in every check. For 23 " +
+    "checks (about two seconds), between the first and the second bot fabber, the " +
+    "only other planet without presence was the start planet of an idle enemy, " +
+    "which had its Commander there. The AI's three tanks and energy plant were on " +
+    "that planet too, and the test was still true for the fourth planet. So that " +
+    "planet did not count as unsafe; what makes a planet unsafe was not tested.",
+  PlanetOrGasGiantWithoutPresence: GAS_GIANT_PRESENCE_TESTED,
+  SafePlanetOrGasGiantWithoutPresence:
+    GAS_GIANT_PRESENCE_TESTED +
+    " The test answered as `PlanetOrGasGiantWithoutPresence` did in every check; " +
+    "no case separated a safe body from an unsafe one.",
+};
+
 function add(names, spec, notes = {}) {
   for (const name of names) {
     if (TEST_TYPE_REFERENCE[name]) {
@@ -69,6 +134,7 @@ function add(names, spec, notes = {}) {
       usesBuilder: Boolean(spec.usesBuilder),
       separators: spec.separators || [],
       note: notes[name] || spec.note || "",
+      tested: TESTED[name] || "",
     };
   }
 }
@@ -947,6 +1013,15 @@ add(["HasPersonalityTag"], {
   scope: "planet",
   note: "The tag is matched case-insensitively.",
 });
+
+// A tested note for a name that no add() call lists would never be printed.
+for (const name of Object.keys(TESTED)) {
+  if (!TEST_TYPE_REFERENCE[name]) {
+    throw new Error(
+      `condition-reference: TESTED names ${name}, which has no entry`
+    );
+  }
+}
 
 // Tests only the labs build has, so the whitelist holds them only when the vocabulary
 // was last extracted from that build: the energy-spot counterparts of the metal-spot tests,

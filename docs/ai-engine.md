@@ -571,6 +571,8 @@ What these documents say about the engine comes from more than one build of it.
 | Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it.    |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
 | Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The **Tested:** notes of 2026-12-02 in the engine vocabulary are from games    |
+|                                | on it.                                                                         |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
