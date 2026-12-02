@@ -40,6 +40,20 @@
 - Uber Legion gives a Gustav in a base without a shield the same priority as MLA gives a Holkins
 - Gold and Platinum sweep and scout for faction mod mines and mine layers
 - Uber Legion scouts for faction mod mine layers
+- Gold Legion's commander gives an opening Ship Foundry a lower priority than its other opening factories, like Gold MLA
+- Uber Legion builds advanced bot and vehicle fabbers ahead of its other advanced units until it has its minimum number of advanced fabbers, like Uber MLA
+- Uber Legion gives the Orbweaver the same priority as its other advanced bots
+- Uber Legion rushes an Iron Dome in a base with three factories or advanced energy plants, not five
+- Uber Legion builds a Tyr and its other titans one at a time
+- Casual, Bronze, Silver, Gold, and Platinum Legion build a Tyr in the middle of a base, not at its edge
+- Silver Legion builds more Advanced Fabrication Barges for each Advanced Naval Foundry, like Silver MLA
+- Silver MLA builds fewer orbital fabbers for each Orbital Launcher, like Silver Legion
+- Silver Legion builds three Archers in a base, not two
+- Bronze Legion builds four Tsunamis in a base, not six
+- Bronze and Silver MLA keep Advanced Torpedo Launchers in a base apart from other naval defences, not from land defences
+- Platinum Legion builds up to twice as many Firebirds and Lockheeds for the size of a planet, like Platinum MLA
+- Gold Legion builds more Mauls, like Gold MLA builds Infernos
+- Bronze Legion gives the Jackal at outlying metal extractors a lower priority than its other basic defences there, like Bronze MLA
 
 ## v5.26.7 - 2026-11-28
 

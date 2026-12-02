@@ -277,20 +277,20 @@ Every key the engine reads from a build list entry.
 | Value                       | Source     | Used here | Base AI | Notes                                                                                                                       |
 | --------------------------- | ---------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `base_sort`                 | binary     | 408       | 65      | -                                                                                                                           |
-| `build_conditions`          | binary     | 1930      | 405     | -                                                                                                                           |
-| `builders`                  | binary     | 1681      | 303     | -                                                                                                                           |
+| `build_conditions`          | binary     | 1932      | 405     | -                                                                                                                           |
+| `builders`                  | binary     | 1683      | 303     | -                                                                                                                           |
 | `cross_planet_shared_count` | binary     | 45        | 11      | -                                                                                                                           |
 | `debug`                     | documented | -         | -       | Switches on the printing of the entry's conditions that set `debug` themselves. `validate:schema` rejects a shipped `true`. |
 | `enabled`                   | binary     | -         | -       | -                                                                                                                           |
-| `instance_count`            | binary     | 1930      | 405     | -                                                                                                                           |
-| `max_num_assisters`         | binary     | 1426      | 164     | -                                                                                                                           |
+| `instance_count`            | binary     | 1932      | 405     | -                                                                                                                           |
+| `max_num_assisters`         | binary     | 1428      | 164     | -                                                                                                                           |
 | `min_num_assisters`         | binary     | 323       | 77      | -                                                                                                                           |
-| `name`                      | base data  | 1930      | 405     | -                                                                                                                           |
+| `name`                      | base data  | 1932      | 405     | -                                                                                                                           |
 | `placement_rules`           | binary     | 790       | 177     | -                                                                                                                           |
-| `priority`                  | base data  | 1930      | 405     | -                                                                                                                           |
-| `shared_instance_count`     | binary     | 714       | 160     | -                                                                                                                           |
+| `priority`                  | base data  | 1932      | 405     | -                                                                                                                           |
+| `shared_instance_count`     | binary     | 716       | 160     | -                                                                                                                           |
 | `task_type`                 | binary     | 365       | 131     | -                                                                                                                           |
-| `to_build`                  | binary     | 1854      | 394     | -                                                                                                                           |
+| `to_build`                  | binary     | 1856      | 394     | -                                                                                                                           |
 
 <sub>Meanings: engine string table, plus the base game's own AI data; `debug` per the PA dev team's build-condition reference (2026-12-01), and seen working on the labs build 124743 the same day.</sub>
 
@@ -359,8 +359,8 @@ What the candidate build sites are ordered from. The build is always placed in t
 
 | Value                   | Source | Used here | Base AI | Notes        |
 | ----------------------- | ------ | --------- | ------- | ------------ |
-| `FromBaseCenter`        | binary | 609       | 20      | The default. |
-| `FromBasePerimeter`     | binary | 53        | -       | -            |
+| `FromBaseCenter`        | binary | 614       | 20      | The default. |
+| `FromBasePerimeter`     | binary | 48        | -       | -            |
 | `FromMainBaseCenter`    | binary | -         | 64      | -            |
 | `FromMainBasePerimeter` | binary | -         | 23      | -            |
 

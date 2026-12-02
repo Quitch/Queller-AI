@@ -298,7 +298,7 @@
       "to_build": "LegionBotAdvancedAssault",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedBot"],
       "build_conditions": [
         [
@@ -332,7 +332,7 @@
       "to_build": "LegionBotAdvancedArtillery",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedBot"],
       "build_conditions": [
         [
@@ -366,7 +366,7 @@
       "to_build": "LegionBotAdvancedTactical",
       "instance_count": 1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedBot"],
       "build_conditions": [
         [
@@ -400,7 +400,7 @@
       "to_build": "LegionBotAdvancedBomb",
       "instance_count": 1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedBot"],
       "build_conditions": [
         [
@@ -430,7 +430,7 @@
       "to_build": "LegionBotAdvancedAA",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 97,
+      "priority": 199,
       "builders": ["LegionFactoryAdvancedBot"],
       "build_conditions": [
         [

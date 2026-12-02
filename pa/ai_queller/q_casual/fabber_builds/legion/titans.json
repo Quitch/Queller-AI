@@ -147,7 +147,7 @@
       ],
       "placement_rules": {
         "buffer": 2,
-        "placement_type": "FromBasePerimeter",
+        "placement_type": "FromBaseCenter",
         "threat": {
           "influence_type": "AntiOrbital",
           "compare_type": "<",
