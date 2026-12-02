@@ -9,6 +9,7 @@
 // condition-reference.js, which is a reading of the engine source and not a test. The
 // in-game checks behind individual rules are named where they exist.
 
+const { byName } = require("./ai-data.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
   NOT_IN_REFERENCE,
@@ -373,7 +374,7 @@ function checkEntryContract(tier, build, findings) {
 function conditionIdentity(condition) {
   const fields = Object.keys(condition)
     .filter((key) => key !== "debug" && condition[key] !== "")
-    .sort()
+    .sort(byName)
     .map((key) => {
       const value = condition[key];
       return [key, typeof value === "string" ? value.toLowerCase() : value];
@@ -397,68 +398,73 @@ const FACTION_FOLDERS = ["mla", "legion"];
 const factionOf = (file) =>
   file.split("/").find((part) => FACTION_FOLDERS.includes(part)) || null;
 
+// A malformed entry has its own error from the schema check. Nothing here turns a
+// value into a string, because a JSON object can hold a `toString` key.
+const hasComparableShape = (entry) =>
+  Boolean(entry) &&
+  Array.isArray(entry.builders) &&
+  entry.builders.every((builder) => typeof builder === "string") &&
+  Array.isArray(entry.build_conditions);
+
+// The conditions of one entry whose test has a separator key: identity -> test name.
+function separatedConditions(entry) {
+  const found = new Map();
+  for (const condition of entry.build_conditions.flat()) {
+    const reference =
+      condition &&
+      typeof condition.test_type === "string" &&
+      own(TEST_TYPE_REFERENCE, condition.test_type);
+    if (reference && reference.separators.length) {
+      found.set(conditionIdentity(condition), condition.test_type);
+    }
+  }
+  return found;
+}
+
+const mayShare = (one, two) =>
+  one.builders === two.builders ||
+  Boolean(one.faction && two.faction && one.faction !== two.faction);
+
+function reportShared(tier, group, findings) {
+  for (const user of group) {
+    const other = group.find((item) => !mayShare(user, item));
+    if (other) {
+      const keys = own(TEST_TYPE_REFERENCE, user.test).separators;
+      findings.error(
+        `${tier.name}/${user.file}`,
+        `"${user.name}" has the same ${user.test} condition as "${other.name}", ` +
+          `which has other builders (${other.builders}), so the two share one ` +
+          `stored result - give each kind of entry its own ${keys.join(" or ")}`
+      );
+    }
+  }
+}
+
 function checkSeparatedConditions(tier, findings) {
   const users = new Map();
   for (const build of tier.builds) {
     const { file, entry } = build;
-    // A malformed entry has its own error from the schema check. Nothing here turns a
-    // value into a string, because a JSON object can hold a `toString` key.
-    if (
-      !entry ||
-      !Array.isArray(entry.builders) ||
-      !entry.builders.every((builder) => typeof builder === "string") ||
-      !Array.isArray(entry.build_conditions)
-    ) {
+    if (!hasComparableShape(entry)) {
       continue;
     }
-    const builders = [...new Set(entry.builders)].sort().join(", ");
-    const faction = factionOf(file);
-    const seen = new Set();
-    for (const condition of entry.build_conditions.flat()) {
-      const reference =
-        condition &&
-        typeof condition.test_type === "string" &&
-        own(TEST_TYPE_REFERENCE, condition.test_type);
-      if (!reference || !reference.separators.length) {
-        continue;
-      }
-      const identity = conditionIdentity(condition);
-      if (seen.has(identity)) {
-        continue;
-      }
-      seen.add(identity);
+    const user = {
+      file,
+      name:
+        typeof entry.name === "string" && entry.name
+          ? entry.name
+          : `#${build.index}`,
+      builders: [...new Set(entry.builders)].sort(byName).join(", "),
+      faction: factionOf(file),
+    };
+    for (const [identity, test] of separatedConditions(entry)) {
       if (!users.has(identity)) {
         users.set(identity, []);
       }
-      users.get(identity).push({
-        file,
-        name:
-          typeof entry.name === "string" && entry.name
-            ? entry.name
-            : `#${build.index}`,
-        builders,
-        faction,
-        test: condition.test_type,
-      });
+      users.get(identity).push({ ...user, test });
     }
   }
   for (const group of users.values()) {
-    for (const user of group) {
-      const other = group.find(
-        (item) =>
-          item.builders !== user.builders &&
-          !(item.faction && user.faction && item.faction !== user.faction)
-      );
-      if (other) {
-        const keys = own(TEST_TYPE_REFERENCE, user.test).separators;
-        findings.error(
-          `${tier.name}/${user.file}`,
-          `"${user.name}" has the same ${user.test} condition as "${other.name}", ` +
-            `which has other builders (${other.builders}), so the two share one ` +
-            `stored result - give each kind of entry its own ${keys.join(" or ")}`
-        );
-      }
-    }
+    reportShared(tier, group, findings);
   }
 }
 
