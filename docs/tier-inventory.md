@@ -152,9 +152,9 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 | ------------- | -------------------------- | -------- | -------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `queller`     | 16 personalities           | 61       | -        | 23       | 20       | 5        | 5      | 5          | 3      |
 | `platoon`     | `qUberFFA`, `qUberPlatoon` | 18       | 22       | -        | -        | -        | -      | -          | 40     |
-| `tank`        | `qUberTank`                | 4        | 16       | -        | -        | -        | -      | -          | 20     |
+| `tank`        | `qUberTank`                | 4        | 18       | -        | -        | -        | -      | -          | 22     |
 | `air`         | `qUberAir`                 | 4        | 14       | -        | -        | -        | -      | -          | 18     |
-| `bot`         | `qUberBot`                 | 2        | 12       | -        | -        | -        | -      | -          | 14     |
+| `bot`         | `qUberBot`                 | 2        | 14       | -        | -        | -        | -      | -          | 16     |
 | `land`        | `qUberLand`                | -        | 14       | -        | -        | -        | -      | -          | 14     |
 | `ffa`         | `qUberFFA`                 | 3        | 7        | -        | -        | -        | -      | -          | 10     |
 | `orbital`     | `qUberOrbital`             | 4        | 2        | -        | -        | -        | -      | -          | 6      |
