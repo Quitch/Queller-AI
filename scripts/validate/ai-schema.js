@@ -387,12 +387,58 @@ function checkBuildConditions(at, name, conditions, findings, kind) {
   }
 }
 
+// Issue #245. A fabber or factory build entry names the unit map keys that can build it.
+// validate:refs resolves the names it finds. It takes a bare string as a list of one,
+// and it has nothing to resolve in a missing key, an empty list, or a member that is
+// not a string, so all four passed. A platoon build has no builder and is not checked
+// here.
+function checkBuilders(at, name, entry, findings) {
+  const { builders } = entry;
+  if (builders === undefined) {
+    findings.error(at, `"${name}" has no builders, so nothing can build it`);
+    return;
+  }
+  if (!Array.isArray(builders)) {
+    const type = builders === null ? "null" : typeof builders;
+    findings.error(
+      at,
+      `"${name}" has builders of type ${type}, expected a list of unit map keys`
+    );
+    return;
+  }
+  if (!builders.length) {
+    findings.error(
+      at,
+      `"${name}" has an empty builders list, so nothing can build it`
+    );
+    return;
+  }
+  if (
+    builders.some((builder) => typeof builder !== "string" || !builder.trim())
+  ) {
+    findings.error(
+      at,
+      `"${name}" has a builder that is not a unit map key - each one is a ` +
+        "string that is not empty"
+    );
+  }
+}
+
+const BUILDER_KINDS = ["fabber_builds", "factory_builds"];
+
 function checkBuild(tier, build, findings) {
   const { file, entry } = build;
   const at = `${tier.name}/${file}`;
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+    findings.error(at, `build_list entry #${build.index} is not an object`);
+    return;
+  }
   const name = entry.name || `#${build.index}`;
 
   checkBuildKeys(at, name, entry, findings);
+  if (BUILDER_KINDS.includes(kindOf(file))) {
+    checkBuilders(at, name, entry, findings);
+  }
   // A platoon build with no task_type builds a platoon and gives it nothing to do.
   if (file.startsWith("platoon_builds/") && !entry.task_type) {
     findings.error(at, `"${name}" is a platoon build with no task_type`);
@@ -444,11 +490,14 @@ function run(findings) {
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
-// checkBuildScalars and checkCondition are exported for test/ai_data.test.js, which
-// exercises them against synthetic entries. The tree is clean, so "run() reports
-// nothing" cannot tell a working check from one that never fires.
+// Every check below `run` is exported for test/ai_data.test.js only, which exercises
+// it against synthetic entries. The tree is clean, so "run() reports nothing" cannot
+// tell a working check from one that never fires. They are not an API: each expects
+// the arguments that `run` gives it.
 module.exports = {
   run,
+  checkBuild,
+  checkBuilders,
   checkBuildScalars,
   checkCondition,
   checkPlacement,
