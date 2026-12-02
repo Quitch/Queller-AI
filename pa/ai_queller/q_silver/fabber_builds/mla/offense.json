@@ -237,11 +237,6 @@
             "boolean": false
           },
           {
-            "test_type": "PlanetCount",
-            "compare0": ">",
-            "value0": 2
-          },
-          {
             "test_type": "AlliedUnitCountOnPlanet",
             "unit_type_string0": "ControlModule",
             "compare0": "<",

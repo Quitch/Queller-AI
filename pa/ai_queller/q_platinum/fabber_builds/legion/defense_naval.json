@@ -220,7 +220,7 @@
       "name": "Tsunami - Base",
       "to_build": "LegionDefenseAdvancedNaval",
       "instance_count": 1,
-      "priority": 378,
+      "priority": 379,
       "max_num_assisters": 3,
       "builders": ["LegionNavalAdvancedFabber", "LegionAirAdvancedFabber"],
       "build_conditions": [

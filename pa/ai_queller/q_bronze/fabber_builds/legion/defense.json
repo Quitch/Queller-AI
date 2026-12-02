@@ -348,7 +348,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & AirDefense & Basic",
+            "unit_type_string0": "Structure & AirDefense",
             "compare0": "<",
             "value0": 4
           },
@@ -722,7 +722,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Factory",
+            "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 1
           },
