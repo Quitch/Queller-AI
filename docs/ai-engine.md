@@ -459,7 +459,9 @@ Two things about it worth knowing up front:
 **Reported (dev team).** Everything in this subsection is the PA dev team's reading of
 the engine source, given on 2026-12-01; the per-test detail is from the engine's main
 branch. None of it was measured, and whether any of the cost is
-noticeable beside the rest of the AI's work is unknown.
+noticeable beside the rest of the AI's work is unknown. The one exception is the
+bullet on a field the test does not read: its source is an answer of 2026-12-02, and
+the case it describes was seen in a game.
 
 - **Order.** Conditions in a group run in file order and the group stops at its first
   failing condition. An item is accepted as soon as any one group passes.
@@ -493,7 +495,9 @@ noticeable beside the rest of the AI's work is unknown.
   refuses the anti-nuke launcher its missiles (dev team, 2026-12-02, and seen in a game
   on the labs build, issue #205). The missile entries therefore set `string0` to `nuke`
   or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
-  it on these two tests only. Two silos of the same kind in one base still share.
+  it on these two tests only. It also reports two entries of one faction with different
+  builders that carry the same condition of these tests. Two silos of the same kind in
+  one base still share.
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.

@@ -19,6 +19,10 @@
 // not from that reference. They are worded from the dev team's answers of the same day
 // to the questions in issue #231, which the same limits apply to.
 //
+// SLOT_SHARING, in the notes on FactoryHasOpenSlot and FactorySlotsEmpty, is not from
+// that reference either. It is the dev team's answer of 2026-12-02 on issue #205, and
+// the refusal it describes was seen in a game on the labs build.
+//
 // Kept as data, apart from the prose in vocabulary-reference.js, so that the document
 // and any later check of the AI data read one table.
 

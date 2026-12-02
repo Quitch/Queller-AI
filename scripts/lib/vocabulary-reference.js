@@ -809,6 +809,9 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "planet. `none` means the test " +
       "reads no parameter. Parameters used here never holds a key that is missing " +
       "from Reads: the engine would ignore it, and `validate:schema` rejects it. " +
+      "The one exception is `string0` on `FactoryHasOpenSlot` and " +
+      "`FactorySlotsEmpty`: the missile entries set it so that two kinds of silo do " +
+      "not share one stored result. " +
       "`boolean` marked own meaning is " +
       "read, but not as the expected answer; the note says how. A `-` means the " +
       "reference below does not list the test.",
@@ -820,6 +823,9 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "team against the source of the public release: a note that says `main` only " +
       "marks a place they differ. Nothing in it was tested in a running game - " +
       "see [which build a claim describes](ai-engine.md#which-build-a-claim-describes). " +
+      "The sentences on shared results in the notes of the two factory slot tests " +
+      "are later: they are the dev team's answer of 2026-12-02, and the refusal they " +
+      "describe was seen in a game on the labs build. " +
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
