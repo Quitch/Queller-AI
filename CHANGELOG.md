@@ -54,6 +54,7 @@
 - Platinum Legion builds up to twice as many Firebirds and Lockheeds for the size of a planet, like Platinum MLA
 - Gold Legion builds more Mauls, like Gold MLA builds Infernos
 - Bronze Legion gives the Jackal at outlying metal extractors a lower priority than its other basic defences there, like Bronze MLA
+- A full Nuclear Missile Launcher no longer stops an Anti-Nuke Launcher in the same base from building missiles, and the Legion Supernova no longer stops the Iron Dome
 
 ## v5.26.7 - 2026-11-28
 
