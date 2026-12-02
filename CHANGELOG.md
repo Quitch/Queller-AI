@@ -83,6 +83,7 @@
 - Platinum scouts with its first fighter on a planet under radius 500, as it does on larger planets
 - Q-Uber Platoon and Q-Uber FFA attack with extra-large and huge groups of hover units, like the other Uber personalities
 - Uber builds its Anti-Nuke Launcher or Iron Dome against an orbital threat while there is a planet it has not settled, not while one of its planets asks for a scout
+- Every difficulty asks for more metal and energy less often: it checks that it has a use for a build before it checks that it can afford it
 
 ## v5.26.7 - 2026-11-28
 
