@@ -626,27 +626,6 @@
             "test_type": "CanAffordBuildDemand"
           },
           {
-            "test_type": "BaseThreat",
-            "string0": "Naval",
-            "compare0": ">",
-            "value0": 0
-          },
-          {
-            "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Tactical",
-            "compare0": "<",
-            "value0": 1
-          },
-          {
-            "test_type": "CanFindPlaceToBuild",
-            "string0": "TML"
-          }
-        ],
-        [
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Orbital",
             "compare0": ">",

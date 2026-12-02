@@ -370,7 +370,7 @@
       "name": "Omega",
       "to_build": "OrbitalBattleShip",
       "instance_count": -1,
-      "max_num_assisters": 10,
+      "max_num_assisters": 5,
       "priority": 97,
       "builders": ["OrbitalFactory"],
       "build_conditions": [

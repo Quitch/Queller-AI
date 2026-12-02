@@ -110,7 +110,7 @@
       "instance_count": 2,
       "max_num_assisters": 1,
       "shared_instance_count": "BasicMetal",
-      "priority": 260,
+      "priority": 259,
       "base_sort": "FromBuilder",
       "builders": ["AnyBasicFabber", "AnyAdvancedFabber", "OrbitalFabber"],
       "build_conditions": [

@@ -163,7 +163,7 @@
       }
     },
     {
-      "name": "Advanced Air Foundry",
+      "name": "Uber Air - Advanced Flyer Foundry",
       "to_build": "LegionFactoryAdvancedAir",
       "instance_count": 1,
       "shared_instance_count": "AdvancedFactory",

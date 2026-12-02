@@ -14,7 +14,7 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 
 | Tier         | Files | Build entries | Templates | Unit map keys | Config            |
 | ------------ | ----- | ------------- | --------- | ------------- | ----------------- |
-| `q_casual`   | 61    | 274           | 19        | 234           | {"unit_cap":3000} |
+| `q_casual`   | 61    | 270           | 19        | 234           | {"unit_cap":3000} |
 | `q_bronze`   | 61    | 284           | 21        | 234           | {"unit_cap":3000} |
 | `q_silver`   | 61    | 271           | 30        | 234           | {"unit_cap":3000} |
 | `q_gold`     | 71    | 335           | 40        | 234           | {"unit_cap":3000} |
@@ -45,7 +45,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `fabber_builds`  | 118      | 124      | 121      | 151    | 161        | 203    |
+| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 203    |
 | `factory_builds` | 135      | 133      | 118      | 135    | 135        | 149    |
 | `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 69     |
 
@@ -111,13 +111,13 @@ Set on a build item to say what the resulting platoon does, or - on a fabber ite
 | `AreaBuild`                     | -        | -        | 4        | 8      | 14         | 14     |
 | `BomberAttack`                  | 2        | 2        | 2        | 6      | 7          | 7      |
 | `Scout`                         | 1        | 3        | 3        | 5      | 6          | 7      |
-| `TeleportFabberToPlanet`        | 4        | 4        | 4        | 4      | 4          | 4      |
+| `TeleportFabberToPlanet`        | 2        | 4        | 4        | 4      | 4          | 4      |
 | `FighterAttack`                 | 1        | 1        | 1        | 5      | 6          | 6      |
 | `OrbitalLaserAttack`            | 3        | 3        | 3        | 3      | 3          | 3      |
 | `BuilderAssist`                 | 2        | 2        | 2        | 2      | 2          | 4      |
-| `TransportToPlanet`             | 4        | 2        | 2        | 2      | 2          | 2      |
 | `OrbitalFabberMoveToPlanet`     | 2        | 2        | 2        | 2      | 2          | 2      |
 | `OrbitalFabberMoveToSafePlanet` | 2        | 2        | 2        | 2      | 2          | 2      |
+| `TransportToPlanet`             | 2        | 2        | 2        | 2      | 2          | 2      |
 | `Artillery`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `NavalAttack`                   | 1        | 1        | 1        | 1      | 1          | 1      |
 | `Nuke`                          | 1        | 1        | 1        | 1      | 1          | 1      |
@@ -151,7 +151,7 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 | Tag           | Declared by                | Positive | Negative | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------- | -------------------------- | -------- | -------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `queller`     | 16 personalities           | 61       | -        | 23       | 20       | 5        | 5      | 5          | 3      |
-| `platoon`     | `qUberFFA`, `qUberPlatoon` | 17       | 17       | -        | -        | -        | -      | -          | 34     |
+| `platoon`     | `qUberFFA`, `qUberPlatoon` | 18       | 22       | -        | -        | -        | -      | -          | 40     |
 | `tank`        | `qUberTank`                | 4        | 16       | -        | -        | -        | -      | -          | 20     |
 | `air`         | `qUberAir`                 | 4        | 14       | -        | -        | -        | -      | -          | 18     |
 | `bot`         | `qUberBot`                 | 2        | 12       | -        | -        | -        | -      | -          | 14     |
