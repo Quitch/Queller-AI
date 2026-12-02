@@ -1073,6 +1073,66 @@ test("CanFindPlaceToBuild has to be the last test of its group", () => {
   assert.strictEqual(errors([site, site, alone]).length, 1);
 });
 
+test("a two-second test has to come before the first affordability test", () => {
+  // Issue #249, for the ruling on issue #206.
+  const errors = (...groups) => {
+    const findings = new Findings("test");
+    checkBuildConditions(
+      "tier/fabber_builds/a.json",
+      "Entry",
+      groups,
+      findings,
+      "fabber_builds"
+    );
+    return findings.errors.map((e) => e.message);
+  };
+  const demand = { test_type: "CanAffordBuildDemand" };
+  const drain = { test_type: "CanAffordPotentialDrain", string0: "BasicRadar" };
+  const site = { test_type: "CanFindPlaceToBuild", string0: "BasicRadar" };
+  // Cached for two seconds.
+  const count = {
+    test_type: "UnitCountInBase",
+    unit_type_string0: "Radar",
+    compare0: "<",
+    value0: 1,
+  };
+  const seen = {
+    test_type: "HaveSeenEnemyUnits",
+    unit_type_string0: "Air & Mobile",
+    boolean: true,
+  };
+  // Measured on each tick, so it may stand after an affordability test.
+  const threatened = { test_type: "BaseThreatened", boolean: false };
+
+  assert.deepStrictEqual(
+    errors(
+      [count, seen, demand, drain, threatened, site],
+      [threatened, count, drain],
+      [count, threatened],
+      [demand]
+    ),
+    []
+  );
+
+  const late = errors([demand, count, site]);
+  assert.strictEqual(late.length, 1);
+  assert.match(late[0], /UnitCountInBase after an affordability test/);
+
+  // The first affordability test is the anchor, and each test is named once.
+  const between = errors([demand, count, drain, seen, count, site]);
+  assert.strictEqual(between.length, 1);
+  assert.match(
+    between[0],
+    /has UnitCountInBase, HaveSeenEnemyUnits after an affordability test/
+  );
+
+  // One finding for each group that breaks the rule.
+  assert.strictEqual(
+    errors([drain, seen], [count, demand], [demand, count]).length,
+    2
+  );
+});
+
 test("a fabber or factory build entry needs a list of builders", () => {
   // Issue #245.
   const errors = (builders) => {

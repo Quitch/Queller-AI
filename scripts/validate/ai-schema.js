@@ -13,9 +13,9 @@
 // on what each build condition reads are in scripts/lib/build-contract.js, and come from
 // the PA dev team's build-condition reference.
 //
-// It is stricter than the engine in six places, on purpose. The first five give each name
-// one spelling, which keeps greps, GW-AI-Overhaul's by-name operations and diffs between
-// tiers reliable. The sixth fixes an order:
+// It is stricter than the engine in seven places, on purpose. The first five give each
+// name one spelling, which keeps greps, GW-AI-Overhaul's by-name operations and diffs
+// between tiers reliable. The last two fix an order:
 //
 //  - a name must be written in the engine's own casing, where the engine matches
 //    `test_type`, layers, influence types and the rest without regard to case;
@@ -31,7 +31,11 @@
 //    unless one is under mla/ and the other under legion/;
 //  - `CanFindPlaceToBuild` must be the last test of its condition group, where the engine
 //    takes it anywhere, so that the site search runs only when every other test of the
-//    group has passed (ruling on issue #206).
+//    group has passed (ruling on issue #206);
+//  - a test that the engine caches for two seconds must come before the first
+//    affordability test of its condition group, where the engine takes any order. A failed
+//    affordability test sets a desire flag, so the tests before it decide whether the
+//    flag is set (ruling on issue #206, issue #249).
 
 const {
   findDuplicateKeys,
@@ -44,6 +48,7 @@ const {
   checkSeparatedConditions,
   kindOf,
 } = require("../lib/build-contract.js");
+const { TEST_TYPE_REFERENCE } = require("../lib/condition-reference.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
 const {
   THREAT_RATIO_TESTS,
@@ -369,6 +374,32 @@ function checkBuildKeys(at, name, entry, findings) {
   }
 }
 
+const AFFORDABILITY_TESTS = new Set([
+  "CanAffordBuildDemand",
+  "CanAffordPotentialDrain",
+]);
+
+// The tests of a group that the engine caches for two seconds and that stand after the
+// group's first affordability test.
+function cachedTestsAfterAffordability(group) {
+  const first = group.findIndex(
+    (condition) => condition && AFFORDABILITY_TESTS.has(condition.test_type)
+  );
+  if (first < 0) {
+    return [];
+  }
+  const late = group
+    .slice(first + 1)
+    .map((condition) => condition && condition.test_type)
+    .filter(
+      (test) =>
+        typeof test === "string" &&
+        Object.hasOwn(TEST_TYPE_REFERENCE, test) &&
+        TEST_TYPE_REFERENCE[test].timing === "2s"
+    );
+  return [...new Set(late)];
+}
+
 function checkBuildConditions(at, name, conditions, findings, kind) {
   if (conditions === undefined) {
     return;
@@ -397,6 +428,14 @@ function checkBuildConditions(at, name, conditions, findings, kind) {
         at,
         `"${name}" has CanFindPlaceToBuild before the end of a condition group - ` +
           "it has to be the last test of its group"
+      );
+    }
+    const late = cachedTestsAfterAffordability(group);
+    if (late.length > 0) {
+      findings.error(
+        at,
+        `"${name}" has ${late.join(", ")} after an affordability test in a condition ` +
+          "group - a test that the engine caches for two seconds has to come before it"
       );
     }
   }
