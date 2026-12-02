@@ -398,8 +398,9 @@ const FACTION_FOLDERS = ["mla", "legion"];
 const factionOf = (file) =>
   file.split("/").find((part) => FACTION_FOLDERS.includes(part)) || null;
 
-// A malformed entry has its own error from the schema check. Nothing here turns a
-// value into a string, because a JSON object can hold a `toString` key.
+// An entry of another shape is skipped: this check compares builder names, and it is
+// not the place to report a wrong type. Nothing here turns a value into a string,
+// because a JSON object can hold a `toString` key.
 const hasComparableShape = (entry) =>
   Boolean(entry) &&
   Array.isArray(entry.builders) &&
