@@ -229,7 +229,8 @@ function checkConditionContract(at, name, condition, kind, findings) {
 // change no result (labs build 124743, 2026-12-01).
 //
 // A key the reference lists under `separators` is not reported: the data sets it so that
-// two entries do not share one stored result (issue #205).
+// two entries do not share one stored result (issue #205). checkSeparatedConditions
+// checks that it does that.
 function ignoredParameters(condition) {
   const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
   if (!reference) {
@@ -367,10 +368,83 @@ function checkEntryContract(tier, build, findings) {
   }
 }
 
+// What the engine compares when it merges identical conditions: every field but
+// `debug`, strings without regard to case. An empty string counts as a missing one.
+function conditionIdentity(condition) {
+  const fields = Object.keys(condition)
+    .filter((key) => key !== "debug" && condition[key] !== "")
+    .sort()
+    .map((key) => {
+      const value = condition[key];
+      return [key, typeof value === "string" ? value.toLowerCase() : value];
+    });
+  return JSON.stringify(fields);
+}
+
+// Issue #205. A test with a separator key stores one result for each base, and that
+// result depends on the builder. So entries with different builders must not carry
+// the same condition: a full nuke silo then answers for an anti-nuke launcher beside
+// it. This is what the separator is for, and nothing else checks that it is used.
+//
+// Compared within one folder, which in this tree is one faction. An MLA entry and its
+// Legion twin carry the same condition, and that is safe: an army has the units of one
+// faction, so one base never holds the builders of both.
+function checkSeparatedConditions(tier, findings) {
+  const users = new Map();
+  for (const build of tier.builds) {
+    const { file, entry } = build;
+    if (
+      !Array.isArray(entry.builders) ||
+      !Array.isArray(entry.build_conditions)
+    ) {
+      continue;
+    }
+    const builders = entry.builders.map(String).sort().join(", ");
+    const seen = new Set();
+    for (const condition of entry.build_conditions.flat()) {
+      const reference =
+        condition && own(TEST_TYPE_REFERENCE, condition.test_type);
+      if (!reference || !reference.separators.length) {
+        continue;
+      }
+      const folder = file.slice(0, file.lastIndexOf("/") + 1);
+      const identity = folder + conditionIdentity(condition);
+      if (seen.has(identity)) {
+        continue;
+      }
+      seen.add(identity);
+      if (!users.has(identity)) {
+        users.set(identity, []);
+      }
+      users.get(identity).push({
+        file,
+        name: entry.name || `#${build.index}`,
+        builders,
+        test: condition.test_type,
+      });
+    }
+  }
+  for (const group of users.values()) {
+    for (const user of group) {
+      const other = group.find((item) => item.builders !== user.builders);
+      if (other) {
+        const keys = own(TEST_TYPE_REFERENCE, user.test).separators;
+        findings.error(
+          `${tier.name}/${user.file}`,
+          `"${user.name}" has the same ${user.test} condition as "${other.name}", ` +
+            `which has other builders (${other.builders}), so the two share one ` +
+            `stored result - give each kind of entry its own ${keys.join(" or ")}`
+        );
+      }
+    }
+  }
+}
+
 module.exports = {
   MAX_UNIT_COUNT_RANGE,
   checkConditionContract,
   checkEntryContract,
+  checkSeparatedConditions,
   ignoredParameters,
   kindOf,
   requiresType,
