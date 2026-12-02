@@ -108,6 +108,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Naval & Custom1 & Offense & Mobile) - Fabber - Construction - Titan",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ]
