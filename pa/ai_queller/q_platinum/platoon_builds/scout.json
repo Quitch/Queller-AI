@@ -68,7 +68,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & Fighter & Basic",
             "compare0": "<",
-            "value0": 1
+            "value0": 2
           }
         ]
       ],
