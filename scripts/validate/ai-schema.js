@@ -32,10 +32,10 @@
 //  - `CanFindPlaceToBuild` must be the last test of its condition group, where the engine
 //    takes it anywhere, so that the site search runs only when every other test of the
 //    group has passed (ruling on issue #206);
-//  - a test that the engine caches for two seconds must come before the first
-//    affordability test of its condition group, where the engine takes any order. A failed
-//    affordability test sets a desire flag, so the tests before it decide whether the
-//    flag is set (ruling on issue #206, issue #249).
+//  - only an economy test or a site test may come after the first affordability test of
+//    its condition group, where the engine takes any order. A failed affordability test
+//    sets a desire flag, so it runs as late as it can: every other test of the group
+//    decides first whether the flag is set (ruling on issue #206, issue #249).
 
 const {
   findDuplicateKeys,
@@ -48,7 +48,6 @@ const {
   checkSeparatedConditions,
   kindOf,
 } = require("../lib/build-contract.js");
-const { TEST_TYPE_REFERENCE } = require("../lib/condition-reference.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
 const {
   THREAT_RATIO_TESTS,
@@ -379,9 +378,25 @@ const AFFORDABILITY_TESTS = new Set([
   "CanAffordPotentialDrain",
 ]);
 
-// The tests of a group that the engine caches for two seconds and that stand after the
-// group's first affordability test.
-function cachedTestsAfterAffordability(group) {
+// The economy tests of the ruling on issue #206.
+const ECONOMY_TESTS = new Set([
+  ...AFFORDABILITY_TESTS,
+  "CurrentEnergyEfficiency",
+  "CurrentMetalEfficiency",
+  "PotentialEnergyEfficiency",
+  "PotentialMetalEfficiency",
+  "EnergyStorageFrac",
+  "MetalStorageFrac",
+  "EnergyStorageToProductionRatio",
+  "MetalStorageToProductionRatio",
+  "DesireEnergy",
+  "DesireMetal",
+  "HaveEcoForAdvanced",
+]);
+
+// The tests of a group that stand after its first affordability test and are neither an
+// economy test nor a site test. An unknown test_type is left to checkCondition.
+function testsAfterAffordability(group) {
   const first = group.findIndex(
     (condition) => condition && AFFORDABILITY_TESTS.has(condition.test_type)
   );
@@ -393,9 +408,9 @@ function cachedTestsAfterAffordability(group) {
     .map((condition) => condition && condition.test_type)
     .filter(
       (test) =>
-        typeof test === "string" &&
-        Object.hasOwn(TEST_TYPE_REFERENCE, test) &&
-        TEST_TYPE_REFERENCE[test].timing === "2s"
+        KNOWN.testType.has(test) &&
+        !ECONOMY_TESTS.has(test) &&
+        !test.startsWith("CanFind")
     );
   return [...new Set(late)];
 }
@@ -430,12 +445,12 @@ function checkBuildConditions(at, name, conditions, findings, kind) {
           "it has to be the last test of its group"
       );
     }
-    const late = cachedTestsAfterAffordability(group);
+    const late = testsAfterAffordability(group);
     if (late.length > 0) {
       findings.error(
         at,
         `"${name}" has ${late.join(", ")} after an affordability test in a condition ` +
-          "group - a test that the engine caches for two seconds has to come before it"
+          "group - only economy tests and site tests can come after it"
       );
     }
   }

@@ -1073,7 +1073,7 @@ test("CanFindPlaceToBuild has to be the last test of its group", () => {
   assert.strictEqual(errors([site, site, alone]).length, 1);
 });
 
-test("a two-second test has to come before the first affordability test", () => {
+test("only economy and site tests come after the first affordability test", () => {
   // Issue #249, for the ruling on issue #206.
   const errors = (...groups) => {
     const findings = new Findings("test");
@@ -1089,7 +1089,9 @@ test("a two-second test has to come before the first affordability test", () => 
   const demand = { test_type: "CanAffordBuildDemand" };
   const drain = { test_type: "CanAffordPotentialDrain", string0: "BasicRadar" };
   const site = { test_type: "CanFindPlaceToBuild", string0: "BasicRadar" };
-  // Cached for two seconds.
+  // An economy test: it may stand after an affordability test.
+  const storage = { test_type: "MetalStorageFrac", compare0: ">", value0: 0.2 };
+  // The engine caches the first two for two seconds and measures the third on each tick.
   const count = {
     test_type: "UnitCountInBase",
     unit_type_string0: "Radar",
@@ -1101,14 +1103,14 @@ test("a two-second test has to come before the first affordability test", () => 
     unit_type_string0: "Air & Mobile",
     boolean: true,
   };
-  // Measured on each tick, so it may stand after an affordability test.
   const threatened = { test_type: "BaseThreatened", boolean: false };
 
   assert.deepStrictEqual(
     errors(
-      [count, seen, demand, drain, threatened, site],
+      [count, seen, threatened, demand, drain, storage, site],
       [threatened, count, drain],
       [count, threatened],
+      [demand, storage],
       [demand]
     ),
     []
@@ -1118,8 +1120,14 @@ test("a two-second test has to come before the first affordability test", () => 
   assert.strictEqual(late.length, 1);
   assert.match(late[0], /UnitCountInBase after an affordability test/);
 
+  // A test that the engine measures on each tick is no exception.
+  assert.match(
+    errors([demand, threatened, site])[0],
+    /BaseThreatened after an affordability test/
+  );
+
   // The first affordability test is the anchor, and each test is named once.
-  const between = errors([demand, count, drain, seen, count, site]);
+  const between = errors([demand, count, drain, seen, storage, count, site]);
   assert.strictEqual(between.length, 1);
   assert.match(
     between[0],
@@ -1128,7 +1136,8 @@ test("a two-second test has to come before the first affordability test", () => 
 
   // One finding for each group that breaks the rule.
   assert.strictEqual(
-    errors([drain, seen], [count, demand], [demand, count]).length,
+    errors([drain, seen], [count, demand], [demand, storage], [demand, count])
+      .length,
     2
   );
 });

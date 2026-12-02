@@ -92,9 +92,9 @@ The validator is **stricter than the engine on purpose**, mostly so that each na
 one spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between
 tiers. The header of `scripts/validate/ai-schema.js` lists where. The one to remember: the
 engine matches `test_type` and the other names without regard to case, and the validator
-does not. Two rules are about order: in a condition group, the tests that the engine
-caches for two seconds come before the first affordability test, and
-`CanFindPlaceToBuild` is the last test.
+does not. Two rules are about order: in a condition group, only economy tests and site
+tests come after the first affordability test, and `CanFindPlaceToBuild` is the last
+test.
 
 `priority: 0` means the build is never selected — GW-AI-Overhaul's
 `gwaio_upgrade_singlelaserdefensetower.js` uses exactly that to switch a Queller entry
