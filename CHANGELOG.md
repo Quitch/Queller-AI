@@ -72,8 +72,8 @@
 - Uber MLA no longer builds a Catapult in a base because of a naval threat
 - Gold and Platinum MLA stop building ships to look for a hidden enemy once they know of its submarines or orbital units, like Legion
 - Platinum MLA stops building Strykers to look for a hidden enemy once it knows of its air or orbital units
-- Uber fabbers on a movable asteroid assist without an economy check only while a Halley or Diplomat is being built there and the asteroid cannot move yet
-- Bronze MLA no longer builds bot fabbers beyond its minimum while its base is threatened, like its vehicle fabbers and Bronze Legion
+- Uber fabbers on a movable asteroid assist without an economy check only once Uber has started a Halley or Diplomat there, and only until it controls the asteroid's thrust
+- Bronze MLA no longer builds bot fabbers while its base is threatened, like its vehicle fabbers and Bronze Legion
 - Bronze counts Flak Cannons and Archers towards the limit on Galata Turrets and Shredders in its bases
 
 ## v5.26.7 - 2026-11-28
