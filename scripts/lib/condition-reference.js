@@ -23,6 +23,10 @@
 // that reference either. It is the dev team's answer of 2026-12-02 on issue #205, and
 // the refusal it describes was seen in a game on the labs build.
 //
+// TESTED, below, is not from the dev team at all. It holds what a running game on the
+// labs build showed where that adds to a note or disagrees with it. The document prints
+// it after the note as **Tested:**, and where the two disagree the tested fact wins.
+//
 // Kept as data, apart from the prose in vocabulary-reference.js, so that the document
 // and any later check of the AI data read one table.
 
@@ -55,6 +59,17 @@ const RATIO_UNITS = ["unit_type_string0", "unit_type_string1"];
 const INFLUENCE = ["string0", ...COMPARE];
 const INFLUENCE_RATIO = ["string0", "string1", ...COMPARE];
 
+// Seen in games on Steam's labs build, 124743, on 2026-12-02. Each entry says what was
+// set up and what was not tested, because one game is not the engine source.
+const TESTED = {
+  UnitCountInBase:
+    "At a gas giant, which has no surface, the surface-only rule did not hold " +
+    "(issue #215). A structure-only expression counted structures in orbit: " +
+    "`Structure & MetalProduction` counted Jigs, `Structure & OrbitalDefense` " +
+    "counted Anchors, and `Structure & Factory` counted Orbital Factories. A planet " +
+    "with a surface was not tested, and neither was `UnitCountAroundBase`.",
+};
+
 function add(names, spec, notes = {}) {
   for (const name of names) {
     if (TEST_TYPE_REFERENCE[name]) {
@@ -69,6 +84,7 @@ function add(names, spec, notes = {}) {
       usesBuilder: Boolean(spec.usesBuilder),
       separators: spec.separators || [],
       note: notes[name] || spec.note || "",
+      tested: TESTED[name] || "",
     };
   }
 }

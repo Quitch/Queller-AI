@@ -669,6 +669,9 @@ function noteCell(category, notes, value) {
   if (reference && reference.note) {
     parts.push("**Reference:** " + reference.note);
   }
+  if (reference && reference.tested) {
+    parts.push("**Tested:** " + reference.tested);
+  }
   return parts.length ? parts.join(" ") : "-";
 }
 
@@ -829,6 +832,10 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
+    "- **Tested:** - in a note, what a running game on Steam's `labs` build, 124743, " +
+      "showed on 2026-12-02, where that adds to the note before it or disagrees with " +
+      "it. It is not from the dev team, and it says what was not tested. It is in " +
+      "the same file as the reference.",
     "",
     sourceLine(generatedFrom),
     "",
