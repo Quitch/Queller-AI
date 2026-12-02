@@ -141,14 +141,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedNavalFactory"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Basic & Fabber) - Orbital - Land",
             "compare0": ">=",
             "value0": 5
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedNavalFactory"
           },
           {
             "test_type": "CanFindPlaceToBuild",

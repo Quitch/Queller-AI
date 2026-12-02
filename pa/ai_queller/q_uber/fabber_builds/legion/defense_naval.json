@@ -22,6 +22,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Sub",
             "compare0": ">",
@@ -43,9 +46,6 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -92,6 +92,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Sub",
             "compare0": ">",
@@ -113,9 +116,6 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -166,6 +166,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Naval",
             "string1": "Naval",
@@ -185,9 +188,6 @@
             "value0": 3
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "LegionDefenseBasicNaval"
           }
@@ -200,6 +200,9 @@
           {
             "test_type": "CanDeployNavalFromBase",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
@@ -219,9 +222,6 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -268,6 +268,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Naval",
             "string1": "Naval",
@@ -287,9 +290,6 @@
             "value0": 3
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "LegionDefenseAdvancedNaval"
           }
@@ -302,6 +302,9 @@
           {
             "test_type": "CanDeployNavalFromBase",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
@@ -321,9 +324,6 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",

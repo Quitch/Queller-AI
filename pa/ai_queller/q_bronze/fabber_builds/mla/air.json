@@ -33,14 +33,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicAirFactory"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Basic) - Orbital",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicAirFactory"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -163,14 +163,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedAirFactory"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital - Naval",
             "compare0": ">=",
             "value0": 5
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedAirFactory"
           },
           {
             "test_type": "CanFindPlaceToBuild",

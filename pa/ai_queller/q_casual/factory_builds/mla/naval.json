@@ -22,15 +22,15 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicNavalFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Naval",
             "unit_type_string1": "Factory & Basic & Naval",
             "compare0": "<",
             "value0": 10
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicNavalFabber"
           }
         ]
       ]
@@ -183,15 +183,15 @@
         ],
         [
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedNavalFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Naval",
             "unit_type_string1": "Factory & Advanced & Naval",
             "compare0": "<",
             "value0": 5
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedNavalFabber"
           }
         ]
       ]

@@ -10,6 +10,9 @@
       "build_conditions": [
         [
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Air",
             "compare0": ">",
@@ -33,14 +36,14 @@
             "value0": 1
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "BasicAirDefense"
           }
         ],
         [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
           {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Air",
@@ -63,9 +66,6 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -104,6 +104,9 @@
       "build_conditions": [
         [
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Air",
             "compare0": ">=",
@@ -121,9 +124,6 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -163,6 +163,9 @@
       "build_conditions": [
         [
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Air",
             "string1": "AntiAir",
@@ -180,9 +183,6 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",

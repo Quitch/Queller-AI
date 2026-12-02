@@ -19,6 +19,10 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalFabber"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
@@ -34,10 +38,6 @@
             "unit_type_string0": "Orbital & Fabber",
             "compare0": "<",
             "value0": 2
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalFabber"
           }
         ],
         [
@@ -51,6 +51,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalFabber"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
@@ -62,10 +66,6 @@
             "unit_type_string1": "Factory & Orbital",
             "compare0": "<",
             "value0": 2
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalFabber"
           }
         ]
       ]
@@ -89,6 +89,10 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicFabber"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
@@ -104,10 +108,6 @@
             "unit_type_string0": "Orbital & Fabber",
             "compare0": "<",
             "value0": 2
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicFabber"
           }
         ],
         [
@@ -121,6 +121,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicFabber"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
@@ -132,10 +136,6 @@
             "unit_type_string1": "Factory & Orbital",
             "compare0": "<",
             "value0": 2
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicFabber"
           }
         ]
       ]

@@ -15,6 +15,13 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicRadar"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Land & Structure & Recon",
             "compare0": "<",
@@ -39,13 +46,6 @@
             "value0": 190,
             "compare0": "<",
             "value1": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicRadar"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -79,6 +79,13 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedRadar"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Land & Structure & Recon & Advanced",
             "compare0": "<",
@@ -97,13 +104,6 @@
             "value0": 300,
             "compare0": "<",
             "value1": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedRadar"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -132,17 +132,17 @@
       "build_conditions": [
         [
           {
-            "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Recon & ((Structure - Basic) | Orbital)",
-            "compare0": "<",
-            "value0": 1
-          },
-          {
             "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "AdvancedRadar"
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Recon & ((Structure - Basic) | Orbital)",
+            "compare0": "<",
+            "value0": 1
           },
           {
             "test_type": "CanFindPlaceToBuild",
