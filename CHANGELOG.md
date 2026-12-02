@@ -54,7 +54,9 @@
 - Platinum Legion builds up to twice as many Firebirds and Lockheeds for the size of a planet, like Platinum MLA
 - Gold Legion builds more Mauls, like Gold MLA builds Infernos
 - Bronze Legion gives the Jackal at outlying metal extractors a lower priority than its other basic defences there, like Bronze MLA
-- Gold, Platinum, and Uber sweep and scout for mines when they see a Legion Remora or Sea Urchin or an Exiles Hail, and no longer when they see a Bug Faction Charging Portal
+- Gold, Platinum, and Uber sweep and scout for mines when they see a Legion Sea Urchin or an Exiles Hail
+- Uber no longer sweeps for mines when it sees a Bug Faction Charging Portal
+- Uber MLA scouts for mines when it sees a Legion Remora
 
 ## v5.26.7 - 2026-11-28
 
