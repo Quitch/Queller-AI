@@ -39,7 +39,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Hover & Mobile) - Fabber - Construction - Deconstruction - Titan",
+            "unit_type_string0": "(Hover & Mobile & Naval) - Amphibious - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
             "compare0": ">=",
             "value0": 8
           },
