@@ -13,6 +13,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { Findings, findDuplicateKeys } = require("../scripts/lib/ai-data.js");
 const {
+  checkBuildConditions,
   checkBuildScalars,
   checkCondition,
 } = require("../scripts/validate/ai-schema.js");
@@ -1039,4 +1040,33 @@ test("malformed conditions and count rules do not stop the token scan", () => {
     [...collectUnitTypeTokens([tier([{ unit_type_string: "Tank" }])]).keys()],
     ["Tank"]
   );
+});
+
+test("CanFindPlaceToBuild has to be the last test of its group", () => {
+  // Issue #206.
+  const errors = (...groups) => {
+    const findings = new Findings("test");
+    checkBuildConditions(
+      "tier/fabber_builds/a.json",
+      "Entry",
+      groups,
+      findings,
+      "fabber_builds"
+    );
+    return findings.errors.map((e) => e.message);
+  };
+  const alone = { test_type: "AloneOnPlanet", boolean: true };
+  const afford = { test_type: "CanAffordBuildDemand" };
+  const site = { test_type: "CanFindPlaceToBuild", string0: "BasicRadar" };
+
+  assert.deepStrictEqual(errors([alone, afford, site], [alone], [site]), []);
+
+  const early = errors([alone, site, afford], [alone, afford, site]);
+  assert.strictEqual(early.length, 1);
+  assert.match(
+    early[0],
+    /CanFindPlaceToBuild before the end of a condition group/
+  );
+
+  assert.strictEqual(errors([site, site, alone]).length, 1);
 });

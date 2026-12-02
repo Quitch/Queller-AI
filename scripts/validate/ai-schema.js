@@ -13,7 +13,7 @@
 // on what each build condition reads are in scripts/lib/build-contract.js, and come from
 // the PA dev team's build-condition reference.
 //
-// It is stricter than the engine in five places, on purpose. One spelling per name keeps
+// It is stricter than the engine in six places, on purpose. One spelling per name keeps
 // greps, GW-AI-Overhaul's by-name operations and diffs between tiers reliable:
 //
 //  - a name must be written in the engine's own casing, where the engine matches
@@ -27,7 +27,9 @@
 //    exception is a key the reference lists as a separator: `string0` on the two factory
 //    slot tests, which keeps two entries from sharing one stored result (issue #205).
 //    Entries with different builders must not carry the same condition of those tests,
-//    unless one is under mla/ and the other under legion/.
+//    unless one is under mla/ and the other under legion/;
+//  - `CanFindPlaceToBuild` must be the last test of its condition group, where the engine
+//    takes it anywhere (issue #206).
 
 const {
   findDuplicateKeys,
@@ -384,6 +386,17 @@ function checkBuildConditions(at, name, conditions, findings, kind) {
     for (const condition of group) {
       checkCondition(at, name, condition, findings, kind);
     }
+    // Ruling on issue #206: the site test is the last test of its group.
+    const site = group.findIndex(
+      (condition) => condition && condition.test_type === "CanFindPlaceToBuild"
+    );
+    if (site >= 0 && site !== group.length - 1) {
+      findings.error(
+        at,
+        `"${name}" has CanFindPlaceToBuild before the end of a condition group - ` +
+          "it has to be the last test of its group"
+      );
+    }
   }
 }
 
@@ -449,6 +462,7 @@ function run(findings) {
 // nothing" cannot tell a working check from one that never fires.
 module.exports = {
   run,
+  checkBuildConditions,
   checkBuildScalars,
   checkCondition,
   checkPlacement,
