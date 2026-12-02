@@ -32,31 +32,31 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicBotFabber"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Bot",
             "unit_type_string1": "Factory & Basic & Bot",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicBotFabber"
           }
         ],
         [
           {
             "test_type": "AloneOnPlanet",
             "boolean": true
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicBotFabber"
           },
           {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 20
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicBotFabber"
           }
         ],
         [
@@ -65,14 +65,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicBotFabber"
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital",
             "compare0": "<",
             "value0": 20
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicBotFabber"
           }
         ],
         [
@@ -108,14 +108,14 @@
             "value0": 1
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicBotFabber"
-          },
-          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 20
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicBotFabber"
           }
         ]
       ]
@@ -384,9 +384,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Air",
             "compare0": ">",
@@ -404,6 +401,9 @@
             "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
             "compare0": "<",
             "value0": 0.2
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ],
         [
@@ -440,15 +440,15 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "SupportCommander"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Bot",
             "unit_type_string1": "Factory & Advanced & Bot",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "SupportCommander"
           }
         ],
         [
@@ -465,15 +465,15 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "SupportCommander"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Bot",
             "unit_type_string1": "Factory & Advanced & Bot",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "SupportCommander"
           }
         ],
         [
@@ -497,15 +497,15 @@
             "value0": 2
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "SupportCommander"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Bot",
             "unit_type_string1": "Factory & Advanced & Bot",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "SupportCommander"
           }
         ]
       ]
@@ -554,31 +554,31 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedBotFabber"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Bot",
             "unit_type_string1": "Factory & Advanced & Bot",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedBotFabber"
           }
         ],
         [
           {
             "test_type": "AloneOnPlanet",
             "boolean": true
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedBotFabber"
           },
           {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 30
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedBotFabber"
           }
         ],
         [
@@ -587,14 +587,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedBotFabber"
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital",
             "compare0": "<",
             "value0": 20
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedBotFabber"
           }
         ],
         [
@@ -630,14 +630,14 @@
             "value0": 1
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedBotFabber"
-          },
-          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 30
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedBotFabber"
           }
         ]
       ]
@@ -715,6 +715,13 @@
             "boolean": true
           },
           {
+            "test_type": "UnitRatioOnPlanet",
+            "unit_type_string0": "Bot & Advanced & Artillery - Titan",
+            "unit_type_string1": "Bot & Mobile & Advanced - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
+            "compare0": "<=",
+            "value0": 0.5
+          },
+          {
             "test_type": "CanAffordBuildDemand"
           },
           {
@@ -728,13 +735,6 @@
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
-          },
-          {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Bot & Advanced & Artillery - Titan",
-            "unit_type_string1": "Bot & Mobile & Advanced - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
-            "compare0": "<=",
-            "value0": 0.5
           }
         ]
       ]
@@ -803,6 +803,13 @@
             "boolean": true
           },
           {
+            "test_type": "UnitRatioOnPlanet",
+            "unit_type_string0": "Bot & Tactical & Advanced",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "compare0": "<",
+            "value0": 0.15
+          },
+          {
             "test_type": "CanAffordBuildDemand"
           },
           {
@@ -816,13 +823,6 @@
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
-          },
-          {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Bot & Tactical & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
-            "compare0": "<",
-            "value0": 0.15
           }
         ],
         [
@@ -868,18 +868,18 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "MetMinAdvancedFabberCount",
-            "boolean": true
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Bot & Deconstruction",
             "unit_type_string1": "Land & Mobile & Offense - Fabber",
             "compare0": "<",
             "value0": 0.01
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "MetMinAdvancedFabberCount",
+            "boolean": true
           },
           {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
