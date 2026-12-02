@@ -61,6 +61,17 @@ const INFLUENCE_RATIO = ["string0", "string1", ...COMPARE];
 
 // Seen in games on Steam's labs build, 124743, on 2026-12-02. Each entry says what was
 // set up and what was not tested, because one game is not the engine source.
+const PRESENCE_TESTED =
+  "In a sandbox on Pax, the planet the test is evaluated for was left out: the test " +
+  "asked whether another planet had no presence of the AI's. With a fabber on three " +
+  "planets, and three tanks and an energy plant on the fourth, the fourth answered " +
+  "false and the three answered true in the same ticks; one fabber on the fourth " +
+  "made all four false within a tick. So presence is not any unit: the tanks and " +
+  "the energy plant did not count, and one bot fabber did. A Commander alone, a " +
+  "factory and an advanced fabber were not tested. The two `Safe` tests answered " +
+  "as their plain counterparts did. With only orbital fighters at the gas giant, " +
+  "the two gas giant tests were false there and true on the four planets.";
+
 const TESTED = {
   UnitCountInBase:
     "At a gas giant, which has no surface, the surface-only rule did not hold " +
@@ -68,6 +79,10 @@ const TESTED = {
     "`Structure & MetalProduction` counted Jigs, `Structure & OrbitalDefense` " +
     "counted Anchors, and `Structure & Factory` counted Orbital Factories. A planet " +
     "with a surface was not tested, and neither was `UnitCountAroundBase`.",
+  PlanetWithoutPresence: PRESENCE_TESTED,
+  SafePlanetWithoutPresence: PRESENCE_TESTED,
+  PlanetOrGasGiantWithoutPresence: PRESENCE_TESTED,
+  SafePlanetOrGasGiantWithoutPresence: PRESENCE_TESTED,
 };
 
 function add(names, spec, notes = {}) {
