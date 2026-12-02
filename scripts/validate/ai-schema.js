@@ -387,12 +387,60 @@ function checkBuildConditions(at, name, conditions, findings, kind) {
   }
 }
 
+// Issue #245. A fabber or factory build entry names the unit map keys that can build it.
+// validate:refs resolves each name, but only when the list is there and holds strings:
+// a missing key, a bare string in place of the list, and an empty list all passed. A
+// platoon build has no builder and is not checked here.
+function checkBuilders(at, name, entry, findings) {
+  const { builders } = entry;
+  if (builders === undefined) {
+    findings.error(at, `"${name}" has no builders, so nothing can build it`);
+    return;
+  }
+  if (!Array.isArray(builders)) {
+    const type = builders === null ? "null" : typeof builders;
+    findings.error(
+      at,
+      `"${name}" has builders of type ${type}, expected a list of unit map keys`
+    );
+    return;
+  }
+  if (!builders.length) {
+    findings.error(
+      at,
+      `"${name}" has an empty builders list, so nothing can build it`
+    );
+    return;
+  }
+  if (
+    builders.some((builder) => typeof builder !== "string" || !builder.trim())
+  ) {
+    findings.error(
+      at,
+      `"${name}" has a builder that is not a unit map key - each one is a ` +
+        "string that is not empty"
+    );
+  }
+}
+
+const BUILDER_KINDS = ["fabber_builds", "factory_builds"];
+
 function checkBuild(tier, build, findings) {
   const { file, entry } = build;
   const at = `${tier.name}/${file}`;
-  const name = entry.name || `#${build.index}`;
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+    findings.error(at, `build_list entry #${build.index} is not an object`);
+    return;
+  }
+  const name =
+    typeof entry.name === "string" && entry.name
+      ? entry.name
+      : `#${build.index}`;
 
   checkBuildKeys(at, name, entry, findings);
+  if (BUILDER_KINDS.includes(kindOf(file))) {
+    checkBuilders(at, name, entry, findings);
+  }
   // A platoon build with no task_type builds a platoon and gives it nothing to do.
   if (file.startsWith("platoon_builds/") && !entry.task_type) {
     findings.error(at, `"${name}" is a platoon build with no task_type`);
@@ -449,6 +497,8 @@ function run(findings) {
 // nothing" cannot tell a working check from one that never fires.
 module.exports = {
   run,
+  checkBuild,
+  checkBuilders,
   checkBuildScalars,
   checkCondition,
   checkPlacement,
