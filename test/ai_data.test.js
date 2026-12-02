@@ -13,7 +13,9 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { Findings, findDuplicateKeys } = require("../scripts/lib/ai-data.js");
 const {
+  checkBuild,
   checkBuildConditions,
+  checkBuilders,
   checkBuildScalars,
   checkCondition,
 } = require("../scripts/validate/ai-schema.js");
@@ -1069,4 +1071,62 @@ test("CanFindPlaceToBuild has to be the last test of its group", () => {
   );
 
   assert.strictEqual(errors([site, site, alone]).length, 1);
+});
+
+test("a fabber or factory build entry needs a list of builders", () => {
+  // Issue #245.
+  const errors = (builders) => {
+    const findings = new Findings("test");
+    const entry = builders === undefined ? {} : { builders };
+    checkBuilders("tier/factory_builds/a.json", "Entry", entry, findings);
+    return findings.errors.map((e) => e.message);
+  };
+  assert.deepStrictEqual(errors(["NukeSilo"]), []);
+  assert.deepStrictEqual(errors(["Commander", "AnyBasicFabber"]), []);
+
+  assert.match(errors(undefined)[0], /has no builders/);
+  assert.match(errors("NukeSilo")[0], /builders of type string/);
+  assert.match(errors(null)[0], /builders of type null/);
+  assert.match(errors({ 0: "NukeSilo" })[0], /builders of type object/);
+  assert.match(errors([])[0], /empty builders list/);
+  for (const bad of [[5], ["NukeSilo", null], [""], [" "], [["NukeSilo"]]]) {
+    const found = errors(bad);
+    assert.strictEqual(found.length, 1);
+    assert.match(found[0], /a builder that is not a unit map key/);
+  }
+});
+
+test("only fabber and factory builds are checked for builders", () => {
+  const errors = (file, entry) => {
+    const findings = new Findings("test");
+    checkBuild(
+      { name: "q_test", templates: new Map() },
+      { file, entry, index: 3 },
+      findings
+    );
+    return findings.errors.map((e) => e.message);
+  };
+  const noBuilders = { name: "Entry", priority: 1 };
+  assert.match(
+    errors("fabber_builds/a.json", noBuilders).join("\n"),
+    /has no builders/
+  );
+  assert.match(
+    errors("factory_builds/mla/a.json", noBuilders).join("\n"),
+    /has no builders/
+  );
+  assert.doesNotMatch(
+    errors("platoon_builds/a.json", {
+      ...noBuilders,
+      task_type: "Scout",
+    }).join("\n"),
+    /builders/
+  );
+
+  // An entry that is not an object is reported, not read.
+  for (const entry of [null, "Entry", 7, []]) {
+    assert.deepStrictEqual(errors("fabber_builds/a.json", entry), [
+      "build_list entry #3 is not an object",
+    ]);
+  }
 });
