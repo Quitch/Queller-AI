@@ -228,6 +228,7 @@ test("a snapshot path not shipped here is a warning, not an error", () => {
 const {
   checkConditionContract,
   checkEntryContract,
+  checkSeparatedConditions,
   ignoredParameters,
 } = require("../scripts/lib/build-contract.js");
 const { vocabulary } = require("../scripts/lib/engine-vocabulary.json");
@@ -395,6 +396,169 @@ test("a parameter the test does not read is an error", () => {
   );
   assert.deepStrictEqual(
     ignoredParameters({ test_type: "AloneOnPlanet", boolean: true }),
+    []
+  );
+});
+
+test("an unread string0 is allowed on the factory slot tests", () => {
+  // Issue #205: it keeps the nuke and anti-nuke entries from sharing a stored result.
+  for (const test_type of ["FactoryHasOpenSlot", "FactorySlotsEmpty"]) {
+    const condition =
+      test_type === "FactorySlotsEmpty"
+        ? { test_type, string0: "antinuke", boolean: true }
+        : { test_type, string0: "nuke" };
+    assert.deepStrictEqual(contractErrors(condition, "factory_builds"), []);
+    assert.deepStrictEqual(ignoredParameters(condition), []);
+
+    const errors = contractErrors(
+      { ...condition, string1: "nuke" },
+      "factory_builds"
+    );
+    assert.strictEqual(errors.length, 1);
+    assert.match(errors[0], /sets string1, which the test does not read/);
+  }
+
+  const elsewhere = contractErrors({
+    test_type: "AloneOnPlanet",
+    string0: "nuke",
+    boolean: true,
+  });
+  assert.strictEqual(elsewhere.length, 1);
+  assert.match(elsewhere[0], /sets string0, which the test does not read/);
+});
+
+test("entries with different builders cannot share a factory slot condition", () => {
+  // Issue #205: the shared result of a full nuke silo refuses the anti-nuke launcher.
+  const inFile = (file, name, builder, ...conditions) => ({
+    file,
+    index: 0,
+    entry: { name, builders: [builder], build_conditions: [conditions] },
+  });
+  const missile = (...args) =>
+    inFile("factory_builds/mla/launcher.json", ...args);
+  const sharedErrors = (...builds) => {
+    const findings = new Findings("test");
+    checkSeparatedConditions({ name: "q_test", builds }, findings);
+    return findings.errors.map((e) => e.message);
+  };
+  const slot = (string0) =>
+    string0 === undefined
+      ? { test_type: "FactoryHasOpenSlot" }
+      : { test_type: "FactoryHasOpenSlot", string0 };
+
+  assert.deepStrictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot("nuke")),
+      missile("Nuke Missile - No Antis", "NukeSilo", slot("nuke")),
+      missile("Anti Nuke Missile", "AntiNukeSilo", slot("antinuke"))
+    ),
+    []
+  );
+
+  const bare = sharedErrors(
+    missile("Nuke Missile", "NukeSilo", slot()),
+    missile("Anti Nuke Missile", "AntiNukeSilo", slot())
+  );
+  assert.strictEqual(bare.length, 2);
+  assert.match(bare[0], /"Nuke Missile" has the same FactoryHasOpenSlot/);
+  assert.match(bare[0], /"Anti Nuke Missile", which has other builders/);
+
+  // An empty value, another case, and a debug flag do not separate two conditions.
+  for (const [one, two] of [
+    [slot(""), slot()],
+    [slot("Nuke"), slot("nuke")],
+    [{ ...slot("nuke"), debug: true }, slot("nuke")],
+  ]) {
+    assert.strictEqual(
+      sharedErrors(
+        missile("Nuke Missile", "NukeSilo", one),
+        missile("Anti Nuke Missile", "AntiNukeSilo", two)
+      ).length,
+      2
+    );
+  }
+
+  // The other faction's twin is under legion/, and no base holds both builders.
+  const supernova = (file) =>
+    inFile(
+      file,
+      "Supernova Strategic Warhead",
+      "LegionDefenseAdvancedNukeSilo",
+      slot("nuke")
+    );
+  assert.deepStrictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot("nuke")),
+      supernova("factory_builds/legion/launcher.json")
+    ),
+    []
+  );
+
+  // A folder that is not a faction gets no pass, in either direction.
+  assert.strictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot("nuke")),
+      supernova("factory_builds/subpersonalities/launcher.json")
+    ).length,
+    2
+  );
+  assert.strictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot()),
+      inFile(
+        "factory_builds/subpersonalities/x.json",
+        "Anti Nuke Missile - Turtle",
+        "AntiNukeSilo",
+        slot()
+      )
+    ).length,
+    2
+  );
+
+  // A builder listed twice is still one builder, and a null entry is skipped.
+  assert.deepStrictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot("nuke")),
+      {
+        file: "factory_builds/mla/launcher.json",
+        index: 1,
+        entry: {
+          name: "Nuke Missile - No Antis",
+          builders: ["NukeSilo", "NukeSilo"],
+          build_conditions: [[slot("nuke")]],
+        },
+      },
+      { file: "factory_builds/mla/launcher.json", index: 2, entry: null }
+    ),
+    []
+  );
+
+  // Values of the wrong type are skipped, not turned into strings.
+  const hostile = { toString: 1 };
+  assert.deepStrictEqual(
+    sharedErrors(
+      missile("Nuke Missile", hostile, slot()),
+      missile("Anti Nuke Missile", "AntiNukeSilo", { test_type: hostile }),
+      missile("Anti Nuke Missile - Rush", "AntiNukeSilo", null, 7)
+    ),
+    []
+  );
+  const unnamed = sharedErrors(
+    missile(hostile, "NukeSilo", slot()),
+    missile(hostile, "AntiNukeSilo", slot())
+  );
+  assert.strictEqual(unnamed.length, 2);
+  assert.match(unnamed[0], /"#0" has the same FactoryHasOpenSlot/);
+
+  // A test with no separator is shared on purpose.
+  assert.deepStrictEqual(
+    sharedErrors(
+      missile("A", "NukeSilo", { test_type: "AloneOnPlanet", boolean: true }),
+      missile("B", "AntiNukeSilo", {
+        test_type: "AloneOnPlanet",
+        boolean: true,
+      })
+    ),
     []
   );
 });

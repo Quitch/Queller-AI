@@ -78,6 +78,7 @@
 - Gold, Platinum, and Uber sweep and scout for mines when they see a Legion Sea Urchin or an Exiles Hail
 - Uber no longer sweeps for mines when it sees a Bug Faction Charging Portal
 - Uber MLA scouts for mines when it sees a Legion Remora
+- A full Nuclear Missile Launcher no longer stops an Anti-Nuke Launcher in the same base from building missiles, and the Legion Supernova no longer stops the Iron Dome
 
 ## v5.26.7 - 2026-11-28
 
