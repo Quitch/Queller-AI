@@ -252,6 +252,7 @@
       "name": "Omni Silo",
       "to_build": "LegionEcoBasicStorage",
       "instance_count": 1,
+      "max_num_assisters": 3,
       "priority": 260,
       "base_sort": "FromBuilder",
       "builders": [

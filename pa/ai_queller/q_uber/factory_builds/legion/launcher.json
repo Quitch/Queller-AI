@@ -21,7 +21,6 @@
       "name": "Interceptor",
       "to_build": "LegionDefenseAdvancedAntiNuke",
       "instance_count": -1,
-      "min_num_assisters": 3,
       "max_num_assisters": 12,
       "priority": 152,
       "builders": ["LegionDefenseAdvancedAntiNukeSilo"],

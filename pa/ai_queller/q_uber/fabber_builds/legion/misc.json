@@ -41,6 +41,17 @@
           {
             "test_type": "PlanetCanBeUsedAsKineticWeapon",
             "boolean": true
+          },
+          {
+            "test_type": "HaveThrustToMovePlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "PlanetEngine",
+            "compare0": ">=",
+            "boolean": true,
+            "value0": 1
           }
         ]
       ],
