@@ -491,6 +491,29 @@
             "compare0": "<",
             "value0": 300
           }
+        ],
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "CanDeployNavalFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreat",
+            "string0": "Naval",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Naval & Advanced & Sub",
+            "compare0": "<",
+            "boolean": true,
+            "value0": 1
+          }
         ]
       ]
     },

@@ -79,6 +79,8 @@
 - Uber no longer sweeps for mines when it sees a Bug Faction Charging Portal
 - Uber MLA scouts for mines when it sees a Legion Remora
 - A full Nuclear Missile Launcher no longer stops an Anti-Nuke Launcher in the same base from building missiles, and the Legion Supernova no longer stops the Iron Dome
+- Gold, Platinum, and Uber always allow the first of some factories, scouts, and ships on a planet too small for their limit, which grows with the size of the planet
+- Platinum scouts with its first fighter on a planet under radius 500, as it does on larger planets
 - Q-Uber Platoon and Q-Uber FFA attack with extra-large and huge groups of hover units, like the other Uber personalities
 - Uber builds its Anti-Nuke Launcher or Iron Dome against an orbital threat while there is a planet it has not settled, not while one of its planets asks for a scout
 
