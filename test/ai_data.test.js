@@ -533,6 +533,23 @@ test("entries with different builders cannot share a factory slot condition", ()
     []
   );
 
+  // Values of the wrong type are skipped, not turned into strings.
+  const hostile = { toString: 1 };
+  assert.deepStrictEqual(
+    sharedErrors(
+      missile("Nuke Missile", hostile, slot()),
+      missile("Anti Nuke Missile", "AntiNukeSilo", { test_type: hostile }),
+      missile("Anti Nuke Missile - Rush", "AntiNukeSilo", null, 7)
+    ),
+    []
+  );
+  const unnamed = sharedErrors(
+    missile(hostile, "NukeSilo", slot()),
+    missile(hostile, "AntiNukeSilo", slot())
+  );
+  assert.strictEqual(unnamed.length, 2);
+  assert.match(unnamed[0], /"#0" has the same FactoryHasOpenSlot/);
+
   // A test with no separator is shared on purpose.
   assert.deepStrictEqual(
     sharedErrors(

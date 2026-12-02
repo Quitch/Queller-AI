@@ -395,27 +395,30 @@ function conditionIdentity(condition) {
 // builders are silos of one kind, and those share by the ruling on the issue.
 const FACTION_FOLDERS = ["mla", "legion"];
 const factionOf = (file) =>
-  String(file)
-    .split("/")
-    .find((part) => FACTION_FOLDERS.includes(part)) || null;
+  file.split("/").find((part) => FACTION_FOLDERS.includes(part)) || null;
 
 function checkSeparatedConditions(tier, findings) {
   const users = new Map();
   for (const build of tier.builds) {
     const { file, entry } = build;
+    // A malformed entry has its own error from the schema check. Nothing here turns a
+    // value into a string, because a JSON object can hold a `toString` key.
     if (
       !entry ||
       !Array.isArray(entry.builders) ||
+      !entry.builders.every((builder) => typeof builder === "string") ||
       !Array.isArray(entry.build_conditions)
     ) {
       continue;
     }
-    const builders = [...new Set(entry.builders.map(String))].sort().join(", ");
+    const builders = [...new Set(entry.builders)].sort().join(", ");
     const faction = factionOf(file);
     const seen = new Set();
     for (const condition of entry.build_conditions.flat()) {
       const reference =
-        condition && own(TEST_TYPE_REFERENCE, condition.test_type);
+        condition &&
+        typeof condition.test_type === "string" &&
+        own(TEST_TYPE_REFERENCE, condition.test_type);
       if (!reference || !reference.separators.length) {
         continue;
       }
@@ -429,7 +432,10 @@ function checkSeparatedConditions(tier, findings) {
       }
       users.get(identity).push({
         file,
-        name: entry.name || `#${build.index}`,
+        name:
+          typeof entry.name === "string" && entry.name
+            ? entry.name
+            : `#${build.index}`,
         builders,
         faction,
         test: condition.test_type,
