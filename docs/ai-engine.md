@@ -495,9 +495,9 @@ the case it describes was seen in a game.
   refuses the anti-nuke launcher its missiles (dev team, 2026-12-02, and seen in a game
   on the labs build, issue #205). The missile entries therefore set `string0` to `nuke`
   or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
-  it on these two tests only. It also reports two entries of one faction with different
-  builders that carry the same condition of these tests. Two silos of the same kind in
-  one base still share.
+  it on these two tests only. It also reports two entries with different builders that
+  carry the same condition of these tests, unless one is under `mla/` and the other
+  under `legion/`. Two silos of the same kind in one base still share.
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.

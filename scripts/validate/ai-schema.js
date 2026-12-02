@@ -26,8 +26,8 @@
 //  - a parameter a test does not read must not be set, where the engine ignores it. The
 //    exception is a key the reference lists as a separator: `string0` on the two factory
 //    slot tests, which keeps two entries from sharing one stored result (issue #205).
-//    Entries of one faction with different builders must not carry the same condition
-//    of those tests.
+//    Entries with different builders must not carry the same condition of those tests,
+//    unless one is under mla/ and the other under legion/.
 
 const {
   findDuplicateKeys,

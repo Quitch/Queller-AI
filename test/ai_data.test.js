@@ -478,16 +478,57 @@ test("entries with different builders cannot share a factory slot condition", ()
     );
   }
 
-  // The other faction's twin is in another folder, and no base holds both builders.
+  // The other faction's twin is under legion/, and no base holds both builders.
+  const supernova = (file) =>
+    inFile(
+      file,
+      "Supernova Strategic Warhead",
+      "LegionDefenseAdvancedNukeSilo",
+      slot("nuke")
+    );
   assert.deepStrictEqual(
     sharedErrors(
       missile("Nuke Missile", "NukeSilo", slot("nuke")),
+      supernova("factory_builds/legion/launcher.json")
+    ),
+    []
+  );
+
+  // A folder that is not a faction gets no pass, in either direction.
+  assert.strictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot("nuke")),
+      supernova("factory_builds/subpersonalities/launcher.json")
+    ).length,
+    2
+  );
+  assert.strictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot()),
       inFile(
-        "factory_builds/legion/launcher.json",
-        "Supernova Strategic Warhead",
-        "LegionDefenseAdvancedNukeSilo",
-        slot("nuke")
+        "factory_builds/subpersonalities/x.json",
+        "Anti Nuke Missile - Turtle",
+        "AntiNukeSilo",
+        slot()
       )
+    ).length,
+    2
+  );
+
+  // A builder listed twice is still one builder, and a null entry is skipped.
+  assert.deepStrictEqual(
+    sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot("nuke")),
+      {
+        file: "factory_builds/mla/launcher.json",
+        index: 1,
+        entry: {
+          name: "Nuke Missile - No Antis",
+          builders: ["NukeSilo", "NukeSilo"],
+          build_conditions: [[slot("nuke")]],
+        },
+      },
+      { file: "factory_builds/mla/launcher.json", index: 2, entry: null }
     ),
     []
   );

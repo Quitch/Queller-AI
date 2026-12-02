@@ -386,20 +386,32 @@ function conditionIdentity(condition) {
 // the same condition: a full nuke silo then answers for an anti-nuke launcher beside
 // it. This is what the separator is for, and nothing else checks that it is used.
 //
-// Compared within one folder, which in this tree is one faction. An MLA entry and its
-// Legion twin carry the same condition, and that is safe: an army has the units of one
-// faction, so one base never holds the builders of both.
+// The engine reads a tier as one flat list, so every entry is compared with every other.
+// The one pair that may share is an entry under `mla/` and one under `legion/`: an army
+// has the units of one faction, so one base never holds the builders of both. A folder
+// such as `subpersonalities/` holds both factions, and its entries get no such pass.
+//
+// Not checked: one entry that lists several builders. An entry builds one unit, so its
+// builders are silos of one kind, and those share by the ruling on the issue.
+const FACTION_FOLDERS = ["mla", "legion"];
+const factionOf = (file) =>
+  String(file)
+    .split("/")
+    .find((part) => FACTION_FOLDERS.includes(part)) || null;
+
 function checkSeparatedConditions(tier, findings) {
   const users = new Map();
   for (const build of tier.builds) {
     const { file, entry } = build;
     if (
+      !entry ||
       !Array.isArray(entry.builders) ||
       !Array.isArray(entry.build_conditions)
     ) {
       continue;
     }
-    const builders = entry.builders.map(String).sort().join(", ");
+    const builders = [...new Set(entry.builders.map(String))].sort().join(", ");
+    const faction = factionOf(file);
     const seen = new Set();
     for (const condition of entry.build_conditions.flat()) {
       const reference =
@@ -407,8 +419,7 @@ function checkSeparatedConditions(tier, findings) {
       if (!reference || !reference.separators.length) {
         continue;
       }
-      const folder = file.slice(0, file.lastIndexOf("/") + 1);
-      const identity = folder + conditionIdentity(condition);
+      const identity = conditionIdentity(condition);
       if (seen.has(identity)) {
         continue;
       }
@@ -420,13 +431,18 @@ function checkSeparatedConditions(tier, findings) {
         file,
         name: entry.name || `#${build.index}`,
         builders,
+        faction,
         test: condition.test_type,
       });
     }
   }
   for (const group of users.values()) {
     for (const user of group) {
-      const other = group.find((item) => item.builders !== user.builders);
+      const other = group.find(
+        (item) =>
+          item.builders !== user.builders &&
+          !(item.faction && user.faction && item.faction !== user.faction)
+      );
       if (other) {
         const keys = own(TEST_TYPE_REFERENCE, user.test).separators;
         findings.error(
