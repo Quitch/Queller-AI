@@ -351,6 +351,11 @@
             "boolean": false
           },
           {
+            "test_type": "PlanetCount",
+            "compare0": ">",
+            "value0": 1
+          },
+          {
             "test_type": "AlliedUnitCountOnPlanet",
             "unit_type_string0": "ControlModule",
             "compare0": "<",
@@ -372,11 +377,6 @@
           },
           {
             "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "PlanetCount",
-            "compare0": ">",
-            "value0": 1
           },
           {
             "test_type": "CanFindControlPointToBuild",

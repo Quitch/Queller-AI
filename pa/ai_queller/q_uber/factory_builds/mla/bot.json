@@ -176,15 +176,15 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
             "boolean": true
           },
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ]
       ]
@@ -219,15 +219,15 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
             "boolean": true
           },
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ]
       ]
@@ -262,15 +262,15 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
             "boolean": true
           },
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ]
       ]
@@ -666,15 +666,15 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
             "boolean": true
           },
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ]
       ]
@@ -715,16 +715,6 @@
             "boolean": true
           },
           {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Bot & Advanced & Artillery - Titan",
-            "unit_type_string1": "Bot & Mobile & Advanced - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
-            "compare0": "<=",
-            "value0": 0.5
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "MetMinAdvancedFabberCount",
             "boolean": true
           },
@@ -735,6 +725,16 @@
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
+          },
+          {
+            "test_type": "UnitRatioOnPlanet",
+            "unit_type_string0": "Bot & Advanced & Artillery - Titan",
+            "unit_type_string1": "Bot & Mobile & Advanced - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
+            "compare0": "<=",
+            "value0": 0.5
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ]
       ]
@@ -803,16 +803,6 @@
             "boolean": true
           },
           {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Bot & Tactical & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
-            "compare0": "<",
-            "value0": 0.15
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "MetMinAdvancedFabberCount",
             "boolean": true
           },
@@ -823,6 +813,16 @@
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
+          },
+          {
+            "test_type": "UnitRatioOnPlanet",
+            "unit_type_string0": "Bot & Tactical & Advanced",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "compare0": "<",
+            "value0": 0.15
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ],
         [
@@ -868,18 +868,15 @@
             "boolean": true
           },
           {
+            "test_type": "MetMinAdvancedFabberCount",
+            "boolean": true
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Bot & Deconstruction",
             "unit_type_string1": "Land & Mobile & Offense - Fabber",
             "compare0": "<",
             "value0": 0.01
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "MetMinAdvancedFabberCount",
-            "boolean": true
           },
           {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
@@ -888,6 +885,9 @@
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           }
         ]
       ]

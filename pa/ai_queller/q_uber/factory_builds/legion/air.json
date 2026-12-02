@@ -541,6 +541,10 @@
             "boolean": true
           },
           {
+            "test_type": "BaseThreatened",
+            "boolean": false
+          },
+          {
             "test_type": "HaveFullPlanetIntel",
             "boolean": false
           },
@@ -552,10 +556,6 @@
           },
           {
             "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "BaseThreatened",
-            "boolean": false
           }
         ],
         [
@@ -580,6 +580,10 @@
             "boolean": true
           },
           {
+            "test_type": "BaseThreatened",
+            "boolean": false
+          },
+          {
             "test_type": "HaveFullPlanetIntel",
             "boolean": false
           },
@@ -591,10 +595,6 @@
           },
           {
             "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "BaseThreatened",
-            "boolean": false
           }
         ]
       ]
