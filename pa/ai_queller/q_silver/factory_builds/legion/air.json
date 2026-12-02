@@ -28,15 +28,15 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionAirBasicFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Air",
             "unit_type_string1": "Factory & Basic & Air",
             "compare0": "<",
             "value0": 2
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionAirBasicFabber"
           }
         ],
         [
@@ -45,14 +45,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionAirBasicFabber"
+          },
+          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 35
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionAirBasicFabber"
           }
         ]
       ]
@@ -255,15 +255,15 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionAirAdvancedFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Air",
             "unit_type_string1": "Factory & Advanced & Air",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionAirAdvancedFabber"
           }
         ],
         [
@@ -272,14 +272,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionAirAdvancedFabber"
+          },
+          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 35
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionAirAdvancedFabber"
           }
         ]
       ]

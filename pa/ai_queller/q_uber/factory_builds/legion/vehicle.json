@@ -32,31 +32,31 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleBasicFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Tank",
             "unit_type_string1": "Factory & Basic & Tank",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleBasicFabber"
           }
         ],
         [
           {
             "test_type": "AloneOnPlanet",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleBasicFabber"
           },
           {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 20
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleBasicFabber"
           }
         ],
         [
@@ -65,14 +65,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleBasicFabber"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital",
             "compare0": "<",
             "value0": 20
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleBasicFabber"
           }
         ],
         [
@@ -108,14 +108,14 @@
             "value0": 1
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleBasicFabber"
+          },
+          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 20
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleBasicFabber"
           }
         ]
       ]
@@ -230,14 +230,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & (Heavy - (Bot & Basic))",
             "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
             "compare0": "<",
             "value0": 0.2
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
@@ -312,14 +312,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & Artillery",
             "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
             "compare0": "<",
             "value0": 0.05
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
@@ -399,31 +399,31 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleAdvancedFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Tank",
             "unit_type_string1": "Factory & Advanced & Tank",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleAdvancedFabber"
           }
         ],
         [
           {
             "test_type": "AloneOnPlanet",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleAdvancedFabber"
           },
           {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 30
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleAdvancedFabber"
           }
         ],
         [
@@ -432,14 +432,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleAdvancedFabber"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital",
             "compare0": "<",
             "value0": 20
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleAdvancedFabber"
           }
         ],
         [
@@ -475,14 +475,14 @@
             "value0": 1
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleAdvancedFabber"
+          },
+          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 30
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleAdvancedFabber"
           }
         ]
       ]
@@ -524,6 +524,13 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "MetMinAdvancedFabberCount",
+            "boolean": true
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Land & Mobile & Offense - Deconstruction - Fabber",
             "compare0": ">",
@@ -535,13 +542,6 @@
             "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - Basic",
             "compare0": "<",
             "value0": 0.05
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "MetMinAdvancedFabberCount",
-            "boolean": true
           },
           {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
@@ -622,18 +622,18 @@
             "boolean": true
           },
           {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Land & Artillery & Advanced & Mobile",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
-            "compare0": "<",
-            "value0": 0.05
-          },
-          {
             "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "MetMinAdvancedFabberCount",
             "boolean": true
+          },
+          {
+            "test_type": "UnitRatioOnPlanet",
+            "unit_type_string0": "Land & Artillery & Advanced & Mobile",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "compare0": "<",
+            "value0": 0.05
           },
           {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",

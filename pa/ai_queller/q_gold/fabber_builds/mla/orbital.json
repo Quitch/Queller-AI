@@ -65,6 +65,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalLauncher"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital - Naval",
             "compare0": ">=",
@@ -75,10 +79,6 @@
             "unit_type_string0": "Factory & Orbital",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalLauncher"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -114,6 +114,10 @@
             "value0": 0
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalLauncher"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital - Naval",
             "compare0": ">=",
@@ -124,10 +128,6 @@
             "unit_type_string0": "Factory & Orbital",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalLauncher"
           },
           {
             "test_type": "CanFindPlaceToBuild",

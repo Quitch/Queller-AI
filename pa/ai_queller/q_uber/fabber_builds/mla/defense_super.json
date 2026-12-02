@@ -12,6 +12,13 @@
       "build_conditions": [
         [
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AntiNukeSilo"
+          },
+          {
             "test_type": "SystemToPlanetThreatRatio",
             "string0": "Nuke",
             "string1": "AntiNuke",
@@ -31,13 +38,6 @@
             "value0": 1
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AntiNukeSilo"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "AntiNukeSilo"
           }
@@ -46,6 +46,13 @@
           {
             "test_type": "PlanetWithoutPresence",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AntiNukeSilo"
           },
           {
             "test_type": "SystemThreat",
@@ -64,13 +71,6 @@
             "unit_type_string0": "Structure & NukeDefense",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AntiNukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -162,6 +162,13 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AntiNukeSilo"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Commander",
             "compare0": ">=",
@@ -174,18 +181,18 @@
             "value0": 1
           },
           {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "AntiNukeSilo"
+          }
+        ],
+        [
+          {
             "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "AntiNukeSilo"
           },
-          {
-            "test_type": "CanFindPlaceToBuild",
-            "string0": "AntiNukeSilo"
-          }
-        ],
-        [
           {
             "test_type": "SystemToPlanetThreatRatio",
             "string0": "Nuke",
@@ -204,13 +211,6 @@
             "unit_type_string0": "Structure & NukeDefense",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AntiNukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -251,6 +251,13 @@
       "build_conditions": [
         [
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AntiNukeSilo"
+          },
+          {
             "test_type": "SystemThreat",
             "string0": "Nuke",
             "compare0": ">",
@@ -269,13 +276,6 @@
             "value0": 1
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AntiNukeSilo"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "AntiNukeSilo"
           }
@@ -284,6 +284,13 @@
           {
             "test_type": "HaveHadANukeEvent",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AntiNukeSilo"
           },
           {
             "test_type": "UnitCountInBase",
@@ -296,13 +303,6 @@
             "unit_type_string0": "Structure & NukeDefense",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AntiNukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",

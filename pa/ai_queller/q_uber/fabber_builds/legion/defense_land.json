@@ -28,6 +28,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "DistFromMainBase",
             "compare0": ">=",
             "value0": 350
@@ -49,9 +52,6 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 4
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -106,6 +106,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "DistFromMainBase",
             "compare0": ">=",
             "value0": 350
@@ -121,9 +124,6 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -175,6 +175,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Commander & Custom1",
             "compare0": ">=",
@@ -185,9 +188,6 @@
             "unit_type_string0": "Structure & SurfaceDefense - Tactical - Shield",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -240,6 +240,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "DistFromMainBase",
             "compare0": ">=",
             "value0": 350
@@ -255,9 +258,6 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -305,6 +305,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Land",
             "string1": "AntiSurface",
@@ -322,9 +325,6 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -382,6 +382,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & SurfaceDefense - Shield",
             "compare0": "<",
@@ -392,9 +395,6 @@
             "unit_type_string0": "Structure & Advanced & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -446,6 +446,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "HaveSeenEnemyUnits",
             "unit_type_string0": "Advanced",
             "boolean": true
@@ -468,9 +471,6 @@
             "unit_type_string0": "Structure & Advanced & (SurfaceDefense | Tactical) - (CombatFabAdvBuild & Custom1)",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -522,6 +522,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "HaveSeenEnemyUnits",
             "unit_type_string0": "Advanced",
             "boolean": true
@@ -544,9 +547,6 @@
             "unit_type_string0": "Structure & Advanced & (SurfaceDefense | Tactical) - (CombatFabAdvBuild & Custom1)",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -590,6 +590,9 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Shield",
             "compare0": "<",
@@ -600,9 +603,6 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -646,6 +646,9 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Commander",
             "compare0": ">=",
@@ -656,9 +659,6 @@
             "unit_type_string0": "Structure & Shield",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -696,6 +696,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Shield",
             "compare0": "<",
@@ -721,9 +724,6 @@
             "value1": 1
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "LegionDefenseAdvancedShield"
           }
@@ -732,6 +732,9 @@
           {
             "test_type": "EnemySurfacePresenceOnPlanet",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "UnitCountInBase",
@@ -752,9 +755,6 @@
             "value0": 450,
             "compare0": ">=",
             "value1": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -799,6 +799,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Commander",
             "compare0": ">=",
@@ -822,9 +825,6 @@
             "value0": 600,
             "compare0": ">=",
             "value1": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",

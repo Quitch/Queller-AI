@@ -92,14 +92,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicBot"
+          },
+          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Factory & Basic - Orbital - Air",
             "compare0": "<=",
             "value0": 250
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -143,14 +143,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicBot"
+          },
+          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Bot & Factory & Basic",
             "compare0": "<",
             "value0": 250
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -179,14 +179,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicBot"
+          },
+          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Bot & Factory & Basic",
             "compare0": "<",
             "value0": 250
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -207,14 +207,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicBot"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Bot & Factory & Basic",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -243,14 +243,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicBot"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Bot & Factory & Basic",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -344,14 +344,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryAdvancedBot"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital - Naval",
             "compare0": ">=",
             "value0": 5
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryAdvancedBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -388,6 +388,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryAdvancedBot"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital - Naval",
             "compare0": ">=",
@@ -398,10 +402,6 @@
             "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense - Air",
             "compare0": "<=",
             "value0": 250
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryAdvancedBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -430,14 +430,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryAdvancedBot"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryAdvancedBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -478,14 +478,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryAdvancedBot"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryAdvancedBot"
           },
           {
             "test_type": "CanFindPlaceToBuild",

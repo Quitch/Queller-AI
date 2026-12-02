@@ -16,6 +16,9 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
@@ -26,9 +29,6 @@
             "unit_type_string0": "Structure & Basic & Artillery",
             "compare0": "<",
             "value0": 6
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -82,6 +82,9 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Shield",
             "compare0": ">=",
@@ -94,9 +97,6 @@
             "value0": 1
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "LegionDefenseAdvancedArtillery"
           }
@@ -107,15 +107,15 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountAroundBase",
             "unit_type_string0": "Structure - MetalProduction - Wall",
             "string0": "Enemy",
             "value0": 375,
             "compare0": ">=",
             "value1": 10
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -154,6 +154,9 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Shield",
             "compare0": ">=",
@@ -164,9 +167,6 @@
             "unit_type_string0": "Structure & Artillery & Advanced",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -245,6 +245,9 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "AlliedUnitCountOnPlanet",
             "unit_type_string0": "ControlModule",
             "compare0": "<",
@@ -257,9 +260,6 @@
             "compare0": "<",
             "boolean": true,
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -288,6 +288,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "PlanetCount",
+            "compare0": ">",
+            "value0": 1
+          },
+          {
             "test_type": "AlliedUnitCountOnPlanet",
             "unit_type_string0": "ControlModule",
             "compare0": "<",
@@ -299,14 +307,6 @@
             "unit_type_string0": "PlanetEngine",
             "compare0": "<",
             "boolean": true,
-            "value0": 1
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "PlanetCount",
-            "compare0": ">",
             "value0": 1
           },
           {

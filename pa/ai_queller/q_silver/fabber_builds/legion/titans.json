@@ -24,13 +24,13 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Economy",
             "compare0": ">",
             "value0": 5000
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -69,13 +69,13 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Economy",
             "compare0": ">",
             "value0": 5000
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -113,13 +113,13 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Economy",
             "compare0": ">",
             "value0": 5000
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",

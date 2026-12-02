@@ -16,15 +16,15 @@
         ],
         [
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicAirFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Air",
             "unit_type_string1": "Factory & Basic & Air",
             "compare0": "<",
             "value0": 10
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicAirFabber"
           }
         ]
       ]
@@ -93,15 +93,15 @@
         ],
         [
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedAirFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Air",
             "unit_type_string1": "Factory & Advanced & Air",
             "compare0": "<",
             "value0": 5
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedAirFabber"
           }
         ]
       ]

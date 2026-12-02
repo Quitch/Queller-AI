@@ -32,31 +32,31 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleBasicFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Land",
             "unit_type_string1": "Factory & Basic & Land",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleBasicFabber"
           }
         ],
         [
           {
             "test_type": "AloneOnPlanet",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleBasicFabber"
           },
           {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 25
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleBasicFabber"
           }
         ],
         [
@@ -65,14 +65,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleBasicFabber"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital",
             "compare0": "<",
             "value0": 20
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleBasicFabber"
           }
         ]
       ]
@@ -391,31 +391,31 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleAdvancedFabber"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Land",
             "unit_type_string1": "Factory & Advanced & Land",
             "compare0": "<",
             "value0": 3
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleAdvancedFabber"
           }
         ],
         [
           {
             "test_type": "AloneOnPlanet",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleAdvancedFabber"
           },
           {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 30
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleAdvancedFabber"
           }
         ],
         [
@@ -424,14 +424,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionVehicleAdvancedFabber"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital",
             "compare0": "<",
             "value0": 20
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionVehicleAdvancedFabber"
           }
         ]
       ]

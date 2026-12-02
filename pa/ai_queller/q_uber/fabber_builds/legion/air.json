@@ -28,6 +28,10 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Factory & Air & Basic",
             "unit_type_string1": "Factory & Basic - Orbital",
@@ -39,10 +43,6 @@
             "unit_type_string0": "Factory - Orbital",
             "compare0": ">=",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -71,6 +71,10 @@
           {
             "test_type": "EnemyAirPresenceOnPlanet",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "FocusTargetThreatRatio",
@@ -87,10 +91,6 @@
             "value0": 0.33
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "LegionFactoryBasicAir"
           }
@@ -119,6 +119,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
+          },
+          {
             "test_type": "FocusTargetThreatRatio",
             "string0": "Air",
             "string1": "AntiAir",
@@ -131,10 +135,6 @@
             "unit_type_string1": "Factory & Basic - Orbital",
             "compare0": "<=",
             "value0": 0.33
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -151,14 +151,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & Factory & Basic",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -270,6 +270,10 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
+          },
+          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Factory & Air & Basic",
             "unit_type_string1": "Factory & Basic - Orbital",
@@ -281,10 +285,6 @@
             "unit_type_string0": "Factory - Orbital",
             "compare0": ">=",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -313,6 +313,10 @@
           {
             "test_type": "EnemyAirPresenceOnPlanet",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "FocusTargetThreatRatio",
@@ -329,10 +333,6 @@
             "value0": 0.33
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
-          },
-          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "LegionFactoryBasicAir"
           }
@@ -361,6 +361,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
+          },
+          {
             "test_type": "FocusTargetThreatRatio",
             "string0": "Air",
             "string1": "AntiAir",
@@ -373,10 +377,6 @@
             "unit_type_string1": "Factory & Basic - Orbital",
             "compare0": "<=",
             "value0": 0.33
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -393,14 +393,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & Factory & Basic",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -440,6 +440,10 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicAir"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Factory & Air & Basic",
             "compare0": "<",
@@ -450,10 +454,6 @@
             "unit_type_string0": "Factory - Orbital",
             "compare0": ">",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -561,6 +561,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryAdvancedAir"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
             "compare0": ">=",
@@ -572,10 +576,6 @@
             "unit_type_string1": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
             "compare0": "<=",
             "value0": 0.2
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryAdvancedAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -596,6 +596,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryAdvancedAir"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Basic & Fabber - Orbital",
             "compare0": ">=",
@@ -606,10 +610,6 @@
             "unit_type_string0": "Factory & Air & Advanced",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryAdvancedAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -634,6 +634,10 @@
             "boolean": false
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryAdvancedAir"
+          },
+          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Basic & Fabber - Orbital",
             "compare0": ">=",
@@ -650,10 +654,6 @@
             "unit_type_string0": "Factory & Air & Advanced",
             "compare0": "<",
             "value0": 300
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryAdvancedAir"
           },
           {
             "test_type": "CanFindPlaceToBuild",

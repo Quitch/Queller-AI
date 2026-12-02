@@ -33,6 +33,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicFabber"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
@@ -44,10 +48,6 @@
             "unit_type_string1": "Factory & Orbital",
             "compare0": "<",
             "value0": 1
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicFabber"
           }
         ],
         [
@@ -56,14 +56,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicFabber"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicFabber"
           }
         ]
       ]
@@ -82,14 +82,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicRadar"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicRadar"
           }
         ]
       ]
@@ -110,14 +110,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicRadar"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicRadar"
           }
         ]
       ]
@@ -135,14 +135,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicScout"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicScout"
           }
         ]
       ]
@@ -162,14 +162,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalBasicScout"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalBasicScout"
           }
         ]
       ]
@@ -292,14 +292,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalAdvancedRadar"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalAdvancedRadar"
           }
         ]
       ]
@@ -320,14 +320,14 @@
             "boolean": true
           },
           {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalAdvancedRadar"
+          },
+          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalAdvancedRadar"
           }
         ]
       ]
