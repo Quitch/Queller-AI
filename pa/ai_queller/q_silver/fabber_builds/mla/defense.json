@@ -16,9 +16,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "DistFromMainBase",
             "compare0": ">=",
             "value0": 200
@@ -34,6 +31,9 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -81,9 +81,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "DistFromMainBase",
             "compare0": ">=",
             "value0": 200
@@ -99,6 +96,9 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -146,9 +146,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "DistFromMainBase",
             "compare0": ">=",
             "value0": 200
@@ -164,6 +161,9 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -211,9 +211,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Naval",
             "compare0": ">",
@@ -237,6 +234,9 @@
             "value0": 1
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "BasicNavalDefense"
           }
@@ -249,9 +249,6 @@
           {
             "test_type": "CanDeployNavalFromBase",
             "boolean": true
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "PlanetHighestEnemyArmyThreat",
@@ -275,6 +272,9 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -326,9 +326,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "DistFromMainBase",
             "compare0": ">=",
             "value0": 200
@@ -344,6 +341,9 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -386,9 +386,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Air",
             "compare0": ">",
@@ -405,6 +402,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -456,9 +456,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & (SurfaceDefense | Tactical) - Shield",
             "compare0": "<",
@@ -475,6 +472,9 @@
             "unit_type_string0": "Factory",
             "compare0": ">",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -521,9 +521,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & (SurfaceDefense | Tactical) - Shield",
             "compare0": "<",
@@ -534,6 +531,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -580,9 +580,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Naval",
             "compare0": ">",
@@ -607,6 +604,9 @@
             "value0": 3
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "BasicNavalDefense"
           }
@@ -619,9 +619,6 @@
           {
             "test_type": "CanDeployNavalFromBase",
             "boolean": true
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "PlanetHighestEnemyArmyThreat",
@@ -646,6 +643,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -688,9 +688,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Air",
             "compare0": ">",
@@ -707,6 +704,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -757,9 +757,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Advanced & (SurfaceDefense | Tactical) - (CombatFabAdvBuild & Custom1)",
             "compare0": "<",
@@ -770,6 +767,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -808,9 +808,6 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Advanced & (SurfaceDefense | Tactical) - (CombatFabAdvBuild & Custom1)",
             "compare0": "<",
@@ -821,6 +818,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -860,9 +860,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreat",
             "string0": "Naval",
             "compare0": ">",
@@ -887,6 +884,9 @@
             "value0": 3
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "AdvancedNavalDefense"
           }
@@ -899,9 +899,6 @@
           {
             "test_type": "CanDeployNavalFromBase",
             "boolean": true
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "PlanetHighestEnemyArmyThreat",
@@ -926,6 +923,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -963,9 +963,6 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Orbital & OrbitalDefense",
             "compare0": "<",
@@ -976,6 +973,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -1013,9 +1013,6 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Orbital",
             "compare0": ">",
@@ -1034,14 +1031,14 @@
             "value0": 1
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "Umbrella"
           }
         ],
         [
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
           {
             "test_type": "HaveSeenEnemyUnits",
             "unit_type_string0": "Factory & Artillery",
@@ -1064,6 +1061,9 @@
             "unit_type_string0": "Structure & ((EnergyProduction & Advanced) | Factory | PlanetEngine | ControlModule)",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -1106,9 +1106,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Orbital",
             "compare0": ">",
@@ -1125,6 +1122,9 @@
             "unit_type_string0": "Structure",
             "compare0": ">",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -1163,13 +1163,6 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AntiNukeSilo"
-          },
-          {
             "test_type": "SystemToPlanetThreatRatio",
             "string0": "Nuke",
             "string1": "AntiNuke",
@@ -1187,6 +1180,13 @@
             "unit_type_string0": "Structure & NukeDefense",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AntiNukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -1230,17 +1230,17 @@
             "boolean": true
           },
           {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Structure & NukeDefense",
+            "compare0": "<",
+            "value0": 1
+          },
+          {
             "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanAffordPotentialDrain",
             "string0": "AntiNukeSilo"
-          },
-          {
-            "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Structure & NukeDefense",
-            "compare0": "<",
-            "value0": 1
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -1248,13 +1248,6 @@
           }
         ],
         [
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AntiNukeSilo"
-          },
           {
             "test_type": "SystemThreat",
             "string0": "Nuke",
@@ -1266,6 +1259,13 @@
             "unit_type_string0": "Structure & NukeDefense",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AntiNukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",

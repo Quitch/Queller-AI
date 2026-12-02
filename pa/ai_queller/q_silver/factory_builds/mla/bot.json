@@ -32,15 +32,15 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicBotFabber"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Land",
             "unit_type_string1": "Factory & Basic & Land",
             "compare0": "<",
             "value0": 2
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicBotFabber"
           }
         ],
         [
@@ -49,14 +49,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicBotFabber"
-          },
-          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 35
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicBotFabber"
           }
         ]
       ]
@@ -322,15 +322,15 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "SupportCommander"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Land",
             "unit_type_string1": "Factory & Advanced & Land",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "SupportCommander"
           }
         ]
       ]
@@ -364,15 +364,15 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedBotFabber"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Land",
             "unit_type_string1": "Factory & Advanced & Land",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedBotFabber"
           }
         ],
         [
@@ -381,14 +381,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedBotFabber"
-          },
-          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 35
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedBotFabber"
           }
         ]
       ]

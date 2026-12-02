@@ -11,9 +11,6 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Orbital",
             "compare0": ">",
@@ -35,6 +32,9 @@
             "unit_type_string0": "Structure & MetalProduction",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -73,9 +73,6 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Orbital",
             "compare0": ">",
@@ -92,6 +89,9 @@
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
             "value0": 3
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -131,9 +131,6 @@
       "build_conditions": [
         [
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Orbital",
             "compare0": ">",
@@ -152,14 +149,14 @@
             "value0": 2
           },
           {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
             "test_type": "CanFindPlaceToBuild",
             "string0": "Umbrella"
           }
         ],
         [
-          {
-            "test_type": "CanAffordBuildDemand"
-          },
           {
             "test_type": "HaveSeenEnemyUnits",
             "unit_type_string0": "Factory & Artillery",
@@ -182,6 +179,9 @@
             "unit_type_string0": "Structure & Defense - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense",
             "compare0": "<",
             "value0": 2
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -226,9 +226,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "SystemThreat",
             "string0": "Orbital",
             "compare0": ">",
@@ -245,6 +242,9 @@
             "unit_type_string0": "Structure",
             "compare0": ">",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",

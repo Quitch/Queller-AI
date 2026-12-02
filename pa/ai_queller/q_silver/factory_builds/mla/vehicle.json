@@ -32,15 +32,15 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicVehicleFabber"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Basic & Land",
             "unit_type_string1": "Factory & Basic & Land",
             "compare0": "<",
             "value0": 2
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicVehicleFabber"
           }
         ],
         [
@@ -49,14 +49,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicVehicleFabber"
-          },
-          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Basic",
             "compare0": "<",
             "value0": 35
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicVehicleFabber"
           }
         ]
       ]
@@ -269,15 +269,15 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedVehicleFabber"
-          },
-          {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Fabber & Advanced & Land",
             "unit_type_string1": "Factory & Advanced & Land",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedVehicleFabber"
           }
         ],
         [
@@ -286,14 +286,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedVehicleFabber"
-          },
-          {
             "test_type": "UnitCountPerPlanetRadius",
             "unit_type_string0": "Fabber & Advanced",
             "compare0": "<",
             "value0": 35
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedVehicleFabber"
           }
         ]
       ]

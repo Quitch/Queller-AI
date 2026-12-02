@@ -20,9 +20,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Artillery & Basic",
             "compare0": "<",
@@ -41,6 +38,9 @@
             "value0": 245,
             "compare0": ">=",
             "value1": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -111,9 +111,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
@@ -126,6 +123,9 @@
             "value0": 550,
             "compare0": ">=",
             "value1": 10
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -142,9 +142,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & (EnergyProduction | Factory)",
             "compare0": ">=",
@@ -157,6 +154,9 @@
             "value0": 550,
             "compare0": ">=",
             "value1": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -195,15 +195,15 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "NukeSilo"
-          },
-          {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Land",
             "string1": "AntiSurface",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "NukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -241,14 +241,14 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "NukeSilo"
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital",
             "compare0": ">=",
             "value0": 10
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "NukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -259,10 +259,6 @@
           {
             "test_type": "PlanetIsRespawnable",
             "boolean": false
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "NukeSilo"
           },
           {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
@@ -282,6 +278,10 @@
             "unit_type_string0": "Fabber - Orbital",
             "compare0": ">=",
             "value0": 10
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "NukeSilo"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -334,9 +334,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "AlliedUnitCountOnPlanet",
             "unit_type_string0": "ControlModule",
             "compare0": "<",
@@ -355,6 +352,9 @@
             "unit_type_string0": "Factory - Orbital",
             "compare0": ">=",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -436,9 +436,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanAffordBuildDemand"
-          },
-          {
             "test_type": "PlanetCount",
             "compare0": ">",
             "value0": 1
@@ -462,6 +459,9 @@
             "compare0": "<",
             "boolean": true,
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "CanFindControlPointToBuild",

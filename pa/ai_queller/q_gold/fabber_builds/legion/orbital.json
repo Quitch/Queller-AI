@@ -69,10 +69,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicOrbital"
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital - Naval",
             "compare0": ">=",
@@ -83,6 +79,10 @@
             "unit_type_string0": "Factory & Orbital",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicOrbital"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -122,10 +122,6 @@
             "value0": 0
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionFactoryBasicOrbital"
-          },
-          {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber - Orbital - Naval",
             "compare0": ">=",
@@ -136,6 +132,10 @@
             "unit_type_string0": "Factory & Orbital",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionFactoryBasicOrbital"
           },
           {
             "test_type": "CanFindPlaceToBuild",
@@ -220,10 +220,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "LegionOrbitalAdvancedCannon"
-          },
-          {
             "test_type": "PlanetThreat",
             "string0": "Economy",
             "compare0": ">",
@@ -235,6 +231,10 @@
             "string1": "AntiOrbital",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "LegionOrbitalAdvancedCannon"
           },
           {
             "test_type": "CanFindPlaceToBuild",

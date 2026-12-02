@@ -28,10 +28,6 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalFabber"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
@@ -43,6 +39,10 @@
             "unit_type_string1": "Factory & Orbital",
             "compare0": "<",
             "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalFabber"
           }
         ],
         [
@@ -51,14 +51,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalFabber"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalFabber"
           }
         ]
       ]
@@ -77,14 +77,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicRadarSattelite"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicRadarSattelite"
           }
         ]
       ]
@@ -105,14 +105,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "BasicRadarSattelite"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicRadarSattelite"
           }
         ]
       ]
@@ -130,14 +130,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalProbe"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalProbe"
           }
         ]
       ]
@@ -157,14 +157,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "OrbitalProbe"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "OrbitalProbe"
           }
         ]
       ]
@@ -335,14 +335,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedRadarSattelite"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedRadarSattelite"
           }
         ]
       ]
@@ -363,14 +363,14 @@
             "boolean": true
           },
           {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "AdvancedRadarSattelite"
-          },
-          {
             "test_type": "BaseThreat",
             "string0": "Orbital",
             "compare0": "<=",
             "value0": 0
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedRadarSattelite"
           }
         ]
       ]
