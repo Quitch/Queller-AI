@@ -156,7 +156,7 @@
       "name": "Power Catalyst",
       "to_build": "LegionEcoBasicEnergyPlant",
       "instance_count": 1,
-      "max_num_assisters": 1,
+      "max_num_assisters": 2,
       "shared_instance_count": "BasicEnergy",
       "priority": 500,
       "base_sort": "FromBuilder",
