@@ -388,9 +388,10 @@ function checkBuildConditions(at, name, conditions, findings, kind) {
 }
 
 // Issue #245. A fabber or factory build entry names the unit map keys that can build it.
-// validate:refs resolves each name, but only when the list is there and holds strings:
-// a missing key, a bare string in place of the list, and an empty list all passed. A
-// platoon build has no builder and is not checked here.
+// validate:refs resolves the names it finds. It takes a bare string as a list of one,
+// and it has nothing to resolve in a missing key, an empty list, or a member that is
+// not a string, so all four passed. A platoon build has no builder and is not checked
+// here.
 function checkBuilders(at, name, entry, findings) {
   const { builders } = entry;
   if (builders === undefined) {
@@ -432,10 +433,7 @@ function checkBuild(tier, build, findings) {
     findings.error(at, `build_list entry #${build.index} is not an object`);
     return;
   }
-  const name =
-    typeof entry.name === "string" && entry.name
-      ? entry.name
-      : `#${build.index}`;
+  const name = entry.name || `#${build.index}`;
 
   checkBuildKeys(at, name, entry, findings);
   if (BUILDER_KINDS.includes(kindOf(file))) {
@@ -492,9 +490,10 @@ function run(findings) {
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
-// checkBuildScalars and checkCondition are exported for test/ai_data.test.js, which
-// exercises them against synthetic entries. The tree is clean, so "run() reports
-// nothing" cannot tell a working check from one that never fires.
+// Every check below `run` is exported for test/ai_data.test.js only, which exercises
+// it against synthetic entries. The tree is clean, so "run() reports nothing" cannot
+// tell a working check from one that never fires. They are not an API: each expects
+// the arguments that `run` gives it.
 module.exports = {
   run,
   checkBuild,
