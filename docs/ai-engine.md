@@ -335,7 +335,11 @@ charge of it, and stays with that base. Factories build whatever their base's st
 **Platoon builds.** Every condition is measured against the planet's current main base.
 There is no builder, so the tests marked "uses the builder" in
 [engine vocabulary](engine-vocabulary.md#build-condition-types) must not be used in a
-platoon build: they have no unit to look at and can take the game server down.
+platoon build: they have no unit to look at and can take the game server down. The
+entries are checked on every planet where the AI has units in its unit pool; nothing
+requires a base or a fabber there, and the code does not say whether that is meant (dev
+team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
+their conditions for a planet where the AI had only three tanks and an energy plant.
 
 ### The unit pool
 
@@ -460,8 +464,8 @@ Two things about it worth knowing up front:
 the engine source, given on 2026-12-01; the per-test detail is from the engine's main
 branch. None of it was measured, and whether any of the cost is
 noticeable beside the rest of the AI's work is unknown. The one exception is the
-bullet on a field the test does not read: its source is an answer of 2026-12-02, and
-the case it describes was seen in a game.
+bullet on a field the test does not read: its sources are answers of 2026-12-02 and
+2026-12-03, and the cases it describes were seen in games.
 
 - **Order.** Conditions in a group run in file order and the group stops at its first
   failing condition. An item is accepted as soon as any one group passes.
@@ -497,7 +501,12 @@ the case it describes was seen in a game.
   or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
   it on these two tests only. It also reports two entries with different builders that
   carry the same condition of these tests, unless one is under `mla/` and the other
-  under `legion/`. Two silos of the same kind in one base still share.
+  under `legion/`. Two silos of the same kind in one base still share, because they are
+  builders of the same entry. With two full Nuclear Missile Launchers in one base, the
+  newer one fired and got no missile order until the older one fired too (two of two
+  games). When the older one fired first, it got its order at once, and the full one
+  got the same answer (one game). Both were seen on the labs build on 2026-12-03, issue
+  #205; the **Tested:** note on `FactoryHasOpenSlot` has the counts.
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.
@@ -511,10 +520,12 @@ not how many are written.
 ### Defaults and switched-off conditions
 
 **Reported (dev team).** From the build-condition reference the PA dev team wrote on
-2026-12-01. It was read from `main`, the engine's current development branch, and the
-dev team then checked it against the source of the public release: see
-[which build a claim describes](#which-build-a-claim-describes). Nothing in it was
-tested in a running game. Several of its failure cases have a matching message in the
+2026-12-01 and corrected on 2026-12-03. It was read from `main`, the engine's current
+development branch, and the dev team then checked it against the source of the public
+release: see [which build a claim describes](#which-build-a-claim-describes). The dev
+team tested nothing in it in a running game. The correction followed two games on the
+labs build that disagreed with its notes on the two base counts and on the four
+`WithoutPresence` tests. Several of its failure cases have a matching message in the
 binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strings in
 [section 12](#12-diagnostics), and `Invalid compare type passed into compare()`.
 `npm run refresh:vocabulary` asserts each of them.
@@ -558,7 +569,10 @@ dev team confirmed that the public release reads both, and both were seen workin
 labs build on 2026-12-01. Under `--ai-debug` the server log prints
 `Army: <ai> - <ai> <planet> <entry name> <test_type> true` or `false` at every check,
 and for a false result a second line,
-`BuildItem [<entry name>] condition [<test_type>] returned false`. Neither key is in the
+`BuildItem [<entry name>] condition [<test_type>] returned false`. On the labs build on
+2026-12-03, a client started with `--ai-log` and without `--ai-debug` printed only the
+second line, so a log with `BuildItem` lines and no condition lines points to the launch
+options, not to the data. Neither key is in the
 binary's key runs that the whitelists are extracted from, so they are whitelisted as
 documented values, and `validate:schema` rejects a `debug` that is left `true`.
 
@@ -571,8 +585,8 @@ What these documents say about the engine comes from more than one build of it.
 | Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it.    |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
 | Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The **Tested:** notes of 2026-12-02 in the engine vocabulary are from games    |
-|                                | on it.                                                                         |
+|                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
+|                                | are from games on it.                                                          |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
