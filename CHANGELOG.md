@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- No difficulty counts enemy structures in orbit as targets when deciding to build Pelters, Holkins, Theodors, or Gustavs
 - Uber Legion's commander no longer puts energy ahead of metal extractors, like Uber MLA
 - An anti-nuke launcher no longer counts towards a base's orbital defence limit
 - Uber no longer overbuilds Catapults
