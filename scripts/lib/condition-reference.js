@@ -134,21 +134,25 @@ const TESTED = {
     "were made for the enemy inside the AI's base three times. In 16 minutes of " +
     "game time the factory entry was true 223 times and the Commander entry 7 " +
     "times. The fabber entry was true 0 times in 319 checks. In the first raid " +
-    "the server log had `Reactivating main base. Nowhere else to run` while the " +
-    "AI had two bases on the planet. The fabber entry was false twice in the next " +
-    "three seconds and then printed nothing for 34 seconds, in which the factory " +
-    "and Commander entries were true. In the second raid it printed no check for " +
-    "about four minutes, while the factory entry was true in every check; at two " +
-    "samples 93 seconds apart in that spell the AI's Commander and two bot " +
-    "fabbers had no build target. In the third it printed no check for about two " +
-    "minutes, and then false three times, 30 seconds after the AI made a new " +
-    "base. The log does not name the base of a check. So an ordinary fabber is " +
-    "not tried at a base that is not Active, a factory is, and a Commander on a " +
-    "shared planet is; and the main base was set back to Active once, for one " +
-    "check. The dev team read the report and confirmed the three rules the same " +
-    "day. The reset was found in the log after their answer. A Colonel, a planet " +
-    "the AI has to itself, a planet whose bases all stay Inactive, and how long a " +
-    "base stays not Active after its attackers die were not tested.",
+    "the fabber entry printed nothing for 23 seconds, and then the server log " +
+    "had `Reactivating main base. Nowhere else to run`. That line names no " +
+    "planet; the AI had two bases on this planet and one on the moon. The fabber " +
+    "entry was false twice in the next three seconds and then printed nothing " +
+    "for 34 seconds, in which the factory and Commander entries were true. In " +
+    "the second raid it printed no check for about four minutes, while the " +
+    "factory entry was true in every check; at two samples 93 seconds apart in " +
+    "that spell the AI's Commander and two bot fabbers had no build target. In " +
+    "the third it printed no check for about two minutes, and then false three " +
+    "times. The AI had made a new base 30 seconds before those three, but two " +
+    "bases that it made during the second raid brought no fabber check. The log " +
+    "does not name the base of a check. So an ordinary fabber is not tried at a " +
+    "base that is not Active, a factory is, and a Commander on a shared planet " +
+    "is. The dev team read the report and confirmed these three the same day. " +
+    "The reset line was found in the log after their answer: the two fabber " +
+    "checks after it fit a main base set back to Active, and the Commander entry " +
+    "was true again 9 seconds after the line. A Colonel, a planet the AI has to " +
+    "itself, a planet whose bases all stay Inactive, and how long a base stays " +
+    "not Active after its attackers die were not tested.",
   UnitCountInBase:
     LABS +
     "at a gas giant (issue #215), an expression that matches only structures " +

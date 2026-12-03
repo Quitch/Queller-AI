@@ -346,8 +346,8 @@ second correction of 2026-12-03):
   main base.** So light pressure can stop fabber builds where heavy pressure does not.
   The dev team has put this difference on its tracker.
 
-The stop was seen in a game on the labs build on 2026-12-03, and so was one reset of
-the main base, with two fabber checks after it: the **Tested:** note on `BaseThreatened`
+The stop was seen in a game on the labs build on 2026-12-03, and so was one reset
+line in the server log, with two fabber checks after it: the **Tested:** note on `BaseThreatened`
 in the engine vocabulary has the counts.
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
@@ -550,9 +550,9 @@ development branch, and the dev team then checked it against the source of the p
 release: see [which build a claim describes](#which-build-a-claim-describes). The dev
 team tested nothing in it in a running game. The correction followed two games on the
 labs build that disagreed with its notes on the two base counts and on the four
-`WithoutPresence` tests. A second correction the same day, after a third game that
-agreed with the reference, reworded the base check and the reset of the main base.
-Several of its failure cases have a matching message in the
+`WithoutPresence` tests. A second correction the same day, after a game on the labs
+build that agreed with the reference (GW-AI-Overhaul issue #774), reworded the base
+check and the reset of the main base. Several of the reference's failure cases have a matching message in the
 binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strings in
 [section 12](#12-diagnostics), and `Invalid compare type passed into compare()`.
 `npm run refresh:vocabulary` asserts each of them.
