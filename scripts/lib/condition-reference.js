@@ -53,10 +53,14 @@
 // from that reference. They are the dev team's answer of 2026-12-03 to a question on
 // that test, read from the release 124731 and `main`, which the same limits apply to.
 //
-// ECO_FIRST, in the note on HaveEcoForAdvanced, and NEED_FACTORY and NEED_FABBER, in the
-// notes on the Need tests, are not from that reference either. They are the dev team's
-// answer of 2026-12-03 to a question from Legion-Expansion issue #805, read from the
-// release 124731 and `main`, which the same limits apply to.
+// ECO_FIRST, in the note on HaveEcoForAdvanced, and NEED_FACTORY, NEED_FABBER, ROOM_CHECK
+// and the orbital notes, in the notes on the Need tests, are not from that reference
+// either. They are the dev team's two answers of 2026-12-03 to questions from
+// Legion-Expansion issue #805, read from the release 124731 and `main`, which the same
+// limits apply to. The first said that an army which cannot build the units the room
+// check names fails it. Games on the labs build disagreed (the tested note on the bot
+// and vehicle factory tests), and the second answer withdrew that reading and described
+// the check that ROOM_CHECK now holds.
 //
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
@@ -146,10 +150,11 @@ const LAND_FACTORY_NEED_TESTED =
   "define none of the names the room check uses, so those names map only to the " +
   "MLA factories, which a Legion army cannot build. The only entries that build " +
   "the two Legion factories have a bot or a vehicle `Need*Factory` test, basic or " +
-  "advanced, in every group, so the test passed for that army, where the note says " +
-  "it fails. No `debug` was on these tests, so which of the basic and advanced tests " +
-  "passed, and which part of the room check let them through, are not known. Air, " +
-  "naval and orbital factories were not checked.";
+  "advanced, in every group, so the test passed for that army. No `debug` was on " +
+  "these tests, so which of the basic and advanced tests passed is not known. Air, " +
+  "naval and orbital factories were not checked. The dev team had read the room " +
+  "check to mean that such an army fails it; after these games they withdrew that " +
+  "reading the same day, and the note before this one is their corrected answer.";
 const LAND_FACTORY_NEED_POINTER =
   "Not tested itself. The bot and vehicle factory tests passed for an army that " +
   "cannot build the MLA factories: see the note on `NeedBasicBotFactory`.";
@@ -1183,24 +1188,38 @@ const NEED_FABBER =
   "them. The test passes while the AI's fabbers of the kind divided by its factories " +
   "of the kind is below the fabber-to-factory ratio, up to `max_basic_fabbers` or " +
   "`max_advanced_fabbers`.";
+// The room check of NeedBasic*Factory, NeedAdvanced*Factory and NeedOrbitalLauncher.
+const ROOM_CHECK =
+  " Before the test passes, a base must have room for the factory. That check goes " +
+  "by a unit-map name, not by the types. The name must resolve to exactly one unit " +
+  "through the AI's unit maps, some loaded fabber build entry with a priority above " +
+  "0 must have that unit as its `to_build`, and the unit's footprint must fit at the " +
+  "base: half its `placement_size` and its `mesh_bounds` z, rounded up, its " +
+  "`spawn_layers`, and the `buffer` of the entry named `Basic Bot Factory` (5 if " +
+  "there is none). `area_build_separation` is not read. The check never asks whether " +
+  "the army can build the unit, and the AI loads every fabber build file with no " +
+  "faction filter, so a faction mod's army is measured with the stock unit's " +
+  "footprint. The spot itself is chosen later, with the entry's own unit, by " +
+  "`CanFindPlaceToBuild`. The check counts as passed until the base's first " +
+  "placement scan for that footprint finishes.";
 const NEED_FACTORY =
   " The kinds are unit types: `(Factory & Construction & Tank & Basic) - Orbital` " +
   "for a basic vehicle factory (`Tank`, not `Vehicle`), the same with `Bot` for a " +
   "bot factory, and `Factory & Construction & Air & Basic` or `Naval`, without " +
   "`- Orbital`; the advanced tests have `Advanced`. A modded factory counts if its " +
-  "`unit_types` have them. Before the test passes, a base must have room for the " +
-  "factory. That check goes by the unit-map names `BasicVehicleFactory`, " +
-  "`BasicBotFactory`, `BasicAirFactory`, `BasicNavalFactory` and `OrbitalLauncher`, " +
-  "not by the types, and the advanced tests use the basic names. Each name must map " +
-  "to exactly one unit that a fabber build entry with a priority above 0 builds. The " +
-  "dev team read this to mean that an army that cannot build the units those names " +
-  "map to fails the check, unless the unit maps point the names at its own " +
-  "factories. The test then waits until the AI has its minimum fabbers " +
+  "`unit_types` have them." +
+  ROOM_CHECK +
+  " The names are `BasicVehicleFactory`, `BasicBotFactory`, `BasicAirFactory` and " +
+  "`BasicNavalFactory`, and the advanced tests use the basic names. The test then " +
+  "waits until the AI has its minimum fabbers " +
   "(`min_basic_fabbers` or `min_advanced_fabbers`, against the fabber-to-factory " +
   "ratio), and defers to another planet that has a fabber but no factory. With " +
   "`boolean` true it then applies the basic-to-advanced ratio, and last it compares " +
   "this kind's share of the factories of its tier with `percent_vehicle`, " +
-  "`percent_bot`, `percent_air`, `percent_naval` or `percent_orbital`.";
+  "`percent_bot`, `percent_air` or `percent_naval`.";
+const NEED_ORBITAL =
+  " There is no `boolean` ratio and no minimum-fabber step, but the test defers to " +
+  "another planet that has a fabber but no factory, as the other factory tests do.";
 const FACTORY_RATIO =
   " `boolean` does not invert the result: true also applies the personality's " +
   "basic-to-advanced factory ratio, which refuses a basic factory once the ratio is " +
@@ -1222,12 +1241,32 @@ add(
     note: WANTS + NEED_FABBER + FABBER_ALONE,
   }
 );
-add(["NeedOrbitalLauncher", "NeedOrbitalFactory"], {
-  boolean: "ignored",
-  timing: "tick",
-  scope: "planet",
-  note: WANTS,
-});
+add(
+  ["NeedOrbitalLauncher", "NeedOrbitalFactory"],
+  {
+    boolean: "ignored",
+    timing: "tick",
+    scope: "planet",
+  },
+  {
+    NeedOrbitalLauncher:
+      WANTS +
+      " It counts launchers as `Orbital & Factory & Land`." +
+      ROOM_CHECK +
+      " The name is `OrbitalLauncher`." +
+      NEED_ORBITAL +
+      " Last, it compares launchers divided by all basic factories with " +
+      "`percent_orbital`.",
+    NeedOrbitalFactory:
+      WANTS +
+      " It counts orbital factories as `Orbital & Factory - Land`, and needs both " +
+      "that and `Orbital & Factory & Land` to match some unit. It has no room " +
+      "check." +
+      NEED_ORBITAL +
+      " Last, it compares orbital factories divided by all advanced factories with " +
+      "`percent_orbital`.",
+  }
+);
 add(
   [
     "NeedBasicVehicleFactory",

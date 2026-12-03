@@ -775,8 +775,8 @@ const AIR_SUPPORT_SOURCE =
 const NEED_SOURCE =
   "In the notes on `HaveEcoForAdvanced` and the `Need` tests, the unit types, the " +
   "order of the unit list, the room check, the order of the factory checks and the " +
-  "fabber ratio are also later: they are the dev team's answer of 2026-12-03 to a " +
-  "question from Legion-Expansion issue #805. ";
+  "fabber ratio are also later: they are the dev team's two answers of 2026-12-03 " +
+  "to questions from Legion-Expansion issue #805. ";
 
 function sourceLine(generatedFrom) {
   const scanned =
