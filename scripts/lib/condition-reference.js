@@ -46,6 +46,8 @@
 // build (GW-AI-Overhaul issue #774). It reworded the cadence of the base check in
 // OTHER_PLANET_SEARCH's sentence on it and the rescue of the main base in the note on
 // NoWhereToRun, and added that a Colonel is an ordinary fabber.
+// The dev team's reading of the reset in that game's log, in the Tested note on
+// BaseThreatened, is their answer of the same day to our reply.
 //
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
@@ -148,9 +150,16 @@ const TESTED = {
     "does not name the base of a check. So an ordinary fabber is not tried at a " +
     "base that is not Active, a factory is, and a Commander on a shared planet " +
     "is. The dev team read the report and confirmed these three the same day. " +
-    "The reset line was found in the log after their answer: the two fabber " +
-    "checks after it fit a main base set back to Active, and the Commander entry " +
-    "was true again 9 seconds after the line. A Colonel, a planet the AI has to " +
+    "The reset line was found in the log after their answer. The dev team then " +
+    "read the log and gave this reading, from the log and the code and not from " +
+    "a game of their own. The reset was on this planet, for its main base, and " +
+    "both of the AI's bases here were Inactive at that check. The two false " +
+    "checks are fabbers that tried the main base while it was Active. The next " +
+    "base check, five seconds after the reset, rated the main base Alerted or " +
+    "Threatened, which gets no reset, so the fabber checks stopped; the Commander " +
+    "entry was true again 9 seconds after the line. The two later raids have no " +
+    "reset line, which the dev team takes to mean that at least one base was " +
+    "Alerted or Threatened at each check. A Colonel, a planet the AI has to " +
     "itself, a planet whose bases all stay Inactive, and how long a base stays " +
     "not Active after its attackers die were not tested.",
   UnitCountInBase:

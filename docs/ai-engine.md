@@ -325,7 +325,8 @@ has no base on the planet that is not Inactive - each base is checked for enemy
 `BaseThreatened` is true for every status but Active, so it cannot be true for an
 ordinary fabber build. A base with an allied teleporter in the circle is never made
 Inactive by threat. An Inactive base returns to Active when a new unit the AI takes
-charge of appears within twice its radius; an Inactive main base does when a fabber or
+charge of appears within twice its radius, at once and with no line in the server log;
+an Inactive main base does when a fabber or
 Commander arrives on the planet. The dev team has
 logged one bug: a base that stays in the Threatened band alternates between Threatened
 and Alerted on each check, which does not change `BaseThreatened`.
@@ -347,7 +348,8 @@ second correction of 2026-12-03):
   The dev team has put this difference on its tracker.
 
 The stop was seen in a game on the labs build on 2026-12-03, and so was one reset
-line in the server log, with two fabber checks after it: the **Tested:** note on `BaseThreatened`
+line in the server log, with two fabber checks after it. The dev team read that log
+and took the line as a reset of the main base on the planet of the test: the **Tested:** note on `BaseThreatened`
 in the engine vocabulary has the counts.
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
