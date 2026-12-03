@@ -27,7 +27,9 @@
 // the refusal it describes was seen in a game on the labs build. That answer also gives
 // the order of the checks: advanced factories first, with no order among them. The
 // corrected reference of 2026-12-03 added that a launcher that is still building can be
-// checked, and that the order is not predictable with many idle factories.
+// checked, and that the order is not predictable with many idle factories. Its sentences
+// on the idle list - what joins it, when, and which launcher is asked first - are the
+// dev team's reading of the logs of the issue #205 games, given the same day.
 //
 // The correction of 2026-12-03 is the dev team's answer to two of our games on the labs
 // build (issue #215 and PR #253). It rewrote BASE_SEARCH and the notes on the four
@@ -131,14 +133,18 @@ const TESTED = {
     LABS_BUILD +
     "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +
     "apart were both full, and `debug` was on the `Nuke Missile` entry. When the " +
-    "newer one fired, it got no missile order while the older one stayed full: " +
-    "every check was false, 4,688 checks in 231 seconds of game time in one game " +
-    "and 3,462 in 175 in another. In the pass after the older one fired, both got " +
-    "true and both started a missile. When the older one fired first, in a third " +
-    "game, both got true in one pass, the full one too. So two builders of one " +
-    "entry share the result, and no `string0` separates them. The log does not " +
-    "name a launcher or its base. Only launchers made with `create_unit` for one " +
-    "Q-Bronze AI were tested; a launcher that the AI built itself was not. On " +
+    "one that had filled second fired, it got no missile order while the other " +
+    "stayed full: every check was false, 4,688 checks in 231 seconds of game time " +
+    "in one game and 3,462 in 175 in another. In the pass after the other one " +
+    "fired, both got true and both started a missile. When the one that had " +
+    "filled first fired, in a third game, both got true in one pass, and the full " +
+    "one started no missile. So two builders of one entry share the result, and " +
+    "no `string0` separates them. In one game a nuke silo that the AI built, about " +
+    "70 from the nearer of the two, got true in a pass in which they both got " +
+    "false, which fits a silo in another base. The log does not name a launcher or its base. The dev " +
+    "team read these logs and confirmed the explanation the same day. Only " +
+    "launchers made with `create_unit` for one Q-Bronze AI were in the trials; no " +
+    "trial fired a launcher that the AI built itself. On " +
     "2026-12-02, before the entries had a " +
     "`string0`, an Anti-Nuke Launcher with three empty sockets beside a full " +
     "Nuclear Missile Launcher was refused in 5,129 of 5,129 checks.",
@@ -984,10 +990,14 @@ const SLOT_SHARING =
   "for each builder, so two factories in one base that reach the same condition in " +
   "one tick get the answer of the one checked first. A `string0`, which the test " +
   "does not read, keeps the conditions of two kinds of entry apart. Two factories " +
-  "that are builders of the same entry still share. A launcher that is still " +
-  "building a missile can be among the factories a base checks. A base checks " +
-  "its advanced idle factories first; the code sets no order among those, and " +
-  "with many idle factories the order is not predictable.";
+  "that are builders of the same entry still share. A base asks the factories " +
+  "in its idle list, advanced ones first; the code sets no order among those, " +
+  "and with many idle factories the order is not predictable. With a few, the " +
+  "list keeps its order from pass to pass. A launcher joins the list when its " +
+  "missile is finished, and one that fires and goes straight back keeps its " +
+  "place, so the launcher that filled first is asked first. A launcher is in the " +
+  "list while it builds in one case: its missile order came while its attack " +
+  "order was still running.";
 
 add(["FactorySlotsEmpty"], {
   boolean: "expected",

@@ -503,10 +503,12 @@ bullet on a field the test does not read: its sources are answers of 2026-12-02 
   carry the same condition of these tests, unless one is under `mla/` and the other
   under `legion/`. Two silos of the same kind in one base still share, because they are
   builders of the same entry. With two full Nuclear Missile Launchers in one base, the
-  newer one fired and got no missile order until the older one fired too (two of two
-  games). When the older one fired first, it got its order at once, and the full one
-  got the same answer (one game). Both were seen on the labs build on 2026-12-03, issue
-  #205; the **Tested:** note on `FactoryHasOpenSlot` has the counts.
+  one that had filled second fired and got no missile order until the other fired too
+  (two of two games). When the one that had filled first fired, it got its order at
+  once, and the full one got the same answer (one game). Both were seen on the labs
+  build on 2026-12-03, issue #205; the **Tested:** note on `FactoryHasOpenSlot` has the
+  counts. The dev team read the logs and confirmed the explanation: a base asks the
+  launcher that filled first, and gives its answer to the others in that tick.
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.
