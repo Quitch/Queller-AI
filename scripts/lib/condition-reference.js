@@ -963,12 +963,18 @@ add(["CanProvideAirSupportWithPoolUnits"], {
     "They must all be air units. `string0` names a neural network, such as " +
     "`fighter_attack`; if it is empty or names no loaded network the condition " +
     "fails without switching off. `string1` is the friendly layer and `string2` the " +
-    "enemy layer, read only once the network is found; an unknown one switches the " +
-    "condition off. `unit_type_string0` filters the targets, not the pool units: " +
-    "around each of the AI's platoons with an open air-support request, it selects " +
-    "the hostile units of those types that the AI can see or holds as a ghost or " +
-    "radar blip. They are the network's enemy input, and an empty expression " +
-    "counts none.",
+    "enemy layer, read only once the network is found; an unknown or empty one " +
+    "switches the condition off. `unit_type_string0` filters the targets, not the " +
+    "pool units: around each of the AI's platoons with an open air-support request " +
+    "that no other fighter group is already answering, it selects the hostile units " +
+    "of those types that the AI can see or holds as a ghost or radar blip. They are " +
+    "the network's enemy input. An empty expression counts none, so the network " +
+    "sees an empty enemy side; whether it can still pass is not established. The " +
+    "condition decides only whether the platoon forms. The platoon's " +
+    "`FighterAttack` task then searches again with fixed values: `fighter_attack`, " +
+    "`WL_Air` for both layers, and `Mobile | Structure`. So a different " +
+    "`unit_type_string0` changes when the AI forms the fighter platoon, not which " +
+    "request the fighters answer.",
 });
 
 // Bases, build sites and factories
