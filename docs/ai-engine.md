@@ -325,8 +325,9 @@ has no base on the planet that is not Inactive - each base is checked for enemy
 `BaseThreatened` is true for every status but Active, so it cannot be true for an
 ordinary fabber build. A base with an allied teleporter in the circle is never made
 Inactive by threat. An Inactive base returns to Active when a new unit the AI takes
-charge of appears within twice its radius; an Inactive main base does when a fabber or
-Commander arrives on the planet. The dev team has
+charge of appears within twice its radius, at once and with no line in the server log.
+An Inactive main base returns to Active when a fabber or Commander arrives on the
+planet. The dev team has
 logged one bug: a base that stays in the Threatened band alternates between Threatened
 and Alerted on each check, which does not change `BaseThreatened`.
 
@@ -347,8 +348,24 @@ second correction of 2026-12-03):
   The dev team has put this difference on its tracker.
 
 The stop was seen in a game on the labs build on 2026-12-03, and so was one reset
-line in the server log, with two fabber checks after it: the **Tested:** note on `BaseThreatened`
-in the engine vocabulary has the counts.
+line in the server log, with two fabber checks after it. The **Tested:** note on
+`BaseThreatened` in the engine vocabulary has the counts.
+
+The dev team read that log the same day. Their reading is from the log and the code,
+not from a game of their own:
+
+- The reset line names no planet. It was almost certainly for the main base on the
+  planet of the test, because every enemy unit was made there. If so, both of the AI's
+  bases on that planet were Inactive at that check.
+- The two `false` checks after the line are fabbers that tried the main base while it
+  was Active.
+- The next base check, five seconds later, rated the main base Alerted or Threatened,
+  which gets no reset, so the fabber checks stopped. Why the rating changed is not in
+  the log.
+- The two later raids of that game have spells with no fabber check and no reset line.
+  The dev team reads those spells as checks at which at least one base on that planet
+  was Alerted or Threatened, and not Inactive. This is inferred from the missing line
+  and the missing fabber checks, not measured.
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
