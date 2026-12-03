@@ -53,6 +53,11 @@
 // from that reference. They are the dev team's answer of 2026-12-03 to a question on
 // that test, read from the release 124731 and `main`, which the same limits apply to.
 //
+// ECO_FIRST, in the note on HaveEcoForAdvanced, and NEED_FACTORY and NEED_FABBER, in the
+// notes on the Need tests, are not from that reference either. They are the dev team's
+// answer of 2026-12-03 to a question from Legion-Expansion issue #805, read from the
+// release 124731 and `main`, which the same limits apply to.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the
@@ -130,7 +135,25 @@ const GAS_GIANT_PRESENCE_TESTED =
   "presence at a gas giant was not tested." +
   CORRECTED;
 
+// Seen in games run for Legion-Expansion issue #812, not in a test made for it.
+const LAND_FACTORY_NEED_TESTED =
+  LABS_BUILD +
+  "2026-12-03: in three sandbox games on Duelist, a stock Normal AI with a Legion " +
+  "Commander, with Legion 1.34.1 loaded, built bot factories in all three and " +
+  "vehicle factories in two, one of them on a second planet. Legion's unit maps " +
+  "define none of the names the room check uses, so those names map only to the " +
+  "MLA factories, which a Legion army cannot build. The only entries that build " +
+  "the two Legion factories have a bot or a vehicle `Need*Factory` test, basic or " +
+  "advanced, in every group, so the test passed for that army, where the note says " +
+  "it fails. No `debug` was on these tests, so which of the basic and advanced tests " +
+  "passed, and which part of the room check let them through, are not known. Air, " +
+  "naval and orbital factories were not checked.";
+
 const TESTED = {
+  NeedBasicVehicleFactory: LAND_FACTORY_NEED_TESTED,
+  NeedAdvancedVehicleFactory: LAND_FACTORY_NEED_TESTED,
+  NeedBasicBotFactory: LAND_FACTORY_NEED_TESTED,
+  NeedAdvancedBotFactory: LAND_FACTORY_NEED_TESTED,
   BaseThreatened:
     LABS_BUILD +
     "2026-12-03: in a sandbox on Duelist, a stock Normal AI got three entries " +
@@ -327,6 +350,15 @@ add(
       "is infinite or undefined.",
   }
 );
+const ECO_FIRST =
+  " The first of each is the first unit in `/pa/units/unit_list.json`, in file " +
+  "order, that matches `(Land | Air | Naval) & Advanced & Factory` or " +
+  "`(Land | Air | Naval) & Advanced & Fabber`, and its drain is its build arm's " +
+  "`construction_demand.metal`, not its build cost. Every army of every faction " +
+  "uses that one list, so the result does not depend on the AI's faction. In the " +
+  "stock list the two are the Advanced Air Factory and the Advanced Fabrication " +
+  "Aircraft, 45 + 54 = 99 metal per second. A mod changes the sum only by " +
+  "reordering the list or by changing those units' build arms.";
 add(["HaveEcoForAdvanced"], {
   boolean: "expected",
   timing: "tick",
@@ -334,7 +366,9 @@ add(["HaveEcoForAdvanced"], {
   note:
     "True when metal income is at least the drain of the first advanced factory plus " +
     "the first advanced fabber, times the personality's `adv_eco_mod`, or its " +
-    "`adv_eco_mod_alone` when the AI is alone on the planet. Every Queller " +
+    "`adv_eco_mod_alone` when the AI is alone on the planet." +
+    ECO_FIRST +
+    " Every Queller " +
     "personality sets `adv_eco_mod_alone` to 0, so the test always passes when " +
     "alone. False if the AI has no advanced factory type.",
 });
@@ -1134,6 +1168,30 @@ const FABBER_ALONE =
   " When the AI is alone on the planet, the fabber-to-factory ratio target and " +
   "the maximum fabber counts are multiplied by the personality's " +
   "`fabber_alone_on_planet_mod`.";
+const NEED_FABBER =
+  " The kinds are unit types: `Fabber & Tank`, `Fabber & Bot` or `Fabber & Air`, " +
+  "with `Basic` or `Advanced`, so a modded fabber counts if its `unit_types` have " +
+  "them. The test passes while the AI's fabbers of the kind divided by its factories " +
+  "of the kind is below the fabber-to-factory ratio, up to `max_basic_fabbers` or " +
+  "`max_advanced_fabbers`.";
+const NEED_FACTORY =
+  " The kinds are unit types: `(Factory & Construction & Tank & Basic) - Orbital` " +
+  "for a basic vehicle factory (`Tank`, not `Vehicle`), the same with `Bot` for a " +
+  "bot factory, and `Factory & Construction & Air & Basic` or `Naval`, without " +
+  "`- Orbital`; the advanced tests have `Advanced`. A modded factory counts if its " +
+  "`unit_types` have them. Before the test passes, a base must have room for the " +
+  "factory. That check goes by the unit-map names `BasicVehicleFactory`, " +
+  "`BasicBotFactory`, `BasicAirFactory`, `BasicNavalFactory` and `OrbitalLauncher`, " +
+  "not by the types, and the advanced tests use the basic names. Each name must map " +
+  "to exactly one unit that a fabber build entry with a priority above 0 builds. The " +
+  "dev team read this to mean that an army that cannot build the units those names " +
+  "map to fails the check, unless the unit maps point the names at its own " +
+  "factories. The test then waits until the AI has its minimum fabbers " +
+  "(`min_basic_fabbers` or `min_advanced_fabbers`, against the fabber-to-factory " +
+  "ratio), and defers to another planet that has a fabber but no factory. With " +
+  "`boolean` true it then applies the basic-to-advanced ratio, and last it compares " +
+  "this kind's share of the factories of its tier with `percent_vehicle`, " +
+  "`percent_bot`, `percent_air`, `percent_naval` or `percent_orbital`.";
 const FACTORY_RATIO =
   " `boolean` does not invert the result: true also applies the personality's " +
   "basic-to-advanced factory ratio, which refuses a basic factory once the ratio is " +
@@ -1152,7 +1210,7 @@ add(
     boolean: "ignored",
     timing: "tick",
     scope: "planet",
-    note: WANTS + FABBER_ALONE,
+    note: WANTS + NEED_FABBER + FABBER_ALONE,
   }
 );
 add(["NeedOrbitalLauncher", "NeedOrbitalFactory"], {
@@ -1178,6 +1236,7 @@ add(
     scope: "planet",
     note:
       WANTS +
+      NEED_FACTORY +
       FACTORY_RATIO +
       " When the AI is alone on the planet, the ratio is multiplied by the " +
       "personality's `factory_alone_on_planet_mod`, and the minimum-fabber ratio " +
