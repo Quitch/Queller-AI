@@ -29,6 +29,12 @@
 // corrected reference of 2026-12-03 added that a launcher that is still building can be
 // checked, and that the order is not predictable with many idle factories.
 //
+// IDLE_LIST, in the note on FactoryHasOpenSlot only, is the dev team's reading of the
+// logs of the issue #205 games together with the code, given on 2026-12-03. The log
+// names no launcher, so the order of the list comes from the line counts and the code.
+// On a new launcher it differs from the corrected reference, which has the launcher in
+// the list while its first missile builds; the note follows the later answer.
+//
 // The correction of 2026-12-03 is the dev team's answer to two of our games on the labs
 // build (issue #215 and PR #253). It rewrote BASE_SEARCH and the notes on the four
 // WithoutPresence tests, and the dev team said the code behind both is the same in the
@@ -131,14 +137,19 @@ const TESTED = {
     LABS_BUILD +
     "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +
     "apart were both full, and `debug` was on the `Nuke Missile` entry. When the " +
-    "newer one fired, it got no missile order while the older one stayed full: " +
-    "every check was false, 4,688 checks in 231 seconds of game time in one game " +
-    "and 3,462 in 175 in another. In the pass after the older one fired, both got " +
-    "true and both started a missile. When the older one fired first, in a third " +
-    "game, both got true in one pass, the full one too. So two builders of one " +
-    "entry share the result, and no `string0` separates them. The log does not " +
-    "name a launcher or its base. Only launchers made with `create_unit` for one " +
-    "Q-Bronze AI were tested; a launcher that the AI built itself was not. On " +
+    "one that had filled second fired, it got no missile order while the other " +
+    "stayed full: every check was false, 4,688 checks in 231 seconds of game time " +
+    "in one game and 3,462 in 175 in another. In the pass after the other one " +
+    "fired, both got true and both started a missile. When the one that had " +
+    "filled first fired, in a third game, both got true in one pass, and the full " +
+    "one started no missile. So two builders of one entry share the result, and " +
+    "no `string0` separates them. In one game a nuke silo that the AI built, about " +
+    "70 from the nearer of the two, got true in a pass in which they both got " +
+    "false, which fits a silo in another base. The log does not name a " +
+    "launcher or its base. The dev " +
+    "team read these logs and confirmed the explanation the same day. The " +
+    "launchers that fired were made with `create_unit` for one Q-Bronze AI; no " +
+    "launcher that the AI built itself was fired. On " +
     "2026-12-02, before the entries had a " +
     "`string0`, an Anti-Nuke Launcher with three empty sockets beside a full " +
     "Nuclear Missile Launcher was refused in 5,129 of 5,129 checks.",
@@ -984,10 +995,22 @@ const SLOT_SHARING =
   "for each builder, so two factories in one base that reach the same condition in " +
   "one tick get the answer of the one checked first. A `string0`, which the test " +
   "does not read, keeps the conditions of two kinds of entry apart. Two factories " +
-  "that are builders of the same entry still share. A launcher that is still " +
-  "building a missile can be among the factories a base checks. A base checks " +
-  "its advanced idle factories first; the code sets no order among those, and " +
-  "with many idle factories the order is not predictable.";
+  "that are builders of the same entry still share. A base asks the factories " +
+  "in its idle list, advanced ones first; the code sets no order among those, " +
+  "and with many idle factories the order is not predictable.";
+
+// The dev team's reading of the logs of the issue #205 games and of the code
+// (2026-12-03). It is about Nuclear Missile Launchers and this test only.
+const IDLE_LIST =
+  " In the games of issue #205, by the dev team's reading of the logs and the " +
+  "code, a base asked each Nuclear Missile Launcher in its idle list, and the " +
+  "list, with two launchers in it, kept its order from pass to pass. A new launcher " +
+  "is in the list until the AI's first missile order, and comes back when that " +
+  "missile is finished. A launcher that fires and goes straight back to the " +
+  "list keeps its place. If the AI's missile order reaches a launcher while its " +
+  "attack order is still running, the launcher goes back in the list when the " +
+  "attack order ends, and is then in the list while it builds. In the trials " +
+  "the launcher asked first was the one that had filled first.";
 
 add(["FactorySlotsEmpty"], {
   boolean: "expected",
@@ -1046,7 +1069,8 @@ add(["FactoryHasOpenSlot"], {
     "one for each of the unit's `factory.spawn_points`, so 1 on the Nuclear Missile " +
     "Launcher and 3 on the Anti-Nuke Launcher. A missile takes its socket as soon " +
     "as its construction starts." +
-    SLOT_SHARING,
+    SLOT_SHARING +
+    IDLE_LIST,
 });
 
 // Fabbers and factories needed
