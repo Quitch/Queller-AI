@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v5.27.0 - 2026-12-03
 
 - No difficulty counts enemy structures in orbit as targets when deciding to build Pelters, Holkins, Theodors, or Gustavs
 - Uber Legion's commander no longer puts energy ahead of metal extractors, like Uber MLA
