@@ -47,6 +47,12 @@
 // OTHER_PLANET_SEARCH's sentence on it and the rescue of the main base in the note on
 // NoWhereToRun, and added that a Colonel is an ordinary fabber.
 //
+// In the note on CanProvideAirSupportWithPoolUnits, the parts on an empty layer, on
+// requests that another fighter group already answers, on what the network sees with an
+// empty `unit_type_string0`, and on the second search of the FighterAttack task are not
+// from that reference. They are the dev team's answer of 2026-12-03 to a question on
+// that test, read from the release 124731 and `main`, which the same limits apply to.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the
