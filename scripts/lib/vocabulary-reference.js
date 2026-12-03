@@ -772,6 +772,13 @@ const AIR_SUPPORT_SOURCE =
   "the `FighterAttack` task are also later: they are the dev team's answer of " +
   "2026-12-03 to a question on that test. ";
 
+const NEED_SOURCE =
+  "In the notes on `HaveEcoForAdvanced` and the `Need` tests, the unit types, the " +
+  "order of the unit list, the build-arm drain and its stock sum, the room check, " +
+  "the order of the factory checks, the shares compared with `percent_*` and the " +
+  "fabber ratio are also later: they are the dev team's two answers of 2026-12-03 " +
+  "to questions from Legion-Expansion issue #805. ";
+
 function sourceLine(generatedFrom) {
   const scanned =
     generatedFrom.strings.toLocaleString("en-GB") + " strings scanned";
@@ -849,6 +856,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "are later: they are the dev team's answers of 2026-12-02 and 2026-12-03, and the refusal they " +
       "describe was seen in a game on the labs build. " +
       AIR_SUPPORT_SOURCE +
+      NEED_SOURCE +
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
