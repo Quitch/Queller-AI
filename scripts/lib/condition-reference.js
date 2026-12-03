@@ -139,7 +139,8 @@ const GAS_GIANT_PRESENCE_TESTED =
   "presence at a gas giant was not tested." +
   CORRECTED;
 
-// Seen in games run for Legion-Expansion issue #812, not in a test made for it.
+// Seen in games run to test Legion-Expansion issue #352, whose results are in #812,
+// not in a test made for this.
 const LAND_FACTORY_NEED_TESTED =
   LABS_BUILD +
   "2026-12-03: in three sandbox games on Duelist, a stock Normal AI with a Legion " +
@@ -156,8 +157,10 @@ const LAND_FACTORY_NEED_TESTED =
   "check to mean that such an army fails it; after these games they withdrew that " +
   "reading the same day, and the note before this one is their corrected answer.";
 const LAND_FACTORY_NEED_POINTER =
-  "Not tested itself. The bot and vehicle factory tests passed for an army that " +
-  "cannot build the MLA factories: see the note on `NeedBasicBotFactory`.";
+  "Not tested itself. " +
+  LABS_BUILD +
+  "2026-12-03: the bot and vehicle factory tests passed for an army that cannot " +
+  "build the MLA factories: see the note on `NeedBasicBotFactory`.";
 
 const TESTED = {
   NeedBasicVehicleFactory: LAND_FACTORY_NEED_TESTED,
@@ -368,11 +371,12 @@ const ECO_FIRST =
   " The first of each is the first unit in `/pa/units/unit_list.json`, in file " +
   "order, that matches `(Land | Air | Naval) & Advanced & Factory` or " +
   "`(Land | Air | Naval) & Advanced & Fabber`, and its drain is its build arm's " +
-  "`construction_demand.metal`, not its build cost. Every army of every faction " +
-  "uses that one list, so the result does not depend on the AI's faction. In the " +
-  "stock list the two are the Advanced Air Factory and the Advanced Fabrication " +
-  "Aircraft, 45 + 54 = 99 metal per second. A mod changes the sum only by " +
-  "reordering the list or by changing those units' build arms.";
+  "`construction_demand.metal`, not its build cost. In a normal game every army of " +
+  "every faction uses that one list, so the result does not depend on the AI's " +
+  "faction. In the stock list the two are the Advanced Air Factory and the Advanced " +
+  "Fabrication Aircraft, 45 + 54 = 99 metal per second. A mod changes the sum by " +
+  "changing which unit comes first in the list, for example by reordering it, or " +
+  "by changing those units' build arms.";
 add(["HaveEcoForAdvanced"], {
   boolean: "expected",
   timing: "tick",
@@ -1198,8 +1202,9 @@ const ROOM_CHECK =
   "`spawn_layers`, and the `buffer` of the entry named `Basic Bot Factory` (5 if " +
   "there is none). `area_build_separation` is not read. The check never asks whether " +
   "the army can build the unit, and the AI loads every fabber build file with no " +
-  "faction filter, so a faction mod's army is measured with the stock unit's " +
-  "footprint. The spot itself is chosen later, with the entry's own unit, by " +
+  "faction filter. So where a faction mod's unit maps leave the names on the stock " +
+  "units, as Legion's do, its army is measured with the stock unit's footprint. " +
+  "The spot itself is chosen later, with the entry's own unit, by " +
   "`CanFindPlaceToBuild`. The check counts as passed until the base's first " +
   "placement scan for that footprint finishes.";
 const NEED_FACTORY =
@@ -1210,8 +1215,9 @@ const NEED_FACTORY =
   "`unit_types` have them." +
   ROOM_CHECK +
   " The names are `BasicVehicleFactory`, `BasicBotFactory`, `BasicAirFactory` and " +
-  "`BasicNavalFactory`, and the advanced tests use the basic names. The test then " +
-  "waits until the AI has its minimum fabbers " +
+  "`BasicNavalFactory`, and the advanced tests use the basic names. Apart from the " +
+  "room check, whose place in the order is not known, the test waits until the AI " +
+  "has its minimum fabbers " +
   "(`min_basic_fabbers` or `min_advanced_fabbers`, against the fabber-to-factory " +
   "ratio), and defers to another planet that has a fabber but no factory. With " +
   "`boolean` true it then applies the basic-to-advanced ratio, and last it compares " +
