@@ -460,8 +460,8 @@ Two things about it worth knowing up front:
 the engine source, given on 2026-12-01; the per-test detail is from the engine's main
 branch. None of it was measured, and whether any of the cost is
 noticeable beside the rest of the AI's work is unknown. The one exception is the
-bullet on a field the test does not read: its source is an answer of 2026-12-02, and
-the case it describes was seen in a game.
+bullet on a field the test does not read: its sources are answers of 2026-12-02 and
+2026-12-03, and the cases it describes were seen in games.
 
 - **Order.** Conditions in a group run in file order and the group stops at its first
   failing condition. An item is accepted as soon as any one group passes.
@@ -498,10 +498,11 @@ the case it describes was seen in a game.
   it on these two tests only. It also reports two entries with different builders that
   carry the same condition of these tests, unless one is under `mla/` and the other
   under `legion/`. Two silos of the same kind in one base still share, because they are
-  builders of the same entry: with two full Nuclear Missile Launchers in one base, the
-  one that fired got no missile order until the other fired too (seen in two games on
-  the labs build, 2026-12-03, issue #205; the **Tested:** note on `FactoryHasOpenSlot`
-  has the counts).
+  builders of the same entry. With two full Nuclear Missile Launchers in one base, the
+  newer one fired and got no missile order until the older one fired too (two of two
+  games). When the older one fired first, it got its order at once, and the full one
+  got the same answer (one game). Both were seen on the labs build on 2026-12-03, issue
+  #205; the **Tested:** note on `FactoryHasOpenSlot` has the counts.
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.

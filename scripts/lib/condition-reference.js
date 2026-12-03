@@ -18,18 +18,22 @@
 // The notes on PlanetHasUseablePlanetWeapon, PlanetCanBeUsedAsKineticWeapon,
 // HaveThrustToMovePlanet and NoWhereToRun, and the last sentence on UnableToExpand, are
 // not from that reference. They are worded from the dev team's answers of the same day
-// to the questions in issue #231, which the same limits apply to.
+// to the questions in issue #231, which the same limits apply to. The one exception is
+// the last sentence on PlanetCanBeUsedAsKineticWeapon, on a destroyed body, which is
+// from the corrected reference.
 //
 // SLOT_SHARING, in the notes on FactoryHasOpenSlot and FactorySlotsEmpty, is not from
 // that reference either. It is the dev team's answer of 2026-12-02 on issue #205, and
-// the refusal it describes was seen in a game on the labs build.
+// the refusal it describes was seen in a game on the labs build. Its last sentences, on
+// a launcher that is still building and on the order of the checks, are from the
+// corrected reference of 2026-12-03.
 //
 // The correction of 2026-12-03 is the dev team's answer to two of our games on the labs
 // build (issue #215 and PR #253). It rewrote BASE_SEARCH and the notes on the four
 // WithoutPresence tests, and the dev team said the code behind both is the same in the
 // release 124731, the labs build 124743 and `main`. The same file brought the detail in
-// the notes on HaveEcoForAdvanced, the two MetMin tests, FactoryHasOpenSlot and the
-// alone-on-planet sentences of the Need tests.
+// the notes on HaveEcoForAdvanced, the two MetMin tests, FactoryHasOpenSlot and
+// PlanetCanBeUsedAsKineticWeapon, and the alone-on-planet sentences of the Need tests.
 //
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
@@ -132,7 +136,9 @@ const TESTED = {
     "true and both started a missile. When the older one fired first, in a third " +
     "game, both got true in one pass, the full one too. So two builders of one " +
     "entry share the result, and no `string0` separates them. The log does not " +
-    "name a launcher or its base. On 2026-12-02, before the entries had a " +
+    "name a launcher or its base. Only launchers made with `create_unit` for one " +
+    "Q-Bronze AI were tested; a launcher that the AI built itself was not. On " +
+    "2026-12-02, before the entries had a " +
     "`string0`, an Anti-Nuke Launcher with three empty sockets beside a full " +
     "Nuclear Missile Launcher was refused in 5,129 of 5,129 checks.",
   PlanetWithoutPresence: PRESENCE_TESTED,
@@ -293,7 +299,7 @@ const BASE_SEARCH =
   "centre. Otherwise it is a ball of the search radius around the base's centre. " +
   "On a planet with a surface the base's centre is on the ground and the orbital " +
   "layer is 400 above the planet's radius, so the ball reaches air units and " +
-  "submerged units but not orbital ones, unless its radius is above about 400. At " +
+  "submerged units, and reaches orbital ones only with a radius above about 400. At " +
   "a gas giant the AI's bases are at orbital height, so the ball finds orbital " +
   "structures with any expression. In TITANS the Kessler moves in orbit and has " +
   "the `Structure` and `OrbitalDefense` types, so an expression that matches it " +
@@ -366,7 +372,8 @@ add(["UnitCountInBase"], {
   note:
     "The unit types are looked up against every army's units. `string0` is " +
     "ignored, as `value1` is. The search radius is the base's outer radius, at " +
-    "most about 283. " +
+    "most about 283, so on a planet with a surface the ball never reaches the " +
+    "orbital layer. " +
     BASE_SEARCH,
 });
 add(["UnitCountAroundBase"], {
@@ -381,7 +388,8 @@ add(["UnitCountAroundBase"], {
     "the base centre, with no upper limit, unlike the `range` of a placement rule. " +
     "The count is compared with `value1` using `compare0`. The unit types are looked " +
     "up against every army's units. A unit counts if the AI can see it or holds it " +
-    "as a ghost or radar blip. The search radius is `value0`. " +
+    "as a ghost or radar blip. The search radius is `value0`, so on a planet with " +
+    "a surface a `value0` above about 400 makes the ball reach the orbital layer. " +
     BASE_SEARCH,
 });
 add(["UnitCountPerPlanetRadius"], {
@@ -639,7 +647,11 @@ const OTHER_PLANET_SEARCH =
   "platoons use, no teleporter and no factory in an active base. Any new unit of " +
   "the AI's switches its nearest base back on at once, so a base can be active " +
   "for a few seconds and then go off again. So tanks, energy plants or a factory " +
-  "with no fabber do not hold a planet.";
+  "with no fabber do not hold a planet. A base is also switched off when enemy " +
+  "surface threat near it is more than 3 times the threat of the AI's own " +
+  "structures there and more than all allied threat there, or when it is under " +
+  "any enemy surface threat with no factory and no metal or energy producer, " +
+  "unless it has a teleporter.";
 const PROBABLY_OVERRUN =
   "a planet that is probably overrun is not one to occupy: the AI has seen " +
   "another army there, has no active base there, and has not had full intel of " +
@@ -700,8 +712,9 @@ add(
       "to hit play no part. Building engines does not change it, nor does a move to " +
       "a new orbit that is not a collision course. An asteroid is treated the same, " +
       "and so is a gas giant: true only if the system gives it a required thrust. A " +
-      "destroyed body stops counting about 2 s after the impact, and a body that " +
-      "starts destroyed or waits to respawn counts only while it exists.",
+      "destroyed body stops counting about 2 s after the impact, or about 0.67 s " +
+      "for the body that was launched, and a body that starts destroyed or waits " +
+      "to respawn counts only while it exists.",
     HaveThrustToMovePlanet:
       "True when the AI's army controls the planet's thrust: its own finished " +
       "engines reach the required thrust, no other army, ally or enemy, has more " +
@@ -971,8 +984,9 @@ const SLOT_SHARING =
   "one tick get the answer of the one checked first. A `string0`, which the test " +
   "does not read, keeps the conditions of two kinds of entry apart. Two factories " +
   "that are builders of the same entry still share. A launcher that is still " +
-  "building a missile can be among the factories a base checks, and the order in " +
-  "which a base checks its idle factories is not fixed.";
+  "building a missile can be among the factories a base checks. A base checks " +
+  "its advanced idle factories first; the code sets no order among those, and " +
+  "with many idle factories the order is not predictable.";
 
 add(["FactorySlotsEmpty"], {
   boolean: "expected",

@@ -222,9 +222,8 @@ const NOTES = {
       "reads it, so setting it does nothing. Counts every unit matching " +
       "`unit_type_string0` within the base's outer radius of the base's location, " +
       "mobile units included, not only structures. It counts the AI's own and " +
-      "allied units and never enemy or neutral ones. It has no layer filter: how " +
-      "the listed types move sets the shape of the search, which the reference note " +
-      "gives. A unit counts if it is visible, a ghost or a radar blip, which " +
+      "allied units and never enemy or neutral ones. " +
+      "A unit counts if it is visible, a ghost or a radar blip, which " +
       "is in practice always true of own and allied units. Counting stops once it " +
       "passes `value0`, without changing the result. False outright if the platoon " +
       "has no base to measure from.",
@@ -834,7 +833,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "team said the code behind them is the same in the release, on the labs " +
       "build and on `main`. " +
       "The sentences on shared results in the notes of the two factory slot tests " +
-      "are later: they are the dev team's answer of 2026-12-02, and the refusal they " +
+      "are later: they are the dev team's answers of 2026-12-02 and 2026-12-03, and the refusal they " +
       "describe was seen in a game on the labs build. " +
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
