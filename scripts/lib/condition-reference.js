@@ -42,6 +42,11 @@
 // the notes on HaveEcoForAdvanced, the two MetMin tests, FactoryHasOpenSlot and
 // PlanetCanBeUsedAsKineticWeapon, and the alone-on-planet sentences of the Need tests.
 //
+// The second correction of 2026-12-03 is the dev team's answer to a game on the labs
+// build (GW-AI-Overhaul issue #774). It reworded the cadence of the base check in
+// OTHER_PLANET_SEARCH's sentence on it and the rescue of the main base in the note on
+// NoWhereToRun, and added that a Colonel is an ordinary fabber.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the
@@ -120,6 +125,34 @@ const GAS_GIANT_PRESENCE_TESTED =
   CORRECTED;
 
 const TESTED = {
+  BaseThreatened:
+    LABS_BUILD +
+    "2026-12-03: in a sandbox on Duelist, a stock Normal AI got three entries " +
+    "that could never pass, each with `debug` on this test and `boolean` true: a " +
+    "factory entry for the Basic Bot Factory, a fabber entry for the Basic Bot " +
+    "Fabber, and the same fabber entry for the Commander. Levelers on hold fire " +
+    "were made for the enemy inside the AI's base three times. In 16 minutes of " +
+    "game time the factory entry was true 223 times and the Commander entry 7 " +
+    "times. The fabber entry was true 0 times in 319 checks. In the first raid " +
+    "the fabber entry printed nothing for 23 seconds, and then the server log " +
+    "had `Reactivating main base. Nowhere else to run`. That line names no " +
+    "planet; the AI had two bases on this planet and one on the moon. The fabber " +
+    "entry was false twice in the next three seconds and then printed nothing " +
+    "for 34 seconds, in which the factory and Commander entries were true. In " +
+    "the second raid it printed no check for about four minutes, while the " +
+    "factory entry was true in every check; at two samples 93 seconds apart in " +
+    "that spell the AI's Commander and two bot fabbers had no build target. In " +
+    "the third it printed no check for about two minutes, and then false three " +
+    "times. The AI had made a new base 30 seconds before those three, but two " +
+    "bases that it made during the second raid brought no fabber check. The log " +
+    "does not name the base of a check. So an ordinary fabber is not tried at a " +
+    "base that is not Active, a factory is, and a Commander on a shared planet " +
+    "is. The dev team read the report and confirmed these three the same day. " +
+    "The reset line was found in the log after their answer: the two fabber " +
+    "checks after it fit a main base set back to Active, and the Commander entry " +
+    "was true again 9 seconds after the line. A Colonel, a planet the AI has to " +
+    "itself, a planet whose bases all stay Inactive, and how long a base stays " +
+    "not Active after its attackers die were not tested.",
   UnitCountInBase:
     LABS +
     "at a gas giant (issue #215), an expression that matches only structures " +
@@ -545,7 +578,8 @@ add(["BaseThreatened"], {
     "fabber build only tries Active bases, so this cannot be true there. It can be " +
     "true for a Commander on a planet shared with an enemy, which tries the main " +
     "base whatever its status, and in a factory build, which measures the " +
-    "factory's own base.",
+    "factory's own base. A Colonel has no Commander type, so it is an ordinary " +
+    "fabber here.",
 });
 add(["DistFromNearestEnemyThreat"], {
   reads: COMPARE,
@@ -653,8 +687,9 @@ const OTHER_PLANET_SEARCH =
   "that search finds a planet. Only live planets count. The AI holds a planet " +
   "when it has an active base there, one whose status is not Inactive, and a " +
   "fabber of its own on the planet or on its way there. The Commander never " +
-  "counts as that fabber. At the planet's base check - every 5 s, or every 30 s " +
-  "while no base on the planet is active - the AI switches off every base on a " +
+  "counts as that fabber. At the planet's base check - every 5 s while any base " +
+  "on the planet is Active, Alerted or Threatened, and every 30 s while all of " +
+  "them are Inactive - the AI switches off every base on a " +
   "planet where it has no fabber, no Commander, fewer than 10 units of the kinds " +
   "platoons use, no teleporter and no factory in an active base. Any new unit of " +
   "the AI's switches its nearest base back on at once, so a base can be active " +
@@ -736,10 +771,14 @@ add(
       "gives 1 thrust.",
     NoWhereToRun:
       "Set at the planet's base check, every 5 s, or every 30 s when every base on " +
-      "the planet is Inactive. It becomes true when the main base is not Active and either no other base on " +
-      "the planet is Active, so the AI sets the main base back to Active, or the " +
+      "the planet is Inactive. It becomes true when the main base is Inactive and " +
+      "either every other base on the planet is Inactive too, so the AI sets the " +
+      "main base back to Active, or the " +
       "main base was lost before, within 3 minutes of the first loss in a series; " +
-      "in that case it is true even if another Active base takes over as main. It " +
+      "in that case it is true even if another base takes over as main. A base that " +
+      "is Alerted or Threatened can take over as main, and keeps its status; a main " +
+      "base that is Alerted or Threatened is never set back to Active (the dev " +
+      "team's second correction of 2026-12-03). It " +
       "becomes false at the first check that finds the main base Active, or when " +
       "the AI has no presence left on the planet: no fabbers, no Commander, fewer " +
       "than 10 army units, no teleporters, no factories. The Commander evacuation " +

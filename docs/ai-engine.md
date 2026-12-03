@@ -297,7 +297,9 @@ narrow which bases are tried:
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
 - **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
 - **A Commander that shares its planet with an enemy tries the main base only**, whatever
-  `base_sort` says, and that try ignores the base's status.
+  `base_sort` says, and that try ignores the base's status. On a planet the AI has to
+  itself the Commander follows the ordinary rule. A Colonel has no Commander type, so it
+  is always an ordinary fabber.
 - **`FromPerimeter` does not always sort.** The base list is sorted once per fabber and
   kept between items. It is re-sorted for a `FromMainBase` or `FromBuilder` item, but
   never for a `FromPerimeter` item once any sort has happened. So `FromPerimeter` gives
@@ -324,9 +326,29 @@ has no base on the planet that is not Inactive - each base is checked for enemy
 ordinary fabber build. A base with an allied teleporter in the circle is never made
 Inactive by threat. An Inactive base returns to Active when a new unit the AI takes
 charge of appears within twice its radius; an Inactive main base does when a fabber or
-Commander arrives on the planet, or when no other base is Active. The dev team has
+Commander arrives on the planet. The dev team has
 logged one bug: a base that stays in the Threatened band alternates between Threatened
 and Alerted on each check, which does not change `BaseThreatened`.
+
+When the main base is Inactive, the AI moves the main base to the first other base that
+is not Inactive; an Alerted or Threatened base qualifies, and keeps its status. Only if
+every base on the planet is Inactive is the main base set back to Active (the server log
+has `Reactivating main base. Nowhere else to run`). It then stays Active until the next
+check five seconds later, where it is rated again and, if still lost, reset again. An
+Alerted or Threatened main base is never reset. Two things follow (the dev team's
+second correction of 2026-12-03):
+
+- **While every base on a planet is Alerted, Threatened or Inactive, and at least one is
+  not Inactive, ordinary fabbers get no build at all.** No key in a build entry and no
+  personality value changes which bases a fabber tries. Only factory entries and the
+  Commander's try at the main base still build.
+- **An overrun planet, whose bases are all Inactive, still gets fabber builds at its
+  main base.** So light pressure can stop fabber builds where heavy pressure does not.
+  The dev team has put this difference on its tracker.
+
+The stop was seen in a game on the labs build on 2026-12-03, and so was one reset
+line in the server log, with two fabber checks after it: the **Tested:** note on `BaseThreatened`
+in the engine vocabulary has the counts.
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
@@ -528,7 +550,9 @@ development branch, and the dev team then checked it against the source of the p
 release: see [which build a claim describes](#which-build-a-claim-describes). The dev
 team tested nothing in it in a running game. The correction followed two games on the
 labs build that disagreed with its notes on the two base counts and on the four
-`WithoutPresence` tests. Several of its failure cases have a matching message in the
+`WithoutPresence` tests. A second correction the same day, after a game on the labs
+build that agreed with the reference (GW-AI-Overhaul issue #774), reworded the base
+check and the reset of the main base. Several of the reference's failure cases have a matching message in the
 binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strings in
 [section 12](#12-diagnostics), and `Invalid compare type passed into compare()`.
 `npm run refresh:vocabulary` asserts each of them.

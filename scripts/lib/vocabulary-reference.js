@@ -833,6 +833,11 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "`WithoutPresence` tests. Those notes are the corrected text, and the dev " +
       "team said the code behind them is the same in the release, on the labs " +
       "build and on `main`. " +
+      "A second correction of 2026-12-03 followed a game on the labs build that " +
+      "agreed with the reference (GW-AI-Overhaul issue #774). It reworded how " +
+      "often the base check runs, in the notes on the presence tests, and when the " +
+      "main base is set back to Active, in the note on `NoWhereToRun`, and it added " +
+      "that a Colonel is an ordinary fabber, in the note on `BaseThreatened`. " +
       "The sentences on shared results in the notes of the two factory slot tests " +
       "are later: they are the dev team's answers of 2026-12-02 and 2026-12-03, and the refusal they " +
       "describe was seen in a game on the labs build. " +
