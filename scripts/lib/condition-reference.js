@@ -24,9 +24,10 @@
 //
 // SLOT_SHARING, in the notes on FactoryHasOpenSlot and FactorySlotsEmpty, is not from
 // that reference either. It is the dev team's answer of 2026-12-02 on issue #205, and
-// the refusal it describes was seen in a game on the labs build. Its last sentences, on
-// a launcher that is still building and on the order of the checks, are from the
-// corrected reference of 2026-12-03.
+// the refusal it describes was seen in a game on the labs build. That answer also gives
+// the order of the checks: advanced factories first, with no order among them. The
+// corrected reference of 2026-12-03 added that a launcher that is still building can be
+// checked, and that the order is not predictable with many idle factories.
 //
 // The correction of 2026-12-03 is the dev team's answer to two of our games on the labs
 // build (issue #215 and PR #253). It rewrote BASE_SEARCH and the notes on the four
@@ -299,7 +300,7 @@ const BASE_SEARCH =
   "centre. Otherwise it is a ball of the search radius around the base's centre. " +
   "On a planet with a surface the base's centre is on the ground and the orbital " +
   "layer is 400 above the planet's radius, so the ball reaches air units and " +
-  "submerged units, and reaches orbital ones only with a radius above about 400. At " +
+  "submerged units there. At " +
   "a gas giant the AI's bases are at orbital height, so the ball finds orbital " +
   "structures with any expression. In TITANS the Kessler moves in orbit and has " +
   "the `Structure` and `OrbitalDefense` types, so an expression that matches it " +

@@ -411,7 +411,8 @@ const CATEGORIES = [
       "`PlanetHasUseablePlanetWeapon`, `PlanetCanBeUsedAsKineticWeapon`, " +
       "`HaveThrustToMovePlanet` and `NoWhereToRun` and the last sentence on " +
       "`UnableToExpand`, which are worded from the dev team's answers of the same day " +
-      "to further questions",
+      "to further questions; the last sentence on `PlanetCanBeUsedAsKineticWeapon`, " +
+      "on a destroyed body, is from the reference",
   },
   {
     key: "condition_key",
@@ -821,7 +822,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "build-condition reference the PA dev team wrote on 2026-12-01 and corrected " +
       "on 2026-12-03, or, for the " +
       "four planet tests named in the source line, their answers of 2026-12-01 to " +
-      "further questions. It was read from " +
+      "further questions, with the one exception the source line gives. It was read from " +
       "`main`, the engine's current development branch, and then checked by the dev " +
       "team against the source of the public release: a note that says `main` only " +
       "marks a place they differ. The dev team tested nothing in it in a running " +
