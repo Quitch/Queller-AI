@@ -139,8 +139,10 @@ const GAS_GIANT_PRESENCE_TESTED =
 const LAND_FACTORY_NEED_TESTED =
   LABS_BUILD +
   "2026-12-03: in three sandbox games on Duelist, a stock Normal AI with a Legion " +
-  "Commander, with Legion 1.34.1 loaded, built bot factories in all three and " +
-  "vehicle factories in two, one of them on a second planet. Legion's unit maps " +
+  "Commander, with Legion 1.34.1 loaded, had or had started a bot factory in all " +
+  "three and a vehicle factory in two, one of them started on a second planet. " +
+  "Nothing but a lander, fabbers and an orbital launcher was made for it. Legion's " +
+  "unit maps " +
   "define none of the names the room check uses, so those names map only to the " +
   "MLA factories, which a Legion army cannot build. The only entries that build " +
   "the two Legion factories have a bot or a vehicle `Need*Factory` test, basic or " +
@@ -148,12 +150,19 @@ const LAND_FACTORY_NEED_TESTED =
   "it fails. No `debug` was on these tests, so which of the basic and advanced tests " +
   "passed, and which part of the room check let them through, are not known. Air, " +
   "naval and orbital factories were not checked.";
+const LAND_FACTORY_NEED_POINTER =
+  "Not tested itself. The bot and vehicle factory tests passed for an army that " +
+  "cannot build the MLA factories: see the note on `NeedBasicBotFactory`.";
 
 const TESTED = {
   NeedBasicVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedAdvancedVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedBasicBotFactory: LAND_FACTORY_NEED_TESTED,
   NeedAdvancedBotFactory: LAND_FACTORY_NEED_TESTED,
+  NeedBasicAirFactory: LAND_FACTORY_NEED_POINTER,
+  NeedAdvancedAirFactory: LAND_FACTORY_NEED_POINTER,
+  NeedBasicNavalFactory: LAND_FACTORY_NEED_POINTER,
+  NeedAdvancedNavalFactory: LAND_FACTORY_NEED_POINTER,
   BaseThreatened:
     LABS_BUILD +
     "2026-12-03: in a sandbox on Duelist, a stock Normal AI got three entries " +
