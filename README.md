@@ -145,7 +145,7 @@ These ratings come from an AI-only 1v1 round robin in Planetary Annihilation: TI
 
 Every pairing played 12 games: 6 maps, with each AI playing once from each start position. A pairing went to a second stage of 22 more games on 11 more maps when neither AI won at least 11 of the first 12. 16 of the 66 pairings needed this. Games ran at 5x sim speed, and a game still running after 60 sim minutes was a draw (18 games).
 
-The ratings are Bradley–Terry ratings on an Elo-style scale, calculated from all games, with a draw counted as half a win for each side. Silver is set to 0. A 400-point gap means the higher-rated AI is expected to win about 10 games for each 1 it loses, and a 200-point gap about 3 to 1. Easy won one game in the whole tournament, so its rating is approximate.
+The ratings are Bradley–Terry ratings on an Elo-style scale, calculated from all games, with a draw counted as half a win for each side. Each AI also gets one extra draw against an opponent of average strength, which pulls the ratings a little towards the middle: without it, Casual and Easy would be about 200 points lower. Silver is set to 0. A 400-point gap means the higher-rated AI is expected to win about 10 games for each 1 it loses, and a 200-point gap about 3 to 1. Gold and Absurd are level: Gold won their 34 games 17 to 15, with 2 draws. Easy won one game in the whole tournament, so its rating is approximate.
 
 Suggestions based on 1v1 ranked position or challenge sought:
 
