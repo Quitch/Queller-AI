@@ -36,6 +36,16 @@ function findBaseInstall(explicit) {
   return null;
 }
 
+// The PA build number, from `build.txt` beside the media folder. Null when the install
+// has none, so a caller that needs it decides whether that is fatal.
+function readBuild(mediaPath) {
+  const file = path.join(path.dirname(mediaPath), "build.txt");
+  if (!fs.existsSync(file)) {
+    return null;
+  }
+  return fs.readFileSync(file, "utf8").trim() || null;
+}
+
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) {
     return out;
@@ -69,4 +79,31 @@ function resolveSpecPath(mediaPath, specId) {
   return null;
 }
 
-module.exports = { findBaseInstall, walk, resolveSpecPath };
+// Legion Expansion's server mod, for the checks that read a Legion unit spec. It is not
+// in the base install: $LEGION_SERVER_PATH names it, or it sits beside this repo when
+// both are installed in PA's `server_mods` folder. Null when neither holds.
+const LEGION_FOLDERS = [
+  "com.pa.legion-expansion-server-dev",
+  "com.pa.legion-expansion-server",
+];
+
+function findLegionInstall(beside) {
+  const candidates = [
+    process.env.LEGION_SERVER_PATH,
+    ...LEGION_FOLDERS.map((folder) => path.join(beside, folder)),
+  ];
+  for (const candidate of candidates) {
+    if (candidate && fs.existsSync(path.join(candidate, "pa", "units"))) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+module.exports = {
+  findBaseInstall,
+  findLegionInstall,
+  readBuild,
+  walk,
+  resolveSpecPath,
+};

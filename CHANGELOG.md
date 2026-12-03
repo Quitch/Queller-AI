@@ -1,5 +1,90 @@
 # CHANGELOG
 
+## v5.27.0 - 2026-12-03
+
+- No difficulty counts enemy structures in orbit as targets when deciding to build Pelters, Holkins, Theodors, or Gustavs
+- Uber Legion's commander no longer puts energy ahead of metal extractors, like Uber MLA
+- An anti-nuke launcher no longer counts towards a base's orbital defence limit
+- Uber no longer overbuilds Catapults
+- Gold no longer overbuilds Anchors at outlying metal extractors
+- Platinum builds ARKYDs for other planets only when they need scouting
+- Silver builds metal storage when it has spare metal, not spare energy
+- Silver waits for five fabbers before building an Advanced Vehicle Factory on a contested planet
+- Bronze checks its economy before building more advanced factories
+- Gold builds metal extractors and storage closer to enemy forces, like every other difficulty
+- Platinum Legion builds a Starship Projector when it can't expand and there is a planet it isn't on
+- Platinum Legion builds a Radar on a planet whether or not it is alone there
+- Gold Legion gives the Archer the same priority as its other advanced base defences
+- Casual Legion builds Jackals at outlying metal extractors sooner
+- Uber Legion builds Tsunamis at outlying metal extractors, and needs only one extractor there for a Ripple or Tsunami
+- Silver Legion builds Vipers when an enemy has orbital units anywhere in the system
+- Casual Legion builds Chariots from the Starship Projector
+- Gold, Platinum, and Uber MLA compare the enemy's navy with their own navy before building more than four naval factories
+- Uber MLA builds one basic factory at a time when it arrives on a new planet
+- Uber MLA leaves less space around its naval factories
+- Uber Legion no longer rushes a Walker Foundry when it arrives on a planet it has to itself
+- Gold Legion no longer rushes a Flyer Foundry when it arrives on an asteroid
+- Platinum Legion no longer sends an orbital fabber to a new planet just because it has an orbital factory
+- Platinum Legion builds an Advanced Naval Foundry whatever the size of the enemy's navy
+- Uber Legion builds one Archer in a base, not four
+- Platinum Legion's commander follows the same rules as its fabbers when it builds an Armor Foundry to reinforce another planet
+- Casual Legion builds an Iron Dome in each base, not one on each planet
+- Bronze Legion builds Centurions in its bases on planets it has to itself
+- Casual and Bronze Legion build Archers, Decimators, and Tsunamis in bases that have an energy plant and no factory
+- Casual and Bronze Legion build a Radar on a planet even when they have orbital recon units there
+- Platinum MLA no longer builds Pelters on asteroids
+- Gold MLA builds an orbital fabber for each orbital factory only at gas giants
+- Bronze MLA builds fewer Sparks when it builds land units for another planet
+- Bronze MLA no longer builds Solar Arrays while enemy orbital units threaten its base
+- Platinum MLA fabbers assist less when metal storage is almost empty
+- Uber Legion gives moving an orbital fabber to a safe planet the same priority as moving it to any other planet
+- Uber Legion gives a Gustav in a base without a shield the same priority as MLA gives a Holkins
+- Gold and Platinum sweep and scout for faction mod mines and mine layers
+- Uber Legion scouts for faction mod mine layers
+- Gold Legion's commander gives an opening Ship Foundry a lower priority than its other opening factories, like Gold MLA
+- Uber Legion builds advanced bot and vehicle fabbers ahead of its other advanced units until it has its minimum number of advanced fabbers, like Uber MLA
+- Uber Legion gives the Orbweaver the same priority as its other advanced bots
+- Uber Legion rushes an Iron Dome in a base with three factories or advanced energy plants, not five
+- Uber Legion builds a Tyr and its other titans one at a time
+- Casual, Bronze, Silver, Gold, and Platinum Legion build a Tyr in the middle of a base, not at its edge
+- Silver Legion builds more Advanced Fabrication Barges for each Advanced Naval Foundry, like Silver MLA
+- Silver MLA builds fewer orbital fabbers for each Orbital Launcher, like Silver Legion
+- Silver Legion builds three Archers in a base, not two
+- Bronze Legion builds four Tsunamis in a base, not six
+- Bronze and Silver MLA keep Advanced Torpedo Launchers in a base apart from other naval defences, not from land defences
+- Platinum Legion builds up to twice as many Firebirds and Lockheeds for the size of a planet, like Platinum MLA
+- Gold Legion builds more Mauls, like Gold MLA builds Infernos
+- Bronze Legion gives the Jackal at outlying metal extractors a lower priority than its other basic defences there, like Bronze MLA
+- Casual MLA gives a Naval Factory the same priority as Casual Legion gives a Ship Foundry
+- Platinum Legion gives a Tsunami in a base the same priority as Platinum MLA gives an Advanced Torpedo Launcher
+- Platinum MLA gives its second round of metal extractor expansion the same priority as Platinum Legion and Uber
+- Uber Legion builds Scarabs at outlying metal extractors closer together, at the priority Uber MLA gives Laser Defense Towers there
+- Platinum MLA builds Torpedo Launchers at outlying metal extractors closer together, like Platinum Legion builds Ripples
+- Gold Legion keeps Centurions in a base further apart, like Gold MLA keeps Anchors
+- Uber Legion no longer holds at least three fabbers on each Interceptor missile, like Uber MLA
+- Uber MLA lets five fabbers assist an Omega, not ten, like Uber Legion's Imperator
+- Platinum Legion lets two fabbers assist a Power Catalyst, not one, like Platinum MLA's Basic Energy Generator
+- Silver Legion lets at most three fabbers assist an Omni Silo, like Silver MLA's storage
+- Casual attacks with hover units once it has eight hover ships or thirty hover units of any kind, not eight hover units of any kind
+- Uber attacks with hover ships in smaller groups than it needs of other hover units, like every other difficulty
+- Casual and Bronze Legion build Arsonists in bases that have an energy plant and no factory
+- Casual, Bronze, Gold, and Platinum MLA count Flak Cannons towards the limit on Galata Turrets at outlying metal extractors, and Casual MLA in its bases too, like Legion counts Archers
+- Platinum MLA builds Vanguards as a share of its land army, not one for every ten Shellers
+- Uber MLA no longer builds a Catapult in a base because of a naval threat
+- Gold and Platinum MLA stop building ships to look for a hidden enemy once they know of its submarines or orbital units, like Legion
+- Platinum MLA stops building Strykers to look for a hidden enemy once it knows of its air or orbital units
+- Uber fabbers on a movable asteroid assist without an economy check only once Uber has started a Halley or Diplomat there, and only until it controls the asteroid's thrust
+- Bronze MLA no longer builds bot fabbers while its base is threatened, like its vehicle fabbers and Bronze Legion
+- Bronze counts Flak Cannons and Archers towards the limit on Galata Turrets and Shredders in its bases
+- Gold, Platinum, and Uber sweep and scout for mines when they see a Legion Sea Urchin or an Exiles Hail
+- Uber no longer sweeps for mines when it sees a Bug Faction Charging Portal
+- Uber MLA scouts for mines when it sees a Legion Remora
+- A full Nuclear Missile Launcher no longer stops an Anti-Nuke Launcher in the same base from building missiles, and the Legion Supernova no longer stops the Iron Dome
+- Gold, Platinum, and Uber always allow the first of some factories, scouts, and ships on a planet too small for their limit, which grows with the size of the planet
+- Platinum scouts with its first fighter on a planet under radius 500, as it does on larger planets
+- Q-Uber Platoon and Q-Uber FFA attack with extra-large and huge groups of hover units, like the other Uber personalities
+- Uber builds its Anti-Nuke Launcher or Iron Dome against an orbital threat while there is a planet it has not settled, not while one of its planets asks for a scout
+
 ## v5.26.7 - 2026-11-28
 
 - Gold and above no longer send Legion's bigger warships off to scout

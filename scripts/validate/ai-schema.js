@@ -9,15 +9,42 @@
 // visible without launching the game.
 //
 // Every whitelist it enforces comes from scripts/lib/engine-vocabulary.json, which is
-// extracted from the engine itself - see scripts/refresh-engine-vocabulary.js. Nothing
-// here is a house rule; it is all "would the engine recognise this".
+// extracted from the engine itself - see scripts/refresh-engine-vocabulary.js. The checks
+// on what each build condition reads are in scripts/lib/build-contract.js, and come from
+// the PA dev team's build-condition reference.
+//
+// It is stricter than the engine in five places, on purpose. One spelling per name keeps
+// greps, GW-AI-Overhaul's by-name operations and diffs between tiers reliable:
+//
+//  - a name must be written in the engine's own casing, where the engine matches
+//    `test_type`, layers, influence types and the rest without regard to case;
+//  - a world layer must carry its `WL_` prefix, where the engine also takes the bare name;
+//  - a placement `threat` must name an `influence_type`, where the engine reads a missing
+//    one as the sum of every type;
+//  - a parameter a test reads must be written out, where the engine would default a
+//    missing number to 0;
+//  - a parameter a test does not read must not be set, where the engine ignores it. The
+//    exception is a key the reference lists as a separator: `string0` on the two factory
+//    slot tests, which keeps two entries from sharing one stored result (issue #205).
+//    Entries with different builders must not carry the same condition of those tests,
+//    unless one is under mla/ and the other under legion/.
 
 const {
   findDuplicateKeys,
   loadTiers,
   runAsScript,
 } = require("../lib/ai-data.js");
+const {
+  checkConditionContract,
+  checkEntryContract,
+  checkSeparatedConditions,
+  kindOf,
+} = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
+const {
+  THREAT_RATIO_TESTS,
+  THREAT_TESTS,
+} = require("../lib/vocabulary-reference.js");
 
 const REQUIRED_BUILD_KEYS = [
   "name",
@@ -124,6 +151,34 @@ function checkTemplates(tier, findings) {
   }
 }
 
+function checkUnitCountRules(at, name, countRules, report, findings) {
+  if (countRules !== undefined && !Array.isArray(countRules)) {
+    findings.error(at, `"${name}" unit_count_rules is not an array`);
+  }
+  for (const rule of Array.isArray(countRules) ? countRules : []) {
+    if (!rule || typeof rule !== "object") {
+      findings.error(
+        at,
+        `"${name}" has a unit_count_rules member that is not an object`
+      );
+      continue;
+    }
+    report(rule);
+    if (!KNOWN.alliance.has(rule.alliance)) {
+      findings.error(
+        at,
+        `"${name}" unit_count_rules has unknown alliance "${rule.alliance}"`
+      );
+    }
+    if (!KNOWN.compare.has(rule.compare_type)) {
+      findings.error(
+        at,
+        `"${name}" unit_count_rules has unknown compare_type "${rule.compare_type}"`
+      );
+    }
+  }
+}
+
 function checkPlacement(at, name, rules, findings) {
   const report = (object) => {
     for (const key of Object.keys(object)) {
@@ -160,24 +215,38 @@ function checkPlacement(at, name, rules, findings) {
       );
     }
   }
-  for (const rule of rules.unit_count_rules || []) {
-    report(rule);
-    if (!KNOWN.alliance.has(rule.alliance)) {
+  checkUnitCountRules(at, name, rules.unit_count_rules, report, findings);
+}
+
+// The threat conditions name an influence type in `string0`, and the ratio forms a
+// second one in `string1`. The engine logs an unknown one and the condition then never
+// passes, which reads as a threshold that is merely unmet.
+function checkThreatInfluence(at, name, condition, findings) {
+  const keys = [];
+  if (THREAT_TESTS.has(condition.test_type)) {
+    keys.push("string0");
+  }
+  if (THREAT_RATIO_TESTS.has(condition.test_type)) {
+    keys.push("string1");
+  }
+  for (const key of keys) {
+    const value = condition[key];
+    if (value === undefined) {
       findings.error(
         at,
-        `"${name}" unit_count_rules has unknown alliance "${rule.alliance}"`
+        `"${name}" has no influence type in ${key} (test_type ${condition.test_type})`
       );
-    }
-    if (!KNOWN.compare.has(rule.compare_type)) {
+    } else if (!KNOWN.influenceType.has(value)) {
       findings.error(
         at,
-        `"${name}" unit_count_rules has unknown compare_type "${rule.compare_type}"`
+        `"${name}" has unknown influence type "${value}" in ${key} (test_type ${condition.test_type})`
       );
     }
   }
 }
 
-function checkCondition(at, name, condition, findings) {
+// `kind` is the build list the entry sits in - see kindOf.
+function checkCondition(at, name, condition, findings, kind) {
   if (!condition || typeof condition !== "object") {
     findings.error(at, `"${name}" has a condition that is not an object`);
     return;
@@ -215,6 +284,8 @@ function checkCondition(at, name, condition, findings) {
       findings.error(at, `"${name}" has unknown world layer "${value}"`);
     }
   }
+  checkThreatInfluence(at, name, condition, findings);
+  checkConditionContract(at, name, condition, kind, findings);
 }
 
 function checkBuildScalars(at, name, entry, findings) {
@@ -260,7 +331,7 @@ function checkBuildScalars(at, name, entry, findings) {
   // and q_platinum until f5a55850 ("Gold/Plat should build Walker Foundries with
   // fabs") set it to 376; the base install's frozen snapshot still ships the 0, so a
   // stock install without this mod is still running that dead build today. It is the
-  // same class as the seven breaks in CLAUDE.md's "Data integrity" table.
+  // same class as the breaks in CLAUDE.md's "Data integrity" table.
   //
   // The base game does ship one itself - `Wall` in pa/ai/fabber_builds/
   // fabber_defense_builds.json - which is why the stock AI never builds walls. That is
@@ -294,7 +365,7 @@ function checkBuildKeys(at, name, entry, findings) {
   }
 }
 
-function checkBuildConditions(at, name, conditions, findings) {
+function checkBuildConditions(at, name, conditions, findings, kind) {
   if (conditions === undefined) {
     return;
   }
@@ -311,17 +382,63 @@ function checkBuildConditions(at, name, conditions, findings) {
       continue;
     }
     for (const condition of group) {
-      checkCondition(at, name, condition, findings);
+      checkCondition(at, name, condition, findings, kind);
     }
   }
 }
 
+// Issue #245. A fabber or factory build entry names the unit map keys that can build it.
+// validate:refs resolves the names it finds. It takes a bare string as a list of one,
+// and it has nothing to resolve in a missing key, an empty list, or a member that is
+// not a string, so all four passed. A platoon build has no builder and is not checked
+// here.
+function checkBuilders(at, name, entry, findings) {
+  const { builders } = entry;
+  if (builders === undefined) {
+    findings.error(at, `"${name}" has no builders, so nothing can build it`);
+    return;
+  }
+  if (!Array.isArray(builders)) {
+    const type = builders === null ? "null" : typeof builders;
+    findings.error(
+      at,
+      `"${name}" has builders of type ${type}, expected a list of unit map keys`
+    );
+    return;
+  }
+  if (!builders.length) {
+    findings.error(
+      at,
+      `"${name}" has an empty builders list, so nothing can build it`
+    );
+    return;
+  }
+  if (
+    builders.some((builder) => typeof builder !== "string" || !builder.trim())
+  ) {
+    findings.error(
+      at,
+      `"${name}" has a builder that is not a unit map key - each one is a ` +
+        "string that is not empty"
+    );
+  }
+}
+
+const BUILDER_KINDS = ["fabber_builds", "factory_builds"];
+
 function checkBuild(tier, build, findings) {
   const { file, entry } = build;
   const at = `${tier.name}/${file}`;
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+    findings.error(at, `build_list entry #${build.index} is not an object`);
+    return;
+  }
   const name = entry.name || `#${build.index}`;
 
   checkBuildKeys(at, name, entry, findings);
+  if (BUILDER_KINDS.includes(kindOf(file))) {
+    checkBuilders(at, name, entry, findings);
+  }
   // A platoon build with no task_type builds a platoon and gives it nothing to do.
   if (file.startsWith("platoon_builds/") && !entry.task_type) {
     findings.error(at, `"${name}" is a platoon build with no task_type`);
@@ -329,7 +446,14 @@ function checkBuild(tier, build, findings) {
   if (entry.placement_rules) {
     checkPlacement(at, name, entry.placement_rules, findings);
   }
-  checkBuildConditions(at, name, entry.build_conditions, findings);
+  checkBuildConditions(
+    at,
+    name,
+    entry.build_conditions,
+    findings,
+    kindOf(file)
+  );
+  checkEntryContract(tier, build, findings);
 }
 
 function run(findings) {
@@ -361,14 +485,23 @@ function run(findings) {
       builds++;
       checkBuild(tier, build, findings);
     }
+    checkSeparatedConditions(tier, findings);
   }
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
-// checkBuildScalars is exported for test/ai_data.test.js, which exercises it against
-// synthetic entries. The tree is clean, so "run() reports nothing" cannot tell a
-// working check from one that never fires.
-module.exports = { run, checkBuildScalars };
+// Every check below `run` is exported for test/ai_data.test.js only, which exercises
+// it against synthetic entries. The tree is clean, so "run() reports nothing" cannot
+// tell a working check from one that never fires. They are not an API: each expects
+// the arguments that `run` gives it.
+module.exports = {
+  run,
+  checkBuild,
+  checkBuilders,
+  checkBuildScalars,
+  checkCondition,
+  checkPlacement,
+};
 
 if (require.main === module) {
   runAsScript("ai-schema", run);

@@ -126,13 +126,26 @@ When you need to increase the challenge, but don't want to increase the difficul
 
 Comparison between vanilla difficulty and Queller difficulty:
 
-| Vanilla    | Queller | Eco |
-| ---------- | ------- | --- |
-| Normal     | Casual  | 1.0 |
-| Normal+    | Bronze  | 1.0 |
-| Hard       | Silver  | 1.0 |
-| Relentless | Gold    | 0.8 |
-| Absurd     | Gold    | 1.0 |
+| AI         | Rating |
+| ---------- | -----: |
+| Uber       |    679 |
+| Platinum   |    461 |
+| Gold       |    349 |
+| Absurd     |    348 |
+| Relentless |    266 |
+| Hard       |    155 |
+| Silver     |      0 |
+| Bronze     |   −253 |
+| Normal+    |   −405 |
+| Normal     |   −674 |
+| Casual     |  −1038 |
+| Easy       |  −1426 |
+
+These ratings come from an AI-only 1v1 round robin in Planetary Annihilation: TITANS, played on PA build 124743. It covered the six stock AI personalities (Easy to Absurd) and the six Queller AI tiers (Casual to Uber), Queller v5.26.7. There were 1,144 games across 17 ranked-pool maps.
+
+Every pairing played 12 games: 6 maps, with each AI playing once from each start position. A pairing went to a second stage of 22 more games on 11 more maps when neither AI won at least 11 of the first 12. 16 of the 66 pairings needed this. Games ran at 5x sim speed, and a game still running after 60 sim minutes was a draw (18 games).
+
+The ratings are Bradley–Terry ratings on an Elo-style scale, calculated from all games, with a draw counted as half a win for each side. Each AI also gets one extra draw against an opponent of average strength, which pulls the ratings a little towards the middle: without it, Casual and Easy would be about 200 points lower. Silver is set to 0. A 400-point gap means the higher-rated AI is expected to win about 10 games for each 1 it loses, and a 200-point gap about 3 to 1. Gold and Absurd are level: Gold won their 34 games 17 to 15, with 2 draws. Easy won one game in the whole tournament, so its rating is approximate.
 
 Suggestions based on 1v1 ranked position or challenge sought:
 
@@ -207,34 +220,6 @@ By default, Queller at Uber level will adapt its play to try and suit the system
 The spawn the AI starts in and the profile used can make a big difference, even for symmetrical 1v1s. If you find the AI too easy on a map, try a different spawn point for it. And don't use Bedlam, the AI's forces can't pathfind on this map.
 
 Be sure to follow the recommended number of players for any map.
-
-## KNOWN ISSUES
-
-### CANTFIX
-
-- Will sometimes take much longer than necessary routes to attack
-- Doesn't defend its fabbers
-- Attempts to attack with amphibious units underwater even if they don't have an underwater weapon
-- Will queue buildings on the other side of obstacles despite closer locations (pathfinding wise) being available
-- Won't send interplanetary aircraft between planets
-- Will assign fabbers to assist on a project that they could start earlier than the fabber they're assisting
-- Won't use more than one teleporter at a time
-- Won't use teleporters to move around a single planet
-- Cannot reclaim
-- Combat Fabbers can only be used to build mines or repair troops, not both, even across entirely different AI personalities
-- Legion won't build a different tier of mass extractor on a metal spot that already has a mass extractor
-- Doesn't use the Helios teleporter
-- Naval factories sometimes stop producing units
-- All AI Commanders on a team spawn and act together using shared army mode
-- Play From Here in Chronocam can cause strange AI behaviour or even break it
-- Different armies will sometimes build on the same metal spot
-- Naval factories occasionally built on land
-- Attempts to attack land targets with underwater units even if they don't have a weapon which can attack land
-- Slow to start moving troops between planets
-
-### WONTFIX
-
-- Mistakes respawning planets for asteroids and won't behave properly on them
 
 ## MODIFYING QUELLER
 

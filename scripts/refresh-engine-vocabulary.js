@@ -30,14 +30,18 @@
 //  3. DOCUMENTED below - a hand-maintained list for values that neither source yields.
 //     Kept deliberately tiny; every entry carries its justification.
 //
-// The output records which values came from where, so a reviewer can audit the whitelist
-// without re-running the extraction.
+// The output records which values came from where, and the PA build they were read
+// from, so a reviewer can audit the whitelist without re-running the extraction.
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { findBaseInstall, walk } = require("./lib/base-install.js");
+const { findBaseInstall, readBuild, walk } = require("./lib/base-install.js");
 const prettier = require("prettier");
-const { renderMarkdown } = require("./lib/vocabulary-reference.js");
+const {
+  renderMarkdown,
+  THREAT_RATIO_TESTS,
+  THREAT_TESTS,
+} = require("./lib/vocabulary-reference.js");
 
 const REPO_ROOT = path.join(__dirname, "..");
 const AI_ROOT = path.join(REPO_ROOT, "pa", "ai_queller");
@@ -48,13 +52,17 @@ const MARKDOWN_OUTPUT = path.join(REPO_ROOT, "docs", "engine-vocabulary.md");
 // game's own AI data. Each needs a reason - this list is where a wrong entry would hide.
 const DOCUMENTED = {
   influence_type: {
-    // Listed in the influence-type table on planetaryannihilation.com/ai/ and used 6
-    // times by this repo. It is absent from the binary's influence run only because of
-    // linker tail-merging: "CEconomy" sits immediately before that run, and a pointer
-    // one byte into it yields exactly "Economy", so the enum entry shares storage with
-    // a longer string instead of getting its own. The engine does diagnose a bad value
+    // Listed in the influence-type table on planetaryannihilation.com/ai/ and used by
+    // this repo. It is absent from the binary's influence run only because of linker
+    // tail-merging: "CEconomy" sits immediately before that run, and a pointer one byte
+    // into it yields exactly "Economy", so the enum entry shares storage with a longer
+    // string instead of getting its own. The engine does diagnose a bad value
     // ("BuildCondition: Unknown influence type %s" is in the binary), so this is worth
     // re-confirming with --ai-log if it is ever in doubt.
+    //
+    // The base game's threat conditions use it too, so the tally below now recovers it
+    // as base data and this entry is only the fallback: it keeps the value whitelisted
+    // if a patch ever takes those uses away.
     Economy: "docs + tail-merged in binary with CEconomy",
   },
   compare: {
@@ -66,10 +74,56 @@ const DOCUMENTED = {
     "==": "engine diagnoses unknown operators; used by this repo",
     "!=": "symmetry with ==; unused today",
   },
+  // Layer names the PA dev team's build-condition reference lists (2026-12-01) that the
+  // binary's layer run lacks. server.exe stores `DeepWater` and `Underwater` together
+  // away from that run, and `Structure` among the unit types - ADJACENCY asserts both -
+  // so the linker's de-duplication is the likely reason. Three are also used by the
+  // base game's unit specs, which UNIT_SPEC_LAYERS asserts.
+  // `Land` is left out: per the reference it is a second spelling of `LandHorizontal`.
+  world_layer: {
+    WL_AnyLand:
+      "PA dev team's reference; used by the base game's unit specs; sits just " +
+      "after the binary's layer run",
+    WL_DeepWater: "PA dev team's reference; used by the base game's unit specs",
+    WL_Underwater:
+      "PA dev team's reference; used by the base game's unit specs",
+    WL_Structure:
+      "PA dev team's reference only - no base game file uses it, and it is " +
+      "untested in an AI condition",
+  },
+  // In neither key run and in no shipped data. The reference lists it on a condition
+  // and on a build entry, and with both set the server log printed every check of the
+  // condition under --ai-debug (labs build 124743, 2026-12-01).
+  condition_key: {
+    debug: "PA dev team's reference; seen working under --ai-debug",
+  },
+  build_spec_key: {
+    debug: "PA dev team's reference; seen working under --ai-debug",
+  },
+};
+
+// The DOCUMENTED layers whose evidence is "the base game's unit specs use it". Checked
+// at every refresh, so the claim cannot outlive the data it rests on.
+const UNIT_SPEC_LAYERS = ["WL_AnyLand", "WL_DeepWater", "WL_Underwater"];
+
+// The binary keeps base sort modes and placement types in one run, which cannot say
+// which value belongs to which field. The palobby wiki's AI Build Specs page (oldid
+// 3485) does, and the PA dev team's reference agrees: an unknown `base_sort` silently
+// means FromMainBase. The split is asserted against the run and against the base game's
+// own data, so a value that turns up in the other field fails the refresh.
+const PLACEMENT_RUN_FIELDS = {
+  base_sort: ["FromBuilder", "FromMainBase", "FromPerimeter"],
+  placement_type: [
+    "FromBaseCenter",
+    "FromBasePerimeter",
+    "FromMainBaseCenter",
+    "FromMainBasePerimeter",
+  ],
 };
 
 // Each run is a contiguous slice of the extracted string list, [first .. last]
-// inclusive. `after` is a string that must immediately follow the run - a cheap
+// inclusive. `before`, where a run gives one, is a string that must immediately precede
+// it. `after` is a string that must immediately follow the run - a cheap
 // assertion that the layout has not shifted under a patch. If any anchor stops
 // matching, this script fails loudly rather than emitting a truncated whitelist.
 const RUNS = {
@@ -85,8 +139,13 @@ const RUNS = {
     last: "FromPerimeter",
     after: "Ally",
   },
+  // The run starts one string earlier than it looks: "EconomyProduction" sits between
+  // the tail-merged "Economy" (see DOCUMENTED) and "Commander". The PA dev team name it
+  // as an influence type - PlanetIsMainEcoBase sums it with Economy - and no shipped
+  // data uses it, so the binary is the only place to recover it from.
   influence_type: {
-    first: "Commander",
+    before: "CEconomy",
+    first: "EconomyProduction",
     last: "AntiPlanet",
     after: "platoon_templates",
   },
@@ -123,7 +182,7 @@ const RUNS = {
   },
 };
 
-// Layout claims that `docs/ai-engine.md` states as evidence but that produce no
+// Layout claims that the documentation states as evidence but that produce no
 // whitelist. They are asserted here, and only here, because this script already reads
 // server.exe and already fails loudly when the layout moves - so the documentation's
 // evidence is re-checked by the same command that refreshes the vocabulary, rather than
@@ -132,7 +191,8 @@ const RUNS = {
 // `sequence` is a run of strings that must appear in this order, each immediately
 // following the last. `contains` is a string that must exist somewhere. Every entry
 // names the documentation section whose claim it protects, so a failure says what is now
-// unsourced rather than just what moved.
+// unsourced rather than just what moved. The section is in docs/ai-engine.md unless the
+// entry names another `document`.
 const ADJACENCY = {
   // docs/ai-engine.md "The load pipeline" - the order the engine reads an AI tree in.
   // This is the whole basis for saying ai_config comes first and the neural nets load
@@ -153,11 +213,11 @@ const ADJACENCY = {
       "/platoon_builds",
     ],
   },
-  // docs/ai-engine.md "Where the networks load from" - the open question. `ai_path`
-  // immediately followed by a *relative* "/neural_networks/" is the evidence that the
-  // lookup is ai_path-relative; the absolute default is asserted separately below. If
-  // either stops holding, the doc's inference is no longer supported and must be
-  // re-marked before anyone trusts it.
+  // docs/ai-engine.md "Where the networks load from" - the layout that agrees with what
+  // the PA dev team reported. `ai_path` immediately followed by a *relative*
+  // "/neural_networks/" fits a lookup under the ai_path; the absolute default is
+  // asserted separately below. If either stops holding, the doc cites layout that is
+  // no longer there.
   neural_path_relative: {
     protects: "Where the networks load from",
     sequence: ["ai_path", "/neural_networks/"],
@@ -166,12 +226,98 @@ const ADJACENCY = {
     protects: "Where the networks load from",
     contains: "/pa/ai/neural_networks/",
   },
+  // The message a tree gets when it ships a neural_networks folder with a missing or
+  // broken file, and an attack platoon builds an untrained network in its place.
+  neural_untrained_log: {
+    protects: "Where the networks load from",
+    contains: "Initializing new land_attack neural network.",
+  },
+  // docs/engine-vocabulary.md "World layers" - the layer name the reference lists that
+  // sits immediately after the run the whitelist is extracted from.
+  world_layer_after_run: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["AnyLayer", "WL_", "AnyLand"],
+  },
+  // docs/engine-vocabulary.md "World layers" - where the binary keeps three of the
+  // documented layer names that its layer run lacks.
+  world_layer_water_names: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["DeepWater", "Underwater"],
+  },
+  world_layer_structure_name: {
+    document: "docs/engine-vocabulary.md",
+    protects: "World layers",
+    sequence: ["Teleporter", "Structure", "Hover"],
+  },
   // docs/ai-engine.md "ai_config.json" - unit_cap is the only key the engine reads.
   ai_config_key: {
     protects: "ai_config.json",
     contains: "unit_cap",
   },
+  // docs/ai-engine.md "Defaults and switched-off conditions" - the messages behind the
+  // failure cases in the dev team's build-condition reference that the binary can be
+  // seen to support. The unknown-condition message is asserted by the test_type run.
+  compare_missing_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "Invalid compare type passed into compare()",
+  },
+  unknown_comparison_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "BuildCondition: Unknown comparison type: %s",
+  },
+  unknown_influence_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "BuildCondition: Unknown influence type %s",
+  },
+  unknown_alliance_log: {
+    protects: "Defaults and switched-off conditions",
+    contains: "BuildCondition: Unknown alliance type %s",
+  },
 };
+
+function splitPlacementRun(run, observed) {
+  const assigned = new Set(Object.values(PLACEMENT_RUN_FIELDS).flat());
+  const unassigned = run.filter((value) => !assigned.has(value));
+  const missing = [...assigned].filter((value) => !run.includes(value));
+  if (unassigned.length || missing.length) {
+    throw new Error(
+      "placement_and_sort: the run no longer matches PLACEMENT_RUN_FIELDS " +
+        `(new: ${unassigned.join(", ") || "none"}; gone: ` +
+        `${missing.join(", ") || "none"}) - assign each value to a field`
+    );
+  }
+  // A value outside the run is not this function's business: `merge` takes it as
+  // base data, which is how a member the linker de-duplicated is recovered.
+  for (const [field, values] of Object.entries(PLACEMENT_RUN_FIELDS)) {
+    const stray = [...observed[field]].filter(
+      (v) => assigned.has(v) && !values.includes(v)
+    );
+    if (stray.length) {
+      throw new Error(
+        `${field}: the base game uses ${stray.join(", ")}, which ` +
+          "PLACEMENT_RUN_FIELDS gives to the other field - the split is wrong"
+      );
+    }
+  }
+  return PLACEMENT_RUN_FIELDS;
+}
+
+function assertUnitSpecLayers(mediaPath) {
+  const specs = ["pa", "pa_ex1"]
+    .flatMap((root) => walk(path.join(mediaPath, root, "units")))
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => fs.readFileSync(file, "utf8"));
+  for (const layer of UNIT_SPEC_LAYERS) {
+    if (!specs.some((text) => text.includes(`"${layer}"`))) {
+      throw new Error(
+        `${layer}: no base-game unit spec uses it any more - DOCUMENTED.world_layer ` +
+          "cites that use as evidence and is now unsourced"
+      );
+    }
+  }
+}
 
 // Minimum run of printable ASCII treated as a string. 3 is low enough to catch short
 // enum members ("Air", "Sub", "Nuke") and high enough to keep the noise manageable.
@@ -208,6 +354,12 @@ function extractRun(strings, name, spec) {
         `changed, re-anchor RUNS before trusting anything this script emits`
     );
   }
+  if (spec.before !== undefined && strings[from - 1] !== spec.before) {
+    throw new Error(
+      `${name}: expected "${spec.before}" immediately before "${spec.first}", found ` +
+        `"${strings[from - 1]}" - the run has grown or moved`
+    );
+  }
   const to = strings.indexOf(spec.last, from);
   if (to < 0) {
     throw new Error(
@@ -228,11 +380,12 @@ function extractRun(strings, name, spec) {
 // holds, with the documentation section named so the failure is actionable.
 function checkAdjacency(strings) {
   for (const [name, spec] of Object.entries(ADJACENCY)) {
+    const document = spec.document || "docs/ai-engine.md";
     if (spec.contains) {
       if (!strings.includes(spec.contains)) {
         throw new Error(
           `${name}: "${spec.contains}" is no longer in server.exe - ` +
-            `docs/ai-engine.md "${spec.protects}" cites it as evidence and is now ` +
+            `${document} "${spec.protects}" cites it as evidence and is now ` +
             `unsourced`
         );
       }
@@ -254,7 +407,7 @@ function checkAdjacency(strings) {
       const run = spec.sequence.map((s) => '"' + s + '"').join(" -> ");
       throw new Error(
         `${name}: the string run ${run} is no longer contiguous in server.exe - ` +
-          `docs/ai-engine.md "${spec.protects}" cites this layout as evidence and is ` +
+          `${document} "${spec.protects}" cites this layout as evidence and is ` +
           `now unsourced`
       );
     }
@@ -309,6 +462,12 @@ function tallyTree(roots) {
     }
   };
 
+  const addInfluence = (value) => {
+    if (typeof value === "string") {
+      bump(counts.influence_type, value);
+    }
+  };
+
   const observePlacement = (rules) => {
     if (!rules) {
       return;
@@ -335,6 +494,15 @@ function tallyTree(roots) {
     addLayer(condition.string0);
     addLayer(condition.string1);
     addLayer(condition.string2);
+    // Without this the influence-type tally sees only `placement_rules.threat`, and
+    // reports a type as unused that the threat conditions use throughout: `Economy`
+    // appears in no placement rule in either tree.
+    if (THREAT_TESTS.has(condition.test_type)) {
+      addInfluence(condition.string0);
+    }
+    if (THREAT_RATIO_TESTS.has(condition.test_type)) {
+      addInfluence(condition.string1);
+    }
     // Which parameters this test_type is written with in practice. The engine's key
     // table says what a condition object *may* contain; this says what each condition
     // type actually does contain, which is the more useful thing to document.
@@ -461,35 +629,47 @@ async function main() {
     runs[name] = extractRun(strings, name, spec);
   }
 
-  // The binary keeps placement types and base-sort modes in one run; the two fields
-  // draw from overlapping halves of it. Split by what the base game actually puts in
-  // each field, and let anything else in the run be legal for either - the run as a
-  // whole is the engine's vocabulary for "where does this go", and being stricter than
-  // that would be guessing.
+  assertUnitSpecLayers(mediaPath);
   const baseTally = tallyTree([
     path.join(mediaPath, "pa", "ai"),
     path.join(mediaPath, "pa_ex1", "ai"),
   ]);
   const modTally = tallyTree([AI_ROOT]);
   const observed = valueSets(baseTally);
-  const placementRun = runs.placement_and_sort;
+  const placementRun = splitPlacementRun(runs.placement_and_sort, observed);
 
   const vocabulary = {
     test_type: merge(runs.test_type, observed.test_type, null),
     task_type: merge(runs.task_type, observed.task_type, null),
     squad: merge(runs.squad, observed.squad, null),
-    base_sort: merge(placementRun, observed.base_sort, null),
-    placement_type: merge(placementRun, observed.placement_type, null),
+    base_sort: merge(placementRun.base_sort, observed.base_sort, null),
+    placement_type: merge(
+      placementRun.placement_type,
+      observed.placement_type,
+      null
+    ),
     influence_type: merge(
       runs.influence_type,
       observed.influence_type,
       DOCUMENTED.influence_type
     ),
-    world_layer: merge(runs.world_layer, observed.world_layer, null),
+    world_layer: merge(
+      runs.world_layer,
+      observed.world_layer,
+      DOCUMENTED.world_layer
+    ),
     alliance: merge(runs.alliance, observed.alliance, null),
     compare: merge([], observed.compare, DOCUMENTED.compare),
-    build_spec_key: merge(runs.build_spec_key, observed.build_spec_key, null),
-    condition_key: merge(runs.condition_key, observed.condition_key, null),
+    build_spec_key: merge(
+      runs.build_spec_key,
+      observed.build_spec_key,
+      DOCUMENTED.build_spec_key
+    ),
+    condition_key: merge(
+      runs.condition_key,
+      observed.condition_key,
+      DOCUMENTED.condition_key
+    ),
     placement_key: merge(runs.placement_key, observed.placement_key, null),
     template_unit_key: merge(
       runs.template_unit_key,
@@ -501,13 +681,16 @@ async function main() {
   const output = {
     _comment:
       "Generated by scripts/refresh-engine-vocabulary.js - do not hand-edit. " +
-      "`fromBaseDataOnly` are values the binary scan missed because the linker " +
-      "de-duplicated them against an identically spelled member of another enum; " +
-      "they are valid because the shipped base game uses them. `documentedOnly` are " +
+      "`fromBaseDataOnly` are values the binary scan did not yield, valid because " +
+      "the shipped base game uses them. Usually the linker merged their storage with " +
+      "another string - an identically spelled member of another enum, or the tail " +
+      "of a longer string; the comparison operators are instead too short to scan " +
+      "for. `documentedOnly` are " +
       "values neither source yields - see DOCUMENTED in the generator for why each " +
       "is trusted.",
     generatedFrom: {
       server: path.basename(exe),
+      build: readBuild(mediaPath),
       strings: strings.length,
     },
     vocabulary,
@@ -552,6 +735,11 @@ async function main() {
 
   console.log(`Wrote ${path.relative(process.cwd(), OUTPUT)}`);
   console.log(`Wrote ${path.relative(process.cwd(), MARKDOWN_OUTPUT)}`);
+  console.log(
+    output.generatedFrom.build
+      ? `  read from PA build ${output.generatedFrom.build}`
+      : "  no PA build number in build.txt beside the media folder - not recorded"
+  );
   // Printed rather than silent: a check that passed and a check that never ran look the
   // same otherwise, which is the same reasoning as Findings.note in the validators.
   console.log(
