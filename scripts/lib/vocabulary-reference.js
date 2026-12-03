@@ -765,6 +765,13 @@ function renderCategory(category, entry, usage, parameters) {
   return out;
 }
 
+const AIR_SUPPORT_SOURCE =
+  "In the note on `CanProvideAirSupportWithPoolUnits`, the parts on an empty " +
+  "layer, on requests that another fighter group already answers, on what the " +
+  "network sees with an empty `unit_type_string0`, and on the second search of " +
+  "the `FighterAttack` task are also later: they are the dev team's answer of " +
+  "2026-12-03 to a question on that test. ";
+
 function sourceLine(generatedFrom) {
   const scanned =
     generatedFrom.strings.toLocaleString("en-GB") + " strings scanned";
@@ -841,11 +848,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "The sentences on shared results in the notes of the two factory slot tests " +
       "are later: they are the dev team's answers of 2026-12-02 and 2026-12-03, and the refusal they " +
       "describe was seen in a game on the labs build. " +
-      "In the note on `CanProvideAirSupportWithPoolUnits`, the parts on an empty " +
-      "layer, on requests that another fighter group already answers, on what the " +
-      "network sees with an empty `unit_type_string0`, and on the second search of " +
-      "the `FighterAttack` task are also later: they are the dev team's answer of " +
-      "2026-12-03 to a question on that test. " +
+      AIR_SUPPORT_SOURCE +
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
