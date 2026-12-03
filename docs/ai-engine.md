@@ -507,8 +507,9 @@ bullet on a field the test does not read: its sources are answers of 2026-12-02 
   (two of two games). When the one that had filled first fired, it got its order at
   once, and the full one got the same answer (one game). Both were seen on the labs
   build on 2026-12-03, issue #205; the **Tested:** note on `FactoryHasOpenSlot` has the
-  counts. The dev team read the logs and confirmed the explanation: a base asks the
-  launcher that filled first, and gives its answer to the others in that tick.
+  counts. The dev team read the logs and confirmed the explanation: on each tick a base
+  works out the answer for the first launcher it asks and gives that answer to the
+  others. In the trials the launcher asked first was the one that had filled first.
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.
