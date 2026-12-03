@@ -47,6 +47,12 @@
 // OTHER_PLANET_SEARCH's sentence on it and the rescue of the main base in the note on
 // NoWhereToRun, and added that a Colonel is an ordinary fabber.
 //
+// In the note on CanProvideAirSupportWithPoolUnits, the parts on an empty layer, on
+// requests that another fighter group already answers, on what the network sees with an
+// empty `unit_type_string0`, and on the second search of the FighterAttack task are not
+// from that reference. They are the dev team's answer of 2026-12-03 to a question on
+// that test, read from the release 124731 and `main`, which the same limits apply to.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the
@@ -963,12 +969,18 @@ add(["CanProvideAirSupportWithPoolUnits"], {
     "They must all be air units. `string0` names a neural network, such as " +
     "`fighter_attack`; if it is empty or names no loaded network the condition " +
     "fails without switching off. `string1` is the friendly layer and `string2` the " +
-    "enemy layer, read only once the network is found; an unknown one switches the " +
-    "condition off. `unit_type_string0` filters the targets, not the pool units: " +
-    "around each of the AI's platoons with an open air-support request, it selects " +
-    "the hostile units of those types that the AI can see or holds as a ghost or " +
-    "radar blip. They are the network's enemy input, and an empty expression " +
-    "counts none.",
+    "enemy layer, read only once the network is found; an unknown or empty one " +
+    "switches the condition off. `unit_type_string0` filters the targets, not the " +
+    "pool units: around each of the AI's platoons with an open air-support request " +
+    "that no other fighter group is already answering, it selects the hostile units " +
+    "of those types that the AI can see or holds as a ghost or radar blip. They are " +
+    "the network's enemy input. An empty expression counts none, so the network " +
+    "sees an empty enemy side; whether it can still pass is not established. The " +
+    "condition decides only whether the platoon forms. The platoon's " +
+    "`FighterAttack` task then searches again with fixed values: `fighter_attack`, " +
+    "`WL_Air` for both layers, and `Mobile | Structure`. So a different " +
+    "`unit_type_string0` changes when the AI forms the fighter platoon, not which " +
+    "request the fighters answer.",
 });
 
 // Bases, build sites and factories

@@ -996,6 +996,16 @@ classes crossed with three engagement modes (plain, kiting, actively microing), 
 The `CanProvideAirSupportWithPoolUnits` condition passes a network name in `string0`, so
 build data can query a network directly.
 
+**Reported (dev team).** From the PA dev team's reading of the engine source,
+2026-12-03, the same in the public release and on `main`: that query decides only
+whether the fighter platoon forms. The platoon's `FighterAttack` task then searches again
+with fixed values: `fighter_attack`, `WL_Air` for both layers, and `Mobile | Structure`.
+What the condition reads is in [`engine-vocabulary.md`](engine-vocabulary.md).
+
+On 2026-12-03, every `CanProvideAirSupportWithPoolUnits` condition in `pa/ai_queller/**`
+and in the base game's `pa/ai` and `pa_ex1/ai` set exactly those four values, so the
+task's second search used the same values as the condition.
+
 ### `neural_data_mod`
 
 **`1.0` is neutral.** The scale is centred, not monotonic - which is the thing to get
