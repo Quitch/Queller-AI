@@ -126,14 +126,26 @@ When you need to increase the challenge, but don't want to increase the difficul
 
 Comparison between vanilla difficulty and Queller difficulty:
 
-| Vanilla    | Queller |
-| ---------- | ------- |
-| Easy       | Casual  |
-| Normal     |         |
-| Normal+    | Bronze  |
-| Hard       | Silver  |
-| Relentless |         |
-| Absurd     | Gold    |
+| AI         | Rating |
+| ---------- | -----: |
+| qUber      |    679 |
+| qPlatinum  |    461 |
+| qGold      |    349 |
+| Absurd     |    348 |
+| Relentless |    266 |
+| Hard       |    155 |
+| qSilver    |      0 |
+| qBronze    |   −253 |
+| NormalPlus |   −405 |
+| Normal     |   −674 |
+| qCasual    |  −1038 |
+| Easy       |  −1426 |
+
+These ratings come from an AI-only 1v1 round robin in Planetary Annihilation: TITANS, played on PA build 124743. It covered the six stock AI personalities (Easy to Absurd) and the six Queller AI tiers (Casual to Uber), Queller v5.26.7. There were 1,144 games across 17 ranked-pool maps.
+
+Every pairing played 12 games: 6 maps, with each AI playing once from each start position. A pairing went to a second stage of 22 more games on 11 more maps when neither AI won at least 11 of the first 12. 16 of the 66 pairings needed this. Games ran at 5x sim speed, and a game still running after 60 sim minutes was a draw (18 games).
+
+The ratings are Bradley–Terry ratings on an Elo-style scale, calculated from all games, with a draw counted as half a win for each side. qSilver is set to 0. A 400-point gap means the higher-rated AI is expected to win about 10 games for each 1 it loses, and a 200-point gap about 3 to 1. Easy won one game in the whole tournament, so its rating is approximate.
 
 Suggestions based on 1v1 ranked position or challenge sought:
 
