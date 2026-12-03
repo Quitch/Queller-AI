@@ -35,17 +35,17 @@
 // On a new launcher it differs from the corrected reference, which has the launcher in
 // the list while its first missile builds; the note follows the later answer.
 //
-// A second correction of 2026-12-03 is the dev team's answer to a game on the labs
-// build (GW-AI-Overhaul issue #774). It reworded the cadence of the base check in
-// OTHER_PLANET_SEARCH's sentence on it and the rescue of the main base in the note on
-// NoWhereToRun, and added that a Colonel is an ordinary fabber.
-//
 // The correction of 2026-12-03 is the dev team's answer to two of our games on the labs
 // build (issue #215 and PR #253). It rewrote BASE_SEARCH and the notes on the four
 // WithoutPresence tests, and the dev team said the code behind both is the same in the
 // release 124731, the labs build 124743 and `main`. The same file brought the detail in
 // the notes on HaveEcoForAdvanced, the two MetMin tests, FactoryHasOpenSlot and
 // PlanetCanBeUsedAsKineticWeapon, and the alone-on-planet sentences of the Need tests.
+//
+// The second correction of 2026-12-03 is the dev team's answer to a game on the labs
+// build (GW-AI-Overhaul issue #774). It reworded the cadence of the base check in
+// OTHER_PLANET_SEARCH's sentence on it and the rescue of the main base in the note on
+// NoWhereToRun, and added that a Colonel is an ordinary fabber.
 //
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
@@ -133,16 +133,22 @@ const TESTED = {
     "Fabber, and the same fabber entry for the Commander. Levelers on hold fire " +
     "were made for the enemy inside the AI's base three times. In 16 minutes of " +
     "game time the factory entry was true 223 times and the Commander entry 7 " +
-    "times. The fabber entry was true 0 times in 319 checks. For about four " +
-    "minutes of one raid it printed no check at all, while the factory entry " +
-    "was true in every check and the AI's Commander and bot fabbers had no build " +
-    "target. In two other spells it went on printing false while the factory " +
-    "entry was true; the AI had made seven bases on the planet, and the log does " +
-    "not name the base. So an ordinary fabber is not tried at a base that is not " +
-    "Active, a factory is, and a Commander on a shared planet is. The dev team " +
-    "read the report and confirmed it the same day. A Colonel, a planet the AI " +
-    "has to itself, and how long a base stays not Active after its attackers die " +
-    "were not tested.",
+    "times. The fabber entry was true 0 times in 319 checks. In the first raid " +
+    "the server log had `Reactivating main base. Nowhere else to run` while the " +
+    "AI had two bases on the planet. The fabber entry was false twice in the next " +
+    "three seconds and then printed nothing for 34 seconds, in which the factory " +
+    "and Commander entries were true. In the second raid it printed no check for " +
+    "about four minutes, while the factory entry was true in every check; at two " +
+    "samples 93 seconds apart in that spell the AI's Commander and two bot " +
+    "fabbers had no build target. In the third it printed no check for about two " +
+    "minutes, and then false three times, 30 seconds after the AI made a new " +
+    "base. The log does not name the base of a check. So an ordinary fabber is " +
+    "not tried at a base that is not Active, a factory is, and a Commander on a " +
+    "shared planet is; and the main base was set back to Active once, for one " +
+    "check. The dev team read the report and confirmed the three rules the same " +
+    "day. The reset was found in the log after their answer. A Colonel, a planet " +
+    "the AI has to itself, a planet whose bases all stay Inactive, and how long a " +
+    "base stays not Active after its attackers die were not tested.",
   UnitCountInBase:
     LABS +
     "at a gas giant (issue #215), an expression that matches only structures " +
