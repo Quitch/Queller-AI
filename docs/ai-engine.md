@@ -335,7 +335,11 @@ charge of it, and stays with that base. Factories build whatever their base's st
 **Platoon builds.** Every condition is measured against the planet's current main base.
 There is no builder, so the tests marked "uses the builder" in
 [engine vocabulary](engine-vocabulary.md#build-condition-types) must not be used in a
-platoon build: they have no unit to look at and can take the game server down.
+platoon build: they have no unit to look at and can take the game server down. The
+entries are checked on every planet where the AI has units in its unit pool; nothing
+requires a base or a fabber there, and the code does not say whether that is meant (dev
+team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
+their conditions for a planet where the AI had only three tanks and an energy plant.
 
 ### The unit pool
 
@@ -565,7 +569,10 @@ dev team confirmed that the public release reads both, and both were seen workin
 labs build on 2026-12-01. Under `--ai-debug` the server log prints
 `Army: <ai> - <ai> <planet> <entry name> <test_type> true` or `false` at every check,
 and for a false result a second line,
-`BuildItem [<entry name>] condition [<test_type>] returned false`. Neither key is in the
+`BuildItem [<entry name>] condition [<test_type>] returned false`. On the labs build on
+2026-12-03, a client started with `--ai-log` and without `--ai-debug` printed only the
+second line, so a log with `BuildItem` lines and no condition lines points to the launch
+options, not to the data. Neither key is in the
 binary's key runs that the whitelists are extracted from, so they are whitelisted as
 documented values, and `validate:schema` rejects a `debug` that is left `true`.
 
