@@ -151,8 +151,9 @@ const TESTED = {
     "The reset line was found in the log after their answer: the two fabber " +
     "checks after it fit a main base set back to Active, and the Commander entry " +
     "was true again 9 seconds after the line. The dev team's reading of that " +
-    "part of the log is under Base status in `docs/ai-engine.md`; it is a " +
-    "reading, not a tested fact. A Colonel, a planet the AI has to " +
+    "part of the log is under Base status in " +
+    "[which base an item is measured against](ai-engine.md#which-base-an-item-is-measured-against); " +
+    "it is a reading, not a tested fact. A Colonel, a planet the AI has to " +
     "itself, a planet whose bases all stay Inactive, and how long a base stays " +
     "not Active after its attackers die were not tested.",
   UnitCountInBase:

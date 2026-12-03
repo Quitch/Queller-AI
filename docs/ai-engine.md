@@ -362,9 +362,10 @@ not from a game of their own:
 - The next base check, five seconds later, rated the main base Alerted or Threatened,
   which gets no reset, so the fabber checks stopped. Why the rating changed is not in
   the log.
-- The two later raids of that game have no reset line. So at each check at least one
-  base on that planet was Alerted or Threatened, and not Inactive. This is inferred
-  from the missing line, not measured.
+- The two later raids of that game have spells with no fabber check and no reset line.
+  The dev team reads those spells as checks at which at least one base on that planet
+  was Alerted or Threatened, and not Inactive. This is inferred from the missing line
+  and the missing fabber checks, not measured.
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
