@@ -30,9 +30,10 @@
 // checked, and that the order is not predictable with many idle factories.
 //
 // IDLE_LIST, in the note on FactoryHasOpenSlot only, is the dev team's reading of the
-// logs of the issue #205 games, given on 2026-12-03. On a new launcher it differs from
-// the corrected reference, which has the launcher in the list while its first missile
-// builds; the note follows the reading of the logs.
+// logs of the issue #205 games together with the code, given on 2026-12-03. The log
+// names no launcher, so the order of the list comes from the line counts and the code.
+// On a new launcher it differs from the corrected reference, which has the launcher in
+// the list while its first missile builds; the note follows the later answer.
 //
 // The correction of 2026-12-03 is the dev team's answer to two of our games on the labs
 // build (issue #215 and PR #253). It rewrote BASE_SEARCH and the notes on the four
@@ -998,12 +999,12 @@ const SLOT_SHARING =
   "in its idle list, advanced ones first; the code sets no order among those, " +
   "and with many idle factories the order is not predictable.";
 
-// The dev team's reading of the logs of the issue #205 games (2026-12-03). It is about
-// Nuclear Missile Launchers and this test only.
+// The dev team's reading of the logs of the issue #205 games and of the code
+// (2026-12-03). It is about Nuclear Missile Launchers and this test only.
 const IDLE_LIST =
-  " In the games of issue #205, by the dev team's reading of the logs, a base " +
-  "asked each Nuclear Missile Launcher in its idle list, and the list, with two " +
-  "or three launchers in it, kept its order from pass to pass. A new launcher " +
+  " In the games of issue #205, by the dev team's reading of the logs and the " +
+  "code, a base asked each Nuclear Missile Launcher in its idle list, and the " +
+  "list, with two launchers in it, kept its order from pass to pass. A new launcher " +
   "is in the list until the AI's first missile order, and comes back when that " +
   "missile is finished. A launcher that fires and goes straight back to the " +
   "list keeps its place. If the AI's missile order reaches a launcher while its " +
