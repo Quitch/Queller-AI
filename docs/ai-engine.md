@@ -497,7 +497,11 @@ the case it describes was seen in a game.
   or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
   it on these two tests only. It also reports two entries with different builders that
   carry the same condition of these tests, unless one is under `mla/` and the other
-  under `legion/`. Two silos of the same kind in one base still share.
+  under `legion/`. Two silos of the same kind in one base still share, because they are
+  builders of the same entry: with two full Nuclear Missile Launchers in one base, the
+  one that fired got no missile order until the other fired too (seen in two games on
+  the labs build, 2026-12-03, issue #205; the **Tested:** note on `FactoryHasOpenSlot`
+  has the counts).
 - **What a recompute costs.** A unit-count condition walks every unit the AI owns. A
   pool-count condition walks only the pool. A threat condition reads values the AI
   already holds. `HasPersonalityTag` is cheaper than either count.
@@ -511,10 +515,12 @@ not how many are written.
 ### Defaults and switched-off conditions
 
 **Reported (dev team).** From the build-condition reference the PA dev team wrote on
-2026-12-01. It was read from `main`, the engine's current development branch, and the
-dev team then checked it against the source of the public release: see
-[which build a claim describes](#which-build-a-claim-describes). Nothing in it was
-tested in a running game. Several of its failure cases have a matching message in the
+2026-12-01 and corrected on 2026-12-03. It was read from `main`, the engine's current
+development branch, and the dev team then checked it against the source of the public
+release: see [which build a claim describes](#which-build-a-claim-describes). The dev
+team tested nothing in it in a running game. The correction followed two games on the
+labs build that disagreed with its notes on the two base counts and on the four
+`WithoutPresence` tests. Several of its failure cases have a matching message in the
 binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strings in
 [section 12](#12-diagnostics), and `Invalid compare type passed into compare()`.
 `npm run refresh:vocabulary` asserts each of them.
@@ -571,8 +577,8 @@ What these documents say about the engine comes from more than one build of it.
 | Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it.    |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
 | Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The **Tested:** notes of 2026-12-02 in the engine vocabulary are from games    |
-|                                | on it.                                                                         |
+|                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
+|                                | are from games on it.                                                          |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read

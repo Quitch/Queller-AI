@@ -3,7 +3,8 @@
 // What each build condition reads and when the engine recomputes it.
 //
 // Transcribed from a reference the PA dev team wrote on 2026-12-01 by reading the engine
-// source. Three limits on it, which docs/engine-vocabulary.md repeats:
+// source, and corrected on 2026-12-03. Three limits on it, which
+// docs/engine-vocabulary.md repeats:
 //
 //  - It describes `main`, the engine's current development branch, as of 2026-12-01.
 //    The dev team checked it against the source of the public release, 124731, and
@@ -11,7 +12,7 @@
 //    vocabulary is extracted from whatever install the refresh runs against, which at
 //    the time was Steam's `labs` build, 124743; that build has the tests in
 //    NOT_IN_REFERENCE, and no other build does.
-//  - Nothing in it was tested in a running game.
+//  - The dev team tested nothing in it in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //
 // The notes on PlanetHasUseablePlanetWeapon, PlanetCanBeUsedAsKineticWeapon,
@@ -22,6 +23,13 @@
 // SLOT_SHARING, in the notes on FactoryHasOpenSlot and FactorySlotsEmpty, is not from
 // that reference either. It is the dev team's answer of 2026-12-02 on issue #205, and
 // the refusal it describes was seen in a game on the labs build.
+//
+// The correction of 2026-12-03 is the dev team's answer to two of our games on the labs
+// build (issue #215 and PR #253). It rewrote BASE_SEARCH and the notes on the four
+// WithoutPresence tests, and the dev team said the code behind both is the same in the
+// release 124731, the labs build 124743 and `main`. The same file brought the detail in
+// the notes on HaveEcoForAdvanced, the two MetMin tests, FactoryHasOpenSlot and the
+// alone-on-planet sentences of the Need tests.
 //
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
@@ -63,7 +71,14 @@ const INFLUENCE_RATIO = ["string0", "string1", ...COMPARE];
 // What a running game showed. Each entry names the build and the day of its game, and
 // says what was set up and what was not tested, because one game is not the engine
 // source.
-const LABS = "On Steam's `labs` build, 124743, on 2026-12-02: ";
+const LABS_BUILD = "On Steam's `labs` build, 124743, on ";
+const LABS = LABS_BUILD + "2026-12-02: ";
+
+// The reference notes on the base counts and the presence tests were rewritten after
+// these games, so each of those tested notes says so.
+const CORRECTED =
+  " The dev team corrected the reference on 2026-12-03 after this game, and the " +
+  "note before this one is the corrected text.";
 
 const PRESENCE_SETUP =
   "in a sandbox on Pax (PR #253), the AI had its base on one planet, with its " +
@@ -79,7 +94,8 @@ const PRESENCE_TESTED =
   "whether another planet has no presence of the AI's. One bot fabber on the fourth " +
   "planet made all four false within a tick. So presence is not any unit: the tanks " +
   "and the energy plant did not count, and the fabber did. A Commander alone, a " +
-  "factory alone and an advanced fabber were not tested.";
+  "factory alone and an advanced fabber were not tested." +
+  CORRECTED;
 
 const GAS_GIANT_PRESENCE_TESTED =
   LABS +
@@ -89,21 +105,36 @@ const GAS_GIANT_PRESENCE_TESTED =
   "Evaluated there, the test was false, and it stayed true on the four planets. So " +
   "the body the test is evaluated for is left out, as the `PlanetWithoutPresence` " +
   "note describes, and orbital fighters are not presence. What does count as " +
-  "presence at a gas giant was not tested.";
+  "presence at a gas giant was not tested." +
+  CORRECTED;
 
 const TESTED = {
   UnitCountInBase:
     LABS +
-    "at a gas giant, which has no surface, the surface-only rule did not hold " +
-    "(issue #215). A structure-only expression counted structures in orbit: " +
-    "`Structure & MetalProduction` counted Jigs, `Structure & OrbitalDefense` " +
-    "counted Anchors, and `Structure & Factory` counted Orbital Factories. A planet " +
-    "with a surface was not tested.",
+    "at a gas giant (issue #215), an expression that matches only structures " +
+    "counted structures in orbit: `Structure & MetalProduction` counted Jigs, " +
+    "`Structure & OrbitalDefense` counted Anchors, and `Structure & Factory` " +
+    "counted Orbital Factories. A planet with a surface was not tested. The " +
+    "reference said then that such a search kept to the surface." +
+    CORRECTED,
   UnitCountAroundBase:
     "Not tested itself. " +
     LABS +
-    "`UnitCountInBase`, which searches the same way, did not keep to the surface " +
+    "`UnitCountInBase`, which searches the same way, counted structures in orbit " +
     "at a gas giant: see its note.",
+  FactoryHasOpenSlot:
+    LABS_BUILD +
+    "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +
+    "apart were both full, and `debug` was on the `Nuke Missile` entry. When the " +
+    "newer one fired, it got no missile order while the older one stayed full: " +
+    "every check was false, 4,688 checks in 231 seconds of game time in one game " +
+    "and 3,462 in 175 in another. In the pass after the older one fired, both got " +
+    "true and both started a missile. When the older one fired first, in a third " +
+    "game, both got true in one pass, the full one too. So two builders of one " +
+    "entry share the result, and no `string0` separates them. The log does not " +
+    "name a launcher or its base. On 2026-12-02, before the entries had a " +
+    "`string0`, an Anti-Nuke Launcher with three empty sockets beside a full " +
+    "Nuclear Missile Launcher was refused in 5,129 of 5,129 checks.",
   PlanetWithoutPresence: PRESENCE_TESTED,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
@@ -242,21 +273,31 @@ add(["HaveEcoForAdvanced"], {
   scope: "planet",
   note:
     "True when metal income is at least the drain of the first advanced factory plus " +
-    "the first advanced fabber, times the personality's advanced-eco modifier; a " +
-    "different modifier applies when alone on the planet. False if the AI has no " +
-    "advanced factory type.",
+    "the first advanced fabber, times the personality's `adv_eco_mod`, or its " +
+    "`adv_eco_mod_alone` when the AI is alone on the planet. Every Queller " +
+    "personality sets `adv_eco_mod_alone` to 0, so the test always passes when " +
+    "alone. False if the AI has no advanced factory type.",
 });
 
 // Unit counts
 
 // Shared by the two base counts, which search the same way.
 const BASE_SEARCH =
-  "Units still being built count: only dead units are skipped. Whether a unit still " +
-  "inside a factory is in the area yet is not confirmed. The layer check goes by how " +
-  "the unit types move, not by the `Air` unit type, and orbital movement counts as " +
-  "air: if any type in the expression flies or orbits, the search covers every " +
-  "layer. Otherwise it covers the surface only, so air, orbital and submerged units " +
-  "in the area are not counted.";
+  "A structure still under construction counts. A dead unit does not, and neither " +
+  "does a unit that a factory is still building. There is no layer filter: every " +
+  "unit of the listed types inside the search shape counts, whether it is on the " +
+  "ground, on or under water, in the air or in orbit. How the unit types move sets " +
+  "the shape, and it goes by movement, not by the `Air` unit type. If any type in " +
+  "the expression moves by air or in orbit, the shape is a column of the search " +
+  "radius, from the planet's lowest ground up to orbital height above the base's " +
+  "centre. Otherwise it is a ball of the search radius around the base's centre. " +
+  "On a planet with a surface the base's centre is on the ground and the orbital " +
+  "layer is 400 above the planet's radius, so the ball reaches air units and " +
+  "submerged units but not orbital ones, unless its radius is above about 400. At " +
+  "a gas giant the AI's bases are at orbital height, so the ball finds orbital " +
+  "structures with any expression. In TITANS the Kessler moves in orbit and has " +
+  "the `Structure` and `OrbitalDefense` types, so an expression that matches it " +
+  "uses the column.";
 
 const UNFINISHED =
   "`boolean` false, the default, counts finished units only; true also counts units " +
@@ -324,7 +365,8 @@ add(["UnitCountInBase"], {
   scope: "base",
   note:
     "The unit types are looked up against every army's units. `string0` is " +
-    "ignored, as `value1` is. " +
+    "ignored, as `value1` is. The search radius is the base's outer radius, at " +
+    "most about 283. " +
     BASE_SEARCH,
 });
 add(["UnitCountAroundBase"], {
@@ -339,7 +381,7 @@ add(["UnitCountAroundBase"], {
     "the base centre, with no upper limit, unlike the `range` of a placement rule. " +
     "The count is compared with `value1` using `compare0`. The unit types are looked " +
     "up against every army's units. A unit counts if the AI can see it or holds it " +
-    "as a ghost or radar blip. " +
+    "as a ghost or radar blip. The search radius is `value0`. " +
     BASE_SEARCH,
 });
 add(["UnitCountPerPlanetRadius"], {
@@ -364,13 +406,20 @@ add(
   { boolean: "expected", timing: "tick", scope: "base" },
   {
     MetMinBasicFabberCount:
-      "True when the AI's basic fabbers on this planet - land, air or naval, where " +
-      "the wiki says tank, bot and air - number at least the personality's minimum, " +
-      "scaled by its alone-on-planet modifier when alone.",
+      "True when the AI's units on this planet that match " +
+      "`Fabber & Basic & (Tank | Bot | Air | Naval)`, finished or not, number at " +
+      "least the personality's `min_basic_fabbers`, times its " +
+      "`fabber_alone_on_planet_mod` when the AI is alone on the planet. The wiki " +
+      "leaves out naval. The stock matches are the Fabrication Vehicle, Bot, " +
+      "Aircraft and Ship. The Orbital Fabrication Bot, the Stitch and the Barnacle " +
+      "do not match.",
     MetMinAdvancedFabberCount:
-      "True when the AI's advanced fabbers on this planet - land, air or naval, " +
-      "where the wiki says tank, bot and air - number at least the personality's " +
-      "minimum, scaled by its alone-on-planet modifier when alone.",
+      "True when the AI's units on this planet that match " +
+      "`Fabber & Advanced & (Tank | Bot | Air | Naval)`, finished or not, number at " +
+      "least the personality's `min_advanced_fabbers`, times its " +
+      "`fabber_alone_on_planet_mod` when the AI is alone on the planet. The wiki " +
+      "leaves out naval. The stock matches are the advanced vehicle, bot, aircraft " +
+      "and ship fabbers and the TITANS Colonel.",
   }
 );
 
@@ -575,6 +624,28 @@ add(
       "Reads only the planet's `respawn` setting from the system file.",
   }
 );
+// Corrected by the dev team on 2026-12-03 (PR #253 has the game). The four tests share
+// one planet search and differ in two rules.
+const OTHER_PLANET_SEARCH =
+  " The planet the test is evaluated for is never looked at. The test runs the " +
+  "planet search that the tasks which move a fabber, an orbital fabber or a " +
+  "transport to another planet use to pick a destination, and it is true when " +
+  "that search finds a planet. Only live planets count. The AI holds a planet " +
+  "when it has an active base there, one whose status is not Inactive, and a " +
+  "fabber of its own on the planet or on its way there. The Commander never " +
+  "counts as that fabber. At the planet's base check - every 5 s, or every 30 s " +
+  "while no base on the planet is active - the AI switches off every base on a " +
+  "planet where it has no fabber, no Commander, fewer than 10 units of the kinds " +
+  "platoons use, no teleporter and no factory in an active base. Any new unit of " +
+  "the AI's switches its nearest base back on at once, so a base can be active " +
+  "for a few seconds and then go off again. So tanks, energy plants or a factory " +
+  "with no fabber do not hold a planet.";
+const PROBABLY_OVERRUN =
+  "a planet that is probably overrun is not one to occupy: the AI has seen " +
+  "another army there, has no active base there, and has not had full intel of " +
+  "it for longer than its surface area divided by 5000, in seconds. Current " +
+  "threat is not checked.";
+
 add(
   [
     "PlanetWithoutPresence",
@@ -593,13 +664,18 @@ add(
   { boolean: "expected", timing: "tick", scope: "planet" },
   {
     PlanetWithoutPresence:
-      "True when there is a planet to occupy. Gas giants are excluded.",
+      "True when another live planet is not held by the AI. Gas giants are " +
+      "excluded, and an orbital fabber does not hold a planet." +
+      OTHER_PLANET_SEARCH,
     SafePlanetWithoutPresence:
-      "True when there is a safe planet to occupy. Gas giants are excluded.",
+      "The `PlanetWithoutPresence` note applies, with one more rule: " +
+      PROBABLY_OVERRUN,
     PlanetOrGasGiantWithoutPresence:
-      "True when there is a planet or gas giant to occupy.",
+      "The `PlanetWithoutPresence` note applies, with two differences: gas giants " +
+      "are included, and an orbital fabber counts as the fabber that holds a planet.",
     SafePlanetOrGasGiantWithoutPresence:
-      "True when there is a safe planet or gas giant to occupy.",
+      "The `PlanetOrGasGiantWithoutPresence` note applies, with one more rule: " +
+      PROBABLY_OVERRUN,
     PlanetWithoutFabberWithTeleporter:
       "True when another live planet has the AI's teleporter, but no fabber on it " +
       "and none in transit to it.",
@@ -623,7 +699,9 @@ add(
       "bases, allies or enemies. Size, being a starting planet and having a target " +
       "to hit play no part. Building engines does not change it, nor does a move to " +
       "a new orbit that is not a collision course. An asteroid is treated the same, " +
-      "and so is a gas giant: true only if the system gives it a required thrust.",
+      "and so is a gas giant: true only if the system gives it a required thrust. A " +
+      "destroyed body stops counting about 2 s after the impact, and a body that " +
+      "starts destroyed or waits to respawn counts only while it exists.",
     HaveThrustToMovePlanet:
       "True when the AI's army controls the planet's thrust: its own finished " +
       "engines reach the required thrust, no other army, ally or enemy, has more " +
@@ -891,7 +969,10 @@ const SLOT_SHARING =
   " Identical conditions are shared, and the result is stored for each base and not " +
   "for each builder, so two factories in one base that reach the same condition in " +
   "one tick get the answer of the one checked first. A `string0`, which the test " +
-  "does not read, keeps the conditions of two kinds of entry apart.";
+  "does not read, keeps the conditions of two kinds of entry apart. Two factories " +
+  "that are builders of the same entry still share. A launcher that is still " +
+  "building a missile can be among the factories a base checks, and the order in " +
+  "which a base checks its idle factories is not fixed.";
 
 add(["FactorySlotsEmpty"], {
   boolean: "expected",
@@ -945,12 +1026,21 @@ add(["FactoryHasOpenSlot"], {
   scope: "base",
   usesBuilder: true,
   separators: ["string0"],
-  note: "Passes if the builder, a factory, has an open slot." + SLOT_SHARING,
+  note:
+    "Passes if the builder, a factory, has an open slot: an empty missile socket, " +
+    "one for each of the unit's `factory.spawn_points`, so 1 on the Nuclear Missile " +
+    "Launcher and 3 on the Anti-Nuke Launcher. A missile takes its socket as soon " +
+    "as its construction starts." +
+    SLOT_SHARING,
 });
 
 // Fabbers and factories needed
 
 const WANTS = "Passes when the AI's strategy logic wants another one.";
+const FABBER_ALONE =
+  " When the AI is alone on the planet, the fabber-to-factory ratio target and " +
+  "the maximum fabber counts are multiplied by the personality's " +
+  "`fabber_alone_on_planet_mod`.";
 const FACTORY_RATIO =
   " `boolean` does not invert the result: true also applies the personality's " +
   "basic-to-advanced factory ratio, which refuses a basic factory once the ratio is " +
@@ -964,11 +1054,20 @@ add(
     "NeedAdvancedBotFabber",
     "NeedBasicAirFabber",
     "NeedAdvancedAirFabber",
-    "NeedOrbitalLauncher",
-    "NeedOrbitalFactory",
   ],
-  { boolean: "ignored", timing: "tick", scope: "planet", note: WANTS }
+  {
+    boolean: "ignored",
+    timing: "tick",
+    scope: "planet",
+    note: WANTS + FABBER_ALONE,
+  }
 );
+add(["NeedOrbitalLauncher", "NeedOrbitalFactory"], {
+  boolean: "ignored",
+  timing: "tick",
+  scope: "planet",
+  note: WANTS,
+});
 add(
   [
     "NeedBasicVehicleFactory",
@@ -984,7 +1083,12 @@ add(
     boolean: "special",
     timing: "tick",
     scope: "planet",
-    note: WANTS + FACTORY_RATIO,
+    note:
+      WANTS +
+      FACTORY_RATIO +
+      " When the AI is alone on the planet, the ratio is multiplied by the " +
+      "personality's `factory_alone_on_planet_mod`, and the minimum-fabber ratio " +
+      "check uses the ratio times `fabber_alone_on_planet_mod`.",
   }
 );
 add(["NeedBasicLandFactory", "NeedAdvancedLandFactory"], {

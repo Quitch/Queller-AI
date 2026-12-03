@@ -222,9 +222,9 @@ const NOTES = {
       "reads it, so setting it does nothing. Counts every unit matching " +
       "`unit_type_string0` within the base's outer radius of the base's location, " +
       "mobile units included, not only structures. It counts the AI's own and " +
-      "allied units and never enemy or neutral ones. It searches the surface layers " +
-      "only (land and water surface) unless a unit in the filter has an air move " +
-      "type, when it searches every layer. A unit counts if it is visible, a ghost or a radar blip, which " +
+      "allied units and never enemy or neutral ones. It has no layer filter: how " +
+      "the listed types move sets the shape of the search, which the reference note " +
+      "gives. A unit counts if it is visible, a ghost or a radar blip, which " +
       "is in practice always true of own and allied units. Counting stops once it " +
       "passes `value0`, without changing the result. False outright if the platoon " +
       "has no base to measure from.",
@@ -819,13 +819,20 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "read, but not as the expected answer; the note says how. A `-` means the " +
       "reference below does not list the test.",
     "- **Reference:** - in a note, and in both columns above, the source is the " +
-      "build-condition reference the PA dev team wrote on 2026-12-01, or, for the " +
-      "four planet tests named in the source line, their answers of the same day to " +
+      "build-condition reference the PA dev team wrote on 2026-12-01 and corrected " +
+      "on 2026-12-03, or, for the " +
+      "four planet tests named in the source line, their answers of 2026-12-01 to " +
       "further questions. It was read from " +
       "`main`, the engine's current development branch, and then checked by the dev " +
       "team against the source of the public release: a note that says `main` only " +
-      "marks a place they differ. Nothing in it was tested in a running game - " +
+      "marks a place they differ. The dev team tested nothing in it in a running " +
+      "game - " +
       "see [which build a claim describes](ai-engine.md#which-build-a-claim-describes). " +
+      "The correction of 2026-12-03 followed two games on the labs build that " +
+      "disagreed with the notes on the two base counts and on the four " +
+      "`WithoutPresence` tests. Those notes are the corrected text, and the dev " +
+      "team said the code behind them is the same in the release, on the labs " +
+      "build and on `main`. " +
       "The sentences on shared results in the notes of the two factory slot tests " +
       "are later: they are the dev team's answer of 2026-12-02, and the refusal they " +
       "describe was seen in a game on the labs build. " +
