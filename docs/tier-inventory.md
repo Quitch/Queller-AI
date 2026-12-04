@@ -14,12 +14,12 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 
 | Tier         | Files | Build entries | Templates | Unit map keys | Config            |
 | ------------ | ----- | ------------- | --------- | ------------- | ----------------- |
-| `q_casual`   | 62    | 270           | 19        | 326           | {"unit_cap":3000} |
-| `q_bronze`   | 62    | 284           | 21        | 326           | {"unit_cap":3000} |
-| `q_silver`   | 62    | 271           | 30        | 326           | {"unit_cap":3000} |
-| `q_gold`     | 72    | 335           | 40        | 326           | {"unit_cap":3000} |
-| `q_platinum` | 72    | 347           | 40        | 326           | {"unit_cap":3000} |
-| `q_uber`     | 102   | 570           | 42        | 326           | {"unit_cap":3000} |
+| `q_casual`   | 64    | 270           | 19        | 427           | {"unit_cap":3000} |
+| `q_bronze`   | 64    | 284           | 21        | 427           | {"unit_cap":3000} |
+| `q_silver`   | 64    | 271           | 30        | 427           | {"unit_cap":3000} |
+| `q_gold`     | 74    | 335           | 40        | 427           | {"unit_cap":3000} |
+| `q_platinum` | 74    | 347           | 40        | 427           | {"unit_cap":3000} |
+| `q_uber`     | 104   | 570           | 42        | 427           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -32,8 +32,8 @@ The engine scans an `ai_path` recursively and merges every `.json` it finds, so 
 | `platoon_builds`                  | 9        | 9        | 9        | 9      | 9          | 9      |
 | `platoon_templates`               | 9        | 9        | 9        | 9      | 9          | 9      |
 | `factory_builds/mla`              | 7        | 7        | 7        | 7      | 7          | 7      |
+| `unit_maps`                       | 7        | 7        | 7        | 7      | 7          | 7      |
 | `factory_builds/legion`           | 7        | 7        | 7        | 7      | 7          | 6      |
-| `unit_maps`                       | 5        | 5        | 5        | 5      | 5          | 5      |
 | `fabber_builds/exiles`            | -        | -        | -        | -      | -          | 17     |
 | `(tier root)`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `factory_builds/exiles`           | -        | -        | -        | -      | -          | 6      |
@@ -123,6 +123,8 @@ Same relative path, byte-identical JSON, in all tiers. Nothing keeps these in st
 - `platoon_templates/transfer.json`
 - `unit_maps/ai_unit_map.json`
 - `unit_maps/ai_unit_map_x1.json`
+- `unit_maps/bugs.json`
+- `unit_maps/bugs_queller.json`
 - `unit_maps/exiles.json`
 - `unit_maps/legion.json`
 - `unit_maps/mla.json`
