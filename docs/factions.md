@@ -97,15 +97,13 @@ exceptions and additions:
 | `FlakTank`                                      | Storm            | `ExilesAdvancedAAVehicle` | Cougar      | N                                  |
 | `HeavyBomber`                                   | Wyrm             | `ExilesHeavyBomber`       | Eagle-Owl   | C                                  |
 | `LandScout`                                     | Skitter          | `ExilesLandScout`         | Lice        | N; a bot, built by the bot factory |
-| `MissleShip`                                    | Stingray         | `ExilesCruiser`           | Brick       | P                                  |
-| `TMLBot`                                        | Bluehawk         | `ExilesT3ArtilleryBot`    | Cyclops     | P                                  |
 | `SeismicBot`                                    | Atlas            | `ExilesDemitTitan`        | Chimera     | P                                  |
 | `FortressVehicle`                               | Ares             | `ExilesHoverTitan`        | Cyclone     | P                                  |
 | `OrbitalFabber` and the other MLA orbital units |                  | the MLA key               |             | the mixed army                     |
 
-No Exiles unit, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
+No Exiles twin, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
 Catapult, Locusts, Icarus, Zeus, Kaiju, Barnacle, Stinger, Single Laser Defense Tower,
-and Pelter.
+Pelter, Stingray and Bluehawk.
 
 - **Stinger:** the Exiles mod has no basic anti-air bot.
 - **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
@@ -114,6 +112,8 @@ and Pelter.
 - **Pelter:** the Exiles basic artillery (Folga) fires only forward and must be turned
   by hand when placed. The AI does not handle a static unit whose aim depends on its
   facing (maintainer's ruling).
+- **Stingray, Bluehawk:** the Brick and the Cyclops are not their twins (maintainer's
+  ruling). Each gets entries of its own (see "Faction units with no MLA twin").
 
 ### Picks
 
@@ -126,6 +126,11 @@ Ruled by the maintainer, 2026-12-04:
 - **Lamya** left out (see "The Lamya").
 - **Fabrication Complex, Wall and NI-1 missile** left out (see "What Queller does not
   build").
+- **Brick** built as a basic Leviathan, not as the Stingray's twin (see "Faction units
+  with no MLA twin").
+- **Cyclops and Puma** both built on the Puma's entries, one at a time between them, and
+  on a planet with enemies only after an enemy advanced unit has been seen. The Cyclops
+  is not the Bluehawk's twin. A first step: both may need builds of their own.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
@@ -133,12 +138,6 @@ Ruled by the maintainer, 2026-12-04:
 
 For the maintainer to rule on, with the evidence for each:
 
-- **Stingray to Brick.** The Exiles mod's Brick entry copies the conditions that the base
-  game gives both the Leviathan and the Stingray; the Leviathan maps to the Fangtooth by
-  name. The Brick is typed `Basic` and has no `Tactical` type, unlike the Stingray (see
-  "Counts of an entry's own unit").
-- **Bluehawk to Cyclops.** Its entry copies the conditions the base game gives both the
-  Gil-E and the Bluehawk; the Gil-E maps to the Torch by name.
 - **Atlas to Chimera, Ares to Cyclone.** Both entries copy the base game's titan entry.
   The Chimera is the advanced bot titan; the Cyclone is a basic hover titan that the
   advanced vehicle fabber can build.
@@ -156,13 +155,39 @@ where the tier's `mla/` has that entry.
 
 | Exiles unit     | Key                                   | Modelled on                                   | Builder                  |
 | --------------- | ------------------------------------- | --------------------------------------------- | ------------------------ |
-| Puma            | `ExilesT3AssaultBot`                  | Slammer                                       | advanced bot factory     |
+| Puma            | `ExilesT3AssaultBot`                  | Slammer, shared with the Cyclops (below)      | advanced bot factory     |
+| Cyclops         | `ExilesT3ArtilleryBot`                | the Puma's entries                            | advanced bot factory     |
+| Brick           | `ExilesCruiser`                       | Leviathan, at the basic tier (below)          | basic naval factory      |
 | Tarantula       | `ExilesAdvancedAABot`                 | Storm                                         | advanced bot factory     |
 | Cape            | `ExilesRadarJammerBot`                | the radar jammer tank, where a tier builds it | advanced bot factory     |
 | Meerkat         | `ExilesBasicPointDefenceVehicle`      | Skitter                                       | basic vehicle factory    |
 | Anti Ballistics | `ExilesAntiBallistics`                | Advanced Laser Defense Tower                  | the advanced fabbers     |
 | Aurora Turret   | `ExilesIntermediateAirDefense`        | Flak Cannon, beside the Atropa                | the advanced fabbers     |
 | Shah            | `ExilesAdvancedOrbitalDefenceVehicle` | Cougar, with orbital in place of air (below)  | advanced vehicle factory |
+
+The Puma and the Cyclops have the same entries: the Slammer's, with `instance_count` 1
+and one `shared_instance_count` (`ExilesT3Bot`), so a planet builds one of the two at a
+time. In the group for a planet with enemies (`AloneOnPlanet` false), they also wait
+until the army has seen an enemy `Advanced` unit (`HaveSeenEnemyUnits`). Nothing limits
+how many are alive. The Slammer's entries have no count of the army's own units.
+
+**Tested** in two Pax games of six Exiles Q-Uber armies (economy 3, labs build 124743):
+three armies built both units in the first game (the first Cyclops at 7:10, the first
+Puma at 8:03, at most 9 Pumas and 8 Cyclops alive), and two in the second. The
+`HaveSeenEnemyUnits` wait changes little in these games: enemy advanced factories and the
+MLA orbital factory are typed `Advanced`, and they stand from two to four minutes in.
+
+The Brick is the Exiles basic artillery ship, so it has the Leviathan's entries (by the
+maintainer's ruling), with the basic naval factory as builder and the priority of the
+other basic naval combat units (97, where the Leviathan has 199 among the advanced). The
+Exiles mod's own AI builds it from the advanced naval factory, on the conditions that the
+base game gives both the Leviathan and the Stingray. The Leviathan's count of its own
+unit becomes the Brick's (see "Counts of an entry's own unit").
+
+**Tested** in a Pacific game of four Exiles Q-Uber armies (economy 3, labs build 124743):
+two armies built Bricks, only from the basic naval factory, the first at 2:30, at most 9
+alive. No sample showed two Bricks in production at once on one planet. As the Stingray's
+twin, the Brick was built by one army of four, once.
 
 The Shah has no `OrbitalDefense` (NikolaMX/Exiles-Faction#24), so the Exiles mod's own
 entry, which limits it with a ratio of `(Tank | Bot) & OrbitalDefense`, never finds a
@@ -231,15 +256,14 @@ entries count their own unit with another expression:
 | Unit            | MLA count                                       | Exiles count                                                               |
 | --------------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
 | Torch           | `Bot & Advanced & Artillery - Titan`            | `Bot & Advanced & CannonBuildable - Titan`                                 |
-| Cyclops         | `Bot & Advanced & Tactical - Titan`             | `Bot & Advanced & Amphibious - Titan`                                      |
 | Skipper         | `(Naval & WaterHover & Offense & Mobile) - ...` | `(Naval & Hover & Offense & Mobile) - ...`                                 |
-| Brick           | `Naval & Mobile & Tactical`                     | `Naval & Mobile & Offense & Basic - Sub - Hover - WaterHover - AirDefense` |
+| Brick           | `Naval & Mobile & Advanced & Artillery`         | `Naval & Mobile & Offense & Basic - Sub - Hover - WaterHover - AirDefense` |
 | Tarantula       | `Tank & Mobile & AirDefense & Advanced`         | `Bot & Advanced & CannonBuildable - Titan`                                 |
 | Meerkat         | `Land & Scout`, `Scout - Naval`                 | `Land & Mobile & Recon`, `Mobile & Recon - Naval`                          |
 | Anti Ballistics | `Structure & SurfaceDefense - Shield`           | `Structure & Advanced & CombatFabAdvBuild`                                 |
 
 No Exiles type tells some units apart, so some of these counts take in a second unit:
-the Torch's takes in the Tarantula, the Cyclops's the Puma, and the Brick's the Fiend.
+the Torch's takes in the Tarantula, and the Brick's the Fiend.
 That makes each of them build fewer than an MLA army would, never more.
 
 The maintainer has asked the Exiles mod for the missing types

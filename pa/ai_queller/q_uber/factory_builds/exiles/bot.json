@@ -505,9 +505,10 @@
       ]
     },
     {
-      "name": "Exiles - Cyclops",
-      "to_build": "ExilesT3ArtilleryBot",
-      "instance_count": -1,
+      "name": "Exiles - Puma",
+      "to_build": "ExilesT3AssaultBot",
+      "instance_count": 1,
+      "shared_instance_count": "ExilesT3Bot",
       "max_num_assisters": 10,
       "priority": 199,
       "builders": ["ExilesAdvancedBotFactory"],
@@ -518,61 +519,22 @@
             "boolean": false
           },
           {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
-          },
-          {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "Advanced & (Tank | Custom1)",
+            "unit_type_string0": "Advanced",
             "boolean": true
-          },
-          {
-            "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "Bot & Advanced & Artillery - Custom1",
-            "boolean": false
-          },
-          {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Bot & Advanced & Amphibious - Titan",
-            "unit_type_string1": "Bot & Mobile & Advanced - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
-            "compare0": "<=",
-            "value0": 0.5
-          }
-        ],
-        [
-          {
-            "test_type": "AloneOnPlanet",
-            "boolean": false
-          },
-          {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
-          },
-          {
-            "test_type": "SystemThreat",
-            "string0": "Orbital",
-            "compare0": ">",
-            "value0": 0
-          },
-          {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Bot & Advanced & Amphibious - Titan",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
-            "compare0": "<",
-            "value0": 0.15
           }
         ],
         [
           {
             "test_type": "AloneOnPlanet",
             "boolean": true
-          },
-          {
-            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "MetMinAdvancedFabberCount",
             "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
           },
           {
             "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
@@ -581,30 +543,15 @@
           {
             "test_type": "OtherPlanetNeedsLandUnitAssistance",
             "boolean": true
-          },
-          {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Bot & Advanced & Amphibious - Titan",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
-            "compare0": "<",
-            "value0": 0.15
-          }
-        ],
-        [
-          {
-            "test_type": "BaseThreatRatio",
-            "string0": "Orbital",
-            "string1": "AntiOrbital",
-            "compare0": ">",
-            "value0": 1
           }
         ]
       ]
     },
     {
-      "name": "Exiles - Puma",
-      "to_build": "ExilesT3AssaultBot",
-      "instance_count": -1,
+      "name": "Exiles - Cyclops",
+      "to_build": "ExilesT3ArtilleryBot",
+      "instance_count": 1,
+      "shared_instance_count": "ExilesT3Bot",
       "max_num_assisters": 10,
       "priority": 199,
       "builders": ["ExilesAdvancedBotFactory"],
@@ -613,6 +560,11 @@
           {
             "test_type": "AloneOnPlanet",
             "boolean": false
+          },
+          {
+            "test_type": "HaveSeenEnemyUnits",
+            "unit_type_string0": "Advanced",
+            "boolean": true
           }
         ],
         [
