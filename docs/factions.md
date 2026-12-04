@@ -1,0 +1,242 @@
+# Faction mods
+
+How Queller builds for the faction mods it supports, and why each faction unit was
+chosen. Read [architecture](architecture.md) section 5 first: it explains how one tree
+serves every faction without a gating condition.
+
+Counts live in [the tier inventory](tier-inventory.md). Nothing here states a number.
+
+---
+
+## 1. The factions
+
+| Folder    | Faction          | Mod                              | Unit maps                                             |
+| --------- | ---------------- | -------------------------------- | ----------------------------------------------------- |
+| `mla/`    | MLA (base game)  | none                             | `ai_unit_map.json`, `ai_unit_map_x1.json`, `mla.json` |
+| `legion/` | Legion Expansion | `com.pa.legion-expansion-server` | `legion.json`                                         |
+| `exiles/` | Exiles           | `com.pa.nik.exiles`              | `exiles.json`                                         |
+
+`scripts/lib/factions.js` holds the same table for the validators. Add a faction there
+first: `validate:schema` rejects a unit_maps file that no faction lists.
+
+A faction's unit map is the mod author's own file, copied unchanged into every tier, so
+that a new release of the mod can be compared with it. A key the mod does not define, and
+that Queller needs, goes in a separate file named for the faction.
+
+## 2. How a faction's builds are written
+
+Each tier's faction folder is a translation of that tier's own `mla/` folder: the same
+file names, the same entries in the same order, with the same priorities and conditions.
+What changes:
+
+- **Builders and `to_build`.** Each MLA unit-map key becomes the faction's key for the
+  unit in the same role (section 4). An entry whose unit has no counterpart is left out.
+  A builder with no counterpart is taken off the entry's list.
+- **The unit named by `CanFindPlaceToBuild` and `CanAffordPotentialDrain`.** Translated
+  the same way.
+- **Names.** `<Faction> - <the faction unit's display name> - <the MLA entry's
+variant>`. `Exiles - Atropa - Base` is the Exiles twin of `Flak Cannon - Base`. An entry
+  with no unit, such as `Fabber Assist`, keeps its name after the prefix. No faction entry
+  shares a name with an entry in another faction folder; `validate:schema` checks this,
+  because GW-AI-Overhaul finds entries by name.
+- **Unit-type expressions.** Kept as they are, except where section 5 says otherwise. A
+  condition about the enemy keeps every faction clause, because the enemy can be of any
+  faction.
+
+The faction mod's own AI, under its `pa/ai/`, is the reference for what each unit is for,
+not a source of entries. Queller personalities never load it.
+
+The subpersonality files are shared by every faction. Each MLA entry in
+`fabber_builds/subpersonalities/{1v1,air,bot,tank}.json` and
+`factory_builds/subpersonalities/orbital.json` has a faction twin beside it, named
+`<Faction> - ` and the MLA entry's name. `ffa.json` holds Legion entries only.
+
+## 3. Exiles
+
+### The mixed army
+
+The Exiles orbital launcher builds the MLA orbital fabber, and that fabber builds MLA
+orbital structures, including the MLA orbital factory. So an Exiles army runs the
+`mla/` entries whose builders are the MLA orbital fabber or orbital factory, unchanged:
+
+- An entry whose builders are only `OrbitalFabber`, `OrbitalFactory`,
+  `AnyMLAOrbitalFactory` or `AnyAdvancedFactory` has no Exiles twin. The `mla/` entry is
+  the one that runs.
+- An `AnyMLAOrbitalFactory` entry that builds a unit the launcher can build also gets an
+  Exiles twin with `ExilesOrbitalLauncher` as its builder:
+  `factory_builds/exiles/orbital.json` holds only these. The Exiles mod's own AI builds
+  the same units from its launcher.
+- An entry with both kinds of builder keeps only the Exiles ones, and the same
+  `shared_instance_count`.
+
+`scripts/lib/factions.js` lists those four keys as the builders an Exiles army also owns,
+and the `FactoryHasOpenSlot`/`FactorySlotsEmpty` check gives an `mla/` entry with one of
+them no pass against an `exiles/` entry.
+
+### Unit roles
+
+Evidence, in order of strength:
+
+- **N** - the Exiles mod's AI has an entry with the name of a base-game entry, prefixed
+  `Exiles - `, and it builds this unit where the base game built the MLA one.
+- **C** - its entry copies a base-game entry's priority and conditions.
+- **D** - the unit's spec or description is that of the MLA unit.
+- **P** - none of these settles it. The pick is Queller's, and is listed under "Picks".
+
+Every MLA key `X` for which the map has `ExilesX` maps to it (N), with these
+exceptions and additions:
+
+| MLA key                                         | MLA unit         | Exiles key                | Exiles unit | Evidence                           |
+| ----------------------------------------------- | ---------------- | ------------------------- | ----------- | ---------------------------------- |
+| `Commander`                                     | Commander        | `ExilesCommander`         | Commander   | N                                  |
+| `AnyBasicFabber`                                | basic fabbers    | `AnyExilesBasicFabber`    |             | N                                  |
+| `AnyAdvancedFabber`                             | advanced fabbers | `AnyExilesAdvancedFabber` |             | N                                  |
+| `SeaScout`                                      | Piranha          | `ExilesGunboat`           | Skipper     | N (stock `Gunboat` is that spec)   |
+| `Sub`                                           | Barracuda        | `ExilesMeleeSub`          | Scilla      | N                                  |
+| `MissileSub`                                    | Kraken           | `ExilesTorpedoSub`        | Moray       | N                                  |
+| `FlakTank`                                      | Storm            | `ExilesAdvancedAAVehicle` | Cougar      | N                                  |
+| `HeavyBomber`                                   | Wyrm             | `ExilesHeavyBomber`       | Eagle-Owl   | C                                  |
+| `LandScout`                                     | Skitter          | `ExilesLandScout`         | Lice        | N; a bot, built by the bot factory |
+| `MissleShip`                                    | Stingray         | `ExilesCruiser`           | Brick       | P                                  |
+| `TMLBot`                                        | Bluehawk         | `ExilesT3ArtilleryBot`    | Cyclops     | P                                  |
+| `SeismicBot`                                    | Atlas            | `ExilesDemitTitan`        | Chimera     | P                                  |
+| `FortressVehicle`                               | Ares             | `ExilesHoverTitan`        | Cyclone     | P                                  |
+| `OrbitalFabber` and the other MLA orbital units |                  | the MLA key               |             | the mixed army                     |
+
+No Exiles unit, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
+Catapult, Locusts, Icarus, Zeus, Kaiju, Barnacle, Stinger, Single Laser Defense Tower,
+and Pelter.
+
+- **Stinger:** the Exiles mod has no basic anti-air bot.
+- **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
+  `Laser Defense Tower` entries build. Two entries for one unit at one metal spot would
+  build it twice. The Commander's snipe entry goes with it.
+- **Pelter:** the Exiles basic artillery (Folga) fires only forward and must be turned
+  by hand when placed, and the Exiles mod's own AI holds it at priority 0.
+
+### Picks
+
+For the maintainer to rule on, with the evidence for each:
+
+- **Stingray to Brick.** The Exiles mod's Brick entry copies the conditions that the base
+  game gives both the Leviathan and the Stingray; the Leviathan maps to the Fangtooth by
+  name. The Brick is typed `Basic` and has no `Tactical` type, unlike the Stingray (see
+  "Counts of an entry's own unit").
+- **Bluehawk to Cyclops.** Its entry copies the conditions the base game gives both the
+  Gil-E and the Bluehawk; the Gil-E maps to the Torch by name.
+- **Atlas to Chimera, Ares to Cyclone.** Both entries copy the base game's titan entry.
+  The Chimera is the advanced bot titan; the Cyclone is a basic hover titan that the
+  advanced vehicle fabber can build.
+- **Stinger, Single Laser Defense Tower, Pelter** left out, as above.
+- **Shah** not added (see "Faction units with no MLA twin").
+- **Lamya** held back (see "The Lamya is held back").
+- **Hellnew/ball.** The Exiles basic armour tank's spec gives its display name as
+  `Hellnew/ball`, and its entries use that name as it is. It looks like a slip for
+  "Hellball"; renaming the entries changes the names GW-AI-Overhaul would match.
+
+### Faction units with no MLA twin
+
+A unit the Exiles mod's AI builds, and that no MLA key maps to, gets entries modelled on
+the tier's `mla/` entries for the base-game entry the Exiles mod copied for it: the same
+priority and conditions, the Exiles builder, and the faction's name. It is added only
+where the tier's `mla/` has that entry.
+
+| Exiles unit     | Key                              | Modelled on                                   | Builder               |
+| --------------- | -------------------------------- | --------------------------------------------- | --------------------- |
+| Puma            | `ExilesT3AssaultBot`             | Slammer                                       | advanced bot factory  |
+| Tarantula       | `ExilesAdvancedAABot`            | Storm                                         | advanced bot factory  |
+| Cape            | `ExilesRadarJammerBot`           | the radar jammer tank, where a tier builds it | advanced bot factory  |
+| Meerkat         | `ExilesBasicPointDefenceVehicle` | Skitter                                       | basic vehicle factory |
+| Anti Ballistics | `ExilesAntiBallistics`           | Advanced Laser Defense Tower                  | the advanced fabbers  |
+| Aurora Turret   | `ExilesIntermediateAirDefense`   | Flak Cannon, beside the Atropa                | the advanced fabbers  |
+
+Not added: the Shah (`ExilesAdvancedOrbitalDefenceVehicle`). The Exiles mod builds it
+from a generic basic land entry, and no unit type tells it apart from the other advanced
+tanks, so no condition could ask for it or limit it. Also not added: the units the Exiles
+mod's own AI holds at priority 0 (Fabber Tower, Wall, Folga, the NI-1 missile).
+
+The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
+as the Exiles mod's AI does.
+
+### Counts of an entry's own unit
+
+Exiles units carry fewer role types than MLA ones: the Torch has no `Artillery`, the
+Tarantula no `AirDefense`, the Brick no `Tactical`. An entry that limits its own unit with
+a count of that role would then never see a unit it built, and would never stop. These
+Exiles entries count their own unit with another expression:
+
+| Unit            | MLA count                                       | Exiles count                                                               |
+| --------------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
+| Torch           | `Bot & Advanced & Artillery - Titan`            | `Bot & Advanced & CannonBuildable - Titan`                                 |
+| Cyclops         | `Bot & Advanced & Tactical - Titan`             | `Bot & Advanced & Amphibious - Titan`                                      |
+| Skipper         | `(Naval & WaterHover & Offense & Mobile) - ...` | `(Naval & Hover & Offense & Mobile) - ...`                                 |
+| Brick           | `Naval & Mobile & Tactical`                     | `Naval & Mobile & Offense & Basic - Sub - Hover - WaterHover - AirDefense` |
+| Tarantula       | `Tank & Mobile & AirDefense & Advanced`         | `Bot & Advanced & CannonBuildable - Titan`                                 |
+| Meerkat         | `Land & Scout`, `Scout - Naval`                 | `Land & Mobile & Recon`, `Mobile & Recon - Naval`                          |
+| Anti Ballistics | `Structure & SurfaceDefense - Shield`           | `Structure & Advanced & CombatFabAdvBuild`                                 |
+
+No Exiles type tells some units apart, so some of these counts take in a second unit:
+the Torch's takes in the Tarantula, the Cyclops's the Puma, and the Brick's the Fiend.
+That makes each of them build fewer than an MLA army would, never more.
+
+The same is true of counts left as they are. The Slammer's count of advanced assault
+bots (`Bot & Mobile & Advanced - Fabber - AirDefense - ... - Titan`), which the Rhino
+inherits, also takes in the Puma, Cape, Tarantula, Torch and Cyclops, because none of
+them carries a type that the expression removes. The Rhino therefore stops sooner than
+the Slammer would in an army with the same units.
+
+### Expressions changed
+
+- `Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense`, the test for an
+  advanced factory, also excludes `AirDefense` and `PlanetEngine`. The Exiles Atropa
+  (advanced anti-air) and the Exiles planet engine are typed `Factory & Advanced`. Without
+  this, one Atropa reads as an advanced factory and holds back the first real one.
+- `Factory & Basic & Land` and `(Factory & Land) - Orbital` become
+  `(Bot | Tank) & Factory & Basic`, because the Exiles orbital launcher is typed
+  `Factory & Basic & Land`.
+- In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
+  does nothing for an Exiles army, and is left out.
+
+**Inferred (behaviour).** Other counts still take in the Atropa, which is typed `Factory`
+because it builds its own ammunition (as would the Lamya, section "The Lamya is held
+back"):
+for example the `Factory - Orbital` test of whether a planet has a factory yet. An MLA
+army's count takes in its silos and the Unit Cannon the same way. Settled by an Exiles
+game where an Atropa stands on a planet before its first factory does.
+
+### The Lamya is held back
+
+The Exiles long-range artillery (Lamya, `ExilesLongRangeArtillery`) has no entry yet: the
+Holkins entries have no Exiles twin until it is known that an AI-owned Lamya fires.
+
+- Its weapon fires only on an order (`manual_fire`, no `auto_attack`), from shells it
+  builds itself and stores (`ammo_source` `factory`, `Continuous` build stance). The Unit
+  Cannon's weapon is the same kind, on the same base spec, so the `UnitCannon` platoon
+  task is the one known to give such an order. The stock `UnitCannon` template,
+  `Structure & Artillery & Factory`, takes the Lamya, and so does Queller's: that is
+  where the Exiles mod's own AI puts it. The Holkins and the Catapult, which the
+  `Artillery` platoon takes, fire by themselves.
+- Its build arm draws 3,000 energy a second, and a shell needs vision or radar of its
+  target.
+- **Tested** in sandbox games on the labs build, 2026-12-04, with an AI-owned Lamya
+  beside an idle enemy's energy plants: none was destroyed before other units of the
+  Lamya's army came within weapon range. With four Exiles advanced energy plants and a
+  radar beside it, the Lamya's first shell was still being built after four minutes of
+  game time (its build target did not change), so no game reached the question of
+  which platoon fires it.
+
+Settled by a game in which an AI army that can feed the build arm owns a Lamya, with
+radar over enemy structures in its range. If it fires from the `UnitCannon` platoon, the
+Lamya gets the Holkins entries and no platoon file changes. Moving it to the `Artillery`
+platoon (`- Custom6` on the `UnitCannon` template and its build, and
+`- (Factory - Custom6)` on the `Artillery` ones) is right only if the `Artillery` task is
+shown to fire it.
+
+### Ammunition
+
+The Atropa builds its own ammunition: it is a factory whose `initial_build_spec` is its
+missile, in the `Continuous` build stance, and its weapon fires at air units by itself
+(`auto_attack`). No Queller entry builds the ammunition, and the Exiles mod's own AI has
+none either. **Inferred (behaviour):** in a sandbox game, two enemy Hornets held near an
+AI-owned Atropa were shot down before any Exiles anti-air unit came near. An Aurora
+Turret stood near them for part of that time, so the test does not separate the two.

@@ -326,14 +326,17 @@ of the source, so test a change to it in game.
 Nothing in a build list names a `.json` unit spec directly — `to_build` and `builders`
 name **unit map keys**, resolved by each tier's `unit_maps/` to a `spec_id` or a
 `unit_types` expression. That indirection is what makes the faction split work, and the
-four maps are identical across tiers (`validate:refs` asserts it).
+maps are identical across tiers (`validate:refs` asserts it).
 
 The consequence to hold on to: `UNITTYPE_Custom58` is the MLA/base-game faction tag and
 `UNITTYPE_Custom1` is Legion's, so with Legion absent its `spec_id`s do not resolve, its
 `Custom1` aggregates match nothing, and the whole `legion/` half of every tree is inert.
 That is why `fabber_builds/legion/` and `fabber_builds/mla/` sit side by side under one
 `ai_path` with **no gating condition between them** — do not add one. Legion expressions
-also reference a `Shield` unit type only Legion defines; expected, not a typo.
+also reference a `Shield` unit type only Legion defines; expected, not a typo. Exiles
+(`Custom6`) works the same way, with one exception: an Exiles army also builds the MLA
+orbital units, so it runs some `mla/` entries. `docs/factions.md` has the rules for
+writing a faction's folder.
 
 ### Build specs
 
@@ -448,6 +451,7 @@ the one that matches the question rather than loading all of it:
 | `docs/ai-engine.md`         | How PA's AI engine works, independent of this mod.       | no        |
 | `docs/architecture.md`      | How this mod is built; two end-to-end worked examples.   | no        |
 | `docs/engine-vocabulary.md` | Every legal enum value and its meaning.                  | yes       |
+| `docs/factions.md`          | How each faction's folder is written; its unit choices.  | no        |
 | `docs/releasing.md`         | How to cut a release; how `master` is built.             | no        |
 | `docs/tier-inventory.md`    | What is in each tier; **every count**.                   | yes       |
 

@@ -138,6 +138,10 @@ detect Legion or switch on it.
 Legion's unit-type expressions also reference a `Shield` unit type that only Legion
 defines. That is expected, not a typo, and `validate:base-install` whitelists it.
 
+The Exiles folder works the same way with `Custom6`, except that an Exiles army also
+builds the MLA orbital units and so runs some `mla/` entries.
+[Faction mods](factions.md) explains that, and how a faction's folder is written.
+
 ## 6. One `ai_path`, many personalities
 
 `new_game.js` registers eighteen personalities. Six are the difficulty tiers, one per
