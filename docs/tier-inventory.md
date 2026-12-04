@@ -19,7 +19,7 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 | `q_silver`   | 64    | 271           | 30        | 427           | {"unit_cap":3000} |
 | `q_gold`     | 74    | 335           | 40        | 427           | {"unit_cap":3000} |
 | `q_platinum` | 74    | 347           | 40        | 427           | {"unit_cap":3000} |
-| `q_uber`     | 104   | 570           | 42        | 427           | {"unit_cap":3000} |
+| `q_uber`     | 128   | 742           | 42        | 427           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -34,8 +34,10 @@ The engine scans an `ai_path` recursively and merges every `.json` it finds, so 
 | `factory_builds/mla`              | 7        | 7        | 7        | 7      | 7          | 7      |
 | `unit_maps`                       | 7        | 7        | 7        | 7      | 7          | 7      |
 | `factory_builds/legion`           | 7        | 7        | 7        | 7      | 7          | 6      |
+| `fabber_builds/bugs`              | -        | -        | -        | -      | -          | 18     |
 | `fabber_builds/exiles`            | -        | -        | -        | -      | -          | 17     |
 | `(tier root)`                     | 1        | 1        | 1        | 1      | 1          | 1      |
+| `factory_builds/bugs`             | -        | -        | -        | -      | -          | 6      |
 | `factory_builds/exiles`           | -        | -        | -        | -      | -          | 6      |
 | `fabber_builds/subpersonalities`  | -        | -        | -        | -      | -          | 5      |
 | `platoon_builds/subpersonalities` | -        | -        | -        | -      | -          | 2      |
@@ -47,8 +49,8 @@ Which of the three build-list consumers each tier's entries belong to. All three
 
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 285    |
-| `factory_builds` | 135      | 133      | 118      | 135    | 135        | 214    |
+| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 390    |
+| `factory_builds` | 135      | 133      | 118      | 135    | 135        | 281    |
 | `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 71     |
 
 ## Where the tiers diverge
@@ -59,6 +61,24 @@ A behaviour change usually has to be applied to each tier separately. This table
 
 | File                                                 | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------------------------------------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
+| `fabber_builds/bugs/air.json`                        | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/bot.json`                        | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/defense_air.json`                | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/defense_land.json`               | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/defense_naval.json`              | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/defense_orbital.json`            | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/defense_super.json`              | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/economy.json`                    | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/economy_commander.json`          | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/intel.json`                      | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/misc.json`                       | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/misc_commander.json`             | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/naval.json`                      | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/offense.json`                    | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/orbital.json`                    | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/research.json`                   | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/titans.json`                     | -        | -        | -        | -      | -          | yes    |
+| `fabber_builds/bugs/vehicle.json`                    | -        | -        | -        | -      | -          | yes    |
 | `fabber_builds/exiles/air.json`                      | -        | -        | -        | -      | -          | yes    |
 | `fabber_builds/exiles/bot.json`                      | -        | -        | -        | -      | -          | yes    |
 | `fabber_builds/exiles/defense_air.json`              | -        | -        | -        | -      | -          | yes    |
@@ -99,6 +119,12 @@ A behaviour change usually has to be applied to each tier separately. This table
 | `fabber_builds/subpersonalities/bot.json`            | -        | -        | -        | -      | -          | yes    |
 | `fabber_builds/subpersonalities/ffa.json`            | -        | -        | -        | -      | -          | yes    |
 | `fabber_builds/subpersonalities/tank.json`           | -        | -        | -        | -      | -          | yes    |
+| `factory_builds/bugs/air.json`                       | -        | -        | -        | -      | -          | yes    |
+| `factory_builds/bugs/bot.json`                       | -        | -        | -        | -      | -          | yes    |
+| `factory_builds/bugs/launcher.json`                  | -        | -        | -        | -      | -          | yes    |
+| `factory_builds/bugs/naval.json`                     | -        | -        | -        | -      | -          | yes    |
+| `factory_builds/bugs/orbital.json`                   | -        | -        | -        | -      | -          | yes    |
+| `factory_builds/bugs/vehicle.json`                   | -        | -        | -        | -      | -          | yes    |
 | `factory_builds/exiles/air.json`                     | -        | -        | -        | -      | -          | yes    |
 | `factory_builds/exiles/bot.json`                     | -        | -        | -        | -      | -          | yes    |
 | `factory_builds/exiles/launcher.json`                | -        | -        | -        | -      | -          | yes    |
@@ -136,16 +162,16 @@ Set on a build item to say what the resulting platoon does, or - on a fabber ite
 | Task type                       | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------------------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `LandAttack`                    | 5        | 9        | 14       | 21     | 20         | 39     |
-| `AreaBuild`                     | -        | -        | 4        | 8      | 14         | 21     |
+| `AreaBuild`                     | -        | -        | 4        | 8      | 14         | 28     |
 | `BomberAttack`                  | 2        | 2        | 2        | 6      | 7          | 7      |
+| `TeleportFabberToPlanet`        | 2        | 4        | 4        | 4      | 4          | 8      |
 | `Scout`                         | 1        | 3        | 3        | 5      | 6          | 7      |
-| `TeleportFabberToPlanet`        | 2        | 4        | 4        | 4      | 4          | 6      |
 | `FighterAttack`                 | 1        | 1        | 1        | 5      | 6          | 6      |
+| `BuilderAssist`                 | 2        | 2        | 2        | 2      | 2          | 8      |
 | `OrbitalLaserAttack`            | 3        | 3        | 3        | 3      | 3          | 3      |
-| `BuilderAssist`                 | 2        | 2        | 2        | 2      | 2          | 6      |
-| `TransportToPlanet`             | 2        | 2        | 2        | 2      | 2          | 3      |
-| `OrbitalFabberMoveToPlanet`     | 2        | 2        | 2        | 2      | 2          | 2      |
-| `OrbitalFabberMoveToSafePlanet` | 2        | 2        | 2        | 2      | 2          | 2      |
+| `TransportToPlanet`             | 2        | 2        | 2        | 2      | 2          | 4      |
+| `OrbitalFabberMoveToPlanet`     | 2        | 2        | 2        | 2      | 2          | 3      |
+| `OrbitalFabberMoveToSafePlanet` | 2        | 2        | 2        | 2      | 2          | 3      |
 | `Artillery`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `NavalAttack`                   | 1        | 1        | 1        | 1      | 1          | 1      |
 | `Nuke`                          | 1        | 1        | 1        | 1      | 1          | 1      |
@@ -180,13 +206,13 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 | ------------- | -------------------------- | -------- | -------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `queller`     | 16 personalities           | 61       | -        | 23       | 20       | 5        | 5      | 5          | 3      |
 | `platoon`     | `qUberFFA`, `qUberPlatoon` | 22       | 22       | -        | -        | -        | -      | -          | 44     |
-| `tank`        | `qUberTank`                | 5        | 23       | -        | -        | -        | -      | -          | 28     |
-| `air`         | `qUberAir`                 | 6        | 21       | -        | -        | -        | -      | -          | 27     |
-| `bot`         | `qUberBot`                 | 3        | 20       | -        | -        | -        | -      | -          | 23     |
-| `land`        | `qUberLand`                | -        | 21       | -        | -        | -        | -      | -          | 21     |
-| `ffa`         | `qUberFFA`                 | 3        | 8        | -        | -        | -        | -      | -          | 11     |
-| `orbital`     | `qUberOrbital`             | 6        | 3        | -        | -        | -        | -      | -          | 9      |
-| `lateorbital` | `qUber1v1`, `qUberRush`    | -        | 6        | -        | -        | -        | -      | -          | 6      |
+| `air`         | `qUberAir`                 | 6        | 28       | -        | -        | -        | -      | -          | 34     |
+| `tank`        | `qUberTank`                | 5        | 28       | -        | -        | -        | -      | -          | 33     |
+| `bot`         | `qUberBot`                 | 3        | 26       | -        | -        | -        | -      | -          | 29     |
+| `land`        | `qUberLand`                | -        | 28       | -        | -        | -        | -      | -          | 28     |
+| `ffa`         | `qUberFFA`                 | 3        | 9        | -        | -        | -        | -      | -          | 12     |
+| `orbital`     | `qUberOrbital`             | 6        | 4        | -        | -        | -        | -      | -          | 10     |
+| `lateorbital` | `qUber1v1`, `qUberRush`    | -        | 8        | -        | -        | -        | -      | -          | 8      |
 | `1v1`         | `qUber1v1`                 | 2        | -        | -        | -        | -        | -      | -          | 2      |
 
 ## Templates defined but never built
