@@ -6,7 +6,7 @@
       "instance_count": -1,
       "min_num_assisters": 8,
       "max_num_assisters": 45,
-      "priority": 152,
+      "priority": 0,
       "builders": ["ExilesNukeSilo"],
       "build_conditions": [
         [

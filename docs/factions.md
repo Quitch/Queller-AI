@@ -226,7 +226,9 @@ Not added: the Fabrication Complex, Wall, Folga, Lamya and NI-1 missile (see "Wh
 Queller does not build").
 
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
-as the Exiles mod's AI does.
+as the Exiles mod's AI does. The NI-2 entry stays at priority 0 until PA bug 1854 is
+fixed or the missile changes (maintainer's ruling). The NI-2 has 0 direct damage, and an
+AI that loads it divides by that damage and hangs the sim.
 
 ### What Queller does not build
 

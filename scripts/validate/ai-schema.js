@@ -60,6 +60,14 @@ const NUMERIC_BUILD_KEYS = [
   "min_num_assisters",
   "max_num_assisters",
 ];
+// Entries kept at priority 0 on purpose, by name, with the reason. Remove an entry when
+// its reason no longer holds.
+const SWITCHED_OFF = new Map([
+  [
+    "Exiles - NI-2 Chokehold",
+    "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim",
+  ],
+]);
 
 const known = (category) => new Set(vocabulary[category].values);
 
@@ -354,12 +362,25 @@ function checkBuildScalars(at, name, entry, findings) {
   //
   // The base game does ship one itself - `Wall` in pa/ai/fabber_builds/
   // fabber_defense_builds.json - which is why the stock AI never builds walls. That is
-  // a precedent for the engine accepting it, not for it being intended.
-  if (entry.priority === 0) {
+  // a precedent for the engine accepting it, not for it being intended. SWITCHED_OFF
+  // names the entries that carry that intent.
+  const switchedOff = SWITCHED_OFF.has(name);
+  if (entry.priority === 0 && !switchedOff) {
     findings.error(
       at,
       `"${name}" has priority 0, so it will never be built - either it wants a real ` +
         `priority or the entry is dead and should be deleted`
+    );
+  }
+  if (
+    switchedOff &&
+    typeof entry.priority === "number" &&
+    entry.priority !== 0
+  ) {
+    findings.error(
+      at,
+      `"${name}" is in SWITCHED_OFF (${SWITCHED_OFF.get(name)}) but has priority ` +
+        `${entry.priority}`
     );
   }
 }
