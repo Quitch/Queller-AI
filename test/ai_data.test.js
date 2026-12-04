@@ -740,7 +740,7 @@ test("CanFindPlaceToBuild may not name a unit that needs a map feature", () => {
       ],
     };
     const findings = new Findings("test");
-    checkPlacementFeatures([tier], tmp, null, findings);
+    checkPlacementFeatures([tier], tmp, [], findings);
     assert.strictEqual(findings.errors.length, 1);
     assert.match(
       findings.errors[0].message,
@@ -875,21 +875,23 @@ test("an empty feature_requirements clears the one a base spec sets", () => {
         },
       ],
     });
-    const errors = (key, spec, legion) => {
+    const errors = (key, spec, installs) => {
       const findings = new Findings("test");
       checkPlacementFeatures(
         [tier(key, spec)],
         path.join(tmp, "media"),
-        legion,
+        installs,
         findings
       );
       return findings.errors.length;
     };
-    assert.strictEqual(errors("Free", "/pa/units/free/free.json", null), 0);
-    assert.strictEqual(errors("Mex", "/pa/units/mex/mex.json", null), 1);
+    assert.strictEqual(errors("Free", "/pa/units/free/free.json", []), 0);
+    assert.strictEqual(errors("Mex", "/pa/units/mex/mex.json", []), 1);
     // Legion's copy needs no feature, but a game without Legion loads the base copy.
     assert.strictEqual(
-      errors("Mex", "/pa/units/mex/mex.json", path.join(tmp, "legion")),
+      errors("Mex", "/pa/units/mex/mex.json", [
+        { roots: [path.join(tmp, "legion")] },
+      ]),
       1
     );
   } finally {
@@ -1019,7 +1021,7 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
         ],
       };
       const findings = new Findings("test");
-      checkThreatenedFabberBuilds([tier], tmp, null, findings);
+      checkThreatenedFabberBuilds([tier], tmp, [], findings);
       return findings.errors.length;
     };
     assert.strictEqual(errors(["AnyFabber"]), 1);
@@ -1139,5 +1141,207 @@ test("only fabber and factory builds are checked for builders", () => {
     assert.deepStrictEqual(errors("fabber_builds/a.json", entry), [
       "build_list entry #3 is not an object",
     ]);
+  }
+});
+
+// A zip as Community Mods keeps it: built here, because CI has no faction mod.
+function zipOf(files) {
+  const zlib = require("node:zlib");
+  const locals = [];
+  const directory = [];
+  let offset = 0;
+  for (const [name, text, deflate] of files) {
+    const nameBytes = Buffer.from(name, "latin1");
+    const raw = Buffer.from(text);
+    const data = deflate ? zlib.deflateRawSync(raw) : raw;
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(deflate ? 8 : 0, 8);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(raw.length, 22);
+    local.writeUInt16LE(nameBytes.length, 26);
+    locals.push(local, nameBytes, data);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0);
+    entry.writeUInt16LE(deflate ? 8 : 0, 10);
+    entry.writeUInt32LE(data.length, 20);
+    entry.writeUInt32LE(raw.length, 24);
+    entry.writeUInt16LE(nameBytes.length, 28);
+    entry.writeUInt32LE(offset, 42);
+    directory.push(entry, nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const size = directory.reduce((n, part) => n + part.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(size, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, ...directory, end]);
+}
+
+test("a faction zip yields its unit specs and nothing else", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { extractUnitSpecs } = require("../scripts/lib/zip.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zip-test-"));
+  try {
+    const zip = path.join(tmp, "mod.zip");
+    fs.writeFileSync(
+      zip,
+      zipOf([
+        ["modinfo.json", "{}", true],
+        ["pa/units/land/a/a.json", '{"stored":true}', false],
+        ["pa/units/land/b/b.json", '{"deflated":true}', true],
+        ["pa/units/land/b/b.papa", "model", true],
+        ["pa/units/../escape.json", "{}", false],
+        ["pa/units/land/c\\..\\..\\escape.json", "{}", false],
+        ["pa/ai/unit_maps/x.json", "{}", true],
+      ])
+    );
+    const folder = extractUnitSpecs(zip);
+    assert.strictEqual(extractUnitSpecs(zip), folder);
+    const read = (relative) =>
+      fs.readFileSync(path.join(folder, relative), "utf8");
+    assert.strictEqual(read("pa/units/land/a/a.json"), '{"stored":true}');
+    assert.strictEqual(read("pa/units/land/b/b.json"), '{"deflated":true}');
+    const { walk } = require("../scripts/lib/base-install.js");
+    assert.strictEqual(walk(folder).length, 2);
+    assert.ok(!fs.existsSync(path.join(path.dirname(folder), "escape.json")));
+
+    fs.writeFileSync(path.join(tmp, "bad.zip"), "not a zip");
+    assert.throws(
+      () => extractUnitSpecs(path.join(tmp, "bad.zip")),
+      /not a zip file/
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a faction install is a -dev folder, a folder, a zip or its variable", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { findFactionInstall } = require("../scripts/lib/base-install.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-install-"));
+  const faction = {
+    mods: ["com.test.faction"],
+    companions: ["com.test.merge"],
+    env: "QUELLER_TEST_FACTION_PATH",
+  };
+  const units = (folder) =>
+    fs.mkdirSync(path.join(folder, "pa", "units"), { recursive: true });
+  try {
+    const data = path.join(tmp, "data");
+    assert.strictEqual(findFactionInstall(faction, [data]), null);
+
+    fs.mkdirSync(path.join(data, "download"), { recursive: true });
+    fs.writeFileSync(
+      path.join(data, "download", "com.test.faction.zip"),
+      zipOf([["pa/units/u/u.json", "{}", true]])
+    );
+    const zipped = findFactionInstall(faction, [data]);
+    assert.strictEqual(zipped.roots.length, 1);
+    assert.ok(fs.existsSync(path.join(zipped.roots[0], "pa/units/u/u.json")));
+
+    units(path.join(data, "server_mods", "com.test.faction"));
+    assert.deepStrictEqual(findFactionInstall(faction, [data]).roots, [
+      path.join(data, "server_mods", "com.test.faction"),
+    ]);
+    units(path.join(data, "server_mods", "com.test.faction-dev"));
+    units(path.join(data, "server_mods", "com.test.merge"));
+    assert.deepStrictEqual(findFactionInstall(faction, [data]), {
+      faction,
+      roots: [
+        path.join(data, "server_mods", "com.test.faction-dev"),
+        path.join(data, "server_mods", "com.test.merge"),
+      ],
+    });
+
+    const named = path.join(tmp, "named");
+    units(named);
+    process.env.QUELLER_TEST_FACTION_PATH = named;
+    assert.strictEqual(findFactionInstall(faction, [data]).roots[0], named);
+  } finally {
+    delete process.env.QUELLER_TEST_FACTION_PATH;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a spec_id is looked up in the install of the faction whose map names it", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { checkSpecIds } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-specs-"));
+  try {
+    const write = (relative) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, "{}");
+    };
+    write("media/pa/units/fabber/fabber.json");
+    write("media/pa_ex1/units/orbital/orbital.json");
+    write("exiles/pa/units/t_fab/t_fab.json");
+    const tier = (map) => ({
+      name: "tier",
+      unitMap: new Map(
+        Object.entries(map).map(([key, [file, spec]]) => [
+          key,
+          { file: `unit_maps/${file}`, entry: { spec_id: spec } },
+        ])
+      ),
+    });
+    const run = (map, installs) => {
+      const findings = new Findings("test");
+      checkSpecIds([tier(map)], path.join(tmp, "media"), installs, findings);
+      return {
+        errors: findings.errors.map((e) => `${e.location}: ${e.message}`),
+        notes: findings.notes,
+      };
+    };
+    const exiles = {
+      faction: byFolder("exiles"),
+      roots: [path.join(tmp, "exiles")],
+    };
+    const map = {
+      Fabber: ["ai_unit_map.json", "/pa/units/fabber/fabber.json"],
+      Orbital: ["ai_unit_map_x1.json", "/pa/units/orbital/orbital.json"],
+      ExilesFab: ["exiles.json", "/pa/units/t_fab/t_fab.json"],
+      ExilesAmmo: ["exiles.json", "/pa/units/fabber/fabber.json"],
+    };
+    assert.deepStrictEqual(run(map, [exiles]).errors, []);
+
+    // Without Exiles installed its own specs are skipped, and said so.
+    const skipped = run(map, []);
+    assert.deepStrictEqual(skipped.errors, []);
+    assert.match(skipped.notes.join("\n"), /not installed: 1 Exiles/);
+
+    // With it installed, a spec neither the base game nor the mod has is an error.
+    const missing = run(
+      { ExilesGone: ["exiles.json", "/pa/units/gone/gone.json"] },
+      [exiles]
+    );
+    assert.match(
+      missing.errors[0],
+      /does not exist in the base install or Exiles/
+    );
+    // A base-game key is never looked up in a mod.
+    assert.match(
+      run({ Gone: ["mla.json", "/pa/units/t_fab/t_fab.json"] }, [exiles])
+        .errors[0],
+      /does not exist in the base install -/
+    );
+    assert.match(
+      run({ Stray: ["stray.json", "/pa/units/fabber/fabber.json"] }, [])
+        .errors[0],
+      /unit_maps\/stray\.json \("Stray"\): is in a unit_maps file that no faction/
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

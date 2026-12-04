@@ -21,22 +21,15 @@ const {
 const { requiresType } = require("../lib/build-contract.js");
 const {
   findBaseInstall,
-  findLegionInstall,
+  findFactionInstall,
   resolveSpecPath,
   walk,
 } = require("../lib/base-install.js");
-
-// Legion Expansion's units are not in the base install and are not meant to be. Every
-// one of its unit specs is `l_`-prefixed, which is what makes "unresolved but expected"
-// mechanically separable from "unresolved and broken". When Legion is absent its
-// spec_ids resolve to nothing and its Custom1 aggregates match nothing, so the whole
-// legion/ half of every build tree is inert - the documented design.
-const isLegionSpec = (specId) => path.basename(specId).startsWith("l_");
-
-// Unit-type tokens faction mods supply. Custom1 is Legion's faction tag, the counterpart
-// of the base game's Custom58, and Shield has no base-game equivalent at all. Custom2 is
-// Bug Faction's tag and Custom6 is Exiles'.
-const FACTION_UNIT_TYPES = new Set(["Custom1", "Shield", "Custom2", "Custom6"]);
+const {
+  FACTION_UNIT_TYPES,
+  MOD_FACTIONS,
+  factionOfMap,
+} = require("../lib/factions.js");
 
 function baseUnitTypes(mediaPath) {
   const types = new Set();
@@ -59,35 +52,65 @@ function baseUnitTypes(mediaPath) {
   return types;
 }
 
-function checkSpecIds(tiers, mediaPath, findings) {
-  const seen = new Map(); // spec id -> first place it was named
+// The file a spec resolves to in the first of these roots that has it, or null.
+const resolveIn = (roots, specId) =>
+  roots.reduce((found, root) => found || resolveSpecPath(root, specId), null);
+
+// A faction mod's units are not in the base install and are not meant to be, so a
+// spec_id is looked up in the install of the faction whose unit_maps file names it: the
+// base install first, since a faction can name a base-game spec, then the mod. A mod
+// that is not installed here is skipped and counted, and its spec_ids with it - in a
+// game without the mod they resolve to nothing, and the mod's folder of every build tree
+// is inert, which is the documented design.
+function checkSpecIds(tiers, mediaPath, installs, findings) {
+  const seen = new Map(); // spec id -> { at, faction }
   for (const tier of tiers) {
     for (const [key, { file, entry }] of tier.unitMap) {
       if (entry.spec_id && !seen.has(entry.spec_id)) {
-        seen.set(entry.spec_id, `${tier.name}/${file} ("${key}")`);
+        seen.set(entry.spec_id, {
+          at: `${tier.name}/${file} ("${key}")`,
+          faction: factionOfMap(file),
+        });
       }
     }
   }
-  let legion = 0;
-  let resolved = 0;
-  for (const [specId, at] of seen) {
-    if (isLegionSpec(specId)) {
-      legion++;
+  const resolved = new Map(); // faction name -> count
+  const skipped = new Map();
+  const count = (counts, faction) =>
+    counts.set(faction.name, (counts.get(faction.name) || 0) + 1);
+  for (const [specId, { at, faction }] of seen) {
+    if (!faction) {
+      findings.error(
+        at,
+        "is in a unit_maps file that no faction in scripts/lib/factions.js lists"
+      );
       continue;
     }
-    if (resolveSpecPath(mediaPath, specId)) {
-      resolved++;
+    const install = installs.find((i) => i.faction === faction);
+    const modded = MOD_FACTIONS.includes(faction);
+    if (
+      resolveSpecPath(mediaPath, specId) ||
+      (install && resolveIn(install.roots, specId))
+    ) {
+      count(resolved, faction);
+    } else if (modded && !install) {
+      count(skipped, faction);
     } else {
       findings.error(
         at,
-        `spec_id "${specId}" does not exist in the base install - a PA patch may ` +
-          `have moved or removed the unit`
+        `spec_id "${specId}" does not exist in ` +
+          (modded
+            ? `the base install or ${faction.name}`
+            : "the base install") +
+          ` - a patch may have moved or removed the unit`
       );
     }
   }
+  const list = (counts) =>
+    [...counts].map(([name, n]) => `${n} ${name}`).join(", ") || "none";
   findings.note(
-    `${resolved} base-game spec_id(s) resolved; ${legion} Legion (l_*) spec_id(s) ` +
-      `skipped - they resolve only with Legion Expansion installed`
+    `spec_id(s) resolved: ${list(resolved)}; skipped, their mod not installed: ` +
+      `${list(skipped)}`
   );
 }
 
@@ -157,13 +180,19 @@ function checkUnitTypes(tiers, mediaPath, findings) {
   );
 }
 
-// How a spec path resolves in a game without Legion and, where Legion is found, in a
-// game with it: a mod's file wins over the base game's at the same path.
-function specResolvers(mediaPath, legionPath) {
+// How a spec path resolves in a game without a faction mod and, for each one found, in a
+// game with it: a mod's file wins over the base game's at the same path. One resolver
+// per mod, because a game need not hold them all.
+function specResolvers(mediaPath, installs) {
   const base = (specId) => resolveSpecPath(mediaPath, specId);
-  return legionPath
-    ? [base, (specId) => resolveSpecPath(legionPath, specId) || base(specId)]
-    : [base];
+  return [
+    base,
+    ...installs.map(
+      ({ roots }) =>
+        (specId) =>
+          resolveIn(roots, specId) || base(specId)
+    ),
+  ];
 }
 
 // A spec file's object. Undefined for a file that cannot be read as one.
@@ -198,19 +227,27 @@ function inherited(specId, key, resolve, seen = new Set()) {
 
 const stripped = (type) => String(type).replace(/^UNITTYPE_/, "");
 
-// Every unit type a Commander carries, in the base game and in Legion where found,
+// Every unit type a Commander carries, in the base game and in each faction mod found,
 // plus the tags the faction mods give theirs: a faction's Commander is a Commander
 // whether or not that faction is installed here. The `commanders` folders also hold
-// specs that are not Commanders, so each spec is asked.
-function commanderTypes(mediaPath, legionPath) {
+// specs that are not Commanders, so each spec is asked, against the game it loads in.
+function commanderTypes(mediaPath, installs) {
   const types = new Set();
-  const resolve = specResolvers(mediaPath, legionPath).at(-1);
-  const roots = [
-    path.join(mediaPath, "pa", "units", "commanders"),
-    path.join(mediaPath, "pa_ex1", "units", "commanders"),
-    legionPath && path.join(legionPath, "pa", "units", "commanders"),
+  const [base, ...modded] = specResolvers(mediaPath, installs);
+  const folders = [
+    [path.join(mediaPath, "pa", "units", "commanders"), base],
+    [path.join(mediaPath, "pa_ex1", "units", "commanders"), base],
+    ...installs.flatMap(({ roots }, index) =>
+      roots.map((root) => [
+        path.join(root, "pa", "units", "commanders"),
+        modded[index],
+      ])
+    ),
   ];
-  for (const file of roots.filter(Boolean).flatMap((root) => walk(root))) {
+  const files = folders.flatMap(([folder, resolve]) =>
+    walk(folder).map((file) => [file, resolve])
+  );
+  for (const [file, resolve] of files) {
     if (!file.endsWith(".json")) {
       continue;
     }
@@ -260,8 +297,8 @@ function cannotBeCommander(found, types, resolvers) {
 // Commander on a planet it shares with an enemy tries its main base whatever its
 // state. So an entry that waits for a threatened base, and that no Commander can take,
 // never builds. Per the PA dev team's reference.
-function checkThreatenedFabberBuilds(tiers, mediaPath, legionPath, findings) {
-  const types = commanderTypes(mediaPath, legionPath);
+function checkThreatenedFabberBuilds(tiers, mediaPath, installs, findings) {
+  const types = commanderTypes(mediaPath, installs);
   if (!types.has("Commander")) {
     findings.note(
       "no Commander spec found in the install - BaseThreatened in fabber builds " +
@@ -269,7 +306,7 @@ function checkThreatenedFabberBuilds(tiers, mediaPath, legionPath, findings) {
     );
     return;
   }
-  const resolvers = specResolvers(mediaPath, legionPath);
+  const resolvers = specResolvers(mediaPath, installs);
   let waiting = 0;
   for (const tier of tiers) {
     for (const { file, entry } of tier.builds) {
@@ -328,7 +365,7 @@ function* placementConditions(tiers) {
 // `CanFindPlaceToBuild` looks for open ground. Per the PA dev team's reference, naming
 // a unit that needs a feature switches the condition off for the whole game; the
 // metal-spot and control-point tests are the ones that look for a feature.
-function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
+function checkPlacementFeatures(tiers, mediaPath, installs, findings) {
   const named = new Map(); // spec id -> first place a condition named it
   let expressions = 0;
   for (const { tier, file, entry, key } of placementConditions(tiers)) {
@@ -340,9 +377,9 @@ function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
       expressions++;
     }
   }
-  // A game without Legion loads the base game's copy of a spec, and a game with it
-  // loads Legion's copy where Legion ships one. Both are checked.
-  const resolvers = specResolvers(mediaPath, legionPath);
+  // A game without a faction mod loads the base game's copy of a spec, and a game with
+  // it loads the mod's copy where the mod ships one. Each is checked.
+  const resolvers = specResolvers(mediaPath, installs);
   let checked = 0;
   let skipped = 0;
   for (const [specId, at] of named) {
@@ -366,11 +403,17 @@ function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
   findings.note(
     `${checked} unit(s) named by CanFindPlaceToBuild checked for a map feature; ` +
       `${skipped} skipped, their specs not found` +
-      (legionPath
-        ? ""
-        : " (Legion Expansion is not installed beside this repo)") +
+      missing(installs) +
       `; ${expressions} use(s) of a unit-type key not checked`
   );
+}
+
+// The faction mods a check could not read, for its note.
+function missing(installs) {
+  const names = MOD_FACTIONS.filter(
+    (faction) => !installs.some((install) => install.faction === faction)
+  ).map((faction) => faction.name);
+  return names.length ? ` (not installed here: ${names.join(", ")})` : "";
 }
 
 const SHIPPED_ROOT = path.join(__dirname, "..", "..", "pa", "ai_queller");
@@ -422,17 +465,20 @@ function run(findings) {
     return "skipped";
   }
   const tiers = loadTiers();
-  const legionPath = findLegionInstall(path.join(__dirname, "..", "..", ".."));
-  checkSpecIds(tiers, mediaPath, findings);
+  const installs = MOD_FACTIONS.map((faction) =>
+    findFactionInstall(faction)
+  ).filter(Boolean);
+  checkSpecIds(tiers, mediaPath, installs, findings);
   checkUnitTypes(tiers, mediaPath, findings);
-  checkPlacementFeatures(tiers, mediaPath, legionPath, findings);
-  checkThreatenedFabberBuilds(tiers, mediaPath, legionPath, findings);
+  checkPlacementFeatures(tiers, mediaPath, installs, findings);
+  checkThreatenedFabberBuilds(tiers, mediaPath, installs, findings);
   checkShadowCoverage(mediaPath, findings);
   return `against ${mediaPath}`;
 }
 
 module.exports = {
   checkPlacementFeatures,
+  checkSpecIds,
   checkShadowCoverage,
   checkThreatenedFabberBuilds,
   collectUnitTypeTokens,
