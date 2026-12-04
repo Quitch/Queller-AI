@@ -357,14 +357,16 @@ hive present) and Queller's affordability tests, at the Bug Faction AI's priorit
   remove `Structure`. Each orbital research structure carries the types its token test
   names (for example `Orbital & Advanced & Fighter`), so without it the test passes as
   soon as the structure stands, before the token is built.
-- **One research structure of a kind at a time, across the army.** The entries set
-  `cross_planet_shared_count`, as the storage entries do: in a test game without it, one
-  army built two research structures of the same kind, and their guard did not stop the
-  second.
+- **Two research structures of one kind.** **Open question.** The entries set
+  `cross_planet_shared_count`, as the storage entries do, so that `instance_count` holds
+  across the army. In a test game without it, one army built two research structures of
+  the same kind. In a second game with it, one army of six still built two Advanced
+  Orbital Radar research structures, both first seen in the same sample. The second
+  structure costs metal and gives nothing. What lets two start together was not found.
 - **Orbital research waits for its factory.** The Bug Faction AI's orbital research
   entries have no hive guard. Queller's wait for an advanced orbital factory (the Gas
   Hive) for the Chomper, Behemoth, Laser Platform and Advanced Orbital Radar, and for any
-  orbital factory for the Seeker's vision. Without that guard, five of the six armies in a test game built orbital research structures in their first three minutes.
+  orbital factory for the Seeker's vision. Without that guard, five of the six armies in a test game built orbital research structures in their first three minutes. With it, no army built one before its first Gas Hive; every army built a Gas Hive within three and a half minutes, so the research still came early.
 - **Open question.** In one army of six in a test game, a Stealth Ripper research
   structure stood from 4 minutes in and had no build target 16 minutes in, so it was not
   building its token. Its guard then blocks another one for the rest of the game; the
