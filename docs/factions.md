@@ -364,8 +364,7 @@ hive present) and Queller's affordability tests, at the Bug Faction AI's priorit
 - **Orbital research waits for its factory.** The Bug Faction AI's orbital research
   entries have no hive guard. Queller's wait for an advanced orbital factory (the Gas
   Hive) for the Chomper, Behemoth, Laser Platform and Advanced Orbital Radar, and for any
-  orbital factory for the Seeker's vision. Without that guard, every army in a test game
-  built orbital research structures in its first three minutes.
+  orbital factory for the Seeker's vision. Without that guard, five of the six armies in a test game built orbital research structures in their first three minutes.
 - **Open question.** In one army of six in a test game, a Stealth Ripper research
   structure stood from 4 minutes in and had no build target 16 minutes in, so it was not
   building its token. Its guard then blocks another one for the rest of the game; the
