@@ -159,6 +159,25 @@ mod's own AI holds at priority 0 (Fabber Tower, Wall, Folga, the NI-1 missile).
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
 as the Exiles mod's AI does.
 
+### What Queller does not build
+
+Every key in `exiles.json` that no Q-Uber entry builds or names as a builder, and why.
+A unit that is the twin of an MLA unit is built only in the tiers whose `mla/` folder
+builds that MLA unit.
+
+| Exiles unit                                  | Key                                                           | Why                                                                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Lamya                                        | `ExilesLongRangeArtillery`                                    | Held back until it is shown to fire (see "The Lamya is held back").                                                   |
+| Folga                                        | `ExilesBasicArtillery`                                        | It fires only forward and must be turned by hand when placed. The Exiles mod's AI holds it at priority 0.             |
+| Shah                                         | `ExilesAdvancedOrbitalDefenceVehicle`                         | No unit type tells it apart from the other advanced tanks, so no condition could ask for it or limit it.              |
+| Fabrication Complex                          | `ExilesFabberTower`                                           | The Exiles mod's AI holds it at priority 0.                                                                           |
+| Wall                                         | `ExilesWall`                                                  | The Exiles mod's AI holds it at priority 0, and no MLA entry builds walls.                                            |
+| NI-1 missile                                 | `ExilesNukeMissileN1`                                         | The Exiles mod's AI holds it at priority 0. The NI-2 and NI-3 are built.                                              |
+| Tweaked and Improved Metal Extractor         | `ExilesTweakedMetalExtractor`, `ExilesImprovedMetalExtractor` | Typed `NoBuild`, and the Exiles mod's AI never builds them.                                                           |
+| Shrike                                       | `ExilesAdvancedBomber`                                        | The Hornet's twin. Q-Uber's `mla/` folder builds no Hornet.                                                           |
+| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which Q-Uber's `mla/` folder does not build.                                       |
+| every basic or every advanced Exiles factory | `AnyExilesBasicFactory`, `AnyExilesAdvancedFactory`           | Not used as builders: they also take in the planet engine, the Atropa, the Lamya, the silos and the orbital launcher. |
+
 ### Counts of an entry's own unit
 
 Exiles units carry fewer role types than MLA ones: the Torch has no `Artillery`, the
