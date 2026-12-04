@@ -19,7 +19,7 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 | `q_silver`   | 62    | 271           | 30        | 326           | {"unit_cap":3000} |
 | `q_gold`     | 72    | 335           | 40        | 326           | {"unit_cap":3000} |
 | `q_platinum` | 72    | 347           | 40        | 326           | {"unit_cap":3000} |
-| `q_uber`     | 102   | 564           | 42        | 326           | {"unit_cap":3000} |
+| `q_uber`     | 102   | 570           | 42        | 326           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -47,8 +47,8 @@ Which of the three build-list consumers each tier's entries belong to. All three
 
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 280    |
-| `factory_builds` | 135      | 133      | 118      | 135    | 135        | 213    |
+| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 285    |
+| `factory_builds` | 135      | 133      | 118      | 135    | 135        | 214    |
 | `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 71     |
 
 ## Where the tiers diverge
@@ -178,14 +178,14 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 | ------------- | -------------------------- | -------- | -------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `queller`     | 16 personalities           | 61       | -        | 23       | 20       | 5        | 5      | 5          | 3      |
 | `platoon`     | `qUberFFA`, `qUberPlatoon` | 22       | 22       | -        | -        | -        | -      | -          | 44     |
-| `tank`        | `qUberTank`                | 4        | 23       | -        | -        | -        | -      | -          | 27     |
-| `air`         | `qUberAir`                 | 4        | 21       | -        | -        | -        | -      | -          | 25     |
-| `bot`         | `qUberBot`                 | 2        | 20       | -        | -        | -        | -      | -          | 22     |
+| `tank`        | `qUberTank`                | 5        | 23       | -        | -        | -        | -      | -          | 28     |
+| `air`         | `qUberAir`                 | 6        | 21       | -        | -        | -        | -      | -          | 27     |
+| `bot`         | `qUberBot`                 | 3        | 20       | -        | -        | -        | -      | -          | 23     |
 | `land`        | `qUberLand`                | -        | 21       | -        | -        | -        | -      | -          | 21     |
 | `ffa`         | `qUberFFA`                 | 3        | 8        | -        | -        | -        | -      | -          | 11     |
-| `orbital`     | `qUberOrbital`             | 4        | 3        | -        | -        | -        | -      | -          | 7      |
+| `orbital`     | `qUberOrbital`             | 6        | 3        | -        | -        | -        | -      | -          | 9      |
 | `lateorbital` | `qUber1v1`, `qUberRush`    | -        | 6        | -        | -        | -        | -      | -          | 6      |
-| `1v1`         | `qUber1v1`                 | 1        | -        | -        | -        | -        | -      | -          | 1      |
+| `1v1`         | `qUber1v1`                 | 2        | -        | -        | -        | -        | -      | -          | 2      |
 
 ## Templates defined but never built
 
