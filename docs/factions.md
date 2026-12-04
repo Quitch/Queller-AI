@@ -484,6 +484,12 @@ builds that MLA unit.
 | Alpha Boomer                                    | `AlphaBoomer`                              | Modelled on the Boom, so built only where a tier builds the Boom and has Boom templates.                     |
 | Cataclysm                                       | `Cataclysm`                                | Modelled on the Ragnarok, which Q-Uber's `mla/` folder does not build.                                       |
 
+The Scourge Toxin Launcher and the Scourge Toxin Impactor keep their entries at priority 0
+until PA bug 1854 is fixed or the impactor changes (maintainer's ruling). The impactor has 0
+direct damage, and an AI that loads one divides by that damage and hangs the sim. Switching
+off the missile alone is not enough: the launcher's `initial_build_spec` is the impactor and
+its build stance is `Continuous`, so a launcher loads itself.
+
 ### Counts of an entry's own unit
 
 As with Exiles, these entries count their own unit with another expression:

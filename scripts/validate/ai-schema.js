@@ -67,6 +67,22 @@ const SWITCHED_OFF = new Map([
     "Exiles - NI-2 Chokehold",
     "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim",
   ],
+  [
+    "Bugs - Scourge Toxin Impactor",
+    "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim",
+  ],
+  [
+    "Bugs - Scourge Toxin Launcher",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
+  [
+    "Bugs - Scourge Toxin Launcher - Alone",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
+  [
+    "Bugs - Scourge Toxin Launcher - Rush",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
 ]);
 
 const known = (category) => new Set(vocabulary[category].values);
