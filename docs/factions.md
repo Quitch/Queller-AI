@@ -113,9 +113,24 @@ and Pelter.
   `Laser Defense Tower` entries build. Two entries for one unit at one metal spot would
   build it twice. The Commander's snipe entry goes with it.
 - **Pelter:** the Exiles basic artillery (Folga) fires only forward and must be turned
-  by hand when placed, and the Exiles mod's own AI holds it at priority 0.
+  by hand when placed. The AI does not handle a static unit whose aim depends on its
+  facing (maintainer's ruling).
 
 ### Picks
+
+Ruled by the maintainer, 2026-12-04:
+
+- **Shah** built on the Cougar's conditions with orbital in place of air, one at a time,
+  up to a tenth of the army's offensive tanks and bots on the planet (see "Faction units
+  with no MLA twin").
+- **Folga** (the Pelter's twin) left out, as above.
+- **Lamya** left out (see "The Lamya").
+- **Fabrication Complex, Wall and NI-1 missile** left out (see "What Queller does not
+  build").
+- **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
+  `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
+  for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
+  Asked of the Exiles mod (see "Counts of an entry's own unit").
 
 For the maintainer to rule on, with the evidence for each:
 
@@ -128,9 +143,7 @@ For the maintainer to rule on, with the evidence for each:
 - **Atlas to Chimera, Ares to Cyclone.** Both entries copy the base game's titan entry.
   The Chimera is the advanced bot titan; the Cyclone is a basic hover titan that the
   advanced vehicle fabber can build.
-- **Stinger, Single Laser Defense Tower, Pelter** left out, as above.
-- **Shah** not added (see "Faction units with no MLA twin").
-- **Lamya** held back (see "The Lamya is held back").
+- **Stinger, Single Laser Defense Tower** left out, as above.
 - **Hellnew/ball.** The Exiles basic armour tank's spec gives its display name as
   `Hellnew/ball`, and its entries use that name as it is. It looks like a slip for
   "Hellball"; renaming the entries changes the names GW-AI-Overhaul would match.
@@ -142,19 +155,51 @@ the tier's `mla/` entries for the base-game entry the Exiles mod copied for it: 
 priority and conditions, the Exiles builder, and the faction's name. It is added only
 where the tier's `mla/` has that entry.
 
-| Exiles unit     | Key                              | Modelled on                                   | Builder               |
-| --------------- | -------------------------------- | --------------------------------------------- | --------------------- |
-| Puma            | `ExilesT3AssaultBot`             | Slammer                                       | advanced bot factory  |
-| Tarantula       | `ExilesAdvancedAABot`            | Storm                                         | advanced bot factory  |
-| Cape            | `ExilesRadarJammerBot`           | the radar jammer tank, where a tier builds it | advanced bot factory  |
-| Meerkat         | `ExilesBasicPointDefenceVehicle` | Skitter                                       | basic vehicle factory |
-| Anti Ballistics | `ExilesAntiBallistics`           | Advanced Laser Defense Tower                  | the advanced fabbers  |
-| Aurora Turret   | `ExilesIntermediateAirDefense`   | Flak Cannon, beside the Atropa                | the advanced fabbers  |
+| Exiles unit     | Key                                   | Modelled on                                   | Builder                  |
+| --------------- | ------------------------------------- | --------------------------------------------- | ------------------------ |
+| Puma            | `ExilesT3AssaultBot`                  | Slammer                                       | advanced bot factory     |
+| Tarantula       | `ExilesAdvancedAABot`                 | Storm                                         | advanced bot factory     |
+| Cape            | `ExilesRadarJammerBot`                | the radar jammer tank, where a tier builds it | advanced bot factory     |
+| Meerkat         | `ExilesBasicPointDefenceVehicle`      | Skitter                                       | basic vehicle factory    |
+| Anti Ballistics | `ExilesAntiBallistics`                | Advanced Laser Defense Tower                  | the advanced fabbers     |
+| Aurora Turret   | `ExilesIntermediateAirDefense`        | Flak Cannon, beside the Atropa                | the advanced fabbers     |
+| Shah            | `ExilesAdvancedOrbitalDefenceVehicle` | Cougar, with orbital in place of air (below)  | advanced vehicle factory |
 
-Not added: the Shah (`ExilesAdvancedOrbitalDefenceVehicle`). The Exiles mod builds it
-from a generic basic land entry, and no unit type tells it apart from the other advanced
-tanks, so no condition could ask for it or limit it. Also not added: the units the Exiles
-mod's own AI holds at priority 0 (Fabber Tower, Wall, Folga, the NI-1 missile).
+The Shah has no `OrbitalDefense` (NikolaMX/Exiles-Faction#24), so the Exiles mod's own
+entry, which limits it with a ratio of `(Tank | Bot) & OrbitalDefense`, never finds a
+Shah. By the maintainer's ruling, Queller's entry has the condition groups of the
+Cougar's (the advanced anti-air tank's) entry, with `Orbital` in place of `Air`,
+`AntiOrbital` in place of `AntiAir`, `EnemyOrbitalPresenceOnPlanet` in place of
+`EnemyAirPresenceOnPlanet`, and the same thresholds. In place of the Cougar's count of
+its own unit it has the Exiles mod's ratio: the Shahs under a tenth of the army's
+`((Tank | Bot) & Offense) - Fabber` on the planet. It builds one at a time
+(`instance_count` 1). As in the Cougar's entry, the last group (the base's enemy
+`Orbital` threat over its `AntiOrbital` above 1) has no count.
+
+A unit's `Orbital` threat is its health
+([what the influence types score](ai-engine.md#what-the-influence-types-score)), so the
+4500 that the Cougar's entry asks of the enemy's `Air` asks for more than an Omega
+(4000) of orbital units, or about 90 Avengers (50 each).
+
+No type of its own tells the Shah apart, but every
+other Exiles advanced tank carries at least one type more, so the ratio counts the Shah
+by removing those:
+`Tank & Advanced & Offense & Custom6 - Heavy - AirDefense - CannonBuildable - Hover - Artillery - Fabber`.
+A new Exiles advanced tank with only the Shah's types would be counted with it. Once the
+Shah has `OrbitalDefense`, the count can name that type.
+
+**Tested** in Pax games of six Exiles Q-Uber armies (economy 3, labs build 124743):
+
+- `instance_count` limits the Shahs being built, not the Shahs alive. With
+  `instance_count` 1 and only a `SystemThreat` test, the Tank army had 32 Shahs at 19:49.
+- With the entry as it is (to 25:09), three armies built Shahs, the first at 12:25, and
+  had at most 16, 8 and 6. The other three had no advanced vehicle factory for most of
+  the game. No build order was refused. The ratio held, except on a planet where one or
+  two Shahs stood among fewer than ten offensive tanks and bots: the first Shah on a
+  planet always passes the test.
+
+Not added: the Fabrication Complex, Wall, Folga, Lamya and NI-1 missile (see "What
+Queller does not build").
 
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
 as the Exiles mod's AI does.
@@ -165,25 +210,24 @@ Every key in `exiles.json` that no Q-Uber entry builds or names as a builder, an
 A unit that is the twin of an MLA unit is built only in the tiers whose `mla/` folder
 builds that MLA unit.
 
-| Exiles unit                                  | Key                                                           | Why                                                                                                                   |
-| -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Lamya                                        | `ExilesLongRangeArtillery`                                    | Held back until it is shown to fire (see "The Lamya is held back").                                                   |
-| Folga                                        | `ExilesBasicArtillery`                                        | It fires only forward and must be turned by hand when placed. The Exiles mod's AI holds it at priority 0.             |
-| Shah                                         | `ExilesAdvancedOrbitalDefenceVehicle`                         | No unit type tells it apart from the other advanced tanks, so no condition could ask for it or limit it.              |
-| Fabrication Complex                          | `ExilesFabberTower`                                           | The Exiles mod's AI holds it at priority 0.                                                                           |
-| Wall                                         | `ExilesWall`                                                  | The Exiles mod's AI holds it at priority 0, and no MLA entry builds walls.                                            |
-| NI-1 missile                                 | `ExilesNukeMissileN1`                                         | The Exiles mod's AI holds it at priority 0. The NI-2 and NI-3 are built.                                              |
-| Tweaked and Improved Metal Extractor         | `ExilesTweakedMetalExtractor`, `ExilesImprovedMetalExtractor` | Typed `NoBuild`, and the Exiles mod's AI never builds them.                                                           |
-| Shrike                                       | `ExilesAdvancedBomber`                                        | The Hornet's twin. Q-Uber's `mla/` folder builds no Hornet.                                                           |
-| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which Q-Uber's `mla/` folder does not build.                                       |
-| every basic or every advanced Exiles factory | `AnyExilesBasicFactory`, `AnyExilesAdvancedFactory`           | Not used as builders: they also take in the planet engine, the Atropa, the Lamya, the silos and the orbital launcher. |
+| Exiles unit                                  | Key                                                           | Why                                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lamya                                        | `ExilesLongRangeArtillery`                                    | Its weapon is secondary fire only, which the AI cannot use (maintainer's ruling; see "The Lamya").                                                        |
+| Folga                                        | `ExilesBasicArtillery`                                        | It fires only forward and must be turned by hand when placed. The AI does not handle a static unit whose aim depends on its facing (maintainer's ruling). |
+| Fabrication Complex                          | `ExilesFabberTower`                                           | The AI does not handle a fabber that does not move (maintainer's ruling).                                                                                 |
+| Wall                                         | `ExilesWall`                                                  | Not used (maintainer's ruling). No MLA entry builds walls.                                                                                                |
+| NI-1 missile                                 | `ExilesNukeMissileN1`                                         | Left out (maintainer's ruling). The Exiles mod's AI holds it at priority 0. The NI-2 and NI-3 are built.                                                  |
+| Tweaked and Improved Metal Extractor         | `ExilesTweakedMetalExtractor`, `ExilesImprovedMetalExtractor` | Typed `NoBuild`, and the Exiles mod's AI never builds them.                                                                                               |
+| Shrike                                       | `ExilesAdvancedBomber`                                        | The Hornet's twin. Q-Uber's `mla/` folder builds no Hornet.                                                                                               |
+| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which Q-Uber's `mla/` folder does not build.                                                                           |
+| every basic or every advanced Exiles factory | `AnyExilesBasicFactory`, `AnyExilesAdvancedFactory`           | Not used as builders: they also take in the planet engine, the Atropa, the Lamya, the silos and the orbital launcher.                                     |
 
 ### Counts of an entry's own unit
 
-Exiles units carry fewer role types than MLA ones: the Torch has no `Artillery`, the
-Tarantula no `AirDefense`, the Brick no `Tactical`. An entry that limits its own unit with
-a count of that role would then never see a unit it built, and would never stop. These
-Exiles entries count their own unit with another expression:
+Exiles units carry fewer role types than MLA ones: the Torch and the Brick have no
+`Artillery`, the Tarantula no `AirDefense`. An entry that limits its own unit with a count
+of that role would then never see a unit it built, and would never stop. These Exiles
+entries count their own unit with another expression:
 
 | Unit            | MLA count                                       | Exiles count                                                               |
 | --------------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
@@ -198,6 +242,15 @@ Exiles entries count their own unit with another expression:
 No Exiles type tells some units apart, so some of these counts take in a second unit:
 the Torch's takes in the Tarantula, the Cyclops's the Puma, and the Brick's the Fiend.
 That makes each of them build fewer than an MLA army would, never more.
+
+The maintainer has asked the Exiles mod for the missing types
+(NikolaMX/Exiles-Faction#33): `Artillery` for the Torch, the Brick, the Taipan and the
+Cyclops, `AirDefense` for the Tarantula, and `SurfaceDefense` for the Anti Ballistics.
+For the Cyclops and the Anti Ballistics, these are the types the Exiles mod's own AI
+expects: its Cyclops entry limits the Cyclops with `(Tank | Bot) & (Artillery | Tactical)`,
+and its Anti Ballistics entries with `Structure & Advanced & SurfaceDefense`. The Cyclops
+has no missile, so `Tactical` does not fit it. The Skipper's `Hover` and the Meerkat's
+`Recon` are right as they are. Until the types change, these counts stay.
 
 The same is true of counts left as they are. The Slammer's count of advanced assault
 bots (`Bot & Mobile & Advanced - Fabber - AirDefense - ... - Titan`), which the Rhino
@@ -218,39 +271,18 @@ the Slammer would in an army with the same units.
   does nothing for an Exiles army, and is left out.
 
 **Inferred (behaviour).** Other counts still take in the Atropa, which is typed `Factory`
-because it builds its own ammunition (as would the Lamya, section "The Lamya is held
-back"):
-for example the `Factory - Orbital` test of whether a planet has a factory yet. An MLA
+because it builds its own ammunition: for example the `Factory - Orbital` test of whether a planet has a factory yet. An MLA
 army's count takes in its silos and the Unit Cannon the same way. Settled by an Exiles
 game where an Atropa stands on a planet before its first factory does.
 
-### The Lamya is held back
+### The Lamya
 
-The Exiles long-range artillery (Lamya, `ExilesLongRangeArtillery`) has no entry yet: the
-Holkins entries have no Exiles twin until it is known that an AI-owned Lamya fires.
-
-- Its weapon fires only on an order (`manual_fire`, no `auto_attack`), from shells it
-  builds itself and stores (`ammo_source` `factory`, `Continuous` build stance). The Unit
-  Cannon's weapon is the same kind, on the same base spec, so the `UnitCannon` platoon
-  task is the one known to give such an order. The stock `UnitCannon` template,
-  `Structure & Artillery & Factory`, takes the Lamya, and so does Queller's: that is
-  where the Exiles mod's own AI puts it. The Holkins and the Catapult, which the
-  `Artillery` platoon takes, fire by themselves.
-- Its build arm draws 3,000 energy a second, and a shell needs vision or radar of its
-  target.
-- **Tested** in sandbox games on the labs build, 2026-12-04, with an AI-owned Lamya
-  beside an idle enemy's energy plants: none was destroyed before other units of the
-  Lamya's army came within weapon range. With four Exiles advanced energy plants and a
-  radar beside it, the Lamya's first shell was still being built after four minutes of
-  game time (its build target did not change), so no game reached the question of
-  which platoon fires it.
-
-Settled by a game in which an AI army that can feed the build arm owns a Lamya, with
-radar over enemy structures in its range. If it fires from the `UnitCannon` platoon, the
-Lamya gets the Holkins entries and no platoon file changes. Moving it to the `Artillery`
-platoon (`- Custom6` on the `UnitCannon` template and its build, and
-`- (Factory - Custom6)` on the `Artillery` ones) is right only if the `Artillery` task is
-shown to fire it.
+The Exiles long-range artillery (Lamya, `ExilesLongRangeArtillery`) gets no entry. Its
+weapon fires only on an order (`manual_fire`, no `auto_attack`), from shells it builds
+itself and stores (`ammo_source` `factory`): secondary fire only, which the maintainer
+rules the AI cannot use. In sandbox games on the labs build (2026-12-04), an AI-owned
+Lamya beside four Exiles advanced energy plants was still building its first shell after
+four minutes of game time; its build arm draws 3,000 energy a second.
 
 ### Ammunition
 
