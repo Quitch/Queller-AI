@@ -95,6 +95,54 @@
           "value": 50
         }
       }
+    },
+    {
+      "name": "Bugs - Uber 1v1 - Basic Hive - Opening",
+      "to_build": "BasicHive",
+      "instance_count": 1,
+      "shared_instance_count": "BasicFactory",
+      "priority": 377,
+      "builders": ["BugCommander"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "HasPersonalityTag",
+            "string0": "1v1",
+            "boolean": true
+          },
+          {
+            "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Factory & Construction)",
+            "compare0": "<",
+            "value0": 1
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicHive"
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BasicHive"
+          }
+        ]
+      ],
+      "placement_rules": {
+        "buffer": 3,
+        "threat": {
+          "influence_type": "AntiSurface",
+          "compare_type": "<",
+          "radius": 10,
+          "value": 50
+        }
+      }
     }
   ]
 }
