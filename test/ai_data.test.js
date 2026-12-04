@@ -1345,3 +1345,78 @@ test("a spec_id is looked up in the install of the faction whose map names it", 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("a unit map key defined in two map files is reported", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { loadTier } = require("../scripts/lib/ai-data.js");
+  const { checkUnitMap } = require("../scripts/validate/ai-schema.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-maps-"));
+  try {
+    const write = (file, map) => {
+      const full = path.join(tmp, "q_test", "unit_maps", file);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, JSON.stringify({ unit_map: map }));
+    };
+    write("bugs.json", { BugFab: { spec_id: "/a.json" } });
+    write("exiles.json", { BugFab: { spec_id: "/b.json" } });
+    write("stray.json", { Stray: { unit_types: "Tank" } });
+    const tier = loadTier("q_test", tmp);
+    assert.deepStrictEqual(tier.repeatedKeys, [
+      {
+        key: "BugFab",
+        files: ["unit_maps/bugs.json", "unit_maps/exiles.json"],
+      },
+    ]);
+    const findings = new Findings("test");
+    checkUnitMap(tier, findings);
+    const messages = findings.errors.map((e) => `${e.location}: ${e.message}`);
+    assert.strictEqual(messages.length, 2);
+    assert.match(
+      messages[0],
+      /exiles\.json: unit map "BugFab" is also defined in unit_maps\/bugs\.json/
+    );
+    assert.match(
+      messages[1],
+      /stray\.json: is a unit_maps file that no faction/
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a build entry name belongs to one faction folder", () => {
+  const { checkFactionNames } = require("../scripts/validate/ai-schema.js");
+  const errors = (...builds) => {
+    const findings = new Findings("test");
+    checkFactionNames(
+      {
+        name: "q_test",
+        builds: builds.map(([file, name]) => ({ file, entry: { name } })),
+      },
+      findings
+    );
+    return findings.errors.map((e) => `${e.location}: ${e.message}`);
+  };
+  assert.deepStrictEqual(
+    errors(
+      ["fabber_builds/mla/bot.json", "Basic Bot Factory"],
+      ["fabber_builds/exiles/bot.json", "Exiles - Bot Factory"],
+      // Twice in one faction is validate:refs' finding, not this one.
+      ["fabber_builds/mla/vehicle.json", "Basic Bot Factory"],
+      // A shared folder may reuse a name.
+      ["fabber_builds/subpersonalities/bot.json", "Basic Bot Factory"]
+    ),
+    []
+  );
+  const found = errors(
+    ["fabber_builds/mla/bot.json", "Basic Bot Factory"],
+    ["fabber_builds/bugs/bot.json", "Basic Bot Factory"]
+  );
+  assert.strictEqual(found.length, 1);
+  assert.match(
+    found[0],
+    /q_test\/fabber_builds\/bugs\/bot\.json: "Basic Bot Factory" is also the name of an entry in fabber_builds\/mla\/bot\.json/
+  );
+});
