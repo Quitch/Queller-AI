@@ -406,6 +406,11 @@ hive present) and Queller's affordability tests, at the Bug Faction AI's priorit
 | Matriarch    | `Matriarch`            | Ares                             | the advanced fabbers |
 | Alpha Boomer | `AlphaBoomer`          | Boom, where a tier builds it     | Advanced Hive        |
 | Cataclysm    | `Cataclysm`            | Ragnarok, where a tier builds it | the advanced fabbers |
+| Orbital Mine | `BugOrbitalMine`       | Anchor                           | Bug Orbital Fab      |
+
+The Orbital Mine is not a `Structure`, so its Beachhead entry counts its own kind with
+`Defense - Mobile - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense`, where
+the Anchor's counts `Structure & Defense - ...`.
 
 ### What Queller does not build
 
@@ -446,6 +451,8 @@ For the maintainer to rule on:
   tests in front of its guards, and the orbital ones waiting for their factory.
 - The units left out beyond the plan's list: Stinger and Hermes (no Bugs twin), and the
   Bot Factory's fabber entries (the Hive line builds the same fabbers).
+- The Orbital Mine, added as a unit with no MLA twin: the Bug Faction AI builds it from
+  the Bug Orbital Fab with its Anchor entry's priority and conditions.
 - Kept, though the plan did not list them: the Barnacle and Kaiju, MLA ships the naval
   hives can build, as the Bug Faction AI builds them.
 
