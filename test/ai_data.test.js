@@ -496,6 +496,47 @@ test("entries with different builders cannot share a factory slot condition", ()
     []
   );
 
+  // The same holds for the silo twins under bugs/ and exiles/.
+  for (const [file, builder] of [
+    ["factory_builds/bugs/launcher.json", "BugNuke"],
+    ["factory_builds/exiles/launcher.json", "ExilesNukeSilo"],
+  ]) {
+    assert.deepStrictEqual(
+      sharedErrors(
+        missile("Nuke Missile", "NukeSilo", slot("nuke")),
+        inFile(file, "Faction Nuke Missile", builder, slot("nuke"))
+      ),
+      [],
+      file
+    );
+  }
+
+  // An Exiles army builds the MLA orbital fabber and factory, so an mla/ entry built by
+  // one of them gets no pass against exiles/, though it still gets one against bugs/.
+  const orbital = (file, name, builder) =>
+    inFile(file, name, builder, slot("nuke"));
+  assert.strictEqual(
+    sharedErrors(
+      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory"),
+      orbital("factory_builds/exiles/orbital.json", "Exiles", "ExilesNukeSilo")
+    ).length,
+    2
+  );
+  assert.strictEqual(
+    sharedErrors(
+      orbital("factory_builds/exiles/orbital.json", "Exiles", "ExilesNukeSilo"),
+      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory")
+    ).length,
+    2
+  );
+  assert.deepStrictEqual(
+    sharedErrors(
+      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory"),
+      orbital("factory_builds/bugs/orbital.json", "Bugs", "BugNuke")
+    ),
+    []
+  );
+
   // A folder that is not a faction gets no pass, in either direction.
   assert.strictEqual(
     sharedErrors(
