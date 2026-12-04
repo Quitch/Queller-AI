@@ -87,9 +87,32 @@ function removeOnExit(folder) {
   process.on("exit", () => fs.rmSync(folder, { recursive: true, force: true }));
 }
 
-// The zip itself cannot be read or is not one. A failure to write the temp folder is
-// thrown as it is.
+// The zip itself cannot be read, is not one, or names a file that cannot be written. A
+// failure of the temp folder itself, such as a full disk, is thrown as it is.
 class UnreadableZip extends Error {}
+
+const TEMP_FOLDER_FAULTS = new Set([
+  "EACCES",
+  "EDQUOT",
+  "EMFILE",
+  "ENFILE",
+  "ENOSPC",
+  "EPERM",
+  "EROFS",
+]);
+
+function writeSpec(folder, parts, bytes) {
+  const file = path.join(folder, ...parts);
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+  } catch (error) {
+    if (TEMP_FOLDER_FAULTS.has(error.code)) {
+      throw error;
+    }
+    throw new UnreadableZip(`${parts.join("/")}: ${error.message}`);
+  }
+}
 
 // The zip's `pa/units` specs, as [path parts, contents]. A name that is not a plain
 // relative path below `pa/units/` is passed over.
@@ -121,9 +144,7 @@ function extractUnitSpecs(zipPath) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zip-"));
   removeOnExit(folder);
   for (const [parts, bytes] of specs) {
-    const file = path.join(folder, ...parts);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, bytes);
+    writeSpec(folder, parts, bytes);
   }
   extracted.set(zipPath, folder);
   return folder;

@@ -1211,8 +1211,23 @@ test("a faction zip yields its unit specs and nothing else", () => {
     assert.strictEqual(walk(folder).length, 2);
     assert.ok(!fs.existsSync(path.join(path.dirname(folder), "escape.json")));
 
-    fs.writeFileSync(path.join(tmp, "bad.zip"), "not a zip");
     const { UnreadableZip } = require("../scripts/lib/zip.js");
+    // A name that is a file in one entry and a folder in another cannot be written.
+    fs.writeFileSync(
+      path.join(tmp, "clash.zip"),
+      zipOf([
+        ["pa/units/a.json", "{}", false],
+        ["pa/units/a.json/b.json", "{}", false],
+      ])
+    );
+    assert.throws(
+      () => extractUnitSpecs(path.join(tmp, "clash.zip")),
+      (error) =>
+        error instanceof UnreadableZip &&
+        /^pa\/units\/a\.json\/b\.json: /.test(error.message)
+    );
+
+    fs.writeFileSync(path.join(tmp, "bad.zip"), "not a zip");
     assert.throws(
       () => extractUnitSpecs(path.join(tmp, "bad.zip")),
       (error) =>
