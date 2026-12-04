@@ -87,18 +87,20 @@ function removeOnExit(folder) {
   process.on("exit", () => fs.rmSync(folder, { recursive: true, force: true }));
 }
 
-// The zip itself cannot be read, is not one, or names a file that cannot be written. A
-// failure of the temp folder itself, such as a full disk, is thrown as it is.
+// The zip itself cannot be read, is not one, or names a file that cannot be written.
+// Any other failure to write the temp folder, such as a full disk, is thrown as it is.
 class UnreadableZip extends Error {}
 
-const TEMP_FOLDER_FAULTS = new Set([
-  "EACCES",
-  "EDQUOT",
-  "EMFILE",
-  "ENFILE",
-  "ENOSPC",
-  "EPERM",
-  "EROFS",
+// The errors an entry's name can cause: a name used as both a file and a folder, a
+// character or length the system refuses, or a NUL.
+const NAME_FAULTS = new Set([
+  "EEXIST",
+  "EINVAL",
+  "EISDIR",
+  "ENAMETOOLONG",
+  "ENOENT",
+  "ENOTDIR",
+  "ERR_INVALID_ARG_VALUE",
 ]);
 
 function writeSpec(folder, parts, bytes) {
@@ -107,7 +109,7 @@ function writeSpec(folder, parts, bytes) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, bytes);
   } catch (error) {
-    if (TEMP_FOLDER_FAULTS.has(error.code)) {
+    if (!NAME_FAULTS.has(error.code)) {
       throw error;
     }
     throw new UnreadableZip(`${parts.join("/")}: ${error.message}`);

@@ -57,15 +57,9 @@ function baseUnitTypes(mediaPath) {
 const resolveIn = (roots, specId) =>
   roots.reduce((found, root) => found || resolveSpecPath(root, specId), null);
 
-// A faction mod's units are not in the base install and are not meant to be, so a
-// spec_id is looked up in the install of the faction whose unit_maps file names it: the
-// base install first, since a faction can name a base-game spec, then the mod. A mod
-// that is not installed here is skipped and counted, and its spec_ids with it - in a
-// game without the mod they resolve to nothing, and the mod's folder of every build tree
-// is inert, which is the documented design. A spec that a base-game map also names is
-// the base game's, whichever file is read first.
 // Every spec_id a tier's maps name, with the place it is named and the faction whose
-// map names it: spec id -> { at, faction }.
+// map names it: spec id -> { at, faction }. A spec that a base-game map also names is
+// the base game's, whichever file is read first.
 function namedSpecIds(tiers) {
   const seen = new Map();
   for (const tier of tiers) {
@@ -112,6 +106,12 @@ function specIdOutcome(specId, faction, mediaPath, installs) {
   );
 }
 
+// A faction mod's units are not in the base install and are not meant to be, so a
+// spec_id is looked up in the install of the faction whose unit_maps file names it: the
+// base install first, since a faction can name a base-game spec, then the mod. A mod
+// that is not installed here is skipped and counted, and its spec_ids with it - in a
+// game without the mod they resolve to nothing, and the mod's folder of every build tree
+// is inert, which is the documented design.
 function checkSpecIds(tiers, mediaPath, installs, findings) {
   const counts = { resolved: new Map(), skipped: new Map() };
   for (const [specId, { at, faction }] of namedSpecIds(tiers)) {
