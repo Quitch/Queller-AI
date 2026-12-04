@@ -81,8 +81,9 @@ function resolveSpecPath(mediaPath, specId) {
 }
 
 // PA's user data folders, where `server_mods/` and `download/` sit: the one this repo is
-// installed in, as `server_mods/Queller-AI`, then the default one, so that a checkout
-// elsewhere finds the same mods.
+// installed in, as `server_mods/Queller-AI`, then Windows' default one, so that a
+// checkout elsewhere on Windows finds the same mods. On another system such a checkout
+// needs each faction's variable.
 function dataFolders() {
   const folders = [path.resolve(__dirname, "..", "..", "..", "..")];
   if (process.env.LOCALAPPDATA) {
@@ -102,7 +103,9 @@ const hasUnits = (folder) =>
 
 // A mod's specs: its `-dev` folder or its folder in `server_mods/`, else the zip that
 // Community Mods keeps in `download/`, read into a temp folder. Null when none exists.
-function findMod(identifier, folders = dataFolders()) {
+// A zip that cannot be read, such as one still downloading, is passed to `warn` and
+// read as no install.
+function findMod(identifier, folders, warn) {
   for (const data of folders) {
     for (const name of [`${identifier}-dev`, identifier]) {
       const folder = path.join(data, "server_mods", name);
@@ -112,7 +115,14 @@ function findMod(identifier, folders = dataFolders()) {
     }
     const zip = path.join(data, "download", `${identifier}.zip`);
     if (fs.existsSync(zip)) {
-      return extractUnitSpecs(zip);
+      try {
+        const folder = extractUnitSpecs(zip);
+        if (hasUnits(folder)) {
+          return folder;
+        }
+      } catch (error) {
+        warn(`${zip} cannot be read (${error.message}), so it is skipped`);
+      }
     }
   }
   return null;
@@ -122,16 +132,16 @@ function findMod(identifier, folders = dataFolders()) {
 // where `roots` holds the mod's own folder and then any companion mod found. The
 // faction's variable names its folder and wins over the search. Null when the mod
 // itself is not found.
-function findFactionInstall(faction, folders = dataFolders()) {
+function findFactionInstall(faction, folders = dataFolders(), warn = () => {}) {
   const named = process.env[faction.env];
   const own = hasUnits(named)
     ? named
-    : faction.mods.map((id) => findMod(id, folders)).find(Boolean);
+    : faction.mods.map((id) => findMod(id, folders, warn)).find(Boolean);
   if (!own) {
     return null;
   }
   const companions = faction.companions
-    .map((id) => findMod(id, folders))
+    .map((id) => findMod(id, folders, warn))
     .filter(Boolean);
   return { faction, roots: [own, ...companions] };
 }

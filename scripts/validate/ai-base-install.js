@@ -26,6 +26,7 @@ const {
   walk,
 } = require("../lib/base-install.js");
 const {
+  BASE_FACTION,
   FACTION_UNIT_TYPES,
   MOD_FACTIONS,
   factionOfMap,
@@ -61,15 +62,21 @@ const resolveIn = (roots, specId) =>
 // base install first, since a faction can name a base-game spec, then the mod. A mod
 // that is not installed here is skipped and counted, and its spec_ids with it - in a
 // game without the mod they resolve to nothing, and the mod's folder of every build tree
-// is inert, which is the documented design.
+// is inert, which is the documented design. A spec that a base-game map also names is
+// the base game's, whichever file is read first.
 function checkSpecIds(tiers, mediaPath, installs, findings) {
   const seen = new Map(); // spec id -> { at, faction }
   for (const tier of tiers) {
     for (const [key, { file, entry }] of tier.unitMap) {
-      if (entry.spec_id && !seen.has(entry.spec_id)) {
+      const faction = factionOfMap(file);
+      const known = entry.spec_id && seen.get(entry.spec_id);
+      if (
+        entry.spec_id &&
+        (!known || (faction === BASE_FACTION && known.faction !== BASE_FACTION))
+      ) {
         seen.set(entry.spec_id, {
           at: `${tier.name}/${file} ("${key}")`,
-          faction: factionOfMap(file),
+          faction,
         });
       }
     }
@@ -465,8 +472,9 @@ function run(findings) {
     return "skipped";
   }
   const tiers = loadTiers();
+  const warn = (message) => findings.warn("download", message);
   const installs = MOD_FACTIONS.map((faction) =>
-    findFactionInstall(faction)
+    findFactionInstall(faction, undefined, warn)
   ).filter(Boolean);
   checkSpecIds(tiers, mediaPath, installs, findings);
   checkUnitTypes(tiers, mediaPath, findings);

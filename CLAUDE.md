@@ -140,7 +140,8 @@ rather than clearing.
 output. Point it somewhere specific with an argument or `$PA_MEDIA_PATH`. A faction
 mod's specs are read from the mod: its folder in `server_mods/`, else its zip in
 `download/`, or the folder that its variable in `scripts/lib/factions.js` names (such as
-`$LEGION_SERVER_PATH`). A mod that is not found is skipped and named in the output, and a
+`$LEGION_SERVER_PATH`). A checkout outside `server_mods/` finds the mods in Windows'
+default PA data folder; on another system it needs the variables. A mod that is not found is skipped and named in the output, and a
 spec that its own map names and the installed mod lacks is an error. A path in the
 base install's snapshot that this repo no longer ships is a **warning**, not an error:
 it is the normal state after a file is removed here, until the base game takes the next

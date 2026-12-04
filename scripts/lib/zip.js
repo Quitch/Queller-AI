@@ -71,6 +71,21 @@ function contents(data, entry) {
 }
 
 const extracted = new Map(); // zip path -> folder
+let ending = false;
+
+// The folders go when the process ends. Node does not end through its exit event on
+// Ctrl+C or a stop signal, so those end it that way.
+function removeOnExit(folder) {
+  if (!ending) {
+    ending = true;
+    for (const signal of ["SIGINT", "SIGTERM"]) {
+      process.once(signal, () =>
+        process.exit(128 + os.constants.signals[signal])
+      );
+    }
+  }
+  process.on("exit", () => fs.rmSync(folder, { recursive: true, force: true }));
+}
 
 // The folder that holds the zip's `pa/units` specs. A name that is not a plain relative
 // path below `pa/units/` is passed over.
@@ -80,7 +95,7 @@ function extractUnitSpecs(zipPath) {
   }
   const data = fs.readFileSync(zipPath);
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zip-"));
-  process.on("exit", () => fs.rmSync(folder, { recursive: true, force: true }));
+  removeOnExit(folder);
   for (const entry of directoryEntries(data)) {
     const parts = entry.name.split("/");
     if (!UNIT_SPEC.test(entry.name) || parts.some((p) => UNSAFE_PART.test(p))) {

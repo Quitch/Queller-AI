@@ -1238,6 +1238,24 @@ test("a faction install is a -dev folder, a folder, a zip or its variable", () =
     const data = path.join(tmp, "data");
     assert.strictEqual(findFactionInstall(faction, [data]), null);
 
+    // A zip that cannot be read, or that holds no unit specs, is no install.
+    const warnings = [];
+    const warn = (message) => warnings.push(message);
+    const other = path.join(tmp, "other");
+    fs.mkdirSync(path.join(other, "download"), { recursive: true });
+    fs.writeFileSync(
+      path.join(other, "download", "com.test.faction.zip"),
+      "half a download"
+    );
+    assert.strictEqual(findFactionInstall(faction, [other], warn), null);
+    assert.match(warnings[0], /com\.test\.faction\.zip cannot be read/);
+    fs.writeFileSync(
+      path.join(other, "download", "com.test.faction.zip"),
+      zipOf([["mod/pa/units/u/u.json", "{}", true]])
+    );
+    assert.strictEqual(findFactionInstall(faction, [other], warn), null);
+    assert.strictEqual(warnings.length, 1);
+
     fs.mkdirSync(path.join(data, "download"), { recursive: true });
     fs.writeFileSync(
       path.join(data, "download", "com.test.faction.zip"),
@@ -1329,6 +1347,19 @@ test("a spec_id is looked up in the install of the faction whose map names it", 
     assert.match(
       missing.errors[0],
       /does not exist in the base install or Exiles/
+    );
+    // A spec a base-game map names is the base game's, whichever map is read first.
+    const both = run(
+      {
+        BugGone: ["bugs.json", "/pa/units/gone/gone.json"],
+        Gone: ["mla.json", "/pa/units/gone/gone.json"],
+      },
+      []
+    );
+    assert.strictEqual(both.errors.length, 1);
+    assert.match(
+      both.errors[0],
+      /mla\.json \("Gone"\).*does not exist in the base install -/
     );
     // A base-game key is never looked up in a mod.
     assert.match(
