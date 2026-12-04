@@ -80,6 +80,13 @@ const MAX_UNIT_COUNT_RANGE = 200;
 
 const TELEPORT_TASKS = new Set(["TeleportLandToPlanet"]);
 
+// Issue #268. A platoon moves no faster than its slowest unit, so a unit that cannot move
+// must not join one or count towards one. Structure platoons (artillery, nukes, the Unit
+// Cannon) take buildings on purpose.
+const POOL_COUNT_TESTS = new Set(["UnitPoolCount", "UnitPoolRatio"]);
+const selectsMovers = (expression) =>
+  requiresType(expression, "Mobile") || requiresType(expression, "Structure");
+
 // fabber_builds, factory_builds or platoon_builds.
 const kindOf = (file) => file.split("/")[0];
 
@@ -218,9 +225,27 @@ function checkConditionContract(at, name, condition, kind, findings) {
     return;
   }
   checkLayers(report, condition);
+  if (kind === "platoon_builds") {
+    checkPoolMovers(report, condition);
+  }
   const specific = own(SPECIFIC, test);
   if (specific) {
     specific(report, condition);
+  }
+}
+
+function checkPoolMovers(report, condition) {
+  if (!POOL_COUNT_TESTS.has(condition.test_type)) {
+    return;
+  }
+  for (const key of UNIT_TYPE_KEYS) {
+    const expression = condition[key];
+    if (typeof expression === "string" && !selectsMovers(expression)) {
+      report(
+        `counts "${expression}" in ${key}, which must require Mobile, or ` +
+          "Structure for a structure platoon"
+      );
+    }
   }
 }
 
@@ -477,4 +502,5 @@ module.exports = {
   ignoredParameters,
   kindOf,
   requiresType,
+  selectsMovers,
 };

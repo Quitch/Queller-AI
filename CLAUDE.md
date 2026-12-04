@@ -76,7 +76,8 @@ within its own tier; every `test_type`, `task_type`, `squad`, `base_sort`,
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
 every fabber and factory build entry has a list of builders; no build entry sits at
-`priority` 0; every `HasPersonalityTag` string is declared in
+`priority` 0; every platoon template squad and every `UnitPoolCount` or `UnitPoolRatio`
+in a platoon build requires `Mobile`, unless it selects `Structure` (issue #268); every `HasPersonalityTag` string is declared in
 `new_game.js`; and the `unit_maps/` files stay identical across tiers.
 
 It also checks each build entry against the PA dev team's build-condition reference

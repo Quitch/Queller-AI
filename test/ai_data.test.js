@@ -630,6 +630,69 @@ test("a unit_count_rules range above the engine's maximum is flagged", () => {
   assert.deepStrictEqual(entryErrors("fabber_builds/a.json", entry(200)), []);
 });
 
+test("a platoon pool count must take only units that can move", () => {
+  const pool = (test, expression, kind = "platoon_builds") =>
+    contractErrors(
+      {
+        test_type: test,
+        unit_type_string0: expression,
+        ...(test === "UnitPoolRatio"
+          ? { unit_type_string1: "Bot & Mobile" }
+          : {}),
+        compare0: ">=",
+        value0: 1,
+      },
+      kind
+    );
+  assert.match(
+    pool("UnitPoolCount", "Bot & SelfDestruct")[0],
+    /must require Mobile, or Structure/
+  );
+  assert.strictEqual(pool("UnitPoolRatio", "Land & Titan").length, 1);
+  assert.deepStrictEqual(
+    pool("UnitPoolCount", "Bot & Mobile & SelfDestruct"),
+    []
+  );
+  assert.deepStrictEqual(pool("UnitPoolCount", "Structure & Nuke"), []);
+  // Only a platoon build forms platoons, and only the pool tests count the pool.
+  assert.deepStrictEqual(
+    pool("UnitPoolCount", "Orbital & Transport", "fabber_builds"),
+    []
+  );
+  assert.deepStrictEqual(
+    contractErrors(
+      {
+        test_type: "UnitCountOnPlanet",
+        unit_type_string0: "Air & Scout",
+        compare0: "<",
+        value0: 1,
+      },
+      "platoon_builds"
+    ),
+    []
+  );
+});
+
+test("a platoon template squad must take only units that can move", () => {
+  const { checkTemplates } = require("../scripts/validate/ai-schema.js");
+  const errors = (unitTypes) => {
+    const findings = new Findings("test");
+    const units = [{ unit_types: unitTypes, min_count: 1, max_count: 1 }];
+    checkTemplates(
+      {
+        name: "tier",
+        templates: new Map([["T", { file: "t.json", definition: { units } }]]),
+      },
+      findings
+    );
+    return findings.errors.map((e) => e.message);
+  };
+  assert.match(errors("Bot & SelfDestruct")[0], /must require Mobile/);
+  assert.match(errors("Bot & Mobile | Bot & SelfDestruct")[0], /must require/);
+  assert.deepStrictEqual(errors("(Bot & Offense & Mobile) - Titan"), []);
+  assert.deepStrictEqual(errors("Structure & Nuke"), []);
+});
+
 test("artillery and teleport platoons need templates they can use up", () => {
   const platoon = (task, template) =>
     entryErrors("platoon_builds/a.json", {

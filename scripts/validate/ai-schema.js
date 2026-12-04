@@ -39,6 +39,7 @@ const {
   checkEntryContract,
   checkSeparatedConditions,
   kindOf,
+  selectsMovers,
 } = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
 const {
@@ -109,6 +110,15 @@ function checkTemplateSquad(at, name, squad, findings) {
   }
   if (!squad.unit_types) {
     findings.error(at, `template "${name}" has a squad without unit_types`);
+  } else if (
+    typeof squad.unit_types === "string" &&
+    !selectsMovers(squad.unit_types)
+  ) {
+    findings.error(
+      at,
+      `template "${name}" squad "${squad.unit_types}" must require Mobile, or ` +
+        "Structure for a structure platoon (issue #268)"
+    );
   }
   // max_count -1 is the engine's "no limit" sentinel, so it is deliberately not
   // compared against min_count.
@@ -501,6 +511,7 @@ module.exports = {
   checkBuildScalars,
   checkCondition,
   checkPlacement,
+  checkTemplates,
 };
 
 if (require.main === module) {
