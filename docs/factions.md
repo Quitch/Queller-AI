@@ -15,6 +15,7 @@ Counts live in [the tier inventory](tier-inventory.md). Nothing here states a nu
 | `mla/`    | MLA (base game)  | none                             | `ai_unit_map.json`, `ai_unit_map_x1.json`, `mla.json` |
 | `legion/` | Legion Expansion | `com.pa.legion-expansion-server` | `legion.json`                                         |
 | `exiles/` | Exiles           | `com.pa.nik.exiles`              | `exiles.json`                                         |
+| `bugs/`   | Bug Faction      | `com.pa.ferretmaster.bugs`       | `bugs.json`, `bugs_queller.json`                      |
 
 `scripts/lib/factions.js` holds the same table for the validators. Add a faction there
 first: `validate:schema` rejects a unit_maps file that no faction lists.
@@ -240,3 +241,191 @@ missile, in the `Continuous` build stance, and its weapon fires at air units by 
 none either. **Inferred (behaviour):** in a sandbox game, two enemy Hornets held near an
 AI-owned Atropa were shot down before any Exiles anti-air unit came near. An Aurora
 Turret stood near them for part of that time, so the test does not separate the two.
+
+## 4. Bug Faction
+
+### Unit roles
+
+Evidence as for Exiles: **N** an entry of the Bug Faction AI named after a base-game
+entry builds this unit where the base game built the MLA one; **C** its entry copies a
+base-game entry's priority and conditions; **D** the unit's spec or description is the MLA
+unit's; **P** a pick, listed under "Picks". The Bug Faction AI copies one generic base-game
+entry for all its basic land units, so those do not trace.
+
+| MLA key                                                                                                                        | MLA unit                    | Bugs key                                                                                          | Bugs unit                         | Evidence |
+| ------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | -------- |
+| `Commander`, `AnyBasicFabber`, `AnyAdvancedFabber`                                                                             |                             | `BugCommander`, `AnyBugFabberBasic`, `AnyBugFabberAdvanced`                                       |                                   | N        |
+| `BasicBotFabber`, `BasicVehicleFabber`                                                                                         | fabrication bot and vehicle | `BugFab`                                                                                          | Bug Fab                           | N        |
+| `AdvancedBotFabber`, `AdvancedVehicleFabber`                                                                                   |                             | `BugAdvancedBotFabber`                                                                            | Advanced Fabrication Bot          | N        |
+| the air, naval and orbital fabbers                                                                                             |                             | `BugBasicAirFabber` and the rest                                                                  |                                   | N        |
+| metal extractors, energy plants, radars, naval defences                                                                        |                             | `Bug…` equivalents                                                                                |                                   | N        |
+| `MetalStorage`, `EnergyStorage`                                                                                                |                             | `BugStorage`                                                                                      | Bug Storage                       | N        |
+| `NukeSilo`, `NukeMissile`, `AntiNukeSilo`                                                                                      |                             | `BugNuke`, `BugNukeMissile`, `BugAntiNuke`                                                        |                                   | N        |
+| `AntiNukeMissile`                                                                                                              |                             | `AntiNukeMissile`                                                                                 | the base game's anti-nuke missile | N        |
+| `Umbrella`, `Teleporter`, `PlanetEngine`                                                                                       |                             | `BugUmbrella`, `BugTeleporter`, `BugHalley`                                                       |                                   | N        |
+| `OrbitalLauncher`, `OrbitalFabber`, `OrbitalLander`                                                                            |                             | `BugOrbitalLauncher`, `BugOrbitalFab`, `BugOrbitalLander`                                         |                                   | N        |
+| `BasicBotFactory`                                                                                                              | Bot Factory                 | `SwarmHive`                                                                                       | Swarm Hive                        | C        |
+| `BasicVehicleFactory`, `AdvancedVehicleFactory`                                                                                | Vehicle Factories           | `BasicHive`, `AdvancedHive`                                                                       |                                   | C        |
+| `AdvancedBotFactory` as a builder                                                                                              | Advanced Bot Factory        | `AdvancedHive`                                                                                    | Advanced Hive                     | C        |
+| air and naval factories, `OrbitalFactory`                                                                                      |                             | the air and naval hives, `BugGasHive`                                                             |                                   | C        |
+| `AnyMLAOrbitalFactory`                                                                                                         |                             | `AnyBugFactoryOrbital`                                                                            | Spire and Gas Hive                | C        |
+| `BasicLandDefenseSingle`, `BasicLandDefense`, `AdvancedLandDefense`                                                            |                             | `NeedleTurret`, `SmallSpitterTurret`, `StealthTurret`                                             |                                   | C        |
+| `BasicAirDefense`, `AdvancedAirDefense`                                                                                        |                             | `BugBasicAATurret`, `BugAdvancedAATurret`                                                         |                                   | N, C     |
+| `BasicArtillery`, `LongRangeArtillery`, `TML`, `ControlModule`                                                                 |                             | `BugBasicArtillery`, `BugAdvancedArtillery`, `Pike`, `BugCatalyst`                                |                                   | C        |
+| `BasicArtilleryBot`, `AdvancedArtilleryBot`                                                                                    | Grenadier, Gil-E            | `Bombardier`, `BugSniper`                                                                         |                                   | D        |
+| `TeslaBot`                                                                                                                     | Spark                       | `Belcher`                                                                                         | Belcher                           | D        |
+| `BasicAAVehicle`, `FlakTank`                                                                                                   | Spinner, Storm              | `Zapper`, `Tempest`                                                                               |                                   | C, D     |
+| `BoomBot`, `LandScout`                                                                                                         | Boom, Skitter               | `Boomer`, `Runner`                                                                                |                                   | D        |
+| `AdvancedAssaultBot`, `AdvancedArmorTank`                                                                                      | Slammer, Vanguard           | `Manticore`, `Crusher`                                                                            |                                   | C, D     |
+| `BasicBomber`, `AdvancedBomber`, `HeavyBomber`                                                                                 | Bumblebee, Hornet, Wyrm     | `Medusa`, `Stheno`, `Stheno`                                                                      |                                   | C        |
+| `AdvancedGunship`                                                                                                              | Kestrel                     | `Basilisk`                                                                                        | Basilisk                          | C        |
+| `DefenseSatellite`, `OrbitalExtractor`, `BasicRadarSattelite`, `AdvancedRadarSattelite`, `OrbitalFighter`, `OrbitalDeathLaser` |                             | `BugAnchor`, `BugJig`, `BugOrbitalRadar`, `BugAdvancedOrbitalRadar`, `Seeker`, `BugLaserPlatform` |                                   | C        |
+| `OrbitalBattleShip`                                                                                                            | Omega                       | `Tyrant`                                                                                          | Behemoth                          | D        |
+| `TeslaGunship`                                                                                                                 | Zeus                        | `BugAirTitan`                                                                                     | Zeus                              | N        |
+| `AirScout`                                                                                                                     | Firefly                     | `BugAirScout`                                                                                     | Bug Air Scout                     | D        |
+| the naval units                                                                                                                |                             | the MLA keys, built by the naval hives                                                            |                                   | N        |
+
+`BugAirScout` is not in the Bug Faction map. It is in `unit_maps/bugs_queller.json`, the
+one Queller file for the faction.
+
+The Bug Faction AI copies one generic base-game entry for all its basic land units, so
+these are picks:
+
+| MLA key                         | MLA unit    | Bugs key     | Bugs unit | Evidence    |
+| ------------------------------- | ----------- | ------------ | --------- | ----------- |
+| `BasicAssaultBot`               | Dox         | `Ripper`     | Ripper    | P           |
+| `LightLaserTank`                | Ant         | `Needler`    | Needler   | P           |
+| `BasicArmorTank`                | Inferno     | `Grunt`      | Grunt     | P (D, weak) |
+| `AdvancedLaserTank`             | Leveler     | `Scorcher`   | Scorcher  | P           |
+| `AdvancedArtilleryVehicle`      | Sheller     | `Hydra`      | Hydra     | P           |
+| `OrbitalRailgun`                | Artemis     | `Chomper`    | Chomper   | P (D)       |
+| `SeismicBot`, `FortressVehicle` | Atlas, Ares | `Nug`, `Rak` | Nug, Rak  | P           |
+
+No Bugs unit, so the entries are left out: Unit Cannon, Stryker, Drifter, Stitch, Mend,
+Colonel, Bluehawk, Locusts, Icarus, Hermes and Stinger. The Bugs fabricator twins of
+the Basic and Advanced Bot Fabber entries are left out too: the Swarm Hive builds no
+fabber, and the Basic and Advanced Hive lines build the same two units.
+
+### Which hive builds what
+
+- `fabber_builds/bugs/bot.json` is the Swarm Hive line, basic only: the Advanced Bot
+  Factory entries have no twin. `vehicle.json` is the Basic and Advanced Hive line.
+- The Swarm Hive builds no fabber, so its entries wait for a Basic Hive on the planet.
+  In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
+  Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
+  from then on, and was destroyed at 18 minutes.
+- A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
+  units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
+  Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
+  Advanced Hive builds both kinds and the advanced ones.
+- The naval hives build MLA ships, as in the Bug Faction AI, and the naval factory
+  entries keep the MLA keys.
+- The Bug Orbital Fab cannot build a metal extractor, so it is not a builder of the
+  metal extractor entries, where the MLA orbital fabber is.
+
+### Subpersonalities
+
+- `tank` builds Basic Hives only, from the translated entries.
+- `bot` builds Swarm Hives. Because the Swarm Hive builds no fabber, `bot.json` also
+  holds two entries that build one Basic Hive on each planet for the `bot` tag: the MLA
+  vehicle factory's Commander and fabber entries, with the tag test reversed and a cap of
+  one per planet.
+- `air` builds the air hives, and `orbital` builds the Bug Orbital Fab from either
+  orbital factory.
+- `1v1` opens with a Basic Hive, not a Swarm Hive (P): the opening factory has to make
+  fabbers.
+
+### Research
+
+The Bug Faction locks some units behind research. A fabber builds a research structure,
+which then builds its unlock token by itself; the unit is buildable once the token
+exists. The lock is a message to the player's build bar only: the hive's
+`buildable_types` already admit a locked unit, so the token test in the build entry is
+all that keeps the AI to the rule.
+
+`fabber_builds/bugs/research.json` holds one entry for each research the tier needs,
+that is, for each locked unit the tier's entries build. Each entry carries the Bug
+Faction AI's guards (no research structure of that kind, no token, and the matching
+hive present) and Queller's affordability tests, at the Bug Faction AI's priorities.
+
+- **Unlocks.** Every entry for the Crusher, Hydra, Chomper, Behemoth (`Tyrant`), Laser
+  Platform and Advanced Orbital Radar requires its token.
+- **Upgrades.** The Ripper, Grunt, Needler and Seeker entries each get a twin for the
+  Stealth Ripper, Warrior Grunt, Fast Needler and Seeker with vision: the base entry
+  requires the token count to be 0, the twin requires more than 0.
+- **Token tests.** As in the Bug Faction AI, except that the five orbital ones also
+  remove `Structure`. Each orbital research structure carries the types its token test
+  names (for example `Orbital & Advanced & Fighter`), so without it the test passes as
+  soon as the structure stands, before the token is built.
+- **One research structure of a kind at a time, across the army.** The entries set
+  `cross_planet_shared_count`, as the storage entries do: in a test game without it, one
+  army built two research structures of the same kind, and their guard did not stop the
+  second.
+- **Orbital research waits for its factory.** The Bug Faction AI's orbital research
+  entries have no hive guard. Queller's wait for an advanced orbital factory (the Gas
+  Hive) for the Chomper, Behemoth, Laser Platform and Advanced Orbital Radar, and for any
+  orbital factory for the Seeker's vision. Without that guard, every army in a test game
+  built orbital research structures in its first three minutes.
+- **Open question.** In one army of six in a test game, a Stealth Ripper research
+  structure stood from 4 minutes in and had no build target 16 minutes in, so it was not
+  building its token. Its guard then blocks another one for the rest of the game; the
+  Bug Faction AI has the same guard. Whether that structure was ever finished was not
+  seen.
+- **Not carried:** the Cheap Forager and Boomer Mine research, which the Bug Faction AI
+  holds at priority 0.
+- Every count of the army's own factories in `bugs/` names `Factory & Construction`,
+  because research structures are typed `Factory` without `Construction`.
+
+### Faction units with no MLA twin
+
+| Bugs unit    | Key                    | Modelled on                      | Builder              |
+| ------------ | ---------------------- | -------------------------------- | -------------------- |
+| Harpy        | `Harpy`                | Kestrel, at basic priority       | Basic Air Hive       |
+| Acid Turret  | `AcidTurret`           | Laser Defense Tower              | the basic fabbers    |
+| Lilu Nest    | `BugsAirDroneLauncher` | Pelter                           | the advanced fabbers |
+| Matriarch    | `Matriarch`            | Ares                             | the advanced fabbers |
+| Alpha Boomer | `AlphaBoomer`          | Boom, where a tier builds it     | Advanced Hive        |
+| Cataclysm    | `Cataclysm`            | Ragnarok, where a tier builds it | the advanced fabbers |
+
+Never built: the Forager and Cheap Forager, which are typed `Fabber` and have no
+`buildable_types`, and which the Bug Faction AI holds at priority 0.
+
+### Counts of an entry's own unit
+
+As with Exiles, these entries count their own unit with another expression:
+
+| Unit                     | MLA count                                                                             | Bugs count                                       |
+| ------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Bug Sniper               | `Bot & Advanced & Artillery - Titan`                                                  | `Advanced & Artillery & TacticalDefense - Titan` |
+| Bug Fab                  | `Fabber & Basic & Tank`                                                               | `Fabber & Basic & Land`                          |
+| Advanced Fabrication Bot | `Fabber & Advanced & Tank`                                                            | `Fabber & Advanced & Land`                       |
+| Pike                     | `Structure & Advanced & (SurfaceDefense \| Tactical) - (CombatFabAdvBuild & Custom1)` | `Structure & Tactical`                           |
+| Lilu Nest                | `Basic & Structure & Artillery`                                                       | `Structure & Artillery & AirDefense`             |
+
+### Picks
+
+For the maintainer to rule on:
+
+- The basic land picks in the table above, the Artemis to Chomper and the titans.
+- The `1v1` opening with a Basic Hive, the `bot` personality's one Basic Hive on each
+  planet, and every other army's Swarm Hives waiting for a Basic Hive.
+- `- Structure` on the five orbital token tests, which the plan said to carry as they
+  are: as written, each passes once its research structure stands.
+- The research entries at the Bug Faction AI's priorities, with Queller's affordability
+  tests in front of its guards, and the orbital ones waiting for their factory.
+- The units left out beyond the plan's list: Stinger and Hermes (no Bugs twin), and the
+  Bot Factory's fabber entries (the Hive line builds the same fabbers).
+- Kept, though the plan did not list them: the Barnacle and Kaiju, MLA ships the naval
+  hives can build, as the Bug Faction AI builds them.
+
+### A Bug Faction effect on every AI
+
+**Inferred (behaviour).** `HaveEcoForAdvanced` sums the build-arm metal drain of the
+first unit in `/pa/units/unit_list.json` that matches `(Land | Air | Naval) & Advanced &
+Factory` and the first that matches `... & Fabber` (dev team, 2026-12-03). In the Bug
+Faction's `unit_list.json` those are the Control Node (45) and the landed Bug Orbital Fab
+(20), against the base game's Advanced Air Factory (45) and Advanced Fabrication Aircraft
+(54). If that list is the one a game reads, the threshold drops from 99 to 65 metal a
+second for every AI in the game, whatever its faction, so every AI goes to advanced tech
+sooner. Settled by an `--ai-debug` game with Bug Faction mounted and `debug` on a
+`HaveEcoForAdvanced` condition, compared with one without it.
