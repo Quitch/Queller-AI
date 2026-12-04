@@ -64,17 +64,19 @@ const resolveIn = (roots, specId) =>
 // game without the mod they resolve to nothing, and the mod's folder of every build tree
 // is inert, which is the documented design. A spec that a base-game map also names is
 // the base game's, whichever file is read first.
-function checkSpecIds(tiers, mediaPath, installs, findings) {
-  const seen = new Map(); // spec id -> { at, faction }
+// Every spec_id a tier's maps name, with the place it is named and the faction whose
+// map names it: spec id -> { at, faction }.
+function namedSpecIds(tiers) {
+  const seen = new Map();
   for (const tier of tiers) {
     for (const [key, { file, entry }] of tier.unitMap) {
       const faction = factionOfMap(file);
       const known = entry.spec_id && seen.get(entry.spec_id);
-      if (
-        entry.spec_id &&
-        (!known ||
-          (faction === BASE_FACTION && MOD_FACTIONS.includes(known.faction)))
-      ) {
+      const baseOverMod =
+        known &&
+        faction === BASE_FACTION &&
+        MOD_FACTIONS.includes(known.faction);
+      if (entry.spec_id && (!known || baseOverMod)) {
         seen.set(entry.spec_id, {
           at: `${tier.name}/${file} ("${key}")`,
           faction,
@@ -82,43 +84,50 @@ function checkSpecIds(tiers, mediaPath, installs, findings) {
       }
     }
   }
-  const resolved = new Map(); // faction name -> count
-  const skipped = new Map();
-  const count = (counts, faction) =>
-    counts.set(faction.name, (counts.get(faction.name) || 0) + 1);
-  for (const [specId, { at, faction }] of seen) {
-    if (!faction) {
-      findings.error(
-        at,
-        "is in a unit_maps file that no faction in scripts/lib/factions.js lists"
-      );
-      continue;
-    }
-    const install = installs.find((i) => i.faction === faction);
-    const modded = MOD_FACTIONS.includes(faction);
-    if (
-      resolveSpecPath(mediaPath, specId) ||
-      (install && resolveIn(install.roots, specId))
-    ) {
-      count(resolved, faction);
-    } else if (modded && !install) {
-      count(skipped, faction);
+  return seen;
+}
+
+// "resolved", "skipped", or the error for one spec_id.
+function specIdOutcome(specId, faction, mediaPath, installs) {
+  if (!faction) {
+    return "is in a unit_maps file that no faction in scripts/lib/factions.js lists";
+  }
+  const install = installs.find((i) => i.faction === faction);
+  if (
+    resolveSpecPath(mediaPath, specId) ||
+    (install && resolveIn(install.roots, specId))
+  ) {
+    return "resolved";
+  }
+  const modded = MOD_FACTIONS.includes(faction);
+  if (modded && !install) {
+    return "skipped";
+  }
+  const where = modded
+    ? `the base install or ${faction.name}`
+    : "the base install";
+  return (
+    `spec_id "${specId}" does not exist in ${where} - a patch may have moved or ` +
+    "removed the unit"
+  );
+}
+
+function checkSpecIds(tiers, mediaPath, installs, findings) {
+  const counts = { resolved: new Map(), skipped: new Map() };
+  for (const [specId, { at, faction }] of namedSpecIds(tiers)) {
+    const outcome = specIdOutcome(specId, faction, mediaPath, installs);
+    const tally = counts[outcome];
+    if (tally) {
+      tally.set(faction.name, (tally.get(faction.name) || 0) + 1);
     } else {
-      findings.error(
-        at,
-        `spec_id "${specId}" does not exist in ` +
-          (modded
-            ? `the base install or ${faction.name}`
-            : "the base install") +
-          ` - a patch may have moved or removed the unit`
-      );
+      findings.error(at, outcome);
     }
   }
-  const list = (counts) =>
-    [...counts].map(([name, n]) => `${n} ${name}`).join(", ") || "none";
+  const list = (tally) =>
+    [...tally].map(([name, n]) => `${n} ${name}`).join(", ") || "none";
   findings.note(
-    `spec_id(s) resolved: ${list(resolved)}; skipped, their mod not installed: ` +
-      `${list(skipped)}`
+    `spec_id(s) resolved: ${list(counts.resolved)}; skipped, their mod not ` +
+      `installed: ${list(counts.skipped)}`
   );
 }
 
