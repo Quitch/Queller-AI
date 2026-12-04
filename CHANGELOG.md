@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- No difficulty puts units that cannot move, such as a dead Exiles Tin or a Bug Faction research unlock, into its attack, scout, or titan platoons
+
 ## v5.27.0 - 2026-12-03
 
 - No difficulty counts enemy structures in orbit as targets when deciding to build Pelters, Holkins, Theodors, or Gustavs

@@ -19,7 +19,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & SelfDestruct",
+            "unit_type_string0": "Bot & Mobile & SelfDestruct",
             "compare0": ">=",
             "value0": 4
           },
@@ -51,7 +51,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & SelfDestruct",
+            "unit_type_string0": "Bot & Mobile & SelfDestruct",
             "compare0": ">=",
             "value0": 10
           },
@@ -83,7 +83,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & SelfDestruct",
+            "unit_type_string0": "Bot & Mobile & SelfDestruct",
             "compare0": ">=",
             "value0": 20
           },
@@ -115,7 +115,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & SelfDestruct",
+            "unit_type_string0": "Bot & Mobile & SelfDestruct",
             "compare0": ">=",
             "value0": 30
           },
@@ -141,7 +141,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & SelfDestruct",
+            "unit_type_string0": "Bot & Mobile & SelfDestruct",
             "compare0": ">=",
             "value0": 40
           },

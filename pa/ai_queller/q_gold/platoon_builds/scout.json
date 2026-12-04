@@ -9,7 +9,7 @@
         [
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Air & Scout",
+            "unit_type_string0": "Air & Mobile & Scout",
             "compare0": ">=",
             "value0": 1
           }
@@ -26,7 +26,7 @@
         [
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Land & Scout",
+            "unit_type_string0": "Land & Mobile & Scout",
             "compare0": ">=",
             "value0": 1
           },
@@ -44,7 +44,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Land & Scout",
+            "unit_type_string0": "Land & Mobile & Scout",
             "compare0": ">=",
             "value0": 1
           }
@@ -79,7 +79,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & Scout",
+            "unit_type_string0": "Bot & Mobile & Scout",
             "compare0": ">=",
             "value0": 1
           }
