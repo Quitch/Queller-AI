@@ -72,7 +72,8 @@ function checkSpecIds(tiers, mediaPath, installs, findings) {
       const known = entry.spec_id && seen.get(entry.spec_id);
       if (
         entry.spec_id &&
-        (!known || (faction === BASE_FACTION && known.faction !== BASE_FACTION))
+        (!known ||
+          (faction === BASE_FACTION && MOD_FACTIONS.includes(known.faction)))
       ) {
         seen.set(entry.spec_id, {
           at: `${tier.name}/${file} ("${key}")`,

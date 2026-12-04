@@ -87,26 +87,46 @@ function removeOnExit(folder) {
   process.on("exit", () => fs.rmSync(folder, { recursive: true, force: true }));
 }
 
-// The folder that holds the zip's `pa/units` specs. A name that is not a plain relative
-// path below `pa/units/` is passed over.
+// The zip itself cannot be read or is not one. A failure to write the temp folder is
+// thrown as it is.
+class UnreadableZip extends Error {}
+
+// The zip's `pa/units` specs, as [path parts, contents]. A name that is not a plain
+// relative path below `pa/units/` is passed over.
+function unitSpecs(zipPath) {
+  try {
+    const data = fs.readFileSync(zipPath);
+    const specs = [];
+    for (const entry of directoryEntries(data)) {
+      const parts = entry.name.split("/");
+      if (
+        UNIT_SPEC.test(entry.name) &&
+        !parts.some((p) => UNSAFE_PART.test(p))
+      ) {
+        specs.push([parts, contents(data, entry)]);
+      }
+    }
+    return specs;
+  } catch (error) {
+    throw new UnreadableZip(error.message);
+  }
+}
+
+// The folder that holds the zip's `pa/units` specs.
 function extractUnitSpecs(zipPath) {
   if (extracted.has(zipPath)) {
     return extracted.get(zipPath);
   }
-  const data = fs.readFileSync(zipPath);
+  const specs = unitSpecs(zipPath);
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zip-"));
   removeOnExit(folder);
-  for (const entry of directoryEntries(data)) {
-    const parts = entry.name.split("/");
-    if (!UNIT_SPEC.test(entry.name) || parts.some((p) => UNSAFE_PART.test(p))) {
-      continue;
-    }
+  for (const [parts, bytes] of specs) {
     const file = path.join(folder, ...parts);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, contents(data, entry));
+    fs.writeFileSync(file, bytes);
   }
   extracted.set(zipPath, folder);
   return folder;
 }
 
-module.exports = { extractUnitSpecs };
+module.exports = { UnreadableZip, extractUnitSpecs };

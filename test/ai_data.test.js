@@ -1212,9 +1212,11 @@ test("a faction zip yields its unit specs and nothing else", () => {
     assert.ok(!fs.existsSync(path.join(path.dirname(folder), "escape.json")));
 
     fs.writeFileSync(path.join(tmp, "bad.zip"), "not a zip");
+    const { UnreadableZip } = require("../scripts/lib/zip.js");
     assert.throws(
       () => extractUnitSpecs(path.join(tmp, "bad.zip")),
-      /not a zip file/
+      (error) =>
+        error instanceof UnreadableZip && /not a zip file/.test(error.message)
     );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -1249,12 +1251,21 @@ test("a faction install is a -dev folder, a folder, a zip or its variable", () =
     );
     assert.strictEqual(findFactionInstall(faction, [other], warn), null);
     assert.match(warnings[0], /com\.test\.faction\.zip cannot be read/);
-    fs.writeFileSync(
-      path.join(other, "download", "com.test.faction.zip"),
-      zipOf([["mod/pa/units/u/u.json", "{}", true]])
-    );
+    // Said once, though a companion is searched for each faction that has it.
     assert.strictEqual(findFactionInstall(faction, [other], warn), null);
     assert.strictEqual(warnings.length, 1);
+    const nested = path.join(tmp, "nested");
+    fs.mkdirSync(path.join(nested, "download"), { recursive: true });
+    fs.writeFileSync(
+      path.join(nested, "download", "com.test.faction.zip"),
+      zipOf([["mod/pa/units/u/u.json", "{}", true]])
+    );
+    assert.strictEqual(findFactionInstall(faction, [nested], warn), null);
+    assert.match(
+      warnings[1],
+      /com\.test\.faction\.zip holds no pa\/units specs/
+    );
+    assert.strictEqual(warnings.length, 2);
 
     fs.mkdirSync(path.join(data, "download"), { recursive: true });
     fs.writeFileSync(
@@ -1367,11 +1378,19 @@ test("a spec_id is looked up in the install of the faction whose map names it", 
         .errors[0],
       /does not exist in the base install -/
     );
-    assert.match(
-      run({ Stray: ["stray.json", "/pa/units/fabber/fabber.json"] }, [])
-        .errors[0],
-      /unit_maps\/stray\.json \("Stray"\): is in a unit_maps file that no faction/
-    );
+    // A file no faction lists is reported, even where a base-game map names the spec.
+    for (const map of [
+      { Stray: ["stray.json", "/pa/units/fabber/fabber.json"] },
+      {
+        Stray: ["stray.json", "/pa/units/fabber/fabber.json"],
+        Fabber: ["ai_unit_map.json", "/pa/units/fabber/fabber.json"],
+      },
+    ]) {
+      assert.match(
+        run(map, []).errors[0],
+        /unit_maps\/stray\.json \("Stray"\): is in a unit_maps file that no faction/
+      );
+    }
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

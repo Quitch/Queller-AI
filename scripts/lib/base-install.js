@@ -9,7 +9,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { extractUnitSpecs } = require("./zip.js");
+const { UnreadableZip, extractUnitSpecs } = require("./zip.js");
 
 const CANDIDATES = [
   process.env.PA_MEDIA_PATH,
@@ -101,10 +101,36 @@ function dataFolders() {
 const hasUnits = (folder) =>
   !!folder && fs.existsSync(path.join(folder, "pa", "units"));
 
+const skippedZips = new Set();
+
+// A zip's specs in a temp folder. A zip that cannot be read, such as one still
+// downloading, or that holds no unit specs, is passed to `warn` once and read as no
+// install.
+function readZip(zip, warn) {
+  if (skippedZips.has(zip)) {
+    return null;
+  }
+  let folder;
+  try {
+    folder = extractUnitSpecs(zip);
+  } catch (error) {
+    if (!(error instanceof UnreadableZip)) {
+      throw error;
+    }
+    skippedZips.add(zip);
+    warn(`${zip} cannot be read (${error.message}), so it is skipped`);
+    return null;
+  }
+  if (!hasUnits(folder)) {
+    skippedZips.add(zip);
+    warn(`${zip} holds no pa/units specs, so it is skipped`);
+    return null;
+  }
+  return folder;
+}
+
 // A mod's specs: its `-dev` folder or its folder in `server_mods/`, else the zip that
-// Community Mods keeps in `download/`, read into a temp folder. Null when none exists.
-// A zip that cannot be read, such as one still downloading, is passed to `warn` and
-// read as no install.
+// Community Mods keeps in `download/`. Null when none exists.
 function findMod(identifier, folders, warn) {
   for (const data of folders) {
     for (const name of [`${identifier}-dev`, identifier]) {
@@ -114,15 +140,9 @@ function findMod(identifier, folders, warn) {
       }
     }
     const zip = path.join(data, "download", `${identifier}.zip`);
-    if (fs.existsSync(zip)) {
-      try {
-        const folder = extractUnitSpecs(zip);
-        if (hasUnits(folder)) {
-          return folder;
-        }
-      } catch (error) {
-        warn(`${zip} cannot be read (${error.message}), so it is skipped`);
-      }
+    const folder = fs.existsSync(zip) && readZip(zip, warn);
+    if (folder) {
+      return folder;
     }
   }
   return null;
