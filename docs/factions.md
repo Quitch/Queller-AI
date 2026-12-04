@@ -407,8 +407,19 @@ hive present) and Queller's affordability tests, at the Bug Faction AI's priorit
 | Alpha Boomer | `AlphaBoomer`          | Boom, where a tier builds it     | Advanced Hive        |
 | Cataclysm    | `Cataclysm`            | Ragnarok, where a tier builds it | the advanced fabbers |
 
-Never built: the Forager and Cheap Forager, which are typed `Fabber` and have no
-`buildable_types`, and which the Bug Faction AI holds at priority 0.
+### What Queller does not build
+
+Every key in `bugs.json` that no Q-Uber entry builds or names as a builder, and why. A
+unit that is the twin of an MLA unit is built only in the tiers whose `mla/` folder
+builds that MLA unit.
+
+| Bugs unit                                       | Key                                        | Why                                                                                                          |
+| ----------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Forager, Cheap Forager                          | `Forager`, `CheapForager`                  | Typed `Fabber` with no `buildable_types`, so they cannot build; the Bug Faction AI holds both at priority 0. |
+| Boomer Mine research, Cheap Combat Fab research | `BoomerMineUnlock`, `CheapCombatFabUnlock` | The Bug Faction AI holds both at priority 0, and Queller builds neither unlocked unit.                       |
+| Boomer                                          | `Boomer`                                   | The Boom's twin. Q-Uber's `mla/` folder builds no Boom.                                                      |
+| Alpha Boomer                                    | `AlphaBoomer`                              | Modelled on the Boom, so built only where a tier builds the Boom and has Boom templates.                     |
+| Cataclysm                                       | `Cataclysm`                                | Modelled on the Ragnarok, which Q-Uber's `mla/` folder does not build.                                       |
 
 ### Counts of an entry's own unit
 
