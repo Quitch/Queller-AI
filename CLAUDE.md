@@ -76,7 +76,7 @@ within its own tier; every `test_type`, `task_type`, `squad`, `base_sort`,
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
 every fabber and factory build entry has a list of builders; no build entry sits at
-`priority` 0; every `HasPersonalityTag` string is declared in
+`priority` 0 unless `SWITCHED_OFF` in `scripts/validate/ai-schema.js` names it; every `HasPersonalityTag` string is declared in
 `new_game.js`; and the `unit_maps/` files stay identical across tiers.
 
 It also checks each build entry against the PA dev team's build-condition reference
@@ -99,7 +99,8 @@ does not.
 off at runtime. In a shipped file it is dead data: either the number is wrong or the
 entry should go. `Walker Foundry - Fabbers` sat at 0 in Gold and Platinum until
 `f5a55850`, and the base install's frozen snapshot still ships it that way, so a stock
-install is running that dead build today.
+install is running that dead build today. An entry kept at 0 on purpose goes in
+`SWITCHED_OFF`, with its reason.
 
 The enum whitelists are not hand-written. `scripts/lib/engine-vocabulary.json` is
 extracted from `bin_x64/server.exe` by `npm run refresh:vocabulary`, which walks the
