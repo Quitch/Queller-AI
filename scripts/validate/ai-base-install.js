@@ -18,7 +18,7 @@ const {
   runAsScript,
   toPosix,
 } = require("../lib/ai-data.js");
-const { requiresType } = require("../lib/build-contract.js");
+const { matchReadings, requiresType } = require("../lib/build-contract.js");
 const {
   findBaseInstall,
   findLegionInstall,
@@ -373,6 +373,114 @@ function checkPlacementFeatures(tiers, mediaPath, legionPath, findings) {
   );
 }
 
+// A count test for none of a type. Per the PA dev team's reference, `boolean` true makes
+// UnitCount and UnitCountOnPlanet count units still being built as well.
+const isZeroCount = (c) =>
+  ["UnitCount", "UnitCountOnPlanet"].includes(c.test_type) &&
+  ((c.compare0 === "<" && c.value0 === 1) ||
+    (["==", "<="].includes(c.compare0) && c.value0 === 0));
+
+// The unit types of every unit in the game's unit list, Legion's where it is found.
+function unitTypesByUnit(resolve) {
+  const file = resolve("/pa/units/unit_list.json");
+  const listed = (file && readSpec(file)?.units) || [];
+  const units = [];
+  for (const specId of Array.isArray(listed) ? listed : []) {
+    const types = inherited(specId, "unit_types", resolve);
+    if (Array.isArray(types)) {
+      units.push(new Set(types.map(stripped)));
+    }
+  }
+  return units;
+}
+
+// The units a unit map key builds, as a list for each reading of the operators, or
+// null where the key cannot be resolved.
+function ownUnits(found, units, resolve) {
+  const { spec_id: specId, unit_types: expression } = found.entry;
+  if (specId) {
+    const types = inherited(specId, "unit_types", resolve);
+    return Array.isArray(types)
+      ? [0, 1].map(() => [new Set(types.map(stripped))])
+      : null;
+  }
+  if (typeof expression !== "string") {
+    return null;
+  }
+  const readings = [0, 1].map((reading) =>
+    units.filter((types) => matchReadings(expression, types)[reading])
+  );
+  return readings.every((list) => list.length) ? readings : null;
+}
+
+// A zero count that counts the unit its own entry builds is a guard against a second
+// copy, so it counts units still being built: `boolean` true. One that counts some
+// other unit lets a stand-in be built until that unit exists, and an unfinished one
+// does not do its job yet, so it counts finished units only (a ruling on PR #271).
+// Platoon builds build no unit, so they are not checked.
+function checkZeroCountBoolean(tiers, mediaPath, legionPath, findings) {
+  const resolve = specResolvers(mediaPath, legionPath).at(-1);
+  const units = unitTypesByUnit(resolve);
+  let checked = 0;
+  let unresolved = 0;
+  let undecided = 0;
+  for (const tier of tiers) {
+    for (const { file, entry } of tier.builds) {
+      if (!/^(fabber|factory)_builds\//.test(file)) {
+        continue;
+      }
+      const zeros = [...conditionsOf(entry)].filter(isZeroCount);
+      if (!zeros.length) {
+        continue;
+      }
+      const found = tier.unitMap.get(entry.to_build);
+      const own = found && ownUnits(found, units, resolve);
+      if (!own) {
+        unresolved += zeros.length;
+        continue;
+      }
+      for (const condition of zeros) {
+        const readings = own.map((list, reading) =>
+          list.some(
+            (types) =>
+              matchReadings(condition.unit_type_string0, types)[reading]
+          )
+        );
+        if (readings[0] !== readings[1]) {
+          undecided++;
+          continue;
+        }
+        checked++;
+        const counted = `${condition.test_type} "${condition.unit_type_string0}"`;
+        if (readings[0] && condition.boolean !== true) {
+          findings.error(
+            `${tier.name}/${file} ("${entry.name}")`,
+            `${counted} counts the unit this entry builds (${entry.to_build}) ` +
+              `without "boolean": true, so it misses one still being built and ` +
+              `a second can start - set "boolean": true`
+          );
+        } else if (!readings[0] && condition.boolean === true) {
+          findings.error(
+            `${tier.name}/${file} ("${entry.name}")`,
+            `${counted} does not count the unit this entry builds ` +
+              `(${entry.to_build}), so the entry stands in for the units it ` +
+              `counts, but "boolean": true ends the stand-in as soon as one is ` +
+              `started - leave "boolean" at its default`
+          );
+        }
+      }
+    }
+  }
+  findings.note(
+    `${checked} zero count(s) in fabber and factory builds checked against the ` +
+      `unit their entry builds; ${unresolved} skipped, their unit not found` +
+      (legionPath
+        ? ""
+        : " (Legion Expansion is not installed beside this repo)") +
+      `; ${undecided} skipped, the readings of the operators disagree`
+  );
+}
+
 const SHIPPED_ROOT = path.join(__dirname, "..", "..", "pa", "ai_queller");
 
 // PA's VFS unions directory listings across mounts. A file this mod ships wins over the
@@ -416,8 +524,8 @@ function run(findings) {
   if (!mediaPath) {
     findings.note(
       "SKIPPED - no base game install found. Pass its media folder as an argument " +
-        "or set $PA_MEDIA_PATH to run the spec_id, unit-type, map-feature, Commander-builder and " +
-        "shadow-coverage checks."
+        "or set $PA_MEDIA_PATH to run the spec_id, unit-type, map-feature, Commander-builder, " +
+        "zero-count and shadow-coverage checks."
     );
     return "skipped";
   }
@@ -427,6 +535,7 @@ function run(findings) {
   checkUnitTypes(tiers, mediaPath, findings);
   checkPlacementFeatures(tiers, mediaPath, legionPath, findings);
   checkThreatenedFabberBuilds(tiers, mediaPath, legionPath, findings);
+  checkZeroCountBoolean(tiers, mediaPath, legionPath, findings);
   checkShadowCoverage(mediaPath, findings);
   return `against ${mediaPath}`;
 }
@@ -435,6 +544,7 @@ module.exports = {
   checkPlacementFeatures,
   checkShadowCoverage,
   checkThreatenedFabberBuilds,
+  checkZeroCountBoolean,
   collectUnitTypeTokens,
   run,
 };

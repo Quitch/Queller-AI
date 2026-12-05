@@ -302,6 +302,38 @@ function requiresType(expression, type) {
   );
 }
 
+// Whether a unit that carries `types` matches an expression, once for each reading of
+// the operators, since the engine's precedence is not documented: first applied left
+// to right, then with `|` applied last.
+function matchReadings(expression, types) {
+  return [false, true].map((orLast) => matches(expression, types, orLast));
+}
+
+function matches(expression, types, orLast) {
+  const { operands, operators } = topLevel(expression);
+  const values = operands.map((operand) => {
+    const inner = unwrapped(operand);
+    return inner === null ? types.has(operand) : matches(inner, types, orLast);
+  });
+  const apply = (left, operator, right) => {
+    if (operator === "&") {
+      return left && right;
+    }
+    return operator === "-" ? left && !right : left || right;
+  };
+  let passed = false;
+  let current = values[0];
+  operators.forEach((operator, index) => {
+    if (orLast && operator === "|") {
+      passed = passed || current;
+      current = values[index + 1];
+    } else {
+      current = apply(current, operator, values[index + 1]);
+    }
+  });
+  return passed || current;
+}
+
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
 // platoon uses one structure; a teleport platoon uses only what can walk through.
 function checkTemplateShape(report, tier, entry) {
@@ -476,5 +508,6 @@ module.exports = {
   checkSeparatedConditions,
   ignoredParameters,
   kindOf,
+  matchReadings,
   requiresType,
 };

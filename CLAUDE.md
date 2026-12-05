@@ -47,7 +47,7 @@ npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum v
 npm run validate:refs         # cross-references: to_build/builders/condition targets, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
-npm run validate:base-install # spec_ids, unit types, map features, Commander builders, shadow coverage - needs the base game, skips without it
+npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, shadow coverage - needs the base game, skips without it
 npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits and the threat table)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
