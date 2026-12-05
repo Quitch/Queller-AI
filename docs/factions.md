@@ -106,8 +106,8 @@ exceptions and additions:
 | `OrbitalFabber` and the other MLA orbital units |                  | the MLA key                            |                  | the mixed army                     |
 
 No Exiles twin, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
-Catapult, Locusts, Icarus, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser Defense
-Tower, Pelter, Stingray and Bluehawk.
+Catapult, Locusts, Icarus, Horsefly, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser
+Defense Tower, Pelter, Stingray and Bluehawk.
 
 - **Stinger:** the Exiles mod has no basic anti-air bot.
 - **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
@@ -152,7 +152,8 @@ Ruled by the maintainer, 2026-12-04:
 A unit the Exiles mod's AI builds, and that no MLA key maps to, gets entries modelled on
 the tier's `mla/` entries for the base-game entry the Exiles mod copied for it: the same
 priority and conditions, the Exiles builder, and the faction's name. It is added only
-where the tier's `mla/` has that entry.
+where the tier's `mla/` has that entry: Bronze, Casual and Silver build no Skitter, so
+they build no Meerkat, and no tier builds the radar jammer tank, so none builds the Cape.
 
 | Exiles unit     | Key                                   | Modelled on                                   | Builder                  |
 | --------------- | ------------------------------------- | --------------------------------------------- | ------------------------ |
@@ -227,8 +228,9 @@ Not added: the Fabrication Complex, Wall, Folga, Lamya and NI-1 missile (see "Wh
 Queller does not build").
 
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
-as the Exiles mod's AI does. The NI-2 entry stays at priority 0 until PA bug 1854 is
-fixed or the missile changes (maintainer's ruling). The NI-2 has 0 direct damage, and an
+as the Exiles mod's AI does. The NI-2 entries stay at priority 0 until PA bug 1854 is
+fixed or the missile changes (maintainer's ruling); `validate:schema` lists each of them
+in `SWITCHED_OFF`. The NI-2 has 0 direct damage, and an
 AI that loads it divides by that damage and hangs the sim.
 
 ### The titans
@@ -280,7 +282,8 @@ template, and for the Atlas and the Ares).
 
 ### What Queller does not build
 
-Every key in `exiles.json` that no Q-Uber entry builds or names as a builder, and why.
+Every key in `exiles.json` that no entry in any tier builds or names as a builder, and
+why.
 A unit that is the twin of an MLA unit is built only in the tiers whose `mla/` folder
 builds that MLA unit.
 
@@ -292,8 +295,7 @@ builds that MLA unit.
 | Wall                                         | `ExilesWall`                                                  | Not used (maintainer's ruling). No MLA entry builds walls.                                                                                                |
 | NI-1 missile                                 | `ExilesNukeMissileN1`                                         | Left out (maintainer's ruling). The Exiles mod's AI holds it at priority 0. The NI-2 and NI-3 are built.                                                  |
 | Tweaked and Improved Metal Extractor         | `ExilesTweakedMetalExtractor`, `ExilesImprovedMetalExtractor` | Typed `NoBuild`, and the Exiles mod's AI never builds them.                                                                                               |
-| Shrike                                       | `ExilesAdvancedBomber`                                        | The Hornet's twin. Q-Uber's `mla/` folder builds no Hornet.                                                                                               |
-| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which Q-Uber's `mla/` folder does not build.                                                                           |
+| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which no tier's `mla/` folder builds.                                                                                  |
 | every basic or every advanced Exiles factory | `AnyExilesBasicFactory`, `AnyExilesAdvancedFactory`           | Not used as builders: they also take in the planet engine, the Atropa, the Lamya, the silos and the orbital launcher.                                     |
 
 ### Counts of an entry's own unit
@@ -312,9 +314,41 @@ entries count their own unit with another expression:
 | Meerkat         | `Land & Scout`, `Scout - Naval`                 | `Land & Mobile & Recon`, `Mobile & Recon - Naval`                          |
 | Anti Ballistics | `Structure & SurfaceDefense - Shield`           | `Structure & Advanced & CombatFabAdvBuild`                                 |
 
+Those are Q-Uber's counts. In Bronze to Platinum, the Storm's and the Advanced Laser
+Defense Tower's counts are shared limits, not counts of one unit: all of the army's
+mobile anti-air, and all of the defences in a base. There the Tarantula's and the Anti
+Ballistics' entries keep the shared limit and add their own unit to it
+(`(MLA count) | (unit's count)`). The entries of the other units under that limit, such
+as the Cougar and the Exiles laser towers, count it without them.
+
+| Unit            | MLA count                                                                                 | Added                                                              |
+| --------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Tarantula       | `Land & Mobile & AirDefense`                                                              | `Bot & Advanced & CannonBuildable - Titan`                         |
+| Anti Ballistics | `Structure & (SurfaceDefense \| Tactical) - Shield`, and its `Advanced` form for the base | `Structure & Advanced & CombatFabAdvBuild & Custom6 - NukeDefense` |
+
 No Exiles type tells some units apart, so some of these counts take in a second unit:
 the Torch's takes in the Tarantula, and the Brick's the Fiend.
 That makes each of them build fewer than an MLA army would, never more.
+
+The Shrike and the Gargoyle have the same types, so no count tells them apart. In Bronze
+and Casual, the Hornet is built only while the army has no Kestrel, and the Kestrel only
+while it has no Hornet, so an army keeps to the one it built first. In Gold, the Hornet
+is built only while the army has no gunship. The Exiles twins cannot make that choice, so
+they build both (maintainer's ruling):
+
+- The Shrike's entry drops its count of Kestrels, and builds one Shrike at a time
+  (`instance_count` 1).
+- The Gargoyle's count of Hornets (`Air & Tactical & Advanced`) takes in no Exiles unit,
+  so it always passes.
+
+The Lice and the Meerkat both give mine vision, so a ratio test that counts land scouts
+counts both, and the two share the Skitter's limit (maintainer's ruling). In a ratio test,
+`Land & Scout` becomes `(Land & Scout) | (Land & Mobile & Recon)`, and
+`Land & Mobile & (Construction | Scout) - Fabber` becomes
+`Land & Mobile & (Construction | Scout | Recon) - Fabber`. The Hyena's ratio test changes
+too, so the Hyena, the Lice and the Meerkat share one limit, as the combat fabricator and
+the Skitter do in an MLA army. A test for none keeps the unit's own count: an intel entry
+builds a Lice while the army has no Lice, and a Meerkat while it has no Meerkat.
 
 The maintainer has asked the Exiles mod for the missing types
 (NikolaMX/Exiles-Faction#33): `Artillery` for the Torch, the Brick, the Taipan and the

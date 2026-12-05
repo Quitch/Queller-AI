@@ -62,11 +62,12 @@ const NUMERIC_BUILD_KEYS = [
 ];
 // Entries kept at priority 0 on purpose, by name, with the reason. Remove an entry when
 // its reason no longer holds.
+const NUKE_HANG =
+  "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim";
+
 const SWITCHED_OFF = new Map([
-  [
-    "Exiles - NI-2 Chokehold",
-    "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim",
-  ],
+  ["Exiles - NI-2 Chokehold", NUKE_HANG],
+  ["Exiles - NI-2 Chokehold - No Antis", NUKE_HANG],
 ]);
 
 const known = (category) => new Set(vocabulary[category].values);
