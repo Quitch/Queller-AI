@@ -1003,6 +1003,126 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
   }
 });
 
+// A zero count's `boolean` is set by whether it counts the unit its own entry builds,
+// decided from unit specs.
+test("a zero count sets boolean true only where it counts its entry's unit", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkZeroCountBoolean,
+  } = require("../scripts/validate/ai-base-install.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zero-"));
+  try {
+    const write = (relative, json) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(json));
+    };
+    const spec = (name) => `/pa/units/${name}/${name}.json`;
+    write("pa/units/base_factory/base_factory.json", {
+      unit_types: ["UNITTYPE_Factory", "UNITTYPE_Structure", "UNITTYPE_Basic"],
+    });
+    write("pa/units/bot_factory/bot_factory.json", {
+      base_spec: spec("base_factory"),
+    });
+    write("pa/units/air_factory/air_factory.json", {
+      unit_types: [
+        "UNITTYPE_Factory",
+        "UNITTYPE_Structure",
+        "UNITTYPE_Basic",
+        "UNITTYPE_Air",
+      ],
+    });
+    write("pa/units/scout/scout.json", {
+      unit_types: ["UNITTYPE_Scout", "UNITTYPE_Mobile", "UNITTYPE_Land"],
+    });
+    write("pa/units/unit_list.json", {
+      units: ["bot_factory", "air_factory", "scout"].map(spec),
+    });
+    const keys = {
+      BotFactory: { spec_id: spec("bot_factory") },
+      AnyScout: { unit_types: "Scout & Mobile" },
+      AnyBasicFactory: { unit_types: "Factory & Basic" },
+      LegionUnit: { spec_id: "/pa/units/l_unit/l_unit.json" },
+    };
+    const errors = (toBuild, condition, file = "fabber_builds/a.json") => {
+      const tier = {
+        name: "tier",
+        unitMap: new Map(
+          Object.entries(keys).map(([key, entry]) => [key, { entry }])
+        ),
+        builds: [
+          {
+            file,
+            entry: {
+              name: "Entry",
+              to_build: toBuild,
+              build_conditions: [[condition]],
+            },
+          },
+        ],
+      };
+      const findings = new Findings("test");
+      checkZeroCountBoolean([tier], tmp, null, findings);
+      return findings.errors.map((e) => e.message);
+    };
+    const count = (type, extra = {}) => ({
+      test_type: "UnitCountOnPlanet",
+      unit_type_string0: type,
+      compare0: "<",
+      value0: 1,
+      ...extra,
+    });
+    const own = count("Factory & Basic - Air");
+    assert.match(errors("BotFactory", own)[0], /counts the unit this entry/);
+    assert.deepStrictEqual(errors("BotFactory", { ...own, boolean: true }), []);
+    const zero = { ...own, test_type: "UnitCount", compare0: "==", value0: 0 };
+    assert.strictEqual(errors("BotFactory", zero).length, 1);
+    const standIn = count("Air & Factory");
+    assert.deepStrictEqual(errors("BotFactory", standIn), []);
+    assert.deepStrictEqual(
+      errors("BotFactory", { ...standIn, boolean: false }),
+      []
+    );
+    assert.match(
+      errors("BotFactory", { ...standIn, boolean: true })[0],
+      /does not count the unit this entry builds/
+    );
+    // A key named by unit types builds every unit in the unit list that matches.
+    assert.strictEqual(
+      errors("AnyScout", count("Scout"), "factory_builds/a.json").length,
+      1
+    );
+    // Not checked: a count that is not for none, a test that counts allies, a
+    // platoon build, a unit not found, a count the two readings of the operators
+    // decide differently, and one that covers only some of the units a key matches.
+    assert.deepStrictEqual(errors("BotFactory", { ...own, value0: 2 }), []);
+    assert.deepStrictEqual(
+      errors("BotFactory", { ...own, test_type: "AlliedUnitCountOnPlanet" }),
+      []
+    );
+    assert.deepStrictEqual(
+      errors("BotFactory", own, "platoon_builds/a.json"),
+      []
+    );
+    assert.deepStrictEqual(errors("LegionUnit", own), []);
+    assert.deepStrictEqual(errors("Unmapped", own), []);
+    assert.deepStrictEqual(
+      errors("BotFactory", count("Factory | Scout & Air")),
+      []
+    );
+    assert.deepStrictEqual(errors("AnyBasicFactory", count("Air")), []);
+    assert.deepStrictEqual(
+      errors("AnyBasicFactory", count("Air", { boolean: true })),
+      []
+    );
+    assert.strictEqual(errors("AnyBasicFactory", count("Factory")).length, 1);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("a wrong type does not hide what the other checks find", () => {
   const errors = contractErrors(
     { test_type: "CanFindPlaceToBuild", string0: 5, debug: true },
