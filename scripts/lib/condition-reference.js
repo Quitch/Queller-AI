@@ -240,8 +240,8 @@ const TESTED = {
     "true again when it was gone, and the other never went false. So `boolean` " +
     "true counts units still being built, as the note says. The same day, in a " +
     "sandbox, an Advanced Vehicle Factory left at 84% with no builder decayed " +
-    "to nothing in about 52 seconds of game time. Only `< 0.99` was probed, " +
-    "not the `< 1` and `== 0` the AI data uses, and no count above one.",
+    "to nothing in about 52 seconds of game time. Only `< 0.99` was probed: " +
+    "no other comparison, and no count above one.",
   UnitCount:
     UNIT_COUNT_BOOLEAN_SETUP +
     " For `Factory & Orbital`, the condition with `boolean` true went false 32 " +
