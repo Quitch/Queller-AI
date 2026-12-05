@@ -238,7 +238,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Teleporter",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           },
           {

@@ -142,7 +142,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & Scout",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           },
           {

@@ -303,7 +303,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Factory & Tank",
             "compare0": "==",
-            "boolean": true,
             "value0": 0
           },
           {
@@ -334,7 +333,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Factory & Tank",
             "compare0": "==",
-            "boolean": true,
             "value0": 0
           },
           {
@@ -358,7 +356,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Factory & Tank",
             "compare0": "==",
-            "boolean": true,
             "value0": 0
           },
           {
@@ -399,7 +396,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Factory & Tank",
             "compare0": "==",
-            "boolean": true,
             "value0": 0
           },
           {

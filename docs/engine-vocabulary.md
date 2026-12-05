@@ -254,7 +254,7 @@ Every key the engine reads from a condition object. Which of them a given condit
 
 | Value               | Source     | Used here | Base AI | Notes                                                                                                                                                                     |
 | ------------------- | ---------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `boolean`           | binary     | 6039      | 977     | -                                                                                                                                                                         |
+| `boolean`           | binary     | 5965      | 977     | -                                                                                                                                                                         |
 | `compare0`          | binary     | 3995      | 965     | -                                                                                                                                                                         |
 | `compare1`          | binary     | -         | -       | -                                                                                                                                                                         |
 | `debug`             | documented | -         | -       | With the build entry's own `debug` also true, the server log prints the condition's result at every check under `--ai-debug`. `validate:schema` rejects a shipped `true`. |

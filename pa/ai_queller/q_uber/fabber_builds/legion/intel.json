@@ -37,7 +37,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Recon & Advanced & Structure",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           },
           {

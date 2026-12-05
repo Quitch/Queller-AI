@@ -64,7 +64,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & (Scout | (SelfDestruct & Custom1))",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           }
         ],
@@ -105,7 +104,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & (Scout | (SelfDestruct & Custom1))",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           }
         ]
@@ -134,7 +132,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Air & (Scout | (SelfDestruct & Custom1))) | (Land & Scout)",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           }
         ]
@@ -162,7 +159,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Air & (Scout | (SelfDestruct & Custom1))) | (Land & Scout)",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           }
         ]
@@ -198,7 +194,6 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & (Scout | (SelfDestruct & Custom1))",
             "compare0": "<",
-            "boolean": true,
             "value0": 1
           }
         ]
