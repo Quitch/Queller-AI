@@ -344,6 +344,57 @@ network chooses targeting policy. The personality's `neural_data_mod` scales how
 the AI believes its own side is when the network decides - see
 [the engine doc](ai-engine.md#neural_data_mod).
 
+### Which squad a land unit joins
+
+A unit's squad sets how it fights. **`Inferred (behaviour).`** As the maintainer has seen
+in play, `Fast` units weave from side to side to dodge fire, `General` units turn round
+and drive straight away from the enemy, and `Close` units hold still and fire. Which
+squad a unit is in cannot be seen from outside the engine; a game that records one
+unit's path through a fight would settle it.
+
+Each unit that Queller builds for a land attack goes to the squad these rules give it,
+from its spec. The first rule that matches wins:
+
+1. **Artillery:** `Artillery` or `Tactical`.
+2. **Suicide:** `SelfDestruct`, or a death explosion that does damage and reaches at
+   least as far as the unit fights from: its main weapon's `max_range` times its
+   `attack_range_frac`.
+3. **Defense:** `AirDefense`, `OrbitalDefense`, `Radar`, `Recon`, `Scout`, or
+   `Construction`.
+4. **Fast:** not a `Tank`, stops within one sim tick (100 ms: a `brake` of -1, or at
+   least ten times its `move_speed`), and turns at 360 degrees a second or more, so
+   that it can reverse before a shell fired from full range lands. A unit that cannot
+   dodge does not go here.
+5. **Close:** `Heavy`. In Uber, also a unit whose main weapon cannot fire for more than
+   3 seconds while the unit turns round, because its turret turns more slowly than its
+   body or cannot face backwards. The Drifter (General) and the Leveler (Close) sit on
+   either side of that line.
+6. **General:** everything else.
+
+The land, amphibious, hover, and land titan templates have rows only for the squads
+that the units Queller builds need. Suicide units go to the boom templates (only
+silver and gold build them), and `Deconstruction` bots to the swarm raid templates. No
+hover unit that Queller builds needs `Close` or `Defense`, so the hover templates have
+no such row. A unit that Queller does not build, such as the Ward, can match a row
+that these rules would not give it.
+
+A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
+explosion, so where rules 2, 4, and 5 split units that share their types, the rows
+use the unit types and faction tags that pick out the same units:
+
+- The `Fast` row leaves out `Heavy` bots other than the base game's (the Spark passes
+  rule 4) and Legion's advanced bots (the Enforcer fails it, and goes to `General`).
+- In Uber, the base game's advanced tanks are the ones that go to `Close` by rule 5
+  (the Leveler; `Heavy` tanks have a row of their own), and every other advanced tank
+  goes to `General`.
+- In `Land_Titan_Attack_Queller`, Legion's titans have rows of their own (`Custom1`),
+  and the other rows are written for the base game's titans.
+
+When a faction adds a unit, or changes one, work out its squad from these rules and check
+which row takes it. If a unit lacks the unit type of its role, such as an artillery unit
+without `Artillery`, ask its faction for the type rather than writing a row for that one
+unit.
+
 ---
 
 ## 9. Validation
