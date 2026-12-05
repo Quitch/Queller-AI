@@ -22,6 +22,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction)",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -141,6 +142,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Naval",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -263,6 +265,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Naval",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -309,6 +312,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Advanced - Orbital - Artillery - Nuke - NukeDefense",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -366,6 +370,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Advanced - Orbital - Artillery - Nuke - NukeDefense",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {

@@ -158,6 +158,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & (Factory & Construction) & Basic",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -191,6 +192,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction)",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -217,6 +219,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Air",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -396,6 +399,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & (Factory & Construction) & Basic",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -438,6 +442,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Air & Basic",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -490,6 +495,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) - Orbital",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -600,6 +606,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Air & Advanced",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -638,6 +645,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) & Air & Advanced",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {

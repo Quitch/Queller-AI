@@ -195,6 +195,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) - Orbital",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -257,7 +258,8 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
             "compare0": "<",
-            "value0": 1
+            "value0": 1,
+            "boolean": true
           }
         ],
         [
@@ -304,7 +306,8 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
             "compare0": "<",
-            "value0": 1
+            "value0": 1,
+            "boolean": true
           }
         ]
       ],
@@ -360,7 +363,8 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
             "compare0": "<",
-            "value0": 1
+            "value0": 1,
+            "boolean": true
           }
         ],
         [
@@ -407,7 +411,8 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
             "compare0": "<",
-            "value0": 1
+            "value0": 1,
+            "boolean": true
           }
         ]
       ],
