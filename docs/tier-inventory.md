@@ -146,11 +146,11 @@ The role a slot's units take inside a platoon. See [engine vocabulary](engine-vo
 
 | Squad       | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ----------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `General`   | 6        | 7        | 13       | 18     | 22         | 26     |
-| `Defense`   | 7        | 9        | 15       | 15     | 17         | 17     |
+| `Defense`   | 9        | 11       | 23       | 25     | 29         | 29     |
+| `General`   | 8        | 9        | 15       | 20     | 24         | 25     |
+| `Artillery` | 4        | 5        | 11       | 14     | 17         | 19     |
 | `Fast`      | 2        | 3        | 9        | 12     | 15         | 15     |
-| `Artillery` | 3        | 4        | 7        | 9      | 11         | 14     |
-| `Close`     | 2        | 3        | 6        | 6      | 7          | 13     |
+| `Close`     | 1        | 2        | 5        | 5      | 6          | 21     |
 | `Suicide`   | 2        | 2        | 5        | 6      | 1          | 1      |
 | `Escort`    | 2        | 2        | 2        | 2      | 2          | 2      |
 
