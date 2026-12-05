@@ -491,8 +491,8 @@ function checkFactionNames(tier, findings) {
 
 // A name left here after its entry is renamed or deleted exempts nothing, and would
 // exempt any later entry that takes the name.
-function checkSwitchedOffUsed(names, findings) {
-  for (const name of SWITCHED_OFF.keys()) {
+function checkSwitchedOffUsed(names, findings, switchedOff = SWITCHED_OFF) {
+  for (const name of switchedOff.keys()) {
     if (!names.has(name)) {
       findings.error(
         "SWITCHED_OFF",

@@ -77,13 +77,14 @@ test("an entry switched off on purpose must have priority 0", () => {
 
 test("a SWITCHED_OFF name that no build entry has is an error", () => {
   const findings = new Findings("test");
-  checkSwitchedOffUsed(new Set(["Exiles - NI-2 Chokehold"]), findings);
+  const switchedOff = new Map([
+    ["Kept", "a reason"],
+    ["Renamed", "a reason"],
+  ]);
+  checkSwitchedOffUsed(new Set(["Kept", "Other"]), findings, switchedOff);
   const errors = findings.errors.map((e) => e.message);
   assert.strictEqual(errors.length, 1);
-  assert.match(
-    errors[0],
-    /"Exiles - NI-2 Chokehold - No Antis" names no build entry/
-  );
+  assert.match(errors[0], /"Renamed" names no build entry/);
 });
 
 test("priority 0 is distinguished from an absent priority", () => {
