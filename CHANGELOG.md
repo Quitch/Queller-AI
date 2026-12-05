@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+- Every difficulty plays the Exiles faction when the Exiles mod is installed
 - Every difficulty counts buildings and units still being built when it checks whether it has one yet, so it no longer starts a second before the first is finished
+- Legion Enforcers fight in the General squad of land platoons, and Monstrosities in the Close squad, instead of in the Fast squad
+- Legion Corsairs and Panzers join hover platoons only as artillery
+- Legion Necromancers join amphibious platoons as artillery, and Investigators as scouts in the Defense squad, instead of in the Fast squad
+- Uber Legion's Havocs and Scorpions fight in the General squad instead of the Close squad
+- Uber Legion's Thor fights in the Close squad, and every other difficulty's Odin in the General squad
 
 ## v5.27.0 - 2026-12-03
 

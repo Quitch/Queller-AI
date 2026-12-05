@@ -107,8 +107,8 @@ exceptions and additions:
 | `OrbitalFabber` and the other MLA orbital units |                  | the MLA key                            |                  | the mixed army                     |
 
 No Exiles twin, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
-Catapult, Locusts, Icarus, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser Defense
-Tower, Pelter, Stingray and Bluehawk.
+Catapult, Locusts, Icarus, Horsefly, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser
+Defense Tower, Pelter, Stingray and Bluehawk.
 
 - **Stinger:** the Exiles mod has no basic anti-air bot.
 - **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
@@ -139,8 +139,8 @@ Ruled by the maintainer, 2026-12-04:
 - **Cyclops and Puma** both built on the Puma's entries, one at a time between them, and
   on a planet with enemies only after an enemy advanced unit has been seen. The Cyclops
   is not the Bluehawk's twin. A first step: both may need builds of their own.
-- **Chimera and Cyclone** (2026-12-05) both built on the Ares's entries, and both in
-  the `Artillery` squad of the land titan platoon (see "The titans").
+- **Chimera and Cyclone** (2026-12-05) both built on the Ares's entries (see "The
+  titans"). Their squad is not a pick: the squad rules give it (see "Platoon squads").
 - **Hellball** (2026-12-05): the Exiles basic armour tank's entries are named
   `Exiles - Hellball`. The tank's spec gives its display name as `Hellnew/ball`.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
@@ -153,7 +153,8 @@ Ruled by the maintainer, 2026-12-04:
 A unit the Exiles mod's AI builds, and that no MLA key maps to, gets entries modelled on
 the tier's `mla/` entries for the base-game entry the Exiles mod copied for it: the same
 priority and conditions, the Exiles builder, and the faction's name. It is added only
-where the tier's `mla/` has that entry.
+where the tier's `mla/` has that entry: Bronze, Casual and Silver build no Skitter, so
+they build no Meerkat, and no tier builds the radar jammer tank, so none builds the Cape.
 
 | Exiles unit     | Key                                   | Modelled on                                   | Builder                  |
 | --------------- | ------------------------------------- | --------------------------------------------- | ------------------------ |
@@ -228,8 +229,9 @@ Not added: the Fabrication Complex, Wall, Folga, Lamya and NI-1 missile (see "Wh
 Queller does not build").
 
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
-as the Exiles mod's AI does. The NI-2 entry stays at priority 0 until PA bug 1854 is
-fixed or the missile changes (maintainer's ruling). The NI-2 has 0 direct damage, and an
+as the Exiles mod's AI does. The NI-2 entries stay at priority 0 until PA bug 1854 is
+fixed or the missile changes (maintainer's ruling); `validate:schema` lists each of them
+in `SWITCHED_OFF`. The NI-2 has 0 direct damage, and an
 AI that loads it divides by that damage and hangs the sim.
 
 ### The titans
@@ -249,11 +251,8 @@ The Chimera and the Cyclone each get the Ares's entry (maintainer's ruling,
 The two entries share the `Titan` limit, and they have the same priority and conditions,
 so when both pass, the engine picks one by a rule that is not documented.
 
-In the `Land_Titan_Attack_Queller` platoon template, both go in the `Artillery` squad,
-with the Ares (maintainer's ruling). Both are typed `Bot & Titan`, so without a row of
-their own the Atlas's `Suicide` row takes them in. The new row is
-`Bot & Titan & Mobile & Custom6`, and the `Suicide` row removes `Custom6`. No titan of the
-base game, Legion or the Bug Faction changes squad.
+Their squads in the `Land_Titan_Attack_Queller` platoon template are under "Platoon
+squads".
 
 **Tested** in an Amplus game of two Exiles Q-Uber armies (economy 10, labs build
 124743), each given 15 advanced vehicle fabbers at 2:10 so that the entries could pass.
@@ -274,14 +273,41 @@ first army began a Chimera, all by advanced bot fabbers (up to six on one titan)
 second army an advanced vehicle fabber and the Commander also helped. No build order was
 refused, and each army built one titan at a time.
 
-Which squad a titan is in cannot be seen from outside the engine, and no game compared
-the old `Suicide` row with AI-built titans. Titans spawned with `create_unit` never left
-the base, so they cannot test the platoon (seen for the Exiles titans with the old
-template, and for the Atlas and the Ares).
+### Platoon squads
+
+Each Exiles unit that Queller builds for a land attack goes to the squad that the rules
+in [architecture](architecture.md) section 8 ("Which squad a land unit joins") give it,
+in every tier. The rows written for the base game's units take in most Exiles units.
+These rows are changed or added for the Exiles (`Custom6`):
+
+- **Puma:** `General`. It stops at once but turns at only 180 degrees a second, so it
+  cannot dodge (rule 4). The `Fast` rows of the land and amphibious templates remove
+  `Important & Custom6`, and the `General` rows take it in.
+- **Crocodile:** `Close` in Uber, `General` in the other tiers. Its turret turns only
+  45 degrees either way, so it cannot fire while the tank turns round (rule 5). Uber's
+  land `Close` row takes in `Tank & Hover & Basic & Offense & Mobile & Custom6`, and
+  Uber's hover template has a `Close` row for it, which its `General` row leaves out.
+- **Chimera and Cyclone:** `Close` in Uber, `General` in the other tiers. Neither is
+  `Heavy`, and neither turret can face backwards (rule 5). Both are typed `Bot & Titan`,
+  so without a row of their own the Atlas's `Suicide` row in `Land_Titan_Attack_Queller`
+  takes them in. The row `Bot & Titan & Mobile & Custom6` takes both, and the `Suicide`
+  row removes `Custom6`.
+
+The Torch, the Taipan and the Cyclops have no row of their own. Each lacks `Artillery`
+(see "Counts of an entry's own unit"). With it, rule 1 puts each in `Artillery` through
+the rows there are. Until then, the Torch and the Taipan go to `Fast`, and the Cyclops
+goes to `General` with the Puma, because both are `Important`.
+
+No unit of the base game, Legion or the Bug Faction changes squad.
+
+Which squad a unit is in cannot be seen from outside the engine. Titans spawned with
+`create_unit` never left the base, so they cannot test the platoon (seen for the Exiles
+titans, and for the Atlas and the Ares).
 
 ### What Queller does not build
 
-Every key in `exiles.json` that no Q-Uber entry builds or names as a builder, and why.
+Every key in `exiles.json` that no entry in any tier builds or names as a builder, and
+why.
 A unit that is the twin of an MLA unit is built only in the tiers whose `mla/` folder
 builds that MLA unit.
 
@@ -293,8 +319,7 @@ builds that MLA unit.
 | Wall                                         | `ExilesWall`                                                  | Not used (maintainer's ruling). No MLA entry builds walls.                                                                                                |
 | NI-1 missile                                 | `ExilesNukeMissileN1`                                         | Left out (maintainer's ruling). The Exiles mod's AI holds it at priority 0. The NI-2 and NI-3 are built.                                                  |
 | Tweaked and Improved Metal Extractor         | `ExilesTweakedMetalExtractor`, `ExilesImprovedMetalExtractor` | Typed `NoBuild`, and the Exiles mod's AI never builds them.                                                                                               |
-| Shrike                                       | `ExilesAdvancedBomber`                                        | The Hornet's twin. Q-Uber's `mla/` folder builds no Hornet.                                                                                               |
-| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which Q-Uber's `mla/` folder does not build.                                                                           |
+| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which no tier's `mla/` folder builds.                                                                                  |
 | every basic or every advanced Exiles factory | `AnyExilesBasicFactory`, `AnyExilesAdvancedFactory`           | Not used as builders: they also take in the planet engine, the Atropa, the Lamya, the silos and the orbital launcher.                                     |
 
 ### Counts of an entry's own unit
@@ -313,9 +338,41 @@ entries count their own unit with another expression:
 | Meerkat         | `Land & Scout`, `Scout - Naval`                 | `Land & Mobile & Recon`, `Mobile & Recon - Naval`                          |
 | Anti Ballistics | `Structure & SurfaceDefense - Shield`           | `Structure & Advanced & CombatFabAdvBuild`                                 |
 
+Those are Q-Uber's counts. In Bronze to Platinum, the Storm's and the Advanced Laser
+Defense Tower's counts are shared limits, not counts of one unit: all of the army's
+mobile anti-air, and all of the defences in a base. There the Tarantula's and the Anti
+Ballistics' entries keep the shared limit and add their own unit to it
+(`(MLA count) | (unit's count)`). The entries of the other units under that limit, such
+as the Cougar and the Exiles laser towers, count it without them.
+
+| Unit            | MLA count                                                                                 | Added                                                              |
+| --------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Tarantula       | `Land & Mobile & AirDefense`                                                              | `Bot & Advanced & CannonBuildable - Titan`                         |
+| Anti Ballistics | `Structure & (SurfaceDefense \| Tactical) - Shield`, and its `Advanced` form for the base | `Structure & Advanced & CombatFabAdvBuild & Custom6 - NukeDefense` |
+
 No Exiles type tells some units apart, so some of these counts take in a second unit:
 the Torch's takes in the Tarantula, and the Brick's the Fiend.
 That makes each of them build fewer than an MLA army would, never more.
+
+The Shrike and the Gargoyle have the same types, so no count tells them apart. In Bronze
+and Casual, the Hornet is built only while the army has no Kestrel, and the Kestrel only
+while it has no Hornet, so an army keeps to the one it built first. In Gold, the Hornet
+is built only while the army has no gunship. The Exiles twins cannot make that choice, so
+they build both (maintainer's ruling):
+
+- The Shrike's entry drops its count of Kestrels, and builds one Shrike at a time
+  (`instance_count` 1).
+- The Gargoyle's count of Hornets (`Air & Tactical & Advanced`) takes in no Exiles unit,
+  so it always passes.
+
+The Lice and the Meerkat both give mine vision, so a ratio test that counts land scouts
+counts both, and the two share the Skitter's limit (maintainer's ruling). In a ratio test,
+`Land & Scout` becomes `(Land & Scout) | (Land & Mobile & Recon)`, and
+`Land & Mobile & (Construction | Scout) - Fabber` becomes
+`Land & Mobile & (Construction | Scout | Recon) - Fabber`. The Hyena's ratio test changes
+too, so the Hyena, the Lice and the Meerkat share one limit, as the combat fabricator and
+the Skitter do in an MLA army. A test for none keeps the unit's own count: an intel entry
+builds a Lice while the army has no Lice, and a Meerkat while it has no Meerkat.
 
 The maintainer has asked the Exiles mod for the missing types
 (NikolaMX/Exiles-Faction#33): `Artillery` for the Torch, the Brick, the Taipan and the
@@ -460,23 +517,26 @@ them after the start, an army's first land hive was a Basic Hive.
 
 ### Platoon squads
 
-The Bugs units join the shared platoon templates by their unit types, as the MLA units
-do, except for two rulings by the maintainer:
+Each Bugs unit that Queller builds for a land attack goes to the squad that the rules in
+[architecture](architecture.md) section 8 ("Which squad a land unit joins") give it.
+Outside the land titan platoon, the rows written for the base game's units take in every
+Bugs unit:
 
-- **Scorcher and Manticore** go in the `General` squad of the `Land_Attack_*` templates,
-  not `Close`. A new row takes `Tank & Advanced & Offense & Mobile & Custom2` with the
-  counts of the `Close` row, and the `Close` row now removes `Custom2`. The two units have
-  the same unit types, so no row can take one without the other. They reach 110 and 100;
-  the Bugs units left in `Close`, the Crusher and the Grunt, reach 55 and 20.
-- **Rak** goes in the `General` squad of `Land_Titan_Attack_Queller`. The Nug and the
-  Matriarch stay in `Artillery`. The Rak is the one Bugs land titan with neither `Heavy`
-  (the Nug has it) nor `Artillery` (the Matriarch), so its row is
-  `Tank & Titan & Mobile & Custom2 - Heavy - Artillery`. The Nug and the Matriarch have
-  their own `Artillery` row,
-  `Tank & Titan & Mobile & Custom2 & (Heavy | Artillery)`, and the `Artillery` row of the
-  other land titans now removes `Custom2`.
+- **Scorcher and Manticore** go to `General`. Neither is `Heavy`, and a tank never goes
+  to `Fast`. In Uber, neither turret is blind for more than 3 seconds while the tank turns
+  round, so rule 5 does not send them to `Close`.
+- **Crusher and Grunt** go to `Close`, because both are `Heavy`.
 
-No other unit of the base game, Legion, Exiles or the Bug Faction changes squad.
+In `Land_Titan_Attack_Queller`, the `Artillery` row of the other land titans removes
+`Custom2`, and three rows take the Bugs land titans:
+
+- **Matriarch:** `Artillery`, from the row `Tank & Titan & Mobile & Custom2 & Artillery`.
+- **Nug:** `Close`, because it is `Heavy`, from the row
+  `(Tank & Titan & Mobile & Custom2 & Heavy) - Artillery`.
+- **Rak:** `General`, from the row `Tank & Titan & Mobile & Custom2 - Heavy - Artillery`.
+  It is neither `Heavy` nor `Artillery`, and its turret turns faster than its body.
+
+No unit of the base game, Legion or the Exiles changes squad.
 
 **Tested** in an Amplus game of two Bugs Q-Uber armies (economy 10, labs build 124743),
 each given 15 advanced fabbers at 2:10 so that the titan entries could pass. The first
