@@ -124,6 +124,7 @@ Ruled by the maintainer, 2026-12-04:
   up to a tenth of the army's offensive tanks and bots on the planet (see "Faction units
   with no MLA twin").
 - **Folga** (the Pelter's twin) left out, as above.
+- **Stinger and Single Laser Defense Tower** (2026-12-05) left out, as above.
 - **Lamya** left out (see "The Lamya").
 - **Fabrication Complex, Wall and NI-1 missile** left out (see "What Queller does not
   build").
@@ -134,17 +135,12 @@ Ruled by the maintainer, 2026-12-04:
   is not the Bluehawk's twin. A first step: both may need builds of their own.
 - **Chimera and Cyclone** (2026-12-05) both built on the Ares's entries, and both in
   the `Artillery` squad of the land titan platoon (see "The titans").
+- **Hellball** (2026-12-05): the Exiles basic armour tank's entries are named
+  `Exiles - Hellball`. The tank's spec gives its display name as `Hellnew/ball`.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
   Asked of the Exiles mod (see "Counts of an entry's own unit").
-
-For the maintainer to rule on, with the evidence for each:
-
-- **Stinger, Single Laser Defense Tower** left out, as above.
-- **Hellnew/ball.** The Exiles basic armour tank's spec gives its display name as
-  `Hellnew/ball`, and its entries use that name as it is. It looks like a slip for
-  "Hellball"; renaming the entries changes the names GW-AI-Overhaul would match.
 
 ### Faction units with no MLA twin
 
