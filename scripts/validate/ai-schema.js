@@ -68,6 +68,20 @@ const NUKE_HANG =
 const SWITCHED_OFF = new Map([
   ["Exiles - NI-2 Chokehold", NUKE_HANG],
   ["Exiles - NI-2 Chokehold - No Antis", NUKE_HANG],
+  ["Bugs - Scourge Toxin Impactor", NUKE_HANG],
+  ["Bugs - Scourge Toxin Impactor - No Antis", NUKE_HANG],
+  [
+    "Bugs - Scourge Toxin Launcher",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
+  [
+    "Bugs - Scourge Toxin Launcher - Alone",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
+  [
+    "Bugs - Scourge Toxin Launcher - Rush",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
 ]);
 
 const known = (category) => new Set(vocabulary[category].values);
