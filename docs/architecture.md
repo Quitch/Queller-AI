@@ -115,7 +115,7 @@ ways and separate `bot.json` from `vehicle.json`, and only `q_uber` has
 [the tier inventory](tier-inventory.md#where-the-tiers-diverge); check it before
 assuming the file you are editing exists elsewhere.
 
-Some files _are_ identical across every tier, notably the four `unit_maps/` files.
+Some files _are_ identical across every tier, notably the `unit_maps/` files.
 `validate:refs` asserts that for the unit maps specifically; for the rest it is only
 convention, and [the inventory](tier-inventory.md#files-identical-across-every-tier)
 lists what currently holds.
