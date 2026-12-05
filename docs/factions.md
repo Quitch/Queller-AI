@@ -464,7 +464,7 @@ entry for all its basic land units, so those do not trace.
 | `BasicAAVehicle`, `FlakTank`                                                                                                   | Spinner, Storm              | `Zapper`, `Tempest`                                                                               |                                   | C, D     |
 | `BoomBot`, `LandScout`                                                                                                         | Boom, Skitter               | `Boomer`, `Runner`                                                                                |                                   | D        |
 | `AdvancedAssaultBot`, `AdvancedArmorTank`                                                                                      | Slammer, Vanguard           | `Manticore`, `Crusher`                                                                            |                                   | C, D     |
-| `BasicBomber`, `AdvancedBomber`, `HeavyBomber`                                                                                 | Bumblebee, Hornet, Wyrm     | `Medusa`, `Stheno`, `Stheno`                                                                      |                                   | C        |
+| `BasicBomber`, `AdvancedBomber`                                                                                                | Bumblebee, Hornet           | `Medusa`, `Stheno`                                                                                |                                   | C        |
 | `AdvancedGunship`                                                                                                              | Kestrel                     | `Basilisk`                                                                                        | Basilisk                          | C        |
 | `DefenseSatellite`, `OrbitalExtractor`, `BasicRadarSattelite`, `AdvancedRadarSattelite`, `OrbitalFighter`, `OrbitalDeathLaser` |                             | `BugAnchor`, `BugJig`, `BugOrbitalRadar`, `BugAdvancedOrbitalRadar`, `Seeker`, `BugLaserPlatform` |                                   | C        |
 | `OrbitalBattleShip`                                                                                                            | Omega                       | `Tyrant`                                                                                          | Behemoth                          | D        |
@@ -504,7 +504,11 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
 - A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
   units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
   Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
-  Advanced Hive builds both kinds and the advanced ones.
+  Advanced Hive builds both kinds and the advanced ones. The Alpha Boomer's entry is a
+  copy of the Boom's, so it is in `factory_builds/bugs/bot.json` beside the Boomer's,
+  with the Advanced Hive as its builder and the priority of the other Advanced Hive
+  entries (maintainer's ruling). At the Boom's priority, below every other Advanced Hive
+  entry, no Silver or Gold army built one in a test game.
 - The naval hives build MLA ships, as in the Bug Faction AI, and the naval factory
   entries keep the MLA keys.
 - The Bug Orbital Fab cannot build a metal extractor, so it is not a builder of the
@@ -622,28 +626,29 @@ for a second one. `validate:base-install` holds the token tests in this file to 
 
 ### What Queller does not build
 
-Every key in `bugs.json` that no Q-Uber entry builds or names as a builder, and why. A
-unit that is the twin of an MLA unit is built only in the tiers whose `mla/` folder
-builds that MLA unit.
+Every key in `bugs.json` that no entry in any tier builds or names as a builder, and
+why. A unit that is the twin of an MLA unit is built only in the tiers whose `mla/`
+folder builds that MLA unit: only Silver and Gold build the Boom, so only they build the
+Boomer and the Alpha Boomer.
 
 | Bugs unit                                       | Key                                        | Why                                                                                                          |
 | ----------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | Forager, Cheap Forager                          | `Forager`, `CheapForager`                  | Typed `Fabber` with no `buildable_types`, so they cannot build; the Bug Faction AI holds both at priority 0. |
 | Boomer Mine research, Cheap Combat Fab research | `BoomerMineUnlock`, `CheapCombatFabUnlock` | The Bug Faction AI holds both at priority 0, and Queller builds neither unlocked unit.                       |
-| Boomer                                          | `Boomer`                                   | The Boom's twin. Q-Uber's `mla/` folder builds no Boom.                                                      |
-| Alpha Boomer                                    | `AlphaBoomer`                              | Modelled on the Boom, so built only where a tier builds the Boom and has Boom templates.                     |
-| Cataclysm                                       | `Cataclysm`                                | Modelled on the Ragnarok, which Q-Uber's `mla/` folder does not build.                                       |
+| Cataclysm                                       | `Cataclysm`                                | Modelled on the Ragnarok, which no tier's `mla/` folder builds.                                              |
 | Orbital Mine                                    | `BugOrbitalMine`                           | The Kessler's twin (maintainer's ruling). No Queller tier builds the Kessler.                                |
 
 The Scourge Toxin Launcher and the Scourge Toxin Impactor keep their entries at priority 0
-until PA bug 1854 is fixed or the impactor changes (maintainer's ruling). The impactor has 0
-direct damage, and an AI that loads one divides by that damage and hangs the sim. Switching
-off the missile alone is not enough: the launcher's `initial_build_spec` is the impactor and
+until PA bug 1854 is fixed or the impactor changes (maintainer's ruling);
+`validate:schema` lists each of those entries in `SWITCHED_OFF`. The impactor has 0 direct
+damage, and an AI that loads one divides by that damage and hangs the sim. Switching off
+the missile alone is not enough: the launcher's `initial_build_spec` is the impactor and
 its build stance is `Continuous`, so a launcher loads itself.
 
 ### Counts of an entry's own unit
 
-As with Exiles, these entries count their own unit with another expression:
+As with Exiles, these entries count their own unit with another expression. Where an
+MLA count is in some tiers only, the table names them.
 
 | Unit                     | MLA count                                                                             | Bugs count                                       |
 | ------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -651,15 +656,31 @@ As with Exiles, these entries count their own unit with another expression:
 | Bug Fab                  | `Fabber & Basic & Tank`                                                               | `Fabber & Basic & Land`                          |
 | Advanced Fabrication Bot | `Fabber & Advanced & Tank`                                                            | `Fabber & Advanced & Land`                       |
 | Pike                     | `Structure & Advanced & (SurfaceDefense \| Tactical) - (CombatFabAdvBuild & Custom1)` | `Structure & Tactical`                           |
-| Lilu Nest                | `Basic & Structure & Artillery`                                                       | `Structure & Artillery & AirDefense`             |
+| Lilu Nest                | `Structure & Artillery & Basic`, in any order, in the counts and the placement rules  | `Structure & Artillery & AirDefense`             |
+| Belcher                  | `Bot & Mobile & Heavy` (Bronze, Silver to Platinum)                                   | `Tank & Basic & Custom2 & Mobile - FactoryBuild` |
+| Behemoth                 | `Orbital & Fighter & Heavy` (Silver to Platinum)                                      | `Orbital & Heavy & Mobile`                       |
+
+In Bronze and Casual, the Hornet is built only while the army has no Kestrel, and the
+Kestrel only while it has no Hornet; in Gold, the Hornet only while the army has no
+gunship. The Bugs entries keep that choice between the Stheno and the Basilisk:
+
+- The Stheno's count of gunships also names `Advanced`, so that the Harpy, a basic
+  gunship, does not stop it.
+- The Basilisk's and the Harpy's count of Hornets (`Air & Tactical & Advanced`) becomes
+  `Air & Bomber & Advanced - Titan`, the Stheno, which has no `Tactical`.
 
 ### Picks
 
 Ruled by the maintainer, 2026-12-05:
 
-- **Basic land picks, the Artemis and the titans** as in the table above, with the
-  Scorcher and the Rak in the `General` squad (see "Platoon squads").
+- **Basic land picks, the Artemis and the titans** as in the table above. Their squads
+  follow the squad rules (see "Platoon squads").
 - **The Basic Hive** is always the opening land factory (see "Which hive builds what").
+- **The Wyrm** has no Bugs twin. A tier that builds the Wyrm and not the Hornet (Silver
+  and Q-Uber) turns its Wyrm entries into Stheno entries; the other tiers leave them out.
+  The entries keep their tests: Q-Uber's count of bombers and gunships takes in the
+  Stheno, a `Bomber`. The Stheno joins the `BomberGunship_Attack_Queller` platoon, as the
+  Wyrm does; no tier has a heavy bomber platoon.
 - **`- Structure` on the five orbital token tests**, which the plan said to carry as they
   are: as written, each passes once its research structure stands.
 - **Research entries** at the Bug Faction AI's priorities, with Queller's affordability
@@ -668,6 +689,8 @@ Ruled by the maintainer, 2026-12-05:
 - **Left out** beyond the plan's list: Stinger and Hermes (no Bugs twin), and the Bot
   Factory's fabber entries (the Hive line builds the same fabbers).
 - **Orbital Mine** left out, as the Kessler's twin (see "What Queller does not build").
+- **The Alpha Boomer** at the priority of the other Advanced Hive entries, with the
+  Boom's conditions (see "Which hive builds what").
 
 ### A Bug Faction effect on every AI
 

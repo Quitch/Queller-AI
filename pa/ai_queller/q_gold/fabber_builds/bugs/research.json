@@ -1,0 +1,434 @@
+{
+  "build_list": [
+    {
+      "name": "Bugs - Stealth Ripper Unlock",
+      "to_build": "StealthRipperUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 360,
+      "builders": ["BugCommander", "AnyBugFabberBasic", "AnyBugFabberAdvanced"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "StealthRipperUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Basic & Bot & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Bot & Basic & RadarJammer) - Mobile - Heavy - Construction - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Bot & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "StealthRipperUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Warrior Grunt Unlock",
+      "to_build": "WarriorGruntUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 360,
+      "builders": ["BugCommander", "AnyBugFabberBasic", "AnyBugFabberAdvanced"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "WarriorGruntUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Basic & Tank & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Bot & Basic & Heavy) - Mobile",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Tank & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "WarriorGruntUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Fast Needler Unlock",
+      "to_build": "FastNeedlerUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 360,
+      "builders": ["BugCommander", "AnyBugFabberBasic", "AnyBugFabberAdvanced"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "FastNeedlerUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Basic & Air & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Tank & Basic) - Mobile - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Tank & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "FastNeedlerUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Crusher Unlock",
+      "to_build": "CrusherUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 460,
+      "builders": ["AnyBugFabberAdvanced"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "CrusherUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Bot & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Bot & Advanced & Heavy) - Mobile",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Advanced & Land & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "CrusherUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Hydra Unlock",
+      "to_build": "HydraUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 460,
+      "builders": ["AnyBugFabberAdvanced"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "HydraUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Tank & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Bot & Advanced & Artillery) - Mobile",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Advanced & Land & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "HydraUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Advanced Orbital Radar Unlock",
+      "to_build": "AdvancedOrbitalRadarUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 460,
+      "builders": ["BugOrbitalFab"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "AdvancedOrbitalRadarUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & Radar) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & Radar) - Mobile - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Orbital & Advanced & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "AdvancedOrbitalRadarUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Bug Chomper Unlock",
+      "to_build": "BugChomperUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 460,
+      "builders": ["BugOrbitalFab"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BugChomperUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & Fighter) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & Fighter) - Mobile - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Orbital & Advanced & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BugChomperUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Bug Orbital Carrier Unlock",
+      "to_build": "BugOrbitalCarrierUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 460,
+      "builders": ["BugOrbitalFab"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BugOrbitalCarrierUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & Heavy) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & Heavy) - Mobile - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Orbital & Advanced & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BugOrbitalCarrierUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Bug Orbital Fighter Vision Unlock",
+      "to_build": "BugOrbitalFighterVisionUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 460,
+      "builders": ["BugOrbitalFab"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BugOrbitalFighterVisionUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Basic & Orbital & Important & Fighter) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Basic & Fighter) - Mobile - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Orbital & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BugOrbitalFighterVisionUnlock"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Bug Orbital Laser Unlock",
+      "to_build": "BugOrbitalLaserUnlock",
+      "instance_count": 1,
+      "cross_planet_shared_count": true,
+      "priority": 460,
+      "builders": ["BugOrbitalFab"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BugOrbitalLaserUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & LaserPlatform) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & LaserPlatform) - Mobile - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Orbital & Advanced & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BugOrbitalLaserUnlock"
+          }
+        ]
+      ]
+    }
+  ]
+}
