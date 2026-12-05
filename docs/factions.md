@@ -510,7 +510,7 @@ hive present) and Queller's affordability tests, at the Bug Faction AI's priorit
 research structure and token tests also count those still being built (`boolean` true,
 maintainer's ruling). The token test is an exception to the rule in section 2, because it
 counts another unit: a token is a bonus for the whole army, so there is never a reason
-for a second one.
+for a second one. `validate:base-install` holds the token tests in this file to it.
 
 - **Unlocks.** Every entry for the Crusher, Hydra, Chomper, Behemoth (`Tyrant`), Laser
   Platform and Advanced Orbital Radar requires its token.

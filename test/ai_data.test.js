@@ -1145,6 +1145,20 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       errors("BotFactory", { ...standIn, boolean: true })[0],
       /does not count the unit this entry builds/
     );
+    // By ruling, the Bug Faction's research token tests count tokens being built.
+    const research = "fabber_builds/bugs/research.json";
+    assert.deepStrictEqual(
+      errors("BotFactory", { ...standIn, boolean: true }, research),
+      []
+    );
+    assert.match(
+      errors("BotFactory", standIn, research)[0],
+      /counts a research token/
+    );
+    assert.match(
+      errors("BotFactory", own, research)[0],
+      /counts the unit this entry/
+    );
     // A key named by unit types builds every unit in the unit list that matches.
     assert.strictEqual(
       errors("AnyScout", count("Scout"), "factory_builds/a.json").length,
