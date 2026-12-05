@@ -87,24 +87,23 @@ Evidence, in order of strength:
 Every MLA key `X` for which the map has `ExilesX` maps to it (N), with these
 exceptions and additions:
 
-| MLA key                                         | MLA unit         | Exiles key                | Exiles unit | Evidence                           |
-| ----------------------------------------------- | ---------------- | ------------------------- | ----------- | ---------------------------------- |
-| `Commander`                                     | Commander        | `ExilesCommander`         | Commander   | N                                  |
-| `AnyBasicFabber`                                | basic fabbers    | `AnyExilesBasicFabber`    |             | N                                  |
-| `AnyAdvancedFabber`                             | advanced fabbers | `AnyExilesAdvancedFabber` |             | N                                  |
-| `SeaScout`                                      | Piranha          | `ExilesGunboat`           | Skipper     | N (stock `Gunboat` is that spec)   |
-| `Sub`                                           | Barracuda        | `ExilesMeleeSub`          | Scilla      | N                                  |
-| `MissileSub`                                    | Kraken           | `ExilesTorpedoSub`        | Moray       | N                                  |
-| `FlakTank`                                      | Storm            | `ExilesAdvancedAAVehicle` | Cougar      | N                                  |
-| `HeavyBomber`                                   | Wyrm             | `ExilesHeavyBomber`       | Eagle-Owl   | C                                  |
-| `LandScout`                                     | Skitter          | `ExilesLandScout`         | Lice        | N; a bot, built by the bot factory |
-| `SeismicBot`                                    | Atlas            | `ExilesDemitTitan`        | Chimera     | P                                  |
-| `FortressVehicle`                               | Ares             | `ExilesHoverTitan`        | Cyclone     | P                                  |
-| `OrbitalFabber` and the other MLA orbital units |                  | the MLA key               |             | the mixed army                     |
+| MLA key                                         | MLA unit         | Exiles key                             | Exiles unit      | Evidence                           |
+| ----------------------------------------------- | ---------------- | -------------------------------------- | ---------------- | ---------------------------------- |
+| `Commander`                                     | Commander        | `ExilesCommander`                      | Commander        | N                                  |
+| `AnyBasicFabber`                                | basic fabbers    | `AnyExilesBasicFabber`                 |                  | N                                  |
+| `AnyAdvancedFabber`                             | advanced fabbers | `AnyExilesAdvancedFabber`              |                  | N                                  |
+| `SeaScout`                                      | Piranha          | `ExilesGunboat`                        | Skipper          | N (stock `Gunboat` is that spec)   |
+| `Sub`                                           | Barracuda        | `ExilesMeleeSub`                       | Scilla           | N                                  |
+| `MissileSub`                                    | Kraken           | `ExilesTorpedoSub`                     | Moray            | N                                  |
+| `FlakTank`                                      | Storm            | `ExilesAdvancedAAVehicle`              | Cougar           | N                                  |
+| `HeavyBomber`                                   | Wyrm             | `ExilesHeavyBomber`                    | Eagle-Owl        | C                                  |
+| `LandScout`                                     | Skitter          | `ExilesLandScout`                      | Lice             | N; a bot, built by the bot factory |
+| `FortressVehicle`                               | Ares             | `ExilesHoverTitan`, `ExilesDemitTitan` | Cyclone, Chimera | P                                  |
+| `OrbitalFabber` and the other MLA orbital units |                  | the MLA key                            |                  | the mixed army                     |
 
 No Exiles twin, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
-Catapult, Locusts, Icarus, Zeus, Kaiju, Barnacle, Stinger, Single Laser Defense Tower,
-Pelter, Stingray and Bluehawk.
+Catapult, Locusts, Icarus, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser Defense
+Tower, Pelter, Stingray and Bluehawk.
 
 - **Stinger:** the Exiles mod has no basic anti-air bot.
 - **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
@@ -115,6 +114,8 @@ Pelter, Stingray and Bluehawk.
   facing (maintainer's ruling).
 - **Stingray, Bluehawk:** the Brick and the Cyclops are not their twins (maintainer's
   ruling). Each gets entries of its own (see "Faction units with no MLA twin").
+- **Atlas:** the Chimera is not its twin (maintainer's ruling). The Chimera and the
+  Cyclone both get the Ares's entries (see "The titans").
 
 ### Picks
 
@@ -132,6 +133,8 @@ Ruled by the maintainer, 2026-12-04:
 - **Cyclops and Puma** both built on the Puma's entries, one at a time between them, and
   on a planet with enemies only after an enemy advanced unit has been seen. The Cyclops
   is not the Bluehawk's twin. A first step: both may need builds of their own.
+- **Chimera and Cyclone** (2026-12-05) both built on the Ares's entries, and both in
+  the `Artillery` squad of the land titan platoon (see "The titans").
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
@@ -139,9 +142,6 @@ Ruled by the maintainer, 2026-12-04:
 
 For the maintainer to rule on, with the evidence for each:
 
-- **Atlas to Chimera, Ares to Cyclone.** Both entries copy the base game's titan entry.
-  The Chimera is the advanced bot titan; the Cyclone is a basic hover titan that the
-  advanced vehicle fabber can build.
 - **Stinger, Single Laser Defense Tower** left out, as above.
 - **Hellnew/ball.** The Exiles basic armour tank's spec gives its display name as
   `Hellnew/ball`, and its entries use that name as it is. It looks like a slip for
@@ -230,6 +230,30 @@ The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same pri
 as the Exiles mod's AI does. The NI-2 entry stays at priority 0 until PA bug 1854 is
 fixed or the missile changes (maintainer's ruling). The NI-2 has 0 direct damage, and an
 AI that loads it divides by that damage and hangs the sim.
+
+### The titans
+
+The Chimera and the Cyclone each get the Ares's entry (maintainer's ruling,
+2026-12-05): the same priority and conditions, with the Exiles advanced vehicle fabber
+as builder. Both Exiles advanced fabbers can build both titans. The Atlas's entry has no
+Exiles twin. The two entries share the `Titan` limit, so a planet builds one titan at a
+time. They also have the same priority and conditions, so when both pass, the engine
+picks one by a rule that is not documented.
+
+In the `Land_Titan_Attack_Queller` platoon template, both go in the `Artillery` squad,
+with the Ares (maintainer's ruling). Both are typed `Bot & Titan`, so without a row of
+their own the Atlas's `Suicide` row takes them in. The new row is
+`Bot & Titan & Mobile & Custom6`, and the `Suicide` row removes `Custom6`. No titan of the
+base game, Legion or the Bug Faction changes squad.
+
+**Tested** in an Amplus game of two Exiles Q-Uber armies (economy 10, labs build
+124743), each given 15 advanced vehicle fabbers at 2:10 so that the entries could pass.
+One army built a Chimera (3:17 to 6:31) and then a Cyclone; the other built three
+Cyclones. The first army's titans each left the base within a minute of finishing and
+crossed the planet to the enemy. The second army's first Cyclone waited about three
+minutes, then left with its second. No build order was refused. Which squad a titan is
+in cannot be seen from outside the engine. Titans spawned with `create_unit` never left
+the base, for either faction, so they cannot test the platoon.
 
 ### What Queller does not build
 
