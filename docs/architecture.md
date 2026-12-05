@@ -352,8 +352,8 @@ and drive straight away from the enemy, and `Close` units hold still and fire. W
 squad a unit is in cannot be seen from outside the engine; a game that records one
 unit's path through a fight would settle it.
 
-The land, amphibious, hover, and land titan templates file a unit by these rules, from
-its spec. The first rule that matches wins:
+Each unit that Queller builds for a land attack goes to the squad these rules give it,
+from its spec. The first rule that matches wins:
 
 1. **Artillery:** `Artillery` or `Tactical`.
 2. **Suicide:** `SelfDestruct`, or a death explosion that does damage and reaches at
@@ -371,8 +371,15 @@ its spec. The first rule that matches wins:
    either side of that line.
 6. **General:** everything else.
 
-A unit-type expression cannot read a spec's `brake`, turn rate, weapons or death
-explosion, so where rules 2, 4 and 5 split units that share their types, the rows
+The land, amphibious, hover, and land titan templates have rows only for the squads
+that the units Queller builds need. Suicide units go to the boom templates (casual
+to gold; platinum and Uber build none), and `Deconstruction` bots to the swarm raid
+templates. No hover unit that Queller builds needs `Close` or `Defense`, so the hover
+templates have no such row. A unit that Queller does not build, such as the Ward, can
+match a row that these rules would not give it.
+
+A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
+explosion, so where rules 2, 4, and 5 split units that share their types, the rows
 use the unit types and faction tags that pick out the same units:
 
 - The `Fast` row leaves out `Heavy` bots other than the base game's (the Spark passes
@@ -380,7 +387,8 @@ use the unit types and faction tags that pick out the same units:
 - In Uber, the base game's advanced tanks are the ones that go to `Close` by rule 5
   (the Leveler; `Heavy` tanks have a row of their own), and every other advanced tank
   goes to `General`.
-- In `Land_Titan_Attack_Queller`, each faction's titans have rows of their own.
+- In `Land_Titan_Attack_Queller`, Legion's titans have rows of their own (`Custom1`),
+  and the other rows are written for the base game's titans.
 
 When a faction adds a unit, or changes one, work out its squad from these rules and check
 which row takes it. If a unit lacks the unit type of its role, such as an artillery unit
