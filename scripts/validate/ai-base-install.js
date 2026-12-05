@@ -413,79 +413,92 @@ function ownUnits(found, units, resolve) {
   return readings.every((list) => list.length) ? readings : null;
 }
 
+// Whether a zero count counts the unit its entry builds: true or false, "partial" where
+// it counts only some of the units a key matches, since the unit the entry builds then
+// decides, or "undecided" where the readings of the operators disagree.
+function countsOwnUnit(condition, own) {
+  const readings = own.map((list, reading) => {
+    const covered = list.filter(
+      (types) => matchReadings(condition.unit_type_string0, types)[reading]
+    ).length;
+    return covered && covered < list.length ? null : covered > 0;
+  });
+  if (readings.includes(null)) {
+    return "partial";
+  }
+  return readings[0] === readings[1] ? readings[0] : "undecided";
+}
+
+function zeroCountError(condition, toBuild, counts) {
+  const counted = `${condition.test_type} "${condition.unit_type_string0}"`;
+  if (counts && condition.boolean !== true) {
+    return (
+      `${counted} counts the unit this entry builds (${toBuild}) without ` +
+      `"boolean": true, so it misses one still being built and a second can ` +
+      `start - set "boolean": true`
+    );
+  }
+  if (!counts && condition.boolean === true) {
+    return (
+      `${counted} does not count the unit this entry builds (${toBuild}), so ` +
+      `the entry stands in for the units it counts, but "boolean": true ends ` +
+      `the stand-in as soon as one is started - leave "boolean" at its default`
+    );
+  }
+  return null;
+}
+
+function* zeroCountEntries(tiers) {
+  for (const tier of tiers) {
+    for (const { file, entry } of tier.builds) {
+      const zeros = /^(fabber|factory)_builds\//.test(file)
+        ? [...conditionsOf(entry)].filter(isZeroCount)
+        : [];
+      if (zeros.length) {
+        yield { tier, file, entry, zeros };
+      }
+    }
+  }
+}
+
 // A zero count that counts the unit its own entry builds is a guard against a second
 // copy, so it counts units still being built: `boolean` true. One that counts some
 // other unit lets a stand-in be built until that unit exists, and an unfinished one
 // does not do its job yet, so it counts finished units only (a ruling on PR #271).
-// Platoon builds build no unit, so they are not checked. Nor is a count that covers
-// only some of the units a key matches: which one the entry builds decides.
+// Platoon builds build no unit, so they are not checked.
 function checkZeroCountBoolean(tiers, mediaPath, legionPath, findings) {
   const resolve = specResolvers(mediaPath, legionPath).at(-1);
   const units = unitTypesByUnit(resolve);
-  let checked = 0;
-  let unresolved = 0;
-  let undecided = 0;
-  let partial = 0;
-  for (const tier of tiers) {
-    for (const { file, entry } of tier.builds) {
-      if (!/^(fabber|factory)_builds\//.test(file)) {
+  const tally = { checked: 0, unresolved: 0, undecided: 0, partial: 0 };
+  for (const { tier, file, entry, zeros } of zeroCountEntries(tiers)) {
+    const found = tier.unitMap.get(entry.to_build);
+    const own = found && ownUnits(found, units, resolve);
+    if (!own) {
+      tally.unresolved += zeros.length;
+      continue;
+    }
+    for (const condition of zeros) {
+      const counts = countsOwnUnit(condition, own);
+      if (typeof counts !== "boolean") {
+        tally[counts]++;
         continue;
       }
-      const zeros = [...conditionsOf(entry)].filter(isZeroCount);
-      if (!zeros.length) {
-        continue;
-      }
-      const found = tier.unitMap.get(entry.to_build);
-      const own = found && ownUnits(found, units, resolve);
-      if (!own) {
-        unresolved += zeros.length;
-        continue;
-      }
-      for (const condition of zeros) {
-        const readings = own.map((list, reading) => {
-          const covered = list.filter(
-            (types) =>
-              matchReadings(condition.unit_type_string0, types)[reading]
-          ).length;
-          return covered && covered < list.length ? null : covered > 0;
-        });
-        if (readings.includes(null)) {
-          partial++;
-          continue;
-        }
-        if (readings[0] !== readings[1]) {
-          undecided++;
-          continue;
-        }
-        checked++;
-        const counted = `${condition.test_type} "${condition.unit_type_string0}"`;
-        if (readings[0] && condition.boolean !== true) {
-          findings.error(
-            `${tier.name}/${file} ("${entry.name}")`,
-            `${counted} counts the unit this entry builds (${entry.to_build}) ` +
-              `without "boolean": true, so it misses one still being built and ` +
-              `a second can start - set "boolean": true`
-          );
-        } else if (!readings[0] && condition.boolean === true) {
-          findings.error(
-            `${tier.name}/${file} ("${entry.name}")`,
-            `${counted} does not count the unit this entry builds ` +
-              `(${entry.to_build}), so the entry stands in for the units it ` +
-              `counts, but "boolean": true ends the stand-in as soon as one is ` +
-              `started - leave "boolean" at its default`
-          );
-        }
+      tally.checked++;
+      const message = zeroCountError(condition, entry.to_build, counts);
+      if (message) {
+        findings.error(`${tier.name}/${file} ("${entry.name}")`, message);
       }
     }
   }
   findings.note(
-    `${checked} zero count(s) in fabber and factory builds checked against the ` +
-      `unit their entry builds; ${unresolved} skipped, their unit not found` +
+    `${tally.checked} zero count(s) in fabber and factory builds checked against ` +
+      `the unit their entry builds; ${tally.unresolved} skipped, their unit not ` +
+      "found" +
       (legionPath
         ? ""
         : " (Legion Expansion is not installed beside this repo)") +
-      `; ${undecided} skipped, the readings of the operators disagree; ` +
-      `${partial} skipped, they count only some of the units their key matches`
+      `; ${tally.undecided} skipped, the readings of the operators disagree; ` +
+      `${tally.partial} skipped, they count only some of the units their key matches`
   );
 }
 
