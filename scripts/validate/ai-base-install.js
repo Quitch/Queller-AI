@@ -417,13 +417,15 @@ function ownUnits(found, units, resolve) {
 // copy, so it counts units still being built: `boolean` true. One that counts some
 // other unit lets a stand-in be built until that unit exists, and an unfinished one
 // does not do its job yet, so it counts finished units only (a ruling on PR #271).
-// Platoon builds build no unit, so they are not checked.
+// Platoon builds build no unit, so they are not checked. Nor is a count that covers
+// only some of the units a key matches: which one the entry builds decides.
 function checkZeroCountBoolean(tiers, mediaPath, legionPath, findings) {
   const resolve = specResolvers(mediaPath, legionPath).at(-1);
   const units = unitTypesByUnit(resolve);
   let checked = 0;
   let unresolved = 0;
   let undecided = 0;
+  let partial = 0;
   for (const tier of tiers) {
     for (const { file, entry } of tier.builds) {
       if (!/^(fabber|factory)_builds\//.test(file)) {
@@ -440,12 +442,17 @@ function checkZeroCountBoolean(tiers, mediaPath, legionPath, findings) {
         continue;
       }
       for (const condition of zeros) {
-        const readings = own.map((list, reading) =>
-          list.some(
+        const readings = own.map((list, reading) => {
+          const covered = list.filter(
             (types) =>
               matchReadings(condition.unit_type_string0, types)[reading]
-          )
-        );
+          ).length;
+          return covered && covered < list.length ? null : covered > 0;
+        });
+        if (readings.includes(null)) {
+          partial++;
+          continue;
+        }
         if (readings[0] !== readings[1]) {
           undecided++;
           continue;
@@ -477,7 +484,8 @@ function checkZeroCountBoolean(tiers, mediaPath, legionPath, findings) {
       (legionPath
         ? ""
         : " (Legion Expansion is not installed beside this repo)") +
-      `; ${undecided} skipped, the readings of the operators disagree`
+      `; ${undecided} skipped, the readings of the operators disagree; ` +
+      `${partial} skipped, they count only some of the units their key matches`
   );
 }
 

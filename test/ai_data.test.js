@@ -1043,6 +1043,7 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
     const keys = {
       BotFactory: { spec_id: spec("bot_factory") },
       AnyScout: { unit_types: "Scout & Mobile" },
+      AnyBasicFactory: { unit_types: "Factory & Basic" },
       LegionUnit: { spec_id: "/pa/units/l_unit/l_unit.json" },
     };
     const errors = (toBuild, condition, file = "fabber_builds/a.json") => {
@@ -1094,8 +1095,8 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       1
     );
     // Not checked: a count that is not for none, a test that counts allies, a
-    // platoon build, a unit not found, and a count the two readings of the
-    // operators decide differently.
+    // platoon build, a unit not found, a count the two readings of the operators
+    // decide differently, and one that covers only some of the units a key matches.
     assert.deepStrictEqual(errors("BotFactory", { ...own, value0: 2 }), []);
     assert.deepStrictEqual(
       errors("BotFactory", { ...own, test_type: "AlliedUnitCountOnPlanet" }),
@@ -1111,6 +1112,12 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       errors("BotFactory", count("Factory | Scout & Air")),
       []
     );
+    assert.deepStrictEqual(errors("AnyBasicFactory", count("Air")), []);
+    assert.deepStrictEqual(
+      errors("AnyBasicFactory", count("Air", { boolean: true })),
+      []
+    );
+    assert.strictEqual(errors("AnyBasicFactory", count("Factory")).length, 1);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
