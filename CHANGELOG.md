@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Every difficulty counts buildings and units still being built when it checks whether it has one yet, so it no longer starts a second before the first is finished
+
 ## v5.27.0 - 2026-12-03
 
 - No difficulty counts enemy structures in orbit as targets when deciding to build Pelters, Holkins, Theodors, or Gustavs

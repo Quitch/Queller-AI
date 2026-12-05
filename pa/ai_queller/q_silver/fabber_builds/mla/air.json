@@ -66,6 +66,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Factory",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -92,6 +93,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Factory & Air",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
@@ -133,6 +135,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
