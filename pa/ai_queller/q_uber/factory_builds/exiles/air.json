@@ -21,6 +21,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Fabber & Basic & Air",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ],
@@ -139,6 +140,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & Scout",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ]
@@ -177,6 +179,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & Scout",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ]
@@ -203,6 +206,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Air & Fighter",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ]
