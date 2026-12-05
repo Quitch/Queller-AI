@@ -296,7 +296,7 @@
       ]
     },
     {
-      "name": "Exiles - Hellnew/ball",
+      "name": "Exiles - Hellball",
       "to_build": "ExilesBasicArmorTank",
       "instance_count": -1,
       "max_num_assisters": 10,
