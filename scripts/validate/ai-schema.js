@@ -27,7 +27,8 @@
 //    exception is a key the reference lists as a separator: `string0` on the two factory
 //    slot tests, which keeps two entries from sharing one stored result (issue #205).
 //    Entries with different builders must not carry the same condition of those tests,
-//    unless one is under mla/ and the other under legion/.
+//    unless they are in two faction folders whose armies cannot both own the builders
+//    (scripts/lib/factions.js).
 
 const {
   findDuplicateKeys,
@@ -41,6 +42,7 @@ const {
   kindOf,
 } = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
+const { factionOf, factionOfMap } = require("../lib/factions.js");
 const {
   THREAT_RATIO_TESTS,
   THREAT_TESTS,
@@ -77,9 +79,26 @@ const KNOWN = {
   compare: known("compare"),
 };
 
+// A key in two unit_maps files resolves to whichever file loads last, so one of the two
+// definitions is silently lost. Every file belongs to a faction, which is how a spec_id
+// is looked up (scripts/validate/ai-base-install.js).
 function checkUnitMap(tier, findings) {
+  for (const { key, files } of tier.repeatedKeys) {
+    findings.error(
+      `${tier.name}/${files[1]}`,
+      `unit map "${key}" is also defined in ${files[0]} - only one of the two is used`
+    );
+  }
+  const unlisted = new Set();
   for (const [key, { file, entry }] of tier.unitMap) {
     const at = `${tier.name}/${file}`;
+    if (!factionOfMap(file) && !unlisted.has(file)) {
+      unlisted.add(file);
+      findings.error(
+        at,
+        "is a unit_maps file that no faction in scripts/lib/factions.js lists"
+      );
+    }
     const has = ["unit_types", "spec_id"].filter((k) => entry[k] !== undefined);
     // Exactly one: an entry with neither resolves to nothing, and an entry with both
     // leaves which one wins up to the engine rather than to the author.
@@ -426,6 +445,28 @@ function checkBuilders(at, name, entry, findings) {
 
 const BUILDER_KINDS = ["fabber_builds", "factory_builds"];
 
+// GW-AI-Overhaul addresses a build entry by name, and its descriptors for one faction
+// must not reach another's, so a name belongs to one faction folder in a tier.
+function checkFactionNames(tier, findings) {
+  const owners = new Map(); // name -> { faction, file }
+  for (const { file, entry } of tier.builds) {
+    const faction = factionOf(file);
+    if (!faction || !entry || typeof entry.name !== "string") {
+      continue;
+    }
+    const owner = owners.get(entry.name);
+    if (!owner) {
+      owners.set(entry.name, { faction, file });
+    } else if (owner.faction !== faction) {
+      findings.error(
+        `${tier.name}/${file}`,
+        `"${entry.name}" is also the name of an entry in ${owner.file} - each ` +
+          "faction's entries need names of their own"
+      );
+    }
+  }
+}
+
 function checkBuild(tier, build, findings) {
   const { file, entry } = build;
   const at = `${tier.name}/${file}`;
@@ -486,6 +527,7 @@ function run(findings) {
       checkBuild(tier, build, findings);
     }
     checkSeparatedConditions(tier, findings);
+    checkFactionNames(tier, findings);
   }
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
@@ -500,7 +542,9 @@ module.exports = {
   checkBuilders,
   checkBuildScalars,
   checkCondition,
+  checkFactionNames,
   checkPlacement,
+  checkUnitMap,
 };
 
 if (require.main === module) {
