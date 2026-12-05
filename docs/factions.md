@@ -507,10 +507,10 @@ all that keeps the AI to the rule.
 that is, for each locked unit the tier's entries build. Each entry carries the Bug
 Faction AI's guards (no research structure of that kind, no token, and the matching
 hive present) and Queller's affordability tests, at the Bug Faction AI's priorities. The
-research structure test also counts those still being built (`boolean` true, maintainer's
-ruling). The token test counts another unit, so it counts finished tokens only (section
-2). A token is built only inside a finished research structure, which the structure test
-already counts.
+research structure and token tests also count those still being built (`boolean` true,
+maintainer's ruling). The token test is an exception to the rule in section 2, because it
+counts another unit: a token is a bonus for the whole army, so there is never a reason
+for a second one.
 
 - **Unlocks.** Every entry for the Crusher, Hydra, Chomper, Behemoth (`Tyrant`), Laser
   Platform and Advanced Orbital Radar requires its token.
@@ -526,9 +526,9 @@ already counts.
   game without it, one army built two research structures of the same kind. In a second
   game with it, one army of six still built two Advanced Orbital Radar research
   structures, both first seen in the same sample. The second structure costs metal and
-  gives nothing. Then the research structure test counted only finished ones. In a third
-  game, with it also counting those still being built, no army of six had two of one kind
-  in any sample to 25 minutes. One game does not show that the
+  gives nothing. Then the tests of research structures and tokens counted only finished
+  ones. In a third game, with them also counting those still being built, no army of six
+  had two of one kind in any sample to 25 minutes. One game does not show that the
   duplicates are gone.
 - **Orbital research waits for its factory.** The Bug Faction AI's orbital research
   entries have no hive guard. Queller's wait for an advanced orbital factory (the Gas
@@ -599,7 +599,7 @@ Ruled by the maintainer, 2026-12-05:
   are: as written, each passes once its research structure stands.
 - **Research entries** at the Bug Faction AI's priorities, with Queller's affordability
   tests in front of its guards, the orbital ones waiting for their factory, and the
-  research structure test counting those still being built.
+  research structure and token tests counting those still being built.
 - **Left out** beyond the plan's list: Stinger and Hermes (no Bugs twin), and the Bot
   Factory's fabber entries (the Hive line builds the same fabbers).
 - **Orbital Mine** left out, as the Kessler's twin (see "What Queller does not build").
