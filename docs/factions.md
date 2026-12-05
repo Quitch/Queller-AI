@@ -181,7 +181,7 @@ MLA orbital factory are typed `Advanced`, and they stand from two to four minute
 
 The Brick is the Exiles basic artillery ship, so it has the Leviathan's entries (by the
 maintainer's ruling), with the basic naval factory as builder and the priority of the
-other basic naval combat units (97, where the Leviathan has 199 among the advanced). The
+other basic naval combat units, not the Leviathan's among the advanced. The
 Exiles mod's own AI builds it from the advanced naval factory, on the conditions that the
 base game gives both the Leviathan and the Stingray. The Leviathan's count of its own
 unit becomes the Brick's (see "Counts of an entry's own unit").
@@ -204,8 +204,8 @@ its own unit it has the Exiles mod's ratio: the Shahs under a tenth of the army'
 
 A unit's `Orbital` threat is its health
 ([what the influence types score](ai-engine.md#what-the-influence-types-score)), so the
-4500 that the Cougar's entry asks of the enemy's `Air` asks for more than an Omega
-(4000) of orbital units, or about 90 Avengers (50 each).
+threshold that the Cougar's entry asks of the enemy's `Air` asks, as `Orbital`, for more
+than one Omega's health in orbital units, or dozens of Avengers.
 
 No type of its own tells the Shah apart, but every
 other Exiles advanced tank carries at least one type more, so the ratio counts the Shah
@@ -239,7 +239,7 @@ The Chimera and the Cyclone each get the Ares's entry (maintainer's ruling,
 2026-12-05): the same priority and conditions. The Atlas's entry has no Exiles twin.
 
 - Each titan's builder is every Exiles unit that can build it (maintainer's ruling):
-  `AnyExilesAdvancedFabber`, the five Exiles advanced fabbers (bot, vehicle, air, naval
+  `AnyExilesAdvancedFabber`, the Exiles advanced fabbers (bot, vehicle, air, naval
   and hover). The `buildable_types` of each takes in both titans, so no member of the key
   is ordered to build what it cannot.
 - The MLA orbital fabber can also build the Chimera, which is typed `FabOrbBuild`, as the
@@ -328,30 +328,31 @@ Exiles units carry fewer role types than MLA ones: the Torch and the Brick have 
 of that role would then never see a unit it built, and would never stop. These Exiles
 entries count their own unit with another expression:
 
-| Unit            | MLA count                                       | Exiles count                                                               |
-| --------------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
-| Torch           | `Bot & Advanced & Artillery - Titan`            | `Bot & Advanced & CannonBuildable - Titan`                                 |
-| Skipper         | `(Naval & WaterHover & Offense & Mobile) - ...` | `(Naval & Hover & Offense & Mobile) - ...`                                 |
-| Brick           | `Naval & Mobile & Advanced & Artillery`         | `Naval & Mobile & Offense & Basic - Sub - Hover - WaterHover - AirDefense` |
-| Tarantula       | `Tank & Mobile & AirDefense & Advanced`         | `Bot & Advanced & CannonBuildable - Titan`                                 |
-| Meerkat         | `Land & Scout`, `Scout - Naval`                 | `Land & Mobile & Recon`, `Mobile & Recon - Naval`                          |
-| Anti Ballistics | `Structure & SurfaceDefense - Shield`           | `Structure & Advanced & CombatFabAdvBuild`                                 |
+| Unit      | MLA count                                       | Exiles count                                                               |
+| --------- | ----------------------------------------------- | -------------------------------------------------------------------------- |
+| Torch     | `Bot & Advanced & Artillery - Titan`            | `Bot & Advanced & CannonBuildable - Titan`                                 |
+| Skipper   | `(Naval & WaterHover & Offense & Mobile) - ...` | `(Naval & Hover & Offense & Mobile) - ...`                                 |
+| Brick     | `Naval & Mobile & Advanced & Artillery`         | `Naval & Mobile & Offense & Basic - Sub - Hover - WaterHover - AirDefense` |
+| Tarantula | `Tank & Mobile & AirDefense & Advanced`         | `Bot & Advanced & CannonBuildable - Titan`                                 |
+| Meerkat   | `Land & Scout`, `Scout - Naval`                 | `Land & Mobile & Recon`, `Mobile & Recon - Naval`                          |
 
-Those are Q-Uber's counts. In Bronze to Platinum, the Storm's and the Advanced Laser
-Defense Tower's counts are shared limits, not counts of one unit: all of the army's
-mobile anti-air, and all of the defences in a base. There the Tarantula's and the Anti
-Ballistics' entries keep the shared limit and add their own unit to it
-(`(MLA count) | (unit's count)`). The entries of the other units under that limit, such
-as the Cougar and the Exiles laser towers, count it without them.
+Those are Q-Uber's counts. Some MLA counts are shared limits, not counts of one unit: in
+Bronze to Platinum the Storm's (all of the army's mobile anti-air), and in every tier
+the Advanced Laser Defense Tower's (all of the defences in a base or at a metal spot).
+There the Tarantula's and the Anti Ballistics' entries keep the shared limit and add
+their own unit to it (`(MLA count) | (unit's count)`), in the Anti Ballistics' placement
+rules too. The entries of the other units under that limit, such as the Cougar and the
+Exiles laser towers, count it without them, so with Tarantulas or Anti Ballistics
+standing, the army can hold more under that limit than an MLA army would.
 
-| Unit            | MLA count                                                                                 | Added                                                              |
-| --------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Tarantula       | `Land & Mobile & AirDefense`                                                              | `Bot & Advanced & CannonBuildable - Titan`                         |
-| Anti Ballistics | `Structure & (SurfaceDefense \| Tactical) - Shield`, and its `Advanced` form for the base | `Structure & Advanced & CombatFabAdvBuild & Custom6 - NukeDefense` |
+| Unit            | MLA count                                                                                                                                                      | Added                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Tarantula       | `Land & Mobile & AirDefense`                                                                                                                                   | `Bot & Advanced & CannonBuildable - Titan`                         |
+| Anti Ballistics | `Structure & SurfaceDefense - Shield` (Q-Uber); `Structure & (SurfaceDefense \| Tactical) - Shield`, and its `Advanced` form for the base (Bronze to Platinum) | `Structure & Advanced & CombatFabAdvBuild & Custom6 - NukeDefense` |
 
 No Exiles type tells some units apart, so some of these counts take in a second unit:
 the Torch's takes in the Tarantula, and the Brick's the Fiend.
-That makes each of them build fewer than an MLA army would, never more.
+That makes each of those build fewer than an MLA army would.
 
 The Shrike and the Gargoyle have the same types, so no count tells them apart. In Bronze
 and Casual, the Hornet is built only while the army has no Kestrel, and the Kestrel only
@@ -394,9 +395,13 @@ the Slammer would in an army with the same units.
   advanced factory, also excludes `AirDefense` and `PlanetEngine`. The Exiles Atropa
   (advanced anti-air) and the Exiles planet engine are typed `Factory & Advanced`. Without
   this, one Atropa reads as an advanced factory and holds back the first real one.
-- `Factory & Basic & Land` and `(Factory & Land) - Orbital` become
-  `(Bot | Tank) & Factory & Basic`, because the Exiles orbital launcher is typed
-  `Factory & Basic & Land`.
+- `Factory & Basic & Land` becomes `(Bot | Tank) & Factory & Basic`, because the Exiles
+  orbital launcher is typed `Factory & Basic & Land` and the Exiles basic bot factory
+  has no `Land`.
+- `(Factory & Land) - Orbital` becomes
+  `((Factory & Land) | (Bot & Factory)) - Orbital - AirDefense`, and a fabber ratio's
+  `Factory & Advanced & Land` becomes `(Factory & Advanced & Land) - AirDefense`: the
+  Exiles basic bot factory has no `Land`, and the Atropa is typed `Factory & Land`.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 

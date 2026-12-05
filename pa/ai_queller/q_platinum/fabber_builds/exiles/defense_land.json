@@ -295,7 +295,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & (SurfaceDefense | Tactical) - Shield",
+            "unit_type_string": "(Structure & (SurfaceDefense | Tactical) - Shield) | (Structure & Advanced & CombatFabAdvBuild & Custom6 - NukeDefense)",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 75,
