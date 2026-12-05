@@ -162,6 +162,15 @@ const LAND_FACTORY_NEED_POINTER =
   "2026-12-03: the bot and vehicle factory tests passed for an army that cannot " +
   "build the MLA factories: see the note on `NeedBasicBotFactory`.";
 
+// Seen with probe entries in games run for PR #271.
+const RELEASE_BUILD = "On the public release, build 124731, on ";
+const UNIT_COUNT_BOOLEAN_SETUP =
+  RELEASE_BUILD +
+  "2026-12-05: in two AI-only games (PR #271), Q-Uber MLA against Q-Uber Legion " +
+  "on Duelist and on Pax, a platoon build made for the test held entries that " +
+  "could never be built, with `debug` on. They came in pairs that counted one " +
+  "unit type with `< 0.99`, one with `boolean` true and one without.";
+
 const TESTED = {
   NeedBasicVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedAdvancedVehicleFactory: LAND_FACTORY_NEED_TESTED,
@@ -215,6 +224,36 @@ const TESTED = {
     LABS +
     "`UnitCountInBase`, which searches the same way, counted structures in orbit " +
     "at a gas giant: see its note.",
+  UnitCountOnPlanet:
+    UNIT_COUNT_BOOLEAN_SETUP +
+    " In all 18 cases where a unit was built on the planet and both conditions " +
+    "of a pair went from true to false, the one with `boolean` true went " +
+    "first, 16 to 142 seconds of game time " +
+    "before the other. The units were Fighters (4), a basic fabber (1) and " +
+    "advanced fabbers (4) still in their factory, and basic (4) and advanced (5) " +
+    "factories under construction, in both armies. For fabbers, both went " +
+    "false in the same tick three times, which fits a finished fabber " +
+    "arriving from another planet, and four more times within one gap in the " +
+    "log. Twice, a " +
+    "basic factory begun on the enemy's planet was destroyed before it was " +
+    "finished: the condition with `boolean` true was false while it stood and " +
+    "true again when it was gone, and the other never went false. So `boolean` " +
+    "true counts units still being built, as the note says. The same day, in a " +
+    "sandbox, an Advanced Vehicle Factory left at 84% with no builder decayed " +
+    "to nothing in about 52 seconds of game time. Only `< 0.99` was probed: " +
+    "no other comparison, and no count above one.",
+  UnitCount:
+    UNIT_COUNT_BOOLEAN_SETUP +
+    " For `Factory & Orbital`, the condition with `boolean` true went false 32 " +
+    "and 37 seconds of game time before the other, once in each army, while " +
+    "its first Orbital Factory was under construction. So `boolean` true " +
+    "counts units still being built, as the note says. Only this type was " +
+    "probed, with `< 0.99`.",
+  AlliedUnitCountOnPlanet:
+    "Not tested itself. " +
+    RELEASE_BUILD +
+    "2026-12-05: `UnitCountOnPlanet` and `UnitCount` with `boolean` true counted " +
+    "units still being built: see the note on `UnitCountOnPlanet`.",
   FactoryHasOpenSlot:
     LABS_BUILD +
     "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +
