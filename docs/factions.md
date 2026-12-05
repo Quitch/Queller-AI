@@ -204,9 +204,12 @@ its own unit it has the Exiles mod's ratio: the Shahs under a tenth of the army'
 `Orbital` threat over its `AntiOrbital` above 1) has no count.
 
 A unit's `Orbital` threat is its health
-([what the influence types score](ai-engine.md#what-the-influence-types-score)), so the
-threshold that the Cougar's entry asks of the enemy's `Air` asks, as `Orbital`, for more
-than one Omega's health in orbital units, or dozens of Avengers.
+([what the influence types score](ai-engine.md#what-the-influence-types-score)), so in
+Q-Uber the threshold that the Cougar's entry asks of the enemy's `Air` asks, as
+`Orbital`, for more than one Omega's health in orbital units, or dozens of Avengers.
+Platinum's Cougar entry has no such threshold: with enemy air on the planet it asks that
+their threat outweigh the army's anti-air there, and otherwise, when another planet needs
+help, for any enemy air in the system. The Shah's entry asks the same of orbital units.
 
 No type of its own tells the Shah apart, but every
 other Exiles advanced tank carries at least one type more, so the ratio counts the Shah
@@ -403,13 +406,15 @@ the Slammer would in an army with the same units.
   `((Factory & Land) | (Bot & Factory)) - Orbital - AirDefense`, and a fabber ratio's
   `Factory & Advanced & Land` becomes `(Factory & Advanced & Land) - AirDefense`: the
   Exiles basic bot factory has no `Land`, and the Atropa is typed `Factory & Land`.
+- `Factory` and `Factory - Orbital`, the counts of all of an army's factories, also
+  exclude `AirDefense`, so that an Atropa does not count as a factory. Without this, one
+  Atropa on a planet stops the arrival entries from building a factory there, and each
+  Atropa raises that planet's limit on air factories. The Exiles silos and planet engine
+  still count, as the MLA silos and the Halley do. The tests for a structure to build
+  beside or defend (`Structure & (EnergyProduction | Factory)`, `Structure & Factory`)
+  still take in the Atropa.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
-
-**Inferred (behaviour).** Other counts still take in the Atropa, which is typed `Factory`
-because it builds its own ammunition: for example the `Factory - Orbital` test of whether a planet has a factory yet. An MLA
-army's count takes in its silos and the Unit Cannon the same way. Settled by an Exiles
-game where an Atropa stands on a planet before its first factory does.
 
 ### The Lamya
 
