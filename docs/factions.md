@@ -42,6 +42,11 @@ variant>`. `Exiles - Atropa - Base` is the Exiles twin of `Flak Cannon - Base`. 
 - **Unit-type expressions.** Kept as they are, except where section 5 says otherwise. A
   condition about the enemy keeps every faction clause, because the enemy can be of any
   faction.
+- **Tests for none of a type.** A `UnitCount` or `UnitCountOnPlanet` test for none (`< 1`
+  or `== 0`) keeps the MLA entry's `boolean`. A test the faction adds follows the same
+  rule as the MLA entries: `boolean` true, which also counts units still being built,
+  where the type takes in the entry's own unit, and the default, finished units only,
+  where it counts another unit.
 
 The faction mod's own AI, under its `pa/ai/`, is the reference for what each unit is for,
 not a source of entries. Queller personalities never load it.

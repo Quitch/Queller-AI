@@ -154,6 +154,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Land & Scout",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ],
@@ -194,6 +195,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Scout - Naval",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ],
@@ -1175,6 +1177,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Land & Mobile & Recon",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ],
@@ -1215,6 +1218,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Mobile & Recon - Naval",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ],
