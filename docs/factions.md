@@ -434,12 +434,24 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
   In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
   Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
   from then on, and was destroyed at 18 minutes.
+- A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
+  units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
+  Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
+  Advanced Hive builds both kinds and the advanced ones.
+- The naval hives build MLA ships, as in the Bug Faction AI, and the naval factory
+  entries keep the MLA keys.
+- The Bug Orbital Fab cannot build a metal extractor, so it is not a builder of the
+  metal extractor entries, where the MLA orbital fabber is.
 - The Basic Hive is always the opening land factory, because it is the only hive that
   builds land fabbers (maintainer's ruling). At the start, the `1v1` opening builds a
   Basic Hive and every other Swarm Hive entry waits for one. On arrival at a new world,
-  the MLA bot factory's arrival entries build a Basic Hive: `Bugs - Basic Hive - Arrived
-on a contested world`, and for `bot`, `Bugs - Uber Bot - Basic Hive - Arrived on a new
-asteroid`.
+  the MLA bot factory's arrival entries build a Basic Hive:
+  `Bugs - Basic Hive - Arrived on a contested world`, and for `bot`,
+  `Bugs - Uber Bot - Basic Hive - Arrived on a new asteroid`.
+
+**Tested** in a Pax game of six Bugs Q-Uber armies, one for each personality (economy
+3, labs build 124743, to 25 minutes): on each of the 21 planets the armies reached, 15 of
+them after the start, an army's first land hive was a Basic Hive.
 
 ### Platoon squads
 
@@ -453,21 +465,18 @@ do, except for two rulings by the maintainer:
   the Bugs units left in `Close`, the Crusher and the Grunt, reach 55 and 20.
 - **Rak** goes in the `General` squad of `Land_Titan_Attack_Queller`. The Nug and the
   Matriarch stay in `Artillery`. The Rak is the one Bugs land titan with neither `Heavy`
-  (the Nug has it) nor `Artillery` (the Matriarch), so its row is `Tank & Titan & Mobile &
-Custom2 - Heavy - Artillery`. The Nug and the Matriarch have their own `Artillery` row,
+  (the Nug has it) nor `Artillery` (the Matriarch), so its row is
+  `Tank & Titan & Mobile & Custom2 - Heavy - Artillery`. The Nug and the Matriarch have
+  their own `Artillery` row,
   `Tank & Titan & Mobile & Custom2 & (Heavy | Artillery)`, and the `Artillery` row of the
   other land titans now removes `Custom2`.
 
 No other unit of the base game, Legion, Exiles or the Bug Faction changes squad.
 
-- A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
-  units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
-  Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
-  Advanced Hive builds both kinds and the advanced ones.
-- The naval hives build MLA ships, as in the Bug Faction AI, and the naval factory
-  entries keep the MLA keys.
-- The Bug Orbital Fab cannot build a metal extractor, so it is not a builder of the
-  metal extractor entries, where the MLA orbital fabber is.
+**Tested** in an Amplus game of two Bugs Q-Uber armies (economy 10, labs build 124743),
+each given 15 advanced fabbers at 2:10 so that the titan entries could pass. The first
+Rak finished at 6:12 and left the base at once; by 8:27 it was within 53 of an enemy
+unit. Which squad a unit is in cannot be seen from outside the engine.
 
 ### Subpersonalities
 
@@ -505,12 +514,15 @@ maintainer's ruling).
   remove `Structure`. Each orbital research structure carries the types its token test
   names (for example `Orbital & Advanced & Fighter`), so without it the test passes as
   soon as the structure stands, before the token is built.
-- **Two research structures of one kind.** **Open question.** The entries set
-  `cross_planet_shared_count`, as the storage entries do, so that `instance_count` holds
-  across the army. In a test game without it, one army built two research structures of
-  the same kind. In a second game with it, one army of six still built two Advanced
-  Orbital Radar research structures, both first seen in the same sample. The second
-  structure costs metal and gives nothing. What lets two start together was not found.
+- **Two research structures of one kind.** The entries set `cross_planet_shared_count`,
+  as the storage entries do, so that `instance_count` holds across the army. In a test
+  game without it, one army built two research structures of the same kind. In a second
+  game with it, one army of six still built two Advanced Orbital Radar research
+  structures, both first seen in the same sample. The second structure costs metal and
+  gives nothing. Then the tests of research structures and tokens counted only finished
+  ones. In a third game, with them also counting those still being built, no army of six
+  had two of one kind in any sample to 25 minutes. One game does not show that the
+  duplicates are gone.
 - **Orbital research waits for its factory.** The Bug Faction AI's orbital research
   entries have no hive guard. Queller's wait for an advanced orbital factory (the Gas
   Hive) for the Chomper, Behemoth, Laser Platform and Advanced Orbital Radar, and for any
