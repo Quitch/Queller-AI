@@ -233,11 +233,19 @@ AI that loads it divides by that damage and hangs the sim.
 ### The titans
 
 The Chimera and the Cyclone each get the Ares's entry (maintainer's ruling,
-2026-12-05): the same priority and conditions, with the Exiles advanced vehicle fabber
-as builder. Both Exiles advanced fabbers can build both titans. The Atlas's entry has no
-Exiles twin. The two entries share the `Titan` limit, so a planet builds one titan at a
-time. They also have the same priority and conditions, so when both pass, the engine
-picks one by a rule that is not documented.
+2026-12-05): the same priority and conditions. The Atlas's entry has no Exiles twin.
+
+- Each titan's builder is every Exiles unit that can build it (maintainer's ruling):
+  `AnyExilesAdvancedFabber`, the five Exiles advanced fabbers (bot, vehicle, air, naval
+  and hover). The `buildable_types` of each takes in both titans, so no member of the key
+  is ordered to build what it cannot.
+- The MLA orbital fabber can also build the Chimera, which is typed `FabOrbBuild`, as the
+  base game's titans are. It is not a builder here: an entry runs for every army that
+  owns one of its builders, so an MLA army's orbital fabbers could then build Chimeras in
+  any game where the Exiles mod is mounted.
+
+The two entries share the `Titan` limit, and they have the same priority and conditions,
+so when both pass, the engine picks one by a rule that is not documented.
 
 In the `Land_Titan_Attack_Queller` platoon template, both go in the `Artillery` squad,
 with the Ares (maintainer's ruling). Both are typed `Bot & Titan`, so without a row of
@@ -247,7 +255,8 @@ base game, Legion or the Bug Faction changes squad.
 
 **Tested** in an Amplus game of two Exiles Q-Uber armies (economy 10, labs build
 124743), each given 15 advanced vehicle fabbers at 2:10 so that the entries could pass.
-No build order was refused.
+In that game the advanced vehicle fabber was each entry's only builder. No build order
+was refused.
 
 - The first army finished a Chimera (3:17 to 6:31) and then a Cyclone (to 7:52). A
   second Chimera reached 94% and was then lost. Each finished titan left the base
@@ -256,6 +265,12 @@ No build order was refused.
   stopped at 34% at about 7:50, and the third was started beside it, so for about two
   minutes the army had two part-built titans. Its first Cyclone waited about three
   minutes after finishing, then left with the other finished one.
+
+With `AnyExilesAdvancedFabber` as the builder, in a second game set up the same way but
+with 15 advanced bot fabbers each in place of the vehicle fabbers, both armies built Cyclones and the
+first army began a Chimera, all by advanced bot fabbers (up to six on one titan). In the
+second army an advanced vehicle fabber and the Commander also helped. No build order was
+refused, and each army built one titan at a time.
 
 Which squad a titan is in cannot be seen from outside the engine, and no game compared
 the old `Suicide` row with AI-built titans. Titans spawned with `create_unit` never left
