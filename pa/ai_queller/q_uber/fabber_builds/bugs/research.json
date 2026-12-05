@@ -20,13 +20,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Basic & Bot & Important) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Bot & Basic) - Mobile - Heavy - Construction - Structure",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -61,13 +63,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Basic & Tank & Important) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Bot & Basic & Heavy) - Mobile",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -102,13 +106,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Basic & Air & Important) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Tank & Basic) - Mobile - Structure",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -143,13 +149,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Advanced & Bot & Important) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Bot & Advanced & Heavy) - Mobile",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -184,13 +192,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Advanced & Tank & Important) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Bot & Advanced & Artillery) - Mobile",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -225,13 +235,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & Radar) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Orbital & Advanced & Radar) - Mobile - Structure",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -266,13 +278,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & Fighter) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Orbital & Advanced & Fighter) - Mobile - Structure",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -307,13 +321,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & Heavy) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Orbital & Advanced & Heavy) - Mobile - Structure",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -348,13 +364,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Basic & Orbital & Important & Fighter) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Orbital & Basic & Fighter) - Mobile - Structure",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
@@ -389,13 +407,15 @@
             "test_type": "UnitCount",
             "unit_type_string0": "(Custom2 & Factory & Advanced & Orbital & Important & LaserPlatform) - Construction",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",
             "unit_type_string0": "(Orbital & Advanced & LaserPlatform) - Mobile - Structure",
             "compare0": "==",
-            "value0": 0
+            "value0": 0,
+            "boolean": true
           },
           {
             "test_type": "UnitCount",

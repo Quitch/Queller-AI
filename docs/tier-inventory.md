@@ -19,7 +19,7 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 | `q_silver`   | 64    | 271           | 30        | 427           | {"unit_cap":3000} |
 | `q_gold`     | 74    | 335           | 40        | 427           | {"unit_cap":3000} |
 | `q_platinum` | 74    | 347           | 40        | 427           | {"unit_cap":3000} |
-| `q_uber`     | 128   | 753           | 42        | 427           | {"unit_cap":3000} |
+| `q_uber`     | 128   | 751           | 42        | 427           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -49,7 +49,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 399    |
+| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 397    |
 | `factory_builds` | 135      | 133      | 118      | 135    | 135        | 283    |
 | `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 71     |
 
@@ -187,10 +187,10 @@ The role a slot's units take inside a platoon. See [engine vocabulary](engine-vo
 
 | Squad       | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ----------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `General`   | 6        | 7        | 13       | 18     | 22         | 26     |
+| `General`   | 6        | 7        | 13       | 18     | 22         | 33     |
 | `Defense`   | 7        | 9        | 15       | 15     | 17         | 17     |
 | `Fast`      | 2        | 3        | 9        | 12     | 15         | 15     |
-| `Artillery` | 3        | 4        | 7        | 9      | 11         | 14     |
+| `Artillery` | 3        | 4        | 7        | 9      | 11         | 15     |
 | `Close`     | 2        | 3        | 6        | 6      | 7          | 13     |
 | `Suicide`   | 2        | 2        | 5        | 6      | 1          | 1      |
 | `Escort`    | 2        | 2        | 2        | 2      | 2          | 2      |

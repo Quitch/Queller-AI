@@ -434,6 +434,32 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
   In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
   Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
   from then on, and was destroyed at 18 minutes.
+- The Basic Hive is always the opening land factory, because it is the only hive that
+  builds land fabbers (maintainer's ruling). At the start, the `1v1` opening builds a
+  Basic Hive and every other Swarm Hive entry waits for one. On arrival at a new world,
+  the MLA bot factory's arrival entries build a Basic Hive: `Bugs - Basic Hive - Arrived
+on a contested world`, and for `bot`, `Bugs - Uber Bot - Basic Hive - Arrived on a new
+asteroid`.
+
+### Platoon squads
+
+The Bugs units join the shared platoon templates by their unit types, as the MLA units
+do, except for two rulings by the maintainer:
+
+- **Scorcher and Manticore** go in the `General` squad of the `Land_Attack_*` templates,
+  not `Close`. A new row takes `Tank & Advanced & Offense & Mobile & Custom2` with the
+  counts of the `Close` row, and the `Close` row now removes `Custom2`. The two units have
+  the same unit types, so no row can take one without the other. They reach 110 and 100;
+  the Bugs units left in `Close`, the Crusher and the Grunt, reach 55 and 20.
+- **Rak** goes in the `General` squad of `Land_Titan_Attack_Queller`. The Nug and the
+  Matriarch stay in `Artillery`. The Rak is the one Bugs land titan with neither `Heavy`
+  (the Nug has it) nor `Artillery` (the Matriarch), so its row is `Tank & Titan & Mobile &
+Custom2 - Heavy - Artillery`. The Nug and the Matriarch have their own `Artillery` row,
+  `Tank & Titan & Mobile & Custom2 & (Heavy | Artillery)`, and the `Artillery` row of the
+  other land titans now removes `Custom2`.
+
+No other unit of the base game, Legion, Exiles or the Bug Faction changes squad.
+
 - A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
   units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
   Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
@@ -449,11 +475,11 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
 - `bot` builds Swarm Hives. Because the Swarm Hive builds no fabber, `bot.json` also
   holds two entries that build one Basic Hive on each planet for the `bot` tag: the MLA
   vehicle factory's Commander and fabber entries, with the tag test reversed and a cap of
-  one per planet.
+  one per planet. Its asteroid arrival entry builds a Basic Hive.
 - `air` builds the air hives, and `orbital` builds the Bug Orbital Fab from either
   orbital factory.
-- `1v1` opens with a Basic Hive, not a Swarm Hive (P): the opening factory has to make
-  fabbers.
+- `1v1` opens with a Basic Hive, not a Swarm Hive, as every personality does (see "Which
+  hive builds what").
 
 ### Research
 
@@ -466,7 +492,9 @@ all that keeps the AI to the rule.
 `fabber_builds/bugs/research.json` holds one entry for each research the tier needs,
 that is, for each locked unit the tier's entries build. Each entry carries the Bug
 Faction AI's guards (no research structure of that kind, no token, and the matching
-hive present) and Queller's affordability tests, at the Bug Faction AI's priorities.
+hive present) and Queller's affordability tests, at the Bug Faction AI's priorities. The
+research structure and token tests also count those still being built (`boolean` true,
+maintainer's ruling).
 
 - **Unlocks.** Every entry for the Crusher, Hydra, Chomper, Behemoth (`Tyrant`), Laser
   Platform and Advanced Orbital Radar requires its token.
@@ -507,11 +535,6 @@ hive present) and Queller's affordability tests, at the Bug Faction AI's priorit
 | Matriarch    | `Matriarch`            | Ares                             | the advanced fabbers |
 | Alpha Boomer | `AlphaBoomer`          | Boom, where a tier builds it     | Advanced Hive        |
 | Cataclysm    | `Cataclysm`            | Ragnarok, where a tier builds it | the advanced fabbers |
-| Orbital Mine | `BugOrbitalMine`       | Anchor                           | Bug Orbital Fab      |
-
-The Orbital Mine is not a `Structure`, so its Beachhead entry counts its own kind with
-`Defense - Mobile - Artillery - SurfaceDefense - AirDefense - Naval - NukeDefense`, where
-the Anchor's counts `Structure & Defense - ...`.
 
 ### What Queller does not build
 
@@ -526,6 +549,7 @@ builds that MLA unit.
 | Boomer                                          | `Boomer`                                   | The Boom's twin. Q-Uber's `mla/` folder builds no Boom.                                                      |
 | Alpha Boomer                                    | `AlphaBoomer`                              | Modelled on the Boom, so built only where a tier builds the Boom and has Boom templates.                     |
 | Cataclysm                                       | `Cataclysm`                                | Modelled on the Ragnarok, which Q-Uber's `mla/` folder does not build.                                       |
+| Orbital Mine                                    | `BugOrbitalMine`                           | The Kessler's twin (maintainer's ruling). No Queller tier builds the Kessler.                                |
 
 The Scourge Toxin Launcher and the Scourge Toxin Impactor keep their entries at priority 0
 until PA bug 1854 is fixed or the impactor changes (maintainer's ruling). The impactor has 0
@@ -547,21 +571,19 @@ As with Exiles, these entries count their own unit with another expression:
 
 ### Picks
 
-For the maintainer to rule on:
+Ruled by the maintainer, 2026-12-05:
 
-- The basic land picks in the table above, the Artemis to Chomper and the titans.
-- The `1v1` opening with a Basic Hive, the `bot` personality's one Basic Hive on each
-  planet, and every other army's Swarm Hives waiting for a Basic Hive.
-- `- Structure` on the five orbital token tests, which the plan said to carry as they
+- **Basic land picks, the Artemis and the titans** as in the table above, with the
+  Scorcher and the Rak in the `General` squad (see "Platoon squads").
+- **The Basic Hive** is always the opening land factory (see "Which hive builds what").
+- **`- Structure` on the five orbital token tests**, which the plan said to carry as they
   are: as written, each passes once its research structure stands.
-- The research entries at the Bug Faction AI's priorities, with Queller's affordability
-  tests in front of its guards, and the orbital ones waiting for their factory.
-- The units left out beyond the plan's list: Stinger and Hermes (no Bugs twin), and the
-  Bot Factory's fabber entries (the Hive line builds the same fabbers).
-- The Orbital Mine, added as a unit with no MLA twin: the Bug Faction AI builds it from
-  the Bug Orbital Fab with its Anchor entry's priority and conditions.
-- Kept, though the plan did not list them: the Barnacle and Kaiju, MLA ships the naval
-  hives can build, as the Bug Faction AI builds them.
+- **Research entries** at the Bug Faction AI's priorities, with Queller's affordability
+  tests in front of its guards, the orbital ones waiting for their factory, and the
+  research structure and token tests counting those still being built.
+- **Left out** beyond the plan's list: Stinger and Hermes (no Bugs twin), and the Bot
+  Factory's fabber entries (the Hive line builds the same fabbers).
+- **Orbital Mine** left out, as the Kessler's twin (see "What Queller does not build").
 
 ### A Bug Faction effect on every AI
 

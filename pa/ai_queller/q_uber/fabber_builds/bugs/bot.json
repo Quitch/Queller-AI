@@ -204,8 +204,8 @@
       }
     },
     {
-      "name": "Bugs - Swarm Hive - Arrived on a new world",
-      "to_build": "SwarmHive",
+      "name": "Bugs - Basic Hive - Arrived on a contested world",
+      "to_build": "BasicHive",
       "instance_count": 1,
       "shared_instance_count": "BasicFactory",
       "min_num_assisters": 3,
@@ -245,13 +245,7 @@
           },
           {
             "test_type": "CanFindPlaceToBuild",
-            "string0": "SwarmHive"
-          },
-          {
-            "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
-            "compare0": ">=",
-            "value0": 1
+            "string0": "BasicHive"
           }
         ]
       ],

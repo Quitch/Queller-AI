@@ -15,10 +15,16 @@
           "squad": "General"
         },
         {
-          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan - Custom2",
           "min_count": 0,
           "max_count": 3,
           "squad": "Close"
+        },
+        {
+          "unit_types": "(Tank & Advanced & Offense & Mobile & Custom2) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "min_count": 0,
+          "max_count": 3,
+          "squad": "General"
         },
         {
           "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
@@ -61,10 +67,16 @@
           "squad": "General"
         },
         {
-          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan - Custom2",
           "min_count": 0,
           "max_count": 10,
           "squad": "Close"
+        },
+        {
+          "unit_types": "(Tank & Advanced & Offense & Mobile & Custom2) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "min_count": 0,
+          "max_count": 10,
+          "squad": "General"
         },
         {
           "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
@@ -107,10 +119,16 @@
           "squad": "General"
         },
         {
-          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan - Custom2",
           "min_count": 0,
           "max_count": 20,
           "squad": "Close"
+        },
+        {
+          "unit_types": "(Tank & Advanced & Offense & Mobile & Custom2) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "min_count": 0,
+          "max_count": 20,
+          "squad": "General"
         },
         {
           "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
@@ -153,10 +171,16 @@
           "squad": "General"
         },
         {
-          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan - Custom2",
           "min_count": 0,
           "max_count": 30,
           "squad": "Close"
+        },
+        {
+          "unit_types": "(Tank & Advanced & Offense & Mobile & Custom2) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "min_count": 0,
+          "max_count": 30,
+          "squad": "General"
         },
         {
           "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
@@ -199,10 +223,16 @@
           "squad": "General"
         },
         {
-          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan - Custom2",
           "min_count": 0,
           "max_count": 40,
           "squad": "Close"
+        },
+        {
+          "unit_types": "(Tank & Advanced & Offense & Mobile & Custom2) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "min_count": 0,
+          "max_count": 40,
+          "squad": "General"
         },
         {
           "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
@@ -245,10 +275,16 @@
           "squad": "General"
         },
         {
-          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "unit_types": "(Tank & Advanced & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan - Custom2",
           "min_count": 0,
           "max_count": -1,
           "squad": "Close"
+        },
+        {
+          "unit_types": "(Tank & Advanced & Offense & Mobile & Custom2) - Fabber - AirDefense - Construction - Artillery - Heavy - Scout - SelfDestruct - Deconstruction - Titan",
+          "min_count": 0,
+          "max_count": -1,
+          "squad": "General"
         },
         {
           "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
