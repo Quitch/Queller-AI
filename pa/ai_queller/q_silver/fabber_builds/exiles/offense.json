@@ -83,7 +83,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory - Orbital",
+            "unit_type_string0": "Factory - Orbital - AirDefense",
             "compare0": ">=",
             "value0": 1
           },
@@ -140,7 +140,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory - Orbital",
+            "unit_type_string0": "Factory - Orbital - AirDefense",
             "compare0": ">=",
             "value0": 1
           },
