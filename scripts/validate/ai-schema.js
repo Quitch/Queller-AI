@@ -60,6 +60,15 @@ const NUMERIC_BUILD_KEYS = [
   "min_num_assisters",
   "max_num_assisters",
 ];
+// Entries kept at priority 0 on purpose, by name, with the reason. Remove an entry when
+// its reason no longer holds.
+const NUKE_HANG =
+  "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim";
+
+const SWITCHED_OFF = new Map([
+  ["Exiles - NI-2 Chokehold", NUKE_HANG],
+  ["Exiles - NI-2 Chokehold - No Antis", NUKE_HANG],
+]);
 
 const known = (category) => new Set(vocabulary[category].values);
 
@@ -354,12 +363,25 @@ function checkBuildScalars(at, name, entry, findings) {
   //
   // The base game does ship one itself - `Wall` in pa/ai/fabber_builds/
   // fabber_defense_builds.json - which is why the stock AI never builds walls. That is
-  // a precedent for the engine accepting it, not for it being intended.
-  if (entry.priority === 0) {
+  // a precedent for the engine accepting it, not for it being intended. SWITCHED_OFF
+  // names the entries that carry that intent.
+  const switchedOff = SWITCHED_OFF.has(name);
+  if (entry.priority === 0 && !switchedOff) {
     findings.error(
       at,
       `"${name}" has priority 0, so it will never be built - either it wants a real ` +
         `priority or the entry is dead and should be deleted`
+    );
+  }
+  if (
+    switchedOff &&
+    typeof entry.priority === "number" &&
+    entry.priority !== 0
+  ) {
+    findings.error(
+      at,
+      `"${name}" is in SWITCHED_OFF (${SWITCHED_OFF.get(name)}) but has priority ` +
+        `${entry.priority}`
     );
   }
 }
@@ -467,6 +489,19 @@ function checkFactionNames(tier, findings) {
   }
 }
 
+// A name left here after its entry is renamed or deleted exempts nothing, and would
+// exempt any later entry that takes the name.
+function checkSwitchedOffUsed(names, findings, switchedOff = SWITCHED_OFF) {
+  for (const name of switchedOff.keys()) {
+    if (!names.has(name)) {
+      findings.error(
+        "SWITCHED_OFF",
+        `"${name}" names no build entry - remove it, or rename it with its entry`
+      );
+    }
+  }
+}
+
 function checkBuild(tier, build, findings) {
   const { file, entry } = build;
   const at = `${tier.name}/${file}`;
@@ -501,6 +536,7 @@ function run(findings) {
   const tiers = loadTiers();
   let files = 0;
   let builds = 0;
+  const names = new Set();
 
   for (const tier of tiers) {
     for (const { file, message } of tier.parseErrors) {
@@ -524,11 +560,13 @@ function run(findings) {
     checkTemplates(tier, findings);
     for (const build of tier.builds) {
       builds++;
+      names.add(build.entry && build.entry.name);
       checkBuild(tier, build, findings);
     }
     checkSeparatedConditions(tier, findings);
     checkFactionNames(tier, findings);
   }
+  checkSwitchedOffUsed(names, findings);
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
@@ -544,6 +582,7 @@ module.exports = {
   checkCondition,
   checkFactionNames,
   checkPlacement,
+  checkSwitchedOffUsed,
   checkUnitMap,
 };
 
