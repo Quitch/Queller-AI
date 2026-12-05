@@ -336,7 +336,9 @@ function quellerAIPersonalities() {
         loc("!LOC:Queller AI"),
         loc(
           "!LOC:by Quitch. My difficulties are prefixed with a Q. Don't make AI teams larger than human teams, increase the difficulty or the econ rate instead. I support the Legion Expansion."
-        )
+        ) +
+          " " +
+          loc("!LOC:I also support the Exiles.")
       );
     });
   } catch (e) {

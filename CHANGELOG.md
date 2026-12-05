@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every difficulty plays the Exiles faction when the Exiles mod is installed
 - Every difficulty counts buildings and units still being built when it checks whether it has one yet, so it no longer starts a second before the first is finished
 
 ## v5.27.0 - 2026-12-03
