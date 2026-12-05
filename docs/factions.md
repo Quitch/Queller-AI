@@ -248,12 +248,20 @@ base game, Legion or the Bug Faction changes squad.
 
 **Tested** in an Amplus game of two Exiles Q-Uber armies (economy 10, labs build
 124743), each given 15 advanced vehicle fabbers at 2:10 so that the entries could pass.
-One army built a Chimera (3:17 to 6:31) and then a Cyclone; the other built three
-Cyclones. The first army's titans each left the base within a minute of finishing and
-crossed the planet to the enemy. The second army's first Cyclone waited about three
-minutes, then left with its second. No build order was refused. Which squad a titan is
-in cannot be seen from outside the engine. Titans spawned with `create_unit` never left
-the base, for either faction, so they cannot test the platoon.
+No build order was refused.
+
+- The first army finished a Chimera (3:17 to 6:31) and then a Cyclone (to 7:52). A
+  second Chimera reached 94% and was then lost. Each finished titan left the base
+  within a minute and crossed the planet to the enemy.
+- The second army started three Cyclones and finished two. The second one it started
+  stopped at 34% at about 7:50, and the third was started beside it, so for about two
+  minutes the army had two part-built titans. Its first Cyclone waited about three
+  minutes after finishing, then left with the other finished one.
+
+Which squad a titan is in cannot be seen from outside the engine, and no game compared
+the old `Suicide` row with AI-built titans. Titans spawned with `create_unit` never left
+the base, so they cannot test the platoon (seen for the Exiles titans with the old
+template, and for the Atlas and the Ares).
 
 ### What Queller does not build
 
