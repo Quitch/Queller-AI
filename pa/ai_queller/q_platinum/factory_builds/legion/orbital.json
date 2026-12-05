@@ -24,6 +24,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Orbital & Fabber",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ],
@@ -242,12 +243,14 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Teleporter",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           },
           {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Orbital & Transport",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ]
