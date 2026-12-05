@@ -119,7 +119,6 @@ Same relative path, byte-identical JSON, in all tiers. Nothing keeps these in st
 - `platoon_builds/titans.json`
 - `platoon_templates/air.json`
 - `platoon_templates/structure.json`
-- `platoon_templates/titans.json`
 - `platoon_templates/transfer.json`
 - `unit_maps/ai_unit_map.json`
 - `unit_maps/ai_unit_map_x1.json`
@@ -163,7 +162,7 @@ The role a slot's units take inside a platoon. See [engine vocabulary](engine-vo
 | `General`   | 6        | 7        | 13       | 18     | 22         | 26     |
 | `Defense`   | 7        | 9        | 15       | 15     | 17         | 17     |
 | `Fast`      | 2        | 3        | 9        | 12     | 15         | 15     |
-| `Artillery` | 3        | 4        | 7        | 9      | 11         | 13     |
+| `Artillery` | 3        | 4        | 7        | 9      | 11         | 14     |
 | `Close`     | 2        | 3        | 6        | 6      | 7          | 13     |
 | `Suicide`   | 2        | 2        | 5        | 6      | 1          | 1      |
 | `Escort`    | 2        | 2        | 2        | 2      | 2          | 2      |
