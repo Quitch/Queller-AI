@@ -372,11 +372,11 @@ from its spec. The first rule that matches wins:
 6. **General:** everything else.
 
 The land, amphibious, hover, and land titan templates have rows only for the squads
-that the units Queller builds need. Suicide units go to the boom templates (casual
-to gold; platinum and Uber build none), and `Deconstruction` bots to the swarm raid
-templates. No hover unit that Queller builds needs `Close` or `Defense`, so the hover
-templates have no such row. A unit that Queller does not build, such as the Ward, can
-match a row that these rules would not give it.
+that the units Queller builds need. Suicide units go to the boom templates (only
+silver and gold build them), and `Deconstruction` bots to the swarm raid templates. No
+hover unit that Queller builds needs `Close` or `Defense`, so the hover templates have
+no such row. A unit that Queller does not build, such as the Ward, can match a row
+that these rules would not give it.
 
 A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
 explosion, so where rules 2, 4, and 5 split units that share their types, the rows
