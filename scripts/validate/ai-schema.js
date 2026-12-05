@@ -489,6 +489,19 @@ function checkFactionNames(tier, findings) {
   }
 }
 
+// A name left here after its entry is renamed or deleted exempts nothing, and would
+// exempt any later entry that takes the name.
+function checkSwitchedOffUsed(names, findings) {
+  for (const name of SWITCHED_OFF.keys()) {
+    if (!names.has(name)) {
+      findings.error(
+        "SWITCHED_OFF",
+        `"${name}" names no build entry - remove it, or rename it with its entry`
+      );
+    }
+  }
+}
+
 function checkBuild(tier, build, findings) {
   const { file, entry } = build;
   const at = `${tier.name}/${file}`;
@@ -523,6 +536,7 @@ function run(findings) {
   const tiers = loadTiers();
   let files = 0;
   let builds = 0;
+  const names = new Set();
 
   for (const tier of tiers) {
     for (const { file, message } of tier.parseErrors) {
@@ -546,11 +560,13 @@ function run(findings) {
     checkTemplates(tier, findings);
     for (const build of tier.builds) {
       builds++;
+      names.add(build.entry && build.entry.name);
       checkBuild(tier, build, findings);
     }
     checkSeparatedConditions(tier, findings);
     checkFactionNames(tier, findings);
   }
+  checkSwitchedOffUsed(names, findings);
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
@@ -566,6 +582,7 @@ module.exports = {
   checkCondition,
   checkFactionNames,
   checkPlacement,
+  checkSwitchedOffUsed,
   checkUnitMap,
 };
 
