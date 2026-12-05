@@ -226,24 +226,29 @@ const TESTED = {
     "at a gas giant: see its note.",
   UnitCountOnPlanet:
     UNIT_COUNT_BOOLEAN_SETUP +
-    " In all 18 cases where both conditions of a pair went from true to false, " +
-    "the one with `boolean` true went first, 16 to 142 seconds of game time " +
+    " In all 18 cases where a unit was built on the planet and both conditions " +
+    "of a pair went from true to false, the one with `boolean` true went " +
+    "first, 16 to 142 seconds of game time " +
     "before the other. The units were Fighters (4), a basic fabber (1) and " +
     "advanced fabbers (4) still in their factory, and basic (4) and advanced (5) " +
-    "factories under construction, in both armies. Twice, a fabber that arrived " +
-    "finished from another planet made both false in the same tick. Twice, a " +
+    "factories under construction, in both armies. For fabbers, both went " +
+    "false in the same tick three times, which fits a finished fabber " +
+    "arriving from another planet, and four more times within one gap in the " +
+    "log. Twice, a " +
     "basic factory begun on the enemy's planet was destroyed before it was " +
     "finished: the condition with `boolean` true was false while it stood and " +
     "true again when it was gone, and the other never went false. So `boolean` " +
     "true counts units still being built, as the note says. The same day, in a " +
     "sandbox, an Advanced Vehicle Factory left at 84% with no builder decayed " +
-    "to nothing in about 52 seconds of game time.",
+    "to nothing in about 52 seconds of game time. Only `< 0.99` was probed, " +
+    "not the `< 1` and `== 0` the AI data uses, and no count above one.",
   UnitCount:
     UNIT_COUNT_BOOLEAN_SETUP +
     " For `Factory & Orbital`, the condition with `boolean` true went false 32 " +
     "and 37 seconds of game time before the other, once in each army, while " +
     "its first Orbital Factory was under construction. So `boolean` true " +
-    "counts units still being built, as the note says.",
+    "counts units still being built, as the note says. Only this type was " +
+    "probed, with `< 0.99`.",
   AlliedUnitCountOnPlanet:
     "Not tested itself. " +
     RELEASE_BUILD +
