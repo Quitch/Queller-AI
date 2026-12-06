@@ -7,7 +7,13 @@
 
 const { isDeepStrictEqual } = require("node:util");
 
-const VERSION_HEADING = /^## v(\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})\s*$/;
+// No part may have a leading zero, so 5.28.00 cannot pass as a version of its own.
+const PART = "(?:0|[1-9]\\d*)";
+const VERSION = PART + "\\." + PART + "\\." + PART;
+const IS_VERSION = new RegExp("^" + VERSION + "$");
+const VERSION_HEADING = new RegExp(
+  "^## v(" + VERSION + ") - (\\d{4}-\\d{2}-\\d{2})\\s*$"
+);
 
 function releaseHeading(changelog) {
   const heading = changelog
@@ -21,10 +27,32 @@ function releaseHeading(changelog) {
     throw new Error(
       "CHANGELOG.md's first heading is " +
         JSON.stringify(heading) +
-        ", not ## v<version> - <date>; retitle it before releasing"
+        ", not ## v<version> - <date> with no leading zeros in the version;" +
+        " retitle it before releasing"
     );
   }
   return { version: match[1], date: match[2] };
+}
+
+function versionParts(version, label) {
+  if (!IS_VERSION.test(version)) {
+    throw new Error(
+      label +
+        " version " +
+        JSON.stringify(version) +
+        " is not <major>.<minor>.<patch> with no leading zeros"
+    );
+  }
+  return version.split(".").map(Number);
+}
+
+// Negative, zero, or positive as the release version is lower than, equal to, or
+// higher than master's.
+function compareVersions(release, master) {
+  const a = versionParts(release, "the release");
+  const b = versionParts(master, "master's");
+  const at = a.findIndex((part, i) => part !== b[i]);
+  return at === -1 ? 0 : a[at] - b[at];
 }
 
 // The body of the `## v<version>` section, for the GitHub release notes.
@@ -133,6 +161,7 @@ function releasePrettierIgnore(developText) {
 
 module.exports = {
   changelogSection,
+  compareVersions,
   isMinifiedOnMaster,
   localDate,
   minifyJson,
