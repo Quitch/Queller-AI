@@ -497,5 +497,20 @@ Turret stood near them for part of that time, so the test does not separate the 
 against an Idle army, 2026-12-06): each of the 5 Atropas the AI built had a build target
 from the first sample after it was finished, with no order from the AI. Its build arm
 draws 4,000 energy a second. No Atropa's build target changed before the game ended,
-180 and 220 seconds after the first Atropa of each game was finished, so none is known
-to have finished a missile. How long an AI's Atropa takes to load is not measured.
+180 and 220 seconds after the first Atropa of each game was finished.
+
+**Tested** in two more Duelist sandbox games on build 124731 (economy 10, 2026-12-06):
+
+- Two Idle armies, so no AI gave an order. An Atropa was spawned at 15 seconds, and 8
+  enemy Advanced Fabrication Aircraft, unarmed and killed by one missile, 100 beyond it at
+  205 seconds. They came into view over about 40 seconds (two were never seen). The
+  first two seen were shot down within 3 seconds; then 4 were alive at once, and from
+  then on the Atropa shot one down every 36 to 40 seconds until none was left. A missile
+  costs 2,000 metal and the build arm draws 60 metal a second, 33 seconds a missile: the
+  Atropa reloads itself.
+- An Exiles Gold army against an Idle army: the Atropa spawned for the AI kept one build
+  target for 275 seconds, then took a new one within 17 seconds of two enemy Hornets
+  coming into its range. No Queller factory build has a builder that matches the Atropa,
+  so the AI never gives it an order.
+
+How many missiles an Atropa holds is not measured.
