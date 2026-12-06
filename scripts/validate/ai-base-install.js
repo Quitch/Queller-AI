@@ -29,6 +29,8 @@ const {
   BASE_FACTION,
   FACTION_UNIT_TYPES,
   MOD_FACTIONS,
+  byFolder,
+  factionOf,
   factionOfMap,
 } = require("../lib/factions.js");
 
@@ -440,21 +442,49 @@ const isZeroCount = (c) =>
   ((c.compare0 === "<" && c.value0 === 1) ||
     (["==", "<="].includes(c.compare0) && c.value0 === 0));
 
-// The unit types of every unit in the game's unit list and each installed faction
-// mod's, a faction's copy of a unit in place of the base game's.
-function unitTypesByUnit(resolvers) {
-  const units = new Map();
-  for (const resolve of resolvers) {
-    const file = resolve("/pa/units/unit_list.json");
-    const listed = (file && readSpec(file)?.units) || [];
-    for (const specId of Array.isArray(listed) ? listed : []) {
-      const types = inherited(specId, "unit_types", resolve);
-      if (Array.isArray(types)) {
-        units.set(specId, new Set(types.map(stripped)));
-      }
+// The unit types of every unit in one game's unit list.
+function unitTypesByUnit(resolve) {
+  const file = resolve("/pa/units/unit_list.json");
+  const listed = (file && readSpec(file)?.units) || [];
+  const units = [];
+  for (const specId of Array.isArray(listed) ? listed : []) {
+    const types = inherited(specId, "unit_types", resolve);
+    if (Array.isArray(types)) {
+      units.push(new Set(types.map(stripped)));
     }
   }
-  return [...units.values()];
+  return units;
+}
+
+// The games a zero count is checked in: one with no faction mod, and one with each
+// installed mod, whose copy of a unit replaces the base game's. Each is checked on its
+// own, because a game need not hold every mod.
+function zeroCountGames(mediaPath, installs) {
+  const factions = [null, ...installs.map(({ faction }) => faction)];
+  return specResolvers(mediaPath, installs).map((resolve, i) => ({
+    faction: factions[i],
+    resolve,
+    units: unitTypesByUnit(resolve),
+  }));
+}
+
+// The games an entry runs in: only those with its faction mod, for an entry in a mod's
+// folder or one that builds a mod's unit, and every game otherwise.
+function gamesFor(file, found, games) {
+  const faction = [byFolder(factionOf(file)), factionOfMap(found.file)].find(
+    (f) => MOD_FACTIONS.includes(f)
+  );
+  return faction ? games.filter((game) => game.faction === faction) : games;
+}
+
+const gameName = (game) =>
+  game.faction ? game.faction.name : "no faction mod";
+
+// The units an entry's key builds in each game the entry runs in and the key resolves.
+function ownUnitsByGame(file, found, games) {
+  return gamesFor(file, found, games)
+    .map((game) => ({ game, own: ownUnits(found, game.units, game.resolve) }))
+    .filter(({ own }) => own);
 }
 
 // The units a unit map key builds, as a list for each reading of the operators, or
@@ -490,6 +520,38 @@ function countsOwnUnit(condition, own) {
     return "partial";
   }
   return readings[0] === readings[1] ? readings[0] : "undecided";
+}
+
+// Whether a zero count counts its entry's unit in the games the entry runs in: true or
+// false where they agree, the names of the games on each side where they do not, or
+// "partial" or "undecided" where a game cannot say.
+function countsOwnUnitInGames(condition, owns) {
+  const verdicts = owns.map(({ game, own }) => ({
+    name: gameName(game),
+    counts: countsOwnUnit(condition, own),
+  }));
+  const unsure = verdicts.find(({ counts }) => typeof counts !== "boolean");
+  if (unsure) {
+    return unsure.counts;
+  }
+  const names = (side) =>
+    verdicts.filter(({ counts }) => counts === side).map(({ name }) => name);
+  const [yes, no] = [names(true), names(false)];
+  return yes.length && no.length ? { yes, no } : yes.length > 0;
+}
+
+// The finding for a zero count whose verdict is known, as [level, message], or null.
+function zeroCountFinding(condition, toBuild, counts) {
+  if (typeof counts === "boolean") {
+    const message = zeroCountError(condition, toBuild, counts);
+    return message && ["error", message];
+  }
+  return [
+    "warn",
+    `${condition.test_type} "${condition.unit_type_string0}" counts the unit this ` +
+      `entry builds (${toBuild}) in a game with ${counts.yes.join(" or ")} but not ` +
+      `with ${counts.no.join(" or ")}, so no "boolean" is right in both`,
+  ];
 }
 
 function zeroCountError(condition, toBuild, counts) {
@@ -530,29 +592,28 @@ function* zeroCountEntries(tiers) {
 // does not do its job yet, so it counts finished units only (a ruling on PR #271).
 // Platoon builds build no unit, so they are not checked.
 function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
-  const resolvers = specResolvers(mediaPath, installs);
-  const resolve = (specId) =>
-    installs.map(({ roots }) => resolveIn(roots, specId)).find(Boolean) ||
-    resolvers[0](specId);
-  const units = unitTypesByUnit(resolvers);
+  const games = zeroCountGames(mediaPath, installs);
   const tally = { checked: 0, unresolved: 0, undecided: 0, partial: 0 };
   for (const { tier, file, entry, zeros } of zeroCountEntries(tiers)) {
     const found = tier.unitMap.get(entry.to_build);
-    const own = found && ownUnits(found, units, resolve);
-    if (!own) {
+    const owns = found ? ownUnitsByGame(file, found, games) : [];
+    if (!owns.length) {
       tally.unresolved += zeros.length;
       continue;
     }
     for (const condition of zeros) {
-      const counts = countsOwnUnit(condition, own);
-      if (typeof counts !== "boolean") {
+      const counts = countsOwnUnitInGames(condition, owns);
+      if (typeof counts === "string") {
         tally[counts]++;
         continue;
       }
       tally.checked++;
-      const message = zeroCountError(condition, entry.to_build, counts);
-      if (message) {
-        findings.error(`${tier.name}/${file} ("${entry.name}")`, message);
+      const finding = zeroCountFinding(condition, entry.to_build, counts);
+      if (finding) {
+        findings[finding[0]](
+          `${tier.name}/${file} ("${entry.name}")`,
+          finding[1]
+        );
       }
     }
   }
