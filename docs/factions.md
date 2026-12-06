@@ -209,6 +209,14 @@ and their base counts. With it, the server log showed the Aurora entry held back
 times with "active count higher than shared instance count" while an Atropa was being
 built. In both games the army built Atropas and Auroras one after another, 4 in each.
 
+Q-Uber's `- Air Snipes` pair was **tested** in a third game of that kind, with an Exiles
+Q-Uber army and eight extra advanced fabbers. In the test copy its two entries had no
+air-threat tests, no Commander test and no assisters, so that idle fabbers would try
+both. The server log showed the Aurora entry held back 25 times with "active count
+higher than shared instance count" while an Atropa was being built. The army started 7
+Atropas and Auroras on its two planets, and no planet had two in production at once:
+the count is per planet, so one planet built an Atropa while the other built an Aurora.
+
 The Shah has no `OrbitalDefense` (NikolaMX/Exiles-Faction#24), so the Exiles mod's own
 entry, which limits it with a ratio of `(Tank | Bot) & OrbitalDefense`, never finds a
 Shah. By the maintainer's ruling, Queller's entry has the condition groups of the
