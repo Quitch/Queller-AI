@@ -724,6 +724,23 @@ test("a platoon pool count must take only units that can move", () => {
     /"Bot & SelfDestruct" in unit_type_string0 of UnitPoolCount, which must require Mobile, or Structure for an Artillery, Nuke or UnitCannon platoon/
   );
   assert.strictEqual(pool("UnitPoolRatio", "Land & Titan").length, 1);
+  const ratio = entryErrors("platoon_builds/a.json", {
+    name: "Platoon",
+    task_type: "LandAttack",
+    build_conditions: [
+      [
+        {
+          test_type: "UnitPoolRatio",
+          unit_type_string0: "Bot & Mobile",
+          unit_type_string1: "Land & Titan",
+          compare0: ">=",
+          value0: 1,
+        },
+      ],
+    ],
+  });
+  assert.strictEqual(ratio.length, 1);
+  assert.match(ratio[0], /in unit_type_string1 of UnitPoolRatio/);
   assert.deepStrictEqual(
     pool("UnitPoolCount", "Bot & Mobile & SelfDestruct"),
     []

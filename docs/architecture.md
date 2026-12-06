@@ -344,8 +344,9 @@ optional (`min_count: 0`), so the platoon forms with whatever matches, up to `ma
 `Mobile` keeps out units that cannot move: a platoon moves at the speed of its slowest
 unit, and the Bug Faction's Boomer Mine research token and the Exiles' dead Tin are both
 `Bot & SelfDestruct` without it. `validate:schema` fails a template squad or a platoon
-build's pool count that does not require `Mobile`, unless it selects `Structure` and only
-`Artillery`, `Nuke` or `UnitCannon` platoon builds use it (issue #268).
+build's pool count that does not require `Mobile`, unless it selects `Structure` and no
+platoon build other than an `Artillery`, `Nuke` or `UnitCannon` one uses it. A template
+that no platoon build forms may therefore select `Structure` (issue #268).
 
 `PlatoonManager` pulls matching units from the unassigned pool, assigns each slot's
 `squad` role, and hands the platoon its `LandAttack` task. From there the `land_attack`
