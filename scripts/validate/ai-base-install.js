@@ -537,6 +537,12 @@ function* zeroCountEntries(tiers) {
 // there is never a reason for a second one (docs/factions.md, "Research").
 const RULED_STAND_INS = [/^fabber_builds\/bugs\/research\.json$/];
 
+function conditionError(condition, file, toBuild, counts) {
+  return !counts && RULED_STAND_INS.some((re) => re.test(file))
+    ? ruledError(condition)
+    : zeroCountError(condition, toBuild, counts);
+}
+
 // A zero count that counts the unit its own entry builds is a guard against a second
 // copy, so it counts units still being built: `boolean` true. One that counts some
 // other unit lets a stand-in be built until that unit exists, and an unfinished one
@@ -563,10 +569,7 @@ function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
         continue;
       }
       tally.checked++;
-      const ruled = !counts && RULED_STAND_INS.some((re) => re.test(file));
-      const message = ruled
-        ? ruledError(condition)
-        : zeroCountError(condition, entry.to_build, counts);
+      const message = conditionError(condition, file, entry.to_build, counts);
       if (message) {
         findings.error(`${tier.name}/${file} ("${entry.name}")`, message);
       }
