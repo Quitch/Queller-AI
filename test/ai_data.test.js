@@ -17,6 +17,7 @@ const {
   checkBuilders,
   checkBuildScalars,
   checkCondition,
+  checkSwitchedOffUsed,
 } = require("../scripts/validate/ai-schema.js");
 
 const VALIDATORS = [
@@ -38,8 +39,8 @@ for (const [name, validator] of VALIDATORS) {
   });
 }
 
-// The tree currently has no priority 0, so the "run() reports nothing" tests above
-// cannot distinguish a working check from one that never fires. These drive the check
+// The tree has priority 0 only on SWITCHED_OFF entries, so the "run() reports nothing"
+// tests above cannot distinguish a working check from one that never fires. These drive the check
 // directly. See f5a55850 for the real case: q_gold and q_platinum shipped
 // `Walker Foundry - Fabbers` at priority 0, and the base install still does.
 const scalars = (entry) => {
@@ -59,6 +60,31 @@ test("a real priority is not flagged", () => {
     scalars({ name: "Walker Foundry - Fabbers", priority: 376 }),
     []
   );
+});
+
+test("an entry switched off on purpose may have priority 0", () => {
+  assert.deepStrictEqual(
+    scalars({ name: "Exiles - NI-2 Chokehold", priority: 0 }),
+    []
+  );
+});
+
+test("an entry switched off on purpose must have priority 0", () => {
+  const errors = scalars({ name: "Exiles - NI-2 Chokehold", priority: 152 });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /is in SWITCHED_OFF .* but has priority 152/);
+});
+
+test("a SWITCHED_OFF name that no build entry has is an error", () => {
+  const findings = new Findings("test");
+  const switchedOff = new Map([
+    ["Kept", "a reason"],
+    ["Renamed", "a reason"],
+  ]);
+  checkSwitchedOffUsed(new Set(["Kept", "Other"]), findings, switchedOff);
+  const errors = findings.errors.map((e) => e.message);
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /"Renamed" names no build entry/);
 });
 
 test("priority 0 is distinguished from an absent priority", () => {
@@ -496,6 +522,47 @@ test("entries with different builders cannot share a factory slot condition", ()
     []
   );
 
+  // The same holds for the silo twins under bugs/ and exiles/.
+  for (const [file, builder] of [
+    ["factory_builds/bugs/launcher.json", "BugNuke"],
+    ["factory_builds/exiles/launcher.json", "ExilesNukeSilo"],
+  ]) {
+    assert.deepStrictEqual(
+      sharedErrors(
+        missile("Nuke Missile", "NukeSilo", slot("nuke")),
+        inFile(file, "Faction Nuke Missile", builder, slot("nuke"))
+      ),
+      [],
+      file
+    );
+  }
+
+  // An Exiles army builds the MLA orbital fabber and factory, so an mla/ entry built by
+  // one of them gets no pass against exiles/, though it still gets one against bugs/.
+  const orbital = (file, name, builder) =>
+    inFile(file, name, builder, slot("nuke"));
+  assert.strictEqual(
+    sharedErrors(
+      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory"),
+      orbital("factory_builds/exiles/orbital.json", "Exiles", "ExilesNukeSilo")
+    ).length,
+    2
+  );
+  assert.strictEqual(
+    sharedErrors(
+      orbital("factory_builds/exiles/orbital.json", "Exiles", "ExilesNukeSilo"),
+      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory")
+    ).length,
+    2
+  );
+  assert.deepStrictEqual(
+    sharedErrors(
+      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory"),
+      orbital("factory_builds/bugs/orbital.json", "Bugs", "BugNuke")
+    ),
+    []
+  );
+
   // A folder that is not a faction gets no pass, in either direction.
   assert.strictEqual(
     sharedErrors(
@@ -699,7 +766,7 @@ test("CanFindPlaceToBuild may not name a unit that needs a map feature", () => {
       ],
     };
     const findings = new Findings("test");
-    checkPlacementFeatures([tier], tmp, null, findings);
+    checkPlacementFeatures([tier], tmp, [], findings);
     assert.strictEqual(findings.errors.length, 1);
     assert.match(
       findings.errors[0].message,
@@ -834,21 +901,23 @@ test("an empty feature_requirements clears the one a base spec sets", () => {
         },
       ],
     });
-    const errors = (key, spec, legion) => {
+    const errors = (key, spec, installs) => {
       const findings = new Findings("test");
       checkPlacementFeatures(
         [tier(key, spec)],
         path.join(tmp, "media"),
-        legion,
+        installs,
         findings
       );
       return findings.errors.length;
     };
-    assert.strictEqual(errors("Free", "/pa/units/free/free.json", null), 0);
-    assert.strictEqual(errors("Mex", "/pa/units/mex/mex.json", null), 1);
+    assert.strictEqual(errors("Free", "/pa/units/free/free.json", []), 0);
+    assert.strictEqual(errors("Mex", "/pa/units/mex/mex.json", []), 1);
     // Legion's copy needs no feature, but a game without Legion loads the base copy.
     assert.strictEqual(
-      errors("Mex", "/pa/units/mex/mex.json", path.join(tmp, "legion")),
+      errors("Mex", "/pa/units/mex/mex.json", [
+        { roots: [path.join(tmp, "legion")] },
+      ]),
       1
     );
   } finally {
@@ -978,7 +1047,7 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
         ],
       };
       const findings = new Findings("test");
-      checkThreatenedFabberBuilds([tier], tmp, null, findings);
+      checkThreatenedFabberBuilds([tier], tmp, [], findings);
       return findings.errors.length;
     };
     assert.strictEqual(errors(["AnyFabber"]), 1);
@@ -1005,6 +1074,106 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
 
 // A zero count's `boolean` is set by whether it counts the unit its own entry builds,
 // decided from unit specs.
+test("a zero count is checked in each game its entry runs in", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkZeroCountBoolean,
+  } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zero-games-"));
+  try {
+    const write = (relative, json) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(json));
+    };
+    const factory = "/pa/units/bot_factory/bot_factory.json";
+    const types = (...names) => ({
+      unit_types: names.map((name) => `UNITTYPE_${name}`),
+    });
+    write(factory, types("Factory", "Structure", "Basic", "Bot"));
+    write("pa/units/unit_list.json", { units: [factory] });
+    // Legion ships its own copy of the factory, without `Bot`; Exiles lists the base
+    // game's factory and ships no copy, so it reads the base game's.
+    write(`legion${factory}`, types("Factory", "Structure", "Basic"));
+    write("legion/pa/units/unit_list.json", { units: [factory] });
+    write("exiles/pa/units/unit_list.json", { units: [factory] });
+    const installs = ["legion", "exiles"].map((folder) => ({
+      faction: byFolder(folder),
+      roots: [path.join(tmp, folder)],
+    }));
+    const run = (file, condition, mods = installs) => {
+      const tier = {
+        name: "tier",
+        unitMap: new Map([
+          [
+            "BotFactory",
+            { file: "unit_maps/ai_unit_map.json", entry: { spec_id: factory } },
+          ],
+        ]),
+        builds: [
+          {
+            file,
+            entry: {
+              name: "Entry",
+              to_build: "BotFactory",
+              build_conditions: [[condition]],
+            },
+          },
+        ],
+      };
+      const findings = new Findings("test");
+      checkZeroCountBoolean([tier], tmp, mods, findings);
+      return {
+        errors: findings.errors.map((e) => e.message),
+        warnings: findings.warnings.map((w) => w.message),
+        notes: findings.notes,
+      };
+    };
+    const count = (type, extra = {}) => ({
+      test_type: "UnitCountOnPlanet",
+      unit_type_string0: type,
+      compare0: "<",
+      value0: 1,
+      ...extra,
+    });
+    // An MLA entry runs with and without each mod. Where they agree, the verdict
+    // stands; where Legion's copy decides otherwise, no boolean is right in both.
+    assert.strictEqual(
+      run("fabber_builds/mla/a.json", count("Factory & Basic")).errors.length,
+      1
+    );
+    const split = run("fabber_builds/mla/a.json", count("Bot & Factory"));
+    assert.deepStrictEqual(split.errors, []);
+    assert.match(
+      split.warnings[0],
+      /in the base game or the Exiles game but not in the Legion Expansion game/
+    );
+    // A Legion entry runs only with Legion, so Legion's copy decides, whatever order
+    // the mods are installed in and whichever other mod lists the same unit.
+    for (const mods of [installs, [...installs].reverse()]) {
+      const legion = (extra) =>
+        run("fabber_builds/legion/a.json", count("Bot & Factory", extra), mods);
+      assert.deepStrictEqual(legion().errors, []);
+      assert.match(
+        legion({ boolean: true }).errors[0],
+        /does not count the unit this entry builds/
+      );
+    }
+    // An entry for a mod that is not installed is not checked, and the note says so.
+    const bugs = run("fabber_builds/bugs/a.json", count("Factory & Basic"));
+    assert.deepStrictEqual(bugs.errors, []);
+    assert.match(
+      bugs.notes.join("\n"),
+      /1 skipped, their unit not found \(not installed here: Bug Faction\)/
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("a zero count sets boolean true only where it counts its entry's unit", () => {
   const fs = require("node:fs");
   const os = require("node:os");
@@ -1012,6 +1181,7 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
   const {
     checkZeroCountBoolean,
   } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zero-"));
   try {
     const write = (relative, json) => {
@@ -1046,7 +1216,12 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       AnyBasicFactory: { unit_types: "Factory & Basic" },
       LegionUnit: { spec_id: "/pa/units/l_unit/l_unit.json" },
     };
-    const errors = (toBuild, condition, file = "fabber_builds/a.json") => {
+    const errors = (
+      toBuild,
+      condition,
+      file = "fabber_builds/a.json",
+      installs = []
+    ) => {
       const tier = {
         name: "tier",
         unitMap: new Map(
@@ -1064,7 +1239,7 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
         ],
       };
       const findings = new Findings("test");
-      checkZeroCountBoolean([tier], tmp, null, findings);
+      checkZeroCountBoolean([tier], tmp, installs, findings);
       return findings.errors.map((e) => e.message);
     };
     const count = (type, extra = {}) => ({
@@ -1089,6 +1264,15 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       errors("BotFactory", { ...standIn, boolean: true })[0],
       /does not count the unit this entry builds/
     );
+    // By ruling, the Bug Faction's research token tests count tokens being built. A
+    // Bug Faction entry runs only in a game with the mod, so the mod is installed.
+    const research = (condition) =>
+      errors("BotFactory", condition, "fabber_builds/bugs/research.json", [
+        { faction: byFolder("bugs"), roots: [tmp] },
+      ]);
+    assert.deepStrictEqual(research({ ...standIn, boolean: true }), []);
+    assert.match(research(standIn)[0], /counts a research token/);
+    assert.match(research(own)[0], /counts the unit this entry/);
     // A key named by unit types builds every unit in the unit list that matches.
     assert.strictEqual(
       errors("AnyScout", count("Scout"), "factory_builds/a.json").length,
@@ -1219,4 +1403,346 @@ test("only fabber and factory builds are checked for builders", () => {
       "build_list entry #3 is not an object",
     ]);
   }
+});
+
+// A zip as Community Mods keeps it: built here, because CI has no faction mod.
+function zipOf(files) {
+  const zlib = require("node:zlib");
+  const locals = [];
+  const directory = [];
+  let offset = 0;
+  for (const [name, text, deflate] of files) {
+    const nameBytes = Buffer.from(name, "latin1");
+    const raw = Buffer.from(text);
+    const data = deflate ? zlib.deflateRawSync(raw) : raw;
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(deflate ? 8 : 0, 8);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(raw.length, 22);
+    local.writeUInt16LE(nameBytes.length, 26);
+    locals.push(local, nameBytes, data);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0);
+    entry.writeUInt16LE(deflate ? 8 : 0, 10);
+    entry.writeUInt32LE(data.length, 20);
+    entry.writeUInt32LE(raw.length, 24);
+    entry.writeUInt16LE(nameBytes.length, 28);
+    entry.writeUInt32LE(offset, 42);
+    directory.push(entry, nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const size = directory.reduce((n, part) => n + part.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(size, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, ...directory, end]);
+}
+
+test("a faction zip yields its unit specs and nothing else", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { extractUnitSpecs } = require("../scripts/lib/zip.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zip-test-"));
+  try {
+    const zip = path.join(tmp, "mod.zip");
+    fs.writeFileSync(
+      zip,
+      zipOf([
+        ["modinfo.json", "{}", true],
+        ["pa/units/land/a/a.json", '{"stored":true}', false],
+        ["pa/units/land/b/b.json", '{"deflated":true}', true],
+        ["pa/units/land/b/b.papa", "model", true],
+        ["pa/units/../escape.json", "{}", false],
+        ["pa/units/land/c\\..\\..\\escape.json", "{}", false],
+        ["pa/ai/unit_maps/x.json", "{}", true],
+      ])
+    );
+    const folder = extractUnitSpecs(zip);
+    assert.strictEqual(extractUnitSpecs(zip), folder);
+    const read = (relative) =>
+      fs.readFileSync(path.join(folder, relative), "utf8");
+    assert.strictEqual(read("pa/units/land/a/a.json"), '{"stored":true}');
+    assert.strictEqual(read("pa/units/land/b/b.json"), '{"deflated":true}');
+    const { walk } = require("../scripts/lib/base-install.js");
+    assert.strictEqual(walk(folder).length, 2);
+    assert.ok(!fs.existsSync(path.join(path.dirname(folder), "escape.json")));
+
+    const { UnreadableZip } = require("../scripts/lib/zip.js");
+    // A name that is a file in one entry and a folder in another cannot be written.
+    fs.writeFileSync(
+      path.join(tmp, "clash.zip"),
+      zipOf([
+        ["pa/units/a.json", "{}", false],
+        ["pa/units/a.json/b.json", "{}", false],
+      ])
+    );
+    assert.throws(
+      () => extractUnitSpecs(path.join(tmp, "clash.zip")),
+      (error) =>
+        error instanceof UnreadableZip &&
+        /^pa\/units\/a\.json\/b\.json: /.test(error.message)
+    );
+
+    fs.writeFileSync(path.join(tmp, "bad.zip"), "not a zip");
+    assert.throws(
+      () => extractUnitSpecs(path.join(tmp, "bad.zip")),
+      (error) =>
+        error instanceof UnreadableZip && /not a zip file/.test(error.message)
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a faction install is a -dev folder, a folder, a zip or its variable", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { findFactionInstall } = require("../scripts/lib/base-install.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-install-"));
+  const faction = {
+    mods: ["com.test.faction"],
+    companions: ["com.test.merge"],
+    env: "QUELLER_TEST_FACTION_PATH",
+  };
+  const units = (folder) =>
+    fs.mkdirSync(path.join(folder, "pa", "units"), { recursive: true });
+  try {
+    const data = path.join(tmp, "data");
+    assert.strictEqual(findFactionInstall(faction, [data]), null);
+
+    // A zip that cannot be read, or that holds no unit specs, is no install.
+    const warnings = [];
+    const warn = (message) => warnings.push(message);
+    const other = path.join(tmp, "other");
+    fs.mkdirSync(path.join(other, "download"), { recursive: true });
+    fs.writeFileSync(
+      path.join(other, "download", "com.test.faction.zip"),
+      "half a download"
+    );
+    assert.strictEqual(findFactionInstall(faction, [other], warn), null);
+    assert.match(warnings[0], /com\.test\.faction\.zip cannot be read/);
+    // Said once, though a companion is searched for each faction that has it.
+    assert.strictEqual(findFactionInstall(faction, [other], warn), null);
+    assert.strictEqual(warnings.length, 1);
+    const nested = path.join(tmp, "nested");
+    fs.mkdirSync(path.join(nested, "download"), { recursive: true });
+    fs.writeFileSync(
+      path.join(nested, "download", "com.test.faction.zip"),
+      zipOf([["mod/pa/units/u/u.json", "{}", true]])
+    );
+    assert.strictEqual(findFactionInstall(faction, [nested], warn), null);
+    assert.match(
+      warnings[1],
+      /com\.test\.faction\.zip holds no pa\/units specs/
+    );
+    assert.strictEqual(warnings.length, 2);
+
+    fs.mkdirSync(path.join(data, "download"), { recursive: true });
+    fs.writeFileSync(
+      path.join(data, "download", "com.test.faction.zip"),
+      zipOf([["pa/units/u/u.json", "{}", true]])
+    );
+    const zipped = findFactionInstall(faction, [data]);
+    assert.strictEqual(zipped.roots.length, 1);
+    assert.ok(fs.existsSync(path.join(zipped.roots[0], "pa/units/u/u.json")));
+
+    units(path.join(data, "server_mods", "com.test.faction"));
+    assert.deepStrictEqual(findFactionInstall(faction, [data]).roots, [
+      path.join(data, "server_mods", "com.test.faction"),
+    ]);
+    units(path.join(data, "server_mods", "com.test.faction-dev"));
+    units(path.join(data, "server_mods", "com.test.merge"));
+    assert.deepStrictEqual(findFactionInstall(faction, [data]), {
+      faction,
+      roots: [
+        path.join(data, "server_mods", "com.test.faction-dev"),
+        path.join(data, "server_mods", "com.test.merge"),
+      ],
+    });
+
+    const named = path.join(tmp, "named");
+    units(named);
+    process.env.QUELLER_TEST_FACTION_PATH = named;
+    assert.strictEqual(findFactionInstall(faction, [data]).roots[0], named);
+  } finally {
+    delete process.env.QUELLER_TEST_FACTION_PATH;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a spec_id is looked up in the install of the faction whose map names it", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { checkSpecIds } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-specs-"));
+  try {
+    const write = (relative) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, "{}");
+    };
+    write("media/pa/units/fabber/fabber.json");
+    write("media/pa_ex1/units/orbital/orbital.json");
+    write("exiles/pa/units/t_fab/t_fab.json");
+    const tier = (map) => ({
+      name: "tier",
+      unitMap: new Map(
+        Object.entries(map).map(([key, [file, spec]]) => [
+          key,
+          { file: `unit_maps/${file}`, entry: { spec_id: spec } },
+        ])
+      ),
+    });
+    const run = (map, installs) => {
+      const findings = new Findings("test");
+      checkSpecIds([tier(map)], path.join(tmp, "media"), installs, findings);
+      return {
+        errors: findings.errors.map((e) => `${e.location}: ${e.message}`),
+        notes: findings.notes,
+      };
+    };
+    const exiles = {
+      faction: byFolder("exiles"),
+      roots: [path.join(tmp, "exiles")],
+    };
+    const map = {
+      Fabber: ["ai_unit_map.json", "/pa/units/fabber/fabber.json"],
+      Orbital: ["ai_unit_map_x1.json", "/pa/units/orbital/orbital.json"],
+      ExilesFab: ["exiles.json", "/pa/units/t_fab/t_fab.json"],
+      ExilesAmmo: ["exiles.json", "/pa/units/fabber/fabber.json"],
+    };
+    assert.deepStrictEqual(run(map, [exiles]).errors, []);
+
+    // Without Exiles installed its own specs are skipped, and said so.
+    const skipped = run(map, []);
+    assert.deepStrictEqual(skipped.errors, []);
+    assert.match(skipped.notes.join("\n"), /not installed: 1 Exiles/);
+
+    // With it installed, a spec neither the base game nor the mod has is an error.
+    const missing = run(
+      { ExilesGone: ["exiles.json", "/pa/units/gone/gone.json"] },
+      [exiles]
+    );
+    assert.match(
+      missing.errors[0],
+      /does not exist in the base install or Exiles/
+    );
+    // A spec a base-game map names is the base game's, whichever map is read first.
+    const both = run(
+      {
+        BugGone: ["bugs.json", "/pa/units/gone/gone.json"],
+        Gone: ["mla.json", "/pa/units/gone/gone.json"],
+      },
+      []
+    );
+    assert.strictEqual(both.errors.length, 1);
+    assert.match(
+      both.errors[0],
+      /mla\.json \("Gone"\).*does not exist in the base install -/
+    );
+    // A base-game key is never looked up in a mod.
+    assert.match(
+      run({ Gone: ["mla.json", "/pa/units/t_fab/t_fab.json"] }, [exiles])
+        .errors[0],
+      /does not exist in the base install -/
+    );
+    // A file no faction lists is reported, even where a base-game map names the spec.
+    for (const map of [
+      { Stray: ["stray.json", "/pa/units/fabber/fabber.json"] },
+      {
+        Stray: ["stray.json", "/pa/units/fabber/fabber.json"],
+        Fabber: ["ai_unit_map.json", "/pa/units/fabber/fabber.json"],
+      },
+    ]) {
+      assert.match(
+        run(map, []).errors[0],
+        /unit_maps\/stray\.json \("Stray"\): is in a unit_maps file that no faction/
+      );
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a unit map key defined in two map files is reported", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { loadTier } = require("../scripts/lib/ai-data.js");
+  const { checkUnitMap } = require("../scripts/validate/ai-schema.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-maps-"));
+  try {
+    const write = (file, map) => {
+      const full = path.join(tmp, "q_test", "unit_maps", file);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, JSON.stringify({ unit_map: map }));
+    };
+    write("bugs.json", { BugFab: { spec_id: "/a.json" } });
+    write("exiles.json", { BugFab: { spec_id: "/b.json" } });
+    write("stray.json", { Stray: { unit_types: "Tank" } });
+    const tier = loadTier("q_test", tmp);
+    assert.deepStrictEqual(tier.repeatedKeys, [
+      {
+        key: "BugFab",
+        files: ["unit_maps/bugs.json", "unit_maps/exiles.json"],
+      },
+    ]);
+    const findings = new Findings("test");
+    checkUnitMap(tier, findings);
+    const messages = findings.errors.map((e) => `${e.location}: ${e.message}`);
+    assert.strictEqual(messages.length, 2);
+    assert.match(
+      messages[0],
+      /exiles\.json: unit map "BugFab" is also defined in unit_maps\/bugs\.json/
+    );
+    assert.match(
+      messages[1],
+      /stray\.json: is a unit_maps file that no faction/
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("a build entry name belongs to one faction folder", () => {
+  const { checkFactionNames } = require("../scripts/validate/ai-schema.js");
+  const errors = (...builds) => {
+    const findings = new Findings("test");
+    checkFactionNames(
+      {
+        name: "q_test",
+        builds: builds.map(([file, name]) => ({ file, entry: { name } })),
+      },
+      findings
+    );
+    return findings.errors.map((e) => `${e.location}: ${e.message}`);
+  };
+  assert.deepStrictEqual(
+    errors(
+      ["fabber_builds/mla/bot.json", "Basic Bot Factory"],
+      ["fabber_builds/exiles/bot.json", "Exiles - Bot Factory"],
+      // Twice in one faction is validate:refs' finding, not this one.
+      ["fabber_builds/mla/vehicle.json", "Basic Bot Factory"],
+      // A shared folder may reuse a name.
+      ["fabber_builds/subpersonalities/bot.json", "Basic Bot Factory"]
+    ),
+    []
+  );
+  const found = errors(
+    ["fabber_builds/mla/bot.json", "Basic Bot Factory"],
+    ["fabber_builds/bugs/bot.json", "Basic Bot Factory"]
+  );
+  assert.strictEqual(found.length, 1);
+  assert.match(
+    found[0],
+    /q_test\/fabber_builds\/bugs\/bot\.json: "Basic Bot Factory" is also the name of an entry in fabber_builds\/mla\/bot\.json/
+  );
 });

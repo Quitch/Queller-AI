@@ -3,7 +3,7 @@
     "Land_Titan_Attack_Queller": {
       "units": [
         {
-          "unit_types": "Bot & Titan & Mobile - Custom1",
+          "unit_types": "Bot & Titan & Mobile - Custom1 - Custom6",
           "min_count": 0,
           "max_count": -1,
           "squad": "Suicide"
@@ -15,7 +15,13 @@
           "squad": "Close"
         },
         {
-          "unit_types": "Tank & Titan & Mobile - Custom1",
+          "unit_types": "Bot & Titan & Mobile & Custom6",
+          "min_count": 0,
+          "max_count": -1,
+          "squad": "Close"
+        },
+        {
+          "unit_types": "Tank & Titan & Mobile - Custom1 - Custom2",
           "min_count": 0,
           "max_count": -1,
           "squad": "Artillery"
@@ -25,6 +31,24 @@
           "min_count": 0,
           "max_count": -1,
           "squad": "Close"
+        },
+        {
+          "unit_types": "Tank & Titan & Mobile & Custom2 & Artillery",
+          "min_count": 0,
+          "max_count": -1,
+          "squad": "Artillery"
+        },
+        {
+          "unit_types": "(Tank & Titan & Mobile & Custom2 & Heavy) - Artillery",
+          "min_count": 0,
+          "max_count": -1,
+          "squad": "Close"
+        },
+        {
+          "unit_types": "Tank & Titan & Mobile & Custom2 - Heavy - Artillery",
+          "min_count": 0,
+          "max_count": -1,
+          "squad": "General"
         }
       ]
     },

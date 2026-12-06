@@ -4,7 +4,7 @@
 
 Improved AI for [Planetary Annihilation: TITANS](https://planetaryannihilation.com/). This mod is now included in PA.
 
-This mod is a total overhaul of the AI designed to smooth out the difficulty curve, providing more humanlike challenges that are both easier and harder than the vanilla AI. It features complete support for the [Legion Expansion](https://github.com/Legion-Expansion/Legion-Expansion).
+This mod is a total overhaul of the AI designed to smooth out the difficulty curve, providing more humanlike challenges that are both easier and harder than the vanilla AI. It features complete support for the [Legion Expansion](https://github.com/Legion-Expansion/Legion-Expansion), the [Exiles](https://github.com/NikolaMX/Exiles-Faction), and the [Bug Faction](https://github.com/Ferret-Master/Bug-Faction).
 
 You must install [Galactic War Overhaul](https://steamcommunity.com/app/386070/discussions/0/133259956005401439/) if you want Queller AI in your Galactic War.
 
