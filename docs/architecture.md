@@ -115,7 +115,7 @@ ways and separate `bot.json` from `vehicle.json`, and only `q_uber` has
 [the tier inventory](tier-inventory.md#where-the-tiers-diverge); check it before
 assuming the file you are editing exists elsewhere.
 
-Some files _are_ identical across every tier, notably the four `unit_maps/` files.
+Some files _are_ identical across every tier, notably the `unit_maps/` files.
 `validate:refs` asserts that for the unit maps specifically; for the rest it is only
 convention, and [the inventory](tier-inventory.md#files-identical-across-every-tier)
 lists what currently holds.
@@ -137,6 +137,10 @@ detect Legion or switch on it.
 
 Legion's unit-type expressions also reference a `Shield` unit type that only Legion
 defines. That is expected, not a typo, and `validate:base-install` whitelists it.
+
+The Exiles folder works the same way with `Custom6`, except that an Exiles army also
+builds the MLA orbital units and so runs some `mla/` entries.
+[Faction mods](factions.md) explains that, and how a faction's folder is written.
 
 ## 6. One `ai_path`, many personalities
 
@@ -293,7 +297,7 @@ The combat path, from `pa/ai_queller/q_gold/platoon_builds/land.json`:
       },
       {
         "test_type": "UnitPoolCount",
-        "unit_type_string0": "Bot & Mobile & SelfDestruct",
+        "unit_type_string0": "Bot & SelfDestruct & Mobile",
         "compare0": ">=",
         "value0": 4
       },
@@ -324,7 +328,7 @@ the given world layers. It is a build condition that runs inference.
 "Boom_Attack_Medium_Queller": {
   "units": [
     {
-      "unit_types": "Bot & Mobile & SelfDestruct",
+      "unit_types": "Bot & SelfDestruct & Mobile",
       "min_count": 0,
       "max_count": 10,
       "squad": "Suicide"
@@ -337,18 +341,74 @@ the given world layers. It is a build condition that runs inference.
 the template can hold, so a passing gate always has something to fill the platoon with. When
 the two drift apart, the gate can pass on units the platoon cannot take. The slot is
 optional (`min_count: 0`), so the platoon forms with whatever matches, up to `max_count`.
-
-**Both require `Mobile`.** A platoon moves no faster than its slowest unit, so a unit that
-cannot move, such as the Exiles dead Tin (`Bot & SelfDestruct`), would hold it in place.
-`validate:schema` fails a template squad or a platoon build's pool count that does not
-require `Mobile`, unless it selects `Structure` and only `Artillery`, `Nuke` or `UnitCannon`
-platoon builds use it (issue #268).
+`Mobile` keeps out units that cannot move: a platoon moves at the speed of its slowest
+unit, and the Bug Faction's Boomer Mine research token and the Exiles' dead Tin are both
+`Bot & SelfDestruct` without it. `validate:schema` fails a template squad or a platoon
+build's pool count that does not require `Mobile`, unless it selects `Structure` and only
+`Artillery`, `Nuke` or `UnitCannon` platoon builds use it (issue #268).
 
 `PlatoonManager` pulls matching units from the unassigned pool, assigns each slot's
 `squad` role, and hands the platoon its `LandAttack` task. From there the `land_attack`
 network chooses targeting policy. The personality's `neural_data_mod` scales how strong
 the AI believes its own side is when the network decides - see
 [the engine doc](ai-engine.md#neural_data_mod).
+
+### Which squad a land unit joins
+
+A unit's squad sets how it fights. **`Inferred (behaviour).`** As the maintainer has seen
+in play, `Fast` units weave from side to side to dodge fire, `General` units turn round
+and drive straight away from the enemy, and `Close` units hold still and fire. Which
+squad a unit is in cannot be seen from outside the engine; a game that records one
+unit's path through a fight would settle it.
+
+Each unit that Queller builds for a land attack goes to the squad these rules give it,
+from its spec. The first rule that matches wins:
+
+1. **Artillery:** `Artillery` or `Tactical`.
+2. **Suicide:** `SelfDestruct`, or a death explosion that does damage and reaches at
+   least as far as the unit fights from: its main weapon's `max_range` times its
+   `attack_range_frac`.
+3. **Defense:** `AirDefense`, `OrbitalDefense`, `Radar`, `Recon`, `Scout`, or
+   `Construction`.
+4. **Fast:** not a `Tank`, stops within one sim tick (100 ms: a `brake` of -1, or at
+   least ten times its `move_speed`), and turns at 360 degrees a second or more, so
+   that it can reverse before a shell fired from full range lands. A unit that cannot
+   dodge does not go here.
+5. **Close:** `Heavy`. In Uber, also a unit whose main weapon cannot fire for more than
+   3 seconds while the unit turns round, because its turret turns more slowly than its
+   body or cannot face backwards. The Drifter (General) and the Leveler (Close) sit on
+   either side of that line.
+6. **General:** everything else.
+
+The land, amphibious, hover, and land titan templates have rows only for the squads
+that the units Queller builds need. Suicide units go to the boom templates (only
+silver and gold build them), and `Deconstruction` bots to the swarm raid templates. No
+hover unit of the base game or Legion needs `Close` or `Defense`, so the hover templates
+have no such row, except Uber's `Close` row for the Exiles Crocodile. A unit that Queller does not build, such as the Ward, can match a row
+that these rules would not give it. The land rows and pool counts that name no chassis
+type (`Bot`, `Tank`, `Hover`, or `Amphibious`) leave out `NoBuild`, apart from the land
+titan counts. They do not take a unit that an army gets without building it, such as
+the Bug Faction's Assault Ripper.
+
+A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
+explosion, so where rules 2, 4, and 5 split units that share their types, the rows
+use the unit types and faction tags that pick out the same units:
+
+- The `Fast` row leaves out `Heavy` bots other than the base game's (the Spark passes
+  rule 4) and Legion's advanced bots (the Enforcer fails it, and goes to `General`).
+- In Uber, the base game's advanced tanks are the ones that go to `Close` by rule 5
+  (the Leveler; `Heavy` tanks have a row of their own), and every other advanced tank
+  goes to `General`.
+- In `Land_Titan_Attack_Queller`, the titans of Legion, the Exiles and the Bug Faction
+  have rows of their own (`Custom1`, `Custom6`, `Custom2`), and the other rows are
+  written for the base game's titans.
+- The rows that pick out an Exiles or a Bug Faction unit (`Custom6`, `Custom2`) are
+  listed in [Faction mods](factions.md), under each faction's "Platoon squads".
+
+When a faction adds a unit, or changes one, work out its squad from these rules and check
+which row takes it. If a unit lacks the unit type of its role, such as an artillery unit
+without `Artillery`, ask its faction for the type rather than writing a row for that one
+unit.
 
 ---
 
@@ -362,13 +422,13 @@ error and no visible symptom beyond a build never firing. A `test_type` that dif
 only in case is not a miss - the engine matches it - but the validator rejects it, so
 that each name has one spelling.
 
-| Check                   | Catches                                                                                                                                                                                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, and what each build condition reads                                                                                                                                        |
-| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                                                                                                                                                             |
-| `validate:conditions`   | condition groups that cannot affect the outcome                                                                                                                                                                                                       |
-| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                                                                                                                                                             |
-| `validate:base-install` | unresolvable `spec_id`s, unknown unit types, a `CanFindPlaceToBuild` that names a unit needing a map feature, a fabber build that waits for a threatened base with no builder that can be a Commander; warns on shadow-coverage gaps (needs the game) |
+| Check                   | Catches                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, what each build condition reads, a unit-map key in two map files, and a build entry name used in two faction folders                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `validate:conditions`   | condition groups that cannot affect the outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `validate:base-install` | unresolvable `spec_id`s, unknown unit types, a `CanFindPlaceToBuild` that names a unit needing a map feature, a fabber build that waits for a threatened base with no builder that can be a Commander, a `UnitCount` or `UnitCountOnPlanet` test for none of a type whose `boolean` does not match whether it counts the unit its entry builds (true only if it does, or for a Bug Faction research token test, by ruling), in each game the entry runs in; warns on shadow-coverage gaps, and on a zero count that a game with a faction mod and one without judge differently (needs the game) |
 
 A July 2026 sweep found seven such slips, six of them breaks, all years old and all still present in the
 base game's snapshot. That sweep is now these checks. `CLAUDE.md` has the detail.

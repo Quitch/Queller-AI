@@ -1,0 +1,96 @@
+{
+  "build_list": [
+    {
+      "name": "Bugs - Scourge Toxin Impactor",
+      "to_build": "BugNukeMissile",
+      "instance_count": -1,
+      "min_num_assisters": 3,
+      "max_num_assisters": 12,
+      "priority": 0,
+      "builders": ["BugNuke"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Scourge Toxin Impactor - No Antis",
+      "to_build": "BugNukeMissile",
+      "instance_count": 2,
+      "min_num_assisters": 8,
+      "max_num_assisters": 12,
+      "priority": 0,
+      "builders": ["BugNuke"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
+          },
+          {
+            "test_type": "FocusTargetThreat",
+            "string0": "AntiNuke",
+            "compare0": "<=",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - SR-24 Shield Missile Defense",
+      "to_build": "AntiNukeMissile",
+      "instance_count": -1,
+      "min_num_assisters": 3,
+      "max_num_assisters": 12,
+      "priority": 151,
+      "builders": ["BugAntiNuke"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "antinuke"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - SR-24 Shield Missile Defense - Rush",
+      "to_build": "AntiNukeMissile",
+      "instance_count": -1,
+      "min_num_assisters": 8,
+      "max_num_assisters": 12,
+      "priority": 510,
+      "builders": ["BugAntiNuke"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
+            "boolean": true
+          },
+          {
+            "test_type": "SystemThreat",
+            "string0": "Nuke",
+            "compare0": ">",
+            "value0": 0
+          }
+        ],
+        [
+          {
+            "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
+            "boolean": true
+          },
+          {
+            "test_type": "HaveHadANukeEvent",
+            "boolean": true
+          }
+        ]
+      ]
+    }
+  ]
+}

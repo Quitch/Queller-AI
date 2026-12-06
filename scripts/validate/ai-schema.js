@@ -27,7 +27,8 @@
 //    exception is a key the reference lists as a separator: `string0` on the two factory
 //    slot tests, which keeps two entries from sharing one stored result (issue #205).
 //    Entries with different builders must not carry the same condition of those tests,
-//    unless one is under mla/ and the other under legion/.
+//    unless they are in two faction folders whose armies cannot both own the builders
+//    (scripts/lib/factions.js).
 
 const {
   findDuplicateKeys,
@@ -43,6 +44,7 @@ const {
   selectsMovers,
 } = require("../lib/build-contract.js");
 const { vocabulary } = require("../lib/engine-vocabulary.json");
+const { factionOf, factionOfMap } = require("../lib/factions.js");
 const {
   THREAT_RATIO_TESTS,
   THREAT_TESTS,
@@ -60,6 +62,29 @@ const NUMERIC_BUILD_KEYS = [
   "min_num_assisters",
   "max_num_assisters",
 ];
+// Entries kept at priority 0 on purpose, by name, with the reason. Remove an entry when
+// its reason no longer holds.
+const NUKE_HANG =
+  "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim";
+
+const SWITCHED_OFF = new Map([
+  ["Exiles - NI-2 Chokehold", NUKE_HANG],
+  ["Exiles - NI-2 Chokehold - No Antis", NUKE_HANG],
+  ["Bugs - Scourge Toxin Impactor", NUKE_HANG],
+  ["Bugs - Scourge Toxin Impactor - No Antis", NUKE_HANG],
+  [
+    "Bugs - Scourge Toxin Launcher",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
+  [
+    "Bugs - Scourge Toxin Launcher - Alone",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
+  [
+    "Bugs - Scourge Toxin Launcher - Rush",
+    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
+  ],
+]);
 
 const known = (category) => new Set(vocabulary[category].values);
 
@@ -79,9 +104,26 @@ const KNOWN = {
   compare: known("compare"),
 };
 
+// A key in two unit_maps files resolves to whichever file loads last, so one of the two
+// definitions is silently lost. Every file belongs to a faction, which is how a spec_id
+// is looked up (scripts/validate/ai-base-install.js).
 function checkUnitMap(tier, findings) {
+  for (const { key, files } of tier.repeatedKeys) {
+    findings.error(
+      `${tier.name}/${files[1]}`,
+      `unit map "${key}" is also defined in ${files[0]} - only one of the two is used`
+    );
+  }
+  const unlisted = new Set();
   for (const [key, { file, entry }] of tier.unitMap) {
     const at = `${tier.name}/${file}`;
+    if (!factionOfMap(file) && !unlisted.has(file)) {
+      unlisted.add(file);
+      findings.error(
+        at,
+        "is a unit_maps file that no faction in scripts/lib/factions.js lists"
+      );
+    }
     const has = ["unit_types", "spec_id"].filter((k) => entry[k] !== undefined);
     // Exactly one: an entry with neither resolves to nothing, and an entry with both
     // leaves which one wins up to the engine rather than to the author.
@@ -363,12 +405,25 @@ function checkBuildScalars(at, name, entry, findings) {
   //
   // The base game does ship one itself - `Wall` in pa/ai/fabber_builds/
   // fabber_defense_builds.json - which is why the stock AI never builds walls. That is
-  // a precedent for the engine accepting it, not for it being intended.
-  if (entry.priority === 0) {
+  // a precedent for the engine accepting it, not for it being intended. SWITCHED_OFF
+  // names the entries that carry that intent.
+  const switchedOff = SWITCHED_OFF.has(name);
+  if (entry.priority === 0 && !switchedOff) {
     findings.error(
       at,
       `"${name}" has priority 0, so it will never be built - either it wants a real ` +
         `priority or the entry is dead and should be deleted`
+    );
+  }
+  if (
+    switchedOff &&
+    typeof entry.priority === "number" &&
+    entry.priority !== 0
+  ) {
+    findings.error(
+      at,
+      `"${name}" is in SWITCHED_OFF (${SWITCHED_OFF.get(name)}) but has priority ` +
+        `${entry.priority}`
     );
   }
 }
@@ -454,6 +509,41 @@ function checkBuilders(at, name, entry, findings) {
 
 const BUILDER_KINDS = ["fabber_builds", "factory_builds"];
 
+// GW-AI-Overhaul addresses a build entry by name, and its descriptors for one faction
+// must not reach another's, so a name belongs to one faction folder in a tier.
+function checkFactionNames(tier, findings) {
+  const owners = new Map(); // name -> { faction, file }
+  for (const { file, entry } of tier.builds) {
+    const faction = factionOf(file);
+    if (!faction || !entry || typeof entry.name !== "string") {
+      continue;
+    }
+    const owner = owners.get(entry.name);
+    if (!owner) {
+      owners.set(entry.name, { faction, file });
+    } else if (owner.faction !== faction) {
+      findings.error(
+        `${tier.name}/${file}`,
+        `"${entry.name}" is also the name of an entry in ${owner.file} - each ` +
+          "faction's entries need names of their own"
+      );
+    }
+  }
+}
+
+// A name left here after its entry is renamed or deleted exempts nothing, and would
+// exempt any later entry that takes the name.
+function checkSwitchedOffUsed(names, findings, switchedOff = SWITCHED_OFF) {
+  for (const name of switchedOff.keys()) {
+    if (!names.has(name)) {
+      findings.error(
+        "SWITCHED_OFF",
+        `"${name}" names no build entry - remove it, or rename it with its entry`
+      );
+    }
+  }
+}
+
 function checkBuild(tier, build, findings) {
   const { file, entry } = build;
   const at = `${tier.name}/${file}`;
@@ -488,6 +578,7 @@ function run(findings) {
   const tiers = loadTiers();
   let files = 0;
   let builds = 0;
+  const names = new Set();
 
   for (const tier of tiers) {
     for (const { file, message } of tier.parseErrors) {
@@ -511,10 +602,13 @@ function run(findings) {
     checkTemplates(tier, findings);
     for (const build of tier.builds) {
       builds++;
+      names.add(build.entry && build.entry.name);
       checkBuild(tier, build, findings);
     }
     checkSeparatedConditions(tier, findings);
+    checkFactionNames(tier, findings);
   }
+  checkSwitchedOffUsed(names, findings);
   return `${tiers.length} tiers, ${files} files, ${builds} build entries`;
 }
 
@@ -528,8 +622,11 @@ module.exports = {
   checkBuilders,
   checkBuildScalars,
   checkCondition,
+  checkFactionNames,
   checkPlacement,
+  checkSwitchedOffUsed,
   checkTemplates,
+  checkUnitMap,
 };
 
 if (require.main === module) {

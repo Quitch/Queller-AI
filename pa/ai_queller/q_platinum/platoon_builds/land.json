@@ -1,6 +1,160 @@
 {
   "build_list": [
     {
+      "name": "Boom Raid Platoon Small",
+      "to_build": "Boom_Raid_Small_Queller",
+      "instance_count": 1,
+      "priority": 109,
+      "build_conditions": [
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreat",
+            "string0": "AntiSurface",
+            "compare0": "<",
+            "value0": 840
+          },
+          {
+            "test_type": "UnitPoolCount",
+            "unit_type_string0": "Bot & SelfDestruct & Mobile",
+            "compare0": ">=",
+            "value0": 1
+          },
+          {
+            "test_type": "CanAttackWithPoolUnitsLand",
+            "string0": "WL_AnySurface",
+            "string1": "WL_AnySurface"
+          }
+        ]
+      ],
+      "task_type": "LandAttack"
+    },
+    {
+      "name": "Boom Raid Platoon Medium",
+      "to_build": "Boom_Raid_Medium_Queller",
+      "instance_count": 1,
+      "priority": 108,
+      "build_conditions": [
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreat",
+            "string0": "AntiSurface",
+            "compare0": "<",
+            "value0": 2800
+          },
+          {
+            "test_type": "UnitPoolCount",
+            "unit_type_string0": "Bot & SelfDestruct & Mobile",
+            "compare0": ">=",
+            "value0": 4
+          },
+          {
+            "test_type": "CanAttackWithPoolUnitsLand",
+            "string0": "WL_AnySurface",
+            "string1": "WL_AnySurface"
+          }
+        ]
+      ],
+      "task_type": "LandAttack"
+    },
+    {
+      "name": "Boom Raid Platoon Large",
+      "to_build": "Boom_Raid_Large_Queller",
+      "instance_count": 1,
+      "priority": 107,
+      "build_conditions": [
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreat",
+            "string0": "AntiSurface",
+            "compare0": "<",
+            "value0": 5600
+          },
+          {
+            "test_type": "UnitPoolCount",
+            "unit_type_string0": "Bot & SelfDestruct & Mobile",
+            "compare0": ">=",
+            "value0": 10
+          },
+          {
+            "test_type": "CanAttackWithPoolUnitsLand",
+            "string0": "WL_AnySurface",
+            "string1": "WL_AnySurface"
+          }
+        ]
+      ],
+      "task_type": "LandAttack"
+    },
+    {
+      "name": "Boom Raid Platoon XLarge",
+      "to_build": "Boom_Raid_XLarge_Queller",
+      "instance_count": 1,
+      "priority": 106,
+      "build_conditions": [
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreat",
+            "string0": "AntiSurface",
+            "compare0": "<",
+            "value0": 11200
+          },
+          {
+            "test_type": "UnitPoolCount",
+            "unit_type_string0": "Bot & SelfDestruct & Mobile",
+            "compare0": ">=",
+            "value0": 20
+          },
+          {
+            "test_type": "CanAttackWithPoolUnitsLand",
+            "string0": "WL_AnySurface",
+            "string1": "WL_AnySurface"
+          }
+        ]
+      ],
+      "task_type": "LandAttack"
+    },
+    {
+      "name": "Boom Raid Platoon Max",
+      "to_build": "Boom_Raid_Max_Queller",
+      "instance_count": 1,
+      "priority": 105,
+      "build_conditions": [
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitPoolCount",
+            "unit_type_string0": "Bot & SelfDestruct & Mobile",
+            "compare0": ">=",
+            "value0": 40
+          },
+          {
+            "test_type": "CanAttackWithPoolUnitsLand",
+            "string0": "WL_AnySurface",
+            "string1": "WL_AnySurface"
+          }
+        ]
+      ],
+      "task_type": "LandAttack"
+    },
+    {
       "name": "Land Attack Platoon Small",
       "to_build": "Land_Attack_Small_Queller",
       "instance_count": -1,
@@ -19,7 +173,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout",
+            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout - NoBuild",
             "compare0": ">=",
             "value0": 1
           },
@@ -51,7 +205,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout",
+            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout - NoBuild",
             "compare0": ">=",
             "value0": 4
           },
@@ -83,7 +237,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout",
+            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout - NoBuild",
             "compare0": ">=",
             "value0": 10
           },
@@ -115,7 +269,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout",
+            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout - NoBuild",
             "compare0": ">=",
             "value0": 20
           },
@@ -147,7 +301,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout",
+            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout - NoBuild",
             "compare0": ">=",
             "value0": 30
           },
@@ -173,7 +327,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout",
+            "unit_type_string0": "(Land & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan - Scout - NoBuild",
             "compare0": ">=",
             "value0": 40
           },

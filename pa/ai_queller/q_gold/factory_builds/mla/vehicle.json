@@ -111,6 +111,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Land & Scout",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ],
@@ -129,6 +130,7 @@
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Scout - Naval",
             "compare0": "<",
+            "boolean": true,
             "value0": 1
           }
         ]

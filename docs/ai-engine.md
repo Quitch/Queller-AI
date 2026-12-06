@@ -539,8 +539,11 @@ bullet on a field the test does not read: its sources are answers of 2026-12-02 
   on the labs build, issue #205). The missile entries therefore set `string0` to `nuke`
   or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
   it on these two tests only. It also reports two entries with different builders that
-  carry the same condition of these tests, unless one is under `mla/` and the other
-  under `legion/`. Two silos of the same kind in one base still share, because they are
+  carry the same condition of these tests, unless they sit in two faction folders such
+  as `mla/` and `legion/`. An `mla/` entry gets no such pass against a faction whose army
+  can also own its builders: an Exiles army builds the MLA orbital fabber, and with it
+  the MLA orbital factory. `scripts/lib/factions.js` lists those builders. Two silos of
+  the same kind in one base still share, because they are
   builders of the same entry. With two full Nuclear Missile Launchers in one base, the
   one that had filled second fired and got no missile order until the other fired too
   (two of two games). When the one that had filled first fired, it got its order at

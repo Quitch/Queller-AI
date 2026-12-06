@@ -1,0 +1,136 @@
+{
+  "build_list": [
+    {
+      "name": "Exiles - NI-2 Chokehold",
+      "to_build": "ExilesNukeMissileN2",
+      "instance_count": -1,
+      "min_num_assisters": 3,
+      "max_num_assisters": 12,
+      "priority": 0,
+      "builders": ["ExilesNukeSilo"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Exiles - NI-3 Scalpel",
+      "to_build": "ExilesNukeMissileN3",
+      "instance_count": -1,
+      "min_num_assisters": 3,
+      "max_num_assisters": 12,
+      "priority": 151,
+      "builders": ["ExilesNukeSilo"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Exiles - NI-2 Chokehold - No Antis",
+      "to_build": "ExilesNukeMissileN2",
+      "instance_count": 2,
+      "min_num_assisters": 8,
+      "max_num_assisters": 12,
+      "priority": 0,
+      "builders": ["ExilesNukeSilo"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
+          },
+          {
+            "test_type": "FocusTargetThreat",
+            "string0": "AntiNuke",
+            "compare0": "<=",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Exiles - NI-3 Scalpel - No Antis",
+      "to_build": "ExilesNukeMissileN3",
+      "instance_count": 2,
+      "min_num_assisters": 8,
+      "max_num_assisters": 12,
+      "priority": 478,
+      "builders": ["ExilesNukeSilo"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "nuke"
+          },
+          {
+            "test_type": "FocusTargetThreat",
+            "string0": "AntiNuke",
+            "compare0": "<=",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Exiles - SR-24 Shield Missile Defense",
+      "to_build": "ExilesAntiNukeMissile",
+      "instance_count": -1,
+      "min_num_assisters": 3,
+      "max_num_assisters": 12,
+      "priority": 151,
+      "builders": ["ExilesAntiNukeSilo"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactoryHasOpenSlot",
+            "string0": "antinuke"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Exiles - SR-24 Shield Missile Defense - Rush",
+      "to_build": "ExilesAntiNukeMissile",
+      "instance_count": -1,
+      "min_num_assisters": 8,
+      "max_num_assisters": 12,
+      "priority": 510,
+      "builders": ["ExilesAntiNukeSilo"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
+            "boolean": true
+          },
+          {
+            "test_type": "SystemThreat",
+            "string0": "Nuke",
+            "compare0": ">",
+            "value0": 0
+          }
+        ],
+        [
+          {
+            "test_type": "FactorySlotsEmpty",
+            "string0": "antinuke",
+            "boolean": true
+          },
+          {
+            "test_type": "HaveHadANukeEvent",
+            "boolean": true
+          }
+        ]
+      ]
+    }
+  ]
+}

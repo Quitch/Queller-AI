@@ -16,10 +16,18 @@
         }
       ]
     },
+    "Air_Scout_Bug_Fighter_Queller": {
+      "units": [
+        {
+          "unit_types": "Air & Mobile & Fighter & Basic & Custom2",
+          "max_count": 1
+        }
+      ]
+    },
     "Land_Scout_Queller": {
       "units": [
         {
-          "unit_types": "Land & Mobile & Scout",
+          "unit_types": "Land & Mobile & Scout - NoBuild",
           "max_count": 1
         }
       ]
