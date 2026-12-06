@@ -1123,7 +1123,7 @@ test("a zero count is checked in each game its entry runs in", () => {
     assert.deepStrictEqual(split.errors, []);
     assert.match(
       split.warnings[0],
-      /with no faction mod or Exiles but not with/
+      /in the base game or the Exiles game but not in the Legion Expansion game/
     );
     // A Legion entry runs only with Legion, so Legion's copy decides, whatever order
     // the mods are installed in and whichever other mod lists the same unit.
