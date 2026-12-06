@@ -478,7 +478,7 @@ function gamesFor(file, found, games) {
 }
 
 const gameName = (game) =>
-  game.faction ? game.faction.name : "no faction mod";
+  game.faction ? `the ${game.faction.name} game` : "the base game";
 
 // The units an entry's key builds in each game the entry runs in and the key resolves.
 function ownUnitsByGame(file, found, games) {
@@ -549,8 +549,8 @@ function zeroCountFinding(condition, file, toBuild, counts) {
   return [
     "warn",
     `${condition.test_type} "${condition.unit_type_string0}" counts the unit this ` +
-      `entry builds (${toBuild}) in a game with ${counts.yes.join(" or ")} but not ` +
-      `with ${counts.no.join(" or ")}, so no "boolean" is right in both`,
+      `entry builds (${toBuild}) in ${counts.yes.join(" or ")} but not in ` +
+      `${counts.no.join(" or ")}, so no "boolean" is right in both`,
   ];
 }
 

@@ -433,7 +433,15 @@ the Slammer would in an army with the same units.
   before it builds basic defences. In each of these counts, `- AirDefense` leaves out
   the Atropa and no other unit an Exiles army builds. **Tested:** in the second game
   under the Aurora Turret (above), the 3 Atropas and the Aurora were placed by these
-  counts, and the server log had no new kind of error.
+  counts, and the server log had no new kind of error. An Exiles army also builds the
+  MLA orbital fabber, which runs MLA's "Anchor - Base" entries, so in every tier their
+  base count and placement anchor exclude `AirDefense` too (maintainer's decision,
+  2026-12-06). No base-game unit is both `AirDefense` and in those counts, so an MLA
+  army is not affected. **Tested:** with an MLA and an Exiles Gold army each given two
+  orbital fabbers and an Avenger, the MLA army's Gold "Anchor - Base" entry was
+  evaluated 27 times (failing on `CanAffordBuildDemand` and `UnitCountInBase`), each
+  army built Anchors (from this entry or "Anchor - Mex", not told apart), and the
+  server log had no new kind of error.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
@@ -502,17 +510,21 @@ draws 4,000 energy a second. No Atropa's build target changed before the game en
 
 **Tested** in two more Duelist sandbox games on build 124731 (economy 10, 2026-12-06):
 
-- Two Idle armies, so no AI gave an order. An Atropa was spawned at 15 seconds, and 8
+- Two Idle armies, so no AI gave an order. An Atropa was spawned at 25 seconds, and 8
   enemy Advanced Fabrication Aircraft, unarmed and killed by one missile, 100 beyond it at
   205 seconds. They came into view over about 40 seconds (two were never seen). The
   first two seen were shot down within 3 seconds; then 4 were alive at once, and from
-  then on the Atropa shot one down every 36 to 40 seconds until none was left. A missile
-  costs 2,000 metal and the build arm draws 60 metal a second, 33 seconds a missile: the
-  Atropa reloads itself.
-- An Exiles Gold army against an Idle army: the Atropa spawned for the AI kept one build
-  target for 275 seconds, then took a new one within 17 seconds of two enemy Hornets
-  coming into its range. No Queller factory build has a builder that matches the Atropa,
-  so the AI never gives it an order.
+  then on the Atropa shot one down about every 37 seconds (34 to 42, sampled every 3
+  seconds) until none was left. A missile costs 2,000 metal and the build arm draws 60
+  metal a second, 33 seconds a missile: the Atropa reloads itself.
+- The same test with the Atropa owned by an Exiles Gold army, against an Idle army: on a
+  test copy where that army builds no unit from a factory and no structure that can shoot
+  at air, at economy 50 so that it is never short of metal, with the Atropa 300 from its
+  Commander, out of the Commander's anti-air range. The kills came at the same intervals
+  as above, within the sampling, except the last, which came 25 to 31 seconds after the
+  one before (cause not checked). No Queller factory build has a builder that matches the
+  Atropa, so the AI never gives it an order: an AI's Atropa reloads at least as fast as
+  a player's that is given no order.
 
 How many missiles an Atropa holds is not measured.
 
