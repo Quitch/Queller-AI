@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Every difficulty plays the Exiles faction when the Exiles mod is installed
+- In a team game with an Exiles ally, MLA and Legion armies no longer treat the ally's Atropa as a factory when they choose where to place defences
 - Every difficulty plays the Bug Faction when the Bug Faction mod is installed
 - Platinum and Uber put the Boomers a Bug Faction Matriarch fires into Boom Raid platoons
 - Bomb bot platoons leave out units that cannot move, such as a dead Exiles Tin
