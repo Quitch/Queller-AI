@@ -192,6 +192,21 @@ two armies built Bricks, only from the basic naval factory, the first at 2:30, a
 alive. No sample showed two Bricks in production at once on one planet. As the Stingray's
 twin, the Brick was built by one army of four, once.
 
+The Aurora Turret has the Flak Cannon's entries, beside the Atropa's. By the
+maintainer's ruling, the two are built one at a time. In Gold, Platinum and Uber, where
+the Flak Cannon's entries have no `shared_instance_count`, the Atropa and Aurora entries
+of one variant share one: `ExilesAdvancedAirDefence` for `- Base`, and
+`ExilesAdvancedAirDefenceAirSnipes` for Q-Uber's `- Air Snipes`. In Bronze, Casual and
+Silver they already share MLA's count for defences.
+
+**Tested** in two Duelist sandbox games on build 124731 (economy 10, an Exiles Gold army
+with two extra advanced fabbers against an Idle army, to about 6 minutes). In the test
+copies the Gold base entries had no air-threat tests, so that both could pass at once.
+Without the shared count, the two entries were held back only by `CanAffordBuildDemand`
+and their base counts. With it, the server log showed the Aurora entry held back 15
+times with "active count higher than shared instance count" while an Atropa was being
+built. In both games the army built Atropas and Auroras one after another, 4 in each.
+
 The Shah has no `OrbitalDefense` (NikolaMX/Exiles-Faction#24), so the Exiles mod's own
 entry, which limits it with a ratio of `(Tank | Bot) & OrbitalDefense`, never finds a
 Shah. By the maintainer's ruling, Queller's entry has the condition groups of the
@@ -410,9 +425,15 @@ the Slammer would in an army with the same units.
   exclude `AirDefense`, so that an Atropa does not count as a factory. Without this, one
   Atropa on a planet stops the arrival entries from building a factory there, and each
   Atropa raises that planet's limit on air factories. The Exiles silos and planet engine
-  still count, as the MLA silos and the Halley do. The tests for a structure to build
-  beside or defend (`Structure & (EnergyProduction | Factory)`, `Structure & Factory`)
-  still take in the Atropa.
+  still count, as the MLA silos and the Halley do. By the maintainer's ruling, the
+  counts and placement anchors of a structure to build beside or defend also exclude
+  `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`, and
+  the seven others that take in a factory. Without this, an Atropa is the anchor that
+  the next Atropa is placed beside, and it stands in for the factory that a base needs
+  before it builds basic defences. In each of these counts, `- AirDefense` leaves out
+  the Atropa and no other unit an Exiles army builds. **Tested:** in the second game
+  under the Aurora Turret (above), the 3 Atropas and the Aurora were placed by these
+  counts, and the server log had no new kind of error.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
@@ -472,6 +493,13 @@ missile, in the `Continuous` build stance, and its weapon fires at air units by 
 none either. **Inferred (behaviour):** in a sandbox game, two enemy Hornets held near an
 AI-owned Atropa were shot down before any Exiles anti-air unit came near. An Aurora
 Turret stood near them for part of that time, so the test does not separate the two.
+
+**Tested** in two Duelist sandbox games on build 124731 (economy 10, an Exiles Gold army
+against an Idle army, 2026-12-06): each of the 5 Atropas the AI built had a build target
+from the first sample after it was finished, with no order from the AI. Its build arm
+draws 4,000 energy a second. No Atropa's build target changed before the game ended,
+180 and 220 seconds after the first Atropa of each game was finished, so none is known
+to have finished a missile. How long an AI's Atropa takes to load is not measured.
 
 ## 4. Bug Faction
 
