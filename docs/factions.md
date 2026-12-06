@@ -863,6 +863,16 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   holds at priority 0.
 - Every count of the army's own factories in `bugs/` names `Factory & Construction`,
   because research structures are typed `Factory` without `Construction`.
+- That also leaves out an Exiles ally's Atropa, which has no `Construction`, so the
+  `bugs/` copies of MLA's "Anchor - Base" counts and Ally placement anchors (section 3,
+  "Expressions changed") drop their `- AirDefense`. The Uber Ally placement rules that
+  also count `Important` structures keep it, because the Atropa is `Important`. The
+  Uber base counts that count `Important` structures do not, so they still take in an
+  allied Atropa (`UnitCountInBase` counts allied units).
+  **Tested:** as a load test only. In a team game on Clutch (public build 124731, Uber,
+  economy 10, to 491 seconds), a Bugs army allied with an Exiles army ran with these
+  files and the server log had no new kind of error. It built none of these entries'
+  units, and neither Exiles army built an Atropa.
 
 ### Faction units with no MLA twin
 

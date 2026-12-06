@@ -471,7 +471,7 @@
         "placement_type": "FromBaseCenter",
         "unit_count_rules": [
           {
-            "unit_type_string": "Commander | (Structure & (Economy | (Factory & Construction) | Important))",
+            "unit_type_string": "Commander | (Structure & (Economy | (Factory & Construction) | Important) - AirDefense)",
             "alliance": "Ally",
             "compare_type": ">=",
             "range": 50,
