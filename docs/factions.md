@@ -191,6 +191,21 @@ two armies built Bricks, only from the basic naval factory, the first at 2:30, a
 alive. No sample showed two Bricks in production at once on one planet. As the Stingray's
 twin, the Brick was built by one army of four, once.
 
+The Aurora Turret has the Flak Cannon's entries, beside the Atropa's. By the
+maintainer's ruling, the two are built one at a time. In Gold, Platinum and Uber, where
+the Flak Cannon's entries have no `shared_instance_count`, the Atropa and Aurora entries
+of one variant share one: `ExilesAdvancedAirDefence` for `- Base`, and
+`ExilesAdvancedAirDefenceAirSnipes` for Q-Uber's `- Air Snipes`. In Bronze, Casual and
+Silver they already share MLA's count for defences.
+
+**Tested** in two Duelist sandbox games on build 124731 (economy 10, an Exiles Gold army
+with two extra advanced fabbers against an Idle army, to about 6 minutes). In the test
+copies the Gold base entries had no air-threat tests, so that both could pass at once.
+Without the shared count, the two entries were held back only by `CanAffordBuildDemand`
+and their base counts. With it, the server log showed the Aurora entry held back 15
+times with "active count higher than shared instance count" while an Atropa was being
+built. In both games the army built Atropas and Auroras one after another, 4 in each.
+
 The Shah has no `OrbitalDefense` (NikolaMX/Exiles-Faction#24), so the Exiles mod's own
 entry, which limits it with a ratio of `(Tank | Bot) & OrbitalDefense`, never finds a
 Shah. By the maintainer's ruling, Queller's entry has the condition groups of the
