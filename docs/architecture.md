@@ -297,7 +297,7 @@ The combat path, from `pa/ai_queller/q_gold/platoon_builds/land.json`:
       },
       {
         "test_type": "UnitPoolCount",
-        "unit_type_string0": "Bot & SelfDestruct",
+        "unit_type_string0": "Bot & SelfDestruct & Mobile",
         "compare0": ">=",
         "value0": 4
       },
@@ -328,7 +328,7 @@ the given world layers. It is a build condition that runs inference.
 "Boom_Attack_Medium_Queller": {
   "units": [
     {
-      "unit_types": "Bot & SelfDestruct",
+      "unit_types": "Bot & SelfDestruct & Mobile",
       "min_count": 0,
       "max_count": 10,
       "squad": "Suicide"
@@ -341,6 +341,9 @@ the given world layers. It is a build condition that runs inference.
 the template can hold, so a passing gate always has something to fill the platoon with. When
 the two drift apart, the gate can pass on units the platoon cannot take. The slot is
 optional (`min_count: 0`), so the platoon forms with whatever matches, up to `max_count`.
+`Mobile` keeps out units that cannot move: a platoon moves at the speed of its slowest
+unit, and the Bug Faction's Boomer Mine research token and the Exiles' dead Tin are both
+`Bot & SelfDestruct` without it.
 
 `PlatoonManager` pulls matching units from the unassigned pool, assigns each slot's
 `squad` role, and hands the platoon its `LandAttack` task. From there the `land_attack`

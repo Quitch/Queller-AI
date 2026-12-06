@@ -13,7 +13,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & SelfDestruct",
+            "unit_type_string0": "Bot & SelfDestruct & Mobile",
             "compare0": ">=",
             "value0": 1
           },

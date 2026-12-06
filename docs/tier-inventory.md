@@ -18,8 +18,8 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 | `q_bronze`   | 101   | 504           | 21        | 427           | {"unit_cap":3000} |
 | `q_silver`   | 101   | 485           | 30        | 427           | {"unit_cap":3000} |
 | `q_gold`     | 121   | 593           | 40        | 427           | {"unit_cap":3000} |
-| `q_platinum` | 121   | 619           | 40        | 427           | {"unit_cap":3000} |
-| `q_uber`     | 128   | 751           | 42        | 427           | {"unit_cap":3000} |
+| `q_platinum` | 121   | 624           | 45        | 427           | {"unit_cap":3000} |
+| `q_uber`     | 128   | 760           | 47        | 427           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -51,7 +51,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `fabber_builds`  | 226      | 246      | 240      | 296    | 316        | 397    |
 | `factory_builds` | 233      | 231      | 213      | 248    | 252        | 283    |
-| `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 71     |
+| `platoon_builds` | 21       | 27       | 32       | 49     | 56         | 80     |
 
 ## Where the tiers diverge
 
@@ -134,7 +134,7 @@ Set on a build item to say what the resulting platoon does, or - on a fabber ite
 
 | Task type                       | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------------------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `LandAttack`                    | 5        | 9        | 14       | 21     | 20         | 39     |
+| `LandAttack`                    | 5        | 9        | 14       | 21     | 25         | 48     |
 | `AreaBuild`                     | -        | -        | 8        | 16     | 28         | 28     |
 | `TeleportFabberToPlanet`        | 4        | 8        | 8        | 8      | 8          | 8      |
 | `BuilderAssist`                 | 4        | 4        | 4        | 4      | 4          | 8      |
@@ -166,7 +166,7 @@ The role a slot's units take inside a platoon. See [engine vocabulary](engine-vo
 | `Artillery` | 5        | 6        | 12       | 15     | 18         | 20     |
 | `Fast`      | 2        | 3        | 9        | 12     | 15         | 15     |
 | `Close`     | 2        | 3        | 6        | 6      | 7          | 22     |
-| `Suicide`   | 2        | 2        | 5        | 6      | 1          | 1      |
+| `Suicide`   | 2        | 2        | 5        | 6      | 6          | 6      |
 | `Escort`    | 2        | 2        | 2        | 2      | 2          | 2      |
 
 ## Personality tags
@@ -178,7 +178,7 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 | Tag           | Declared by                | Positive | Negative | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------- | -------------------------- | -------- | -------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `queller`     | 16 personalities           | 72       | -        | 29       | 25       | 5        | 5      | 5          | 3      |
-| `platoon`     | `qUberFFA`, `qUberPlatoon` | 22       | 22       | -        | -        | -        | -      | -          | 44     |
+| `platoon`     | `qUberFFA`, `qUberPlatoon` | 26       | 26       | -        | -        | -        | -      | -          | 52     |
 | `air`         | `qUberAir`                 | 8        | 28       | -        | -        | -        | -      | -          | 36     |
 | `bot`         | `qUberBot`                 | 8        | 26       | -        | -        | -        | -      | -          | 34     |
 | `tank`        | `qUberTank`                | 6        | 28       | -        | -        | -        | -      | -          | 34     |
@@ -198,8 +198,8 @@ A platoon template that no `platoon_builds` entry names. Every tier should read 
 | `q_bronze`   | 21      | 0           |
 | `q_silver`   | 30      | 0           |
 | `q_gold`     | 40      | 0           |
-| `q_platinum` | 40      | 0           |
-| `q_uber`     | 42      | 0           |
+| `q_platinum` | 45      | 0           |
+| `q_uber`     | 47      | 0           |
 
 - `q_casual` - none
 - `q_bronze` - none

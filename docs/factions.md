@@ -557,6 +557,42 @@ each given 15 advanced fabbers at 2:10 so that the titan entries could pass. The
 Rak finished at 6:12 and left the base at once; by 8:27 it was within 53 of an enemy
 unit. Which squad a unit is in cannot be seen from outside the engine.
 
+### Boomer platoons
+
+The Matriarch's shots land as Boomers (`bug_boomer`), units of the army that fired
+them. Bronze to Gold have Boom platoons, because their MLA armies build the Boom.
+Platinum and Uber had none, so no platoon took the Boomers: in one Uber game, 246 had
+gathered by 25 minutes. Both now have the base game's five Boom Raid platoons
+(maintainer's ruling), as `Boom_Raid_*_Queller`:
+
+- As in the base game, they form at 1, 4, 10, 20 and 40 Boomers in the pool, at
+  priorities 109 to 105, with one platoon of each size at a time. The base game's
+  `Tutorial` tag test is left out, and so is the target expression of
+  `CanAttackWithPoolUnitsLand`, which the engine never reads.
+- Platinum adds the threat ceilings of its land platoons with the same pool counts:
+  `AntiSurface` below 840, 2800, 5600 and 11200. Max has none.
+- Uber follows its land platoons. The main list leaves out the personalities with the
+  `platoon` tag (Q-Uber Platoon and Q-Uber Free-For-All), except for Max, and
+  `subpersonalities/platoon_land.json` gives them copies with Platinum's ceilings.
+
+Every Boom row and pool count in every tier names `Mobile` (see
+[architecture](architecture.md) section 8).
+
+**Tested** in sandbox games on Duelist (economy 10, build 124731), each of one Bugs army
+against an Idle army, with a Matriarch spawned for the Bugs army. The Matriarch's
+Boomers entered the pool. Q-Uber formed all five Boom Raid platoons. Platinum formed
+Medium to Max, and Q-Uber Platoon formed its Medium to XLarge copies and Max; in both,
+the threat ceiling held back Small.
+
+But the platoons seldom moved the Boomers. About 50 Boomers moved once in the Q-Uber
+game, and none moved in the other two. Each time the Max platoon was not already
+active, it failed `EnemySurfacePresenceOnPlanet` in most tests (1499 to 2933 times a
+game). In 20 to 160 tests, it passed that and its pool count of 40 or more, and
+`CanAttackWithPoolUnitsLand` refused. So most Boomers stayed in the pool where they
+landed. **`Inferred.`** The platoons that did form had no enemy that the army could see
+to attack, so their Boomers stayed too. The base game's Boom Raid platoons have the
+same tests.
+
 ### Subpersonalities
 
 - `tank` builds Basic Hives only, from the translated entries.
