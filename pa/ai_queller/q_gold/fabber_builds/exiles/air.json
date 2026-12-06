@@ -377,10 +377,6 @@
         [
           {
             "test_type": "PlanetIsRespawnable",
-            "boolean": false
-          },
-          {
-            "test_type": "AloneOnPlanet",
             "boolean": true
           },
           {
@@ -393,15 +389,10 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "(Basic & Fabber) - Orbital - Land",
-            "compare0": ">=",
-            "value0": 5
-          },
-          {
-            "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "((Factory & Land) | (Bot & Factory)) - Orbital - AirDefense",
+            "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense - AirDefense - PlanetEngine",
             "compare0": "<",
-            "value0": 3
+            "boolean": true,
+            "value0": 1
           },
           {
             "test_type": "CanFindPlaceToBuild",
