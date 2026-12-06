@@ -383,6 +383,14 @@ No Exiles type tells some units apart, so some of these counts take in a second 
 the Torch's takes in the Tarantula, and the Brick's the Fiend.
 That makes each of those build fewer than an MLA army would.
 
+Q-Uber's Torch ratio errs the other way. It counts the Torch against the Gil-E's other
+side, `Bot & Mobile & Advanced - Fabber - AirDefense - ... - Artillery - ... - Titan`,
+which leaves out the Gil-E in an MLA army but takes in the Torch and the Tarantula. At
+`<= 0.5`, Torches and Tarantulas together may then equal the other advanced combat bots,
+where Gil-Es may reach half of them. Until a type tells the Torch apart, its Q-Uber entry
+builds one Torch at a time on each planet (`instance_count` 1, #281). That limits the
+Torches being built, not the Torches alive.
+
 The Shrike and the Gargoyle have the same types, so no count tells them apart. In Bronze
 and Casual, the Hornet is built only while the army has no Kestrel, and the Kestrel only
 while it has no Hornet, so an army keeps to the one it built first. In Gold, the Hornet
