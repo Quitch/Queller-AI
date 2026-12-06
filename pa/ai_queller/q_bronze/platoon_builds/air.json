@@ -45,7 +45,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Air & (Fighter | EnergyProduction)",
+            "unit_type_string0": "Air & Mobile & (Fighter | EnergyProduction)",
             "compare0": ">=",
             "value0": 10
           },
@@ -62,7 +62,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Air & (Fighter | EnergyProduction)",
+            "unit_type_string0": "Air & Mobile & (Fighter | EnergyProduction)",
             "compare0": ">=",
             "value0": 10
           },
