@@ -670,6 +670,13 @@ same tiers.
 - At most 12, 9 and 10 Bug Fighters were alive in the Gold, Platinum and Uber armies,
   against 8, 3 and 7 before.
 
+Those games ran with the item forming `Air_Scout_Queller`. **Tested** again with its own
+template, in a third game of the same armies: no army built an air scout, and the first
+Bug Fighters came at 122 (Platinum), 175 (Uber) and 277 seconds (Gold). Bug Fighters
+of all three tiers flew 500 to 1000 from their commander in the first minutes. A pool
+probe that forms `Air_Scout_Bug_Fighter_Queller` saw Bug Fighters in the pool, and the
+item's debug lines show its limits failing in every tier.
+
 ### Subpersonalities
 
 - `tank` builds Basic Hives only, from the translated entries.
