@@ -534,7 +534,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & Deconstruction",
+            "unit_type_string0": "Bot & Mobile & Deconstruction",
             "compare0": ">=",
             "value0": 1
           },
@@ -571,7 +571,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Bot & Deconstruction",
+            "unit_type_string0": "Bot & Mobile & Deconstruction",
             "compare0": ">=",
             "value0": 4
           },

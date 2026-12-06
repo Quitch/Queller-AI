@@ -13,7 +13,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Air & (Fighter | Scout)",
+            "unit_type_string0": "Air & Mobile & (Fighter | Scout)",
             "compare0": ">=",
             "value0": 1
           }
@@ -21,7 +21,7 @@
         [
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Air & Fighter",
+            "unit_type_string0": "Air & Mobile & Fighter",
             "compare0": ">=",
             "value0": 1
           },

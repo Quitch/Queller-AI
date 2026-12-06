@@ -3,7 +3,7 @@
     "Air_Scout_Queller": {
       "units": [
         {
-          "unit_types": "Air & (Scout | (SelfDestruct & Custom1))",
+          "unit_types": "Air & Mobile & (Scout | (SelfDestruct & Custom1))",
           "max_count": 1
         }
       ]
@@ -27,7 +27,7 @@
     "Land_Scout_Queller": {
       "units": [
         {
-          "unit_types": "Land & Scout - NoBuild",
+          "unit_types": "Land & Mobile & Scout - NoBuild",
           "max_count": 1
         }
       ]
