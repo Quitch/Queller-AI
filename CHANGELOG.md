@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gold and Platinum no longer build Advanced Air Factories and Advanced Flyer Foundries without limit on a planet they hold alone, and build one on a respawnable planet as they do their other advanced factories
 - Every difficulty counts buildings and units still being built when it checks whether it has one yet, so it no longer starts a second before the first is finished
 - Legion Enforcers fight in the General squad of land platoons, and Monstrosities in the Close squad, instead of in the Fast squad
 - Legion Corsairs and Panzers join hover platoons only as artillery
