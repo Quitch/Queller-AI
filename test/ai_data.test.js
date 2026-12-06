@@ -1129,6 +1129,7 @@ test("a zero count is checked in each game its entry runs in", () => {
       return {
         errors: findings.errors.map((e) => e.message),
         warnings: findings.warnings.map((w) => w.message),
+        notes: findings.notes,
       };
     };
     const count = (type, extra = {}) => ({
@@ -1161,10 +1162,12 @@ test("a zero count is checked in each game its entry runs in", () => {
         /does not count the unit this entry builds/
       );
     }
-    // An entry for a mod that is not installed is not checked.
-    assert.deepStrictEqual(
-      run("fabber_builds/bugs/a.json", count("Factory & Basic")).errors,
-      []
+    // An entry for a mod that is not installed is not checked, and the note says so.
+    const bugs = run("fabber_builds/bugs/a.json", count("Factory & Basic"));
+    assert.deepStrictEqual(bugs.errors, []);
+    assert.match(
+      bugs.notes.join("\n"),
+      /1 skipped, their unit not found \(not installed here: Bug Faction\)/
     );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
