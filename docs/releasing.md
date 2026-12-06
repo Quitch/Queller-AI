@@ -88,7 +88,8 @@ moves `master` only when every check passes. In order, it:
    `master` (if there is one) is `origin/master`, `develop`'s `modinfo.json` version
    matches its `CHANGELOG.md` heading, that version is higher than `master`'s, and no
    tag has that name. It compares the major, minor, and patch parts as numbers, and
-   stops if a part of either version has a leading zero.
+   stops if either version is not `<major>.<minor>.<patch>` or has a part with a
+   leading zero.
 2. Stops if `master` has commits that `develop` lacks
    ([below](#when-master-has-commits-develop-lacks)).
 3. Builds the new tree from `develop`'s in a temporary index: every `pa/**/*.json`

@@ -27,7 +27,8 @@ function releaseHeading(changelog) {
     throw new Error(
       "CHANGELOG.md's first heading is " +
         JSON.stringify(heading) +
-        ", not ## v<version> - <date>; retitle it before releasing"
+        ", not ## v<version> - <date> with no leading zeros in the version;" +
+        " retitle it before releasing"
     );
   }
   return { version: match[1], date: match[2] };
