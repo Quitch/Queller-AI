@@ -165,13 +165,14 @@ function* conditionsOf(entry) {
 // One tier: every unit-map key, template and build entry it contributes, flattened the
 // way the engine flattens them, each tagged with the file it came from so a finding can
 // point at a real line of a real file.
-function loadTier(tierName) {
-  const tierRoot = path.join(AI_ROOT, tierName);
+function loadTier(tierName, aiRoot = AI_ROOT) {
+  const tierRoot = path.join(aiRoot, tierName);
   const tier = {
     name: tierName,
     root: tierRoot,
     files: [],
     unitMap: new Map(), // key -> { file, entry }
+    repeatedKeys: [], // { key, files } for a key that two unit_maps files define
     templates: new Map(), // name -> { file, definition }
     builds: [], // { file, entry, index }
     config: null,
@@ -195,6 +196,10 @@ function loadTier(tierName) {
       continue;
     }
     for (const [key, entry] of Object.entries(json.unit_map || {})) {
+      const earlier = tier.unitMap.get(key);
+      if (earlier && earlier.file !== relative) {
+        tier.repeatedKeys.push({ key, files: [earlier.file, relative] });
+      }
       tier.unitMap.set(key, { file: relative, entry });
     }
     for (const [name, definition] of Object.entries(

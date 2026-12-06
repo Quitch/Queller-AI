@@ -137,7 +137,15 @@ applied to one copy of a branch and not the other, so any it reports are worth r
 rather than clearing.
 
 `validate:base-install` needs a PA install and skips without one, saying so in its
-output. Point it somewhere specific with an argument or `$PA_MEDIA_PATH`. A path in the
+output. Point it somewhere specific with an argument or `$PA_MEDIA_PATH`. A faction
+mod's specs are read from the mod: its folder in `server_mods/`, else its zip in
+`download/`, or the folder that its variable in `scripts/lib/factions.js` names (such as
+`$LEGION_SERVER_PATH`). A checkout outside `server_mods/` finds the mods in Windows'
+default PA data folder; on another system it needs the variables. A mod that is not
+found is skipped and named in the output, and so is a mod whose zip cannot be read or
+holds no unit specs, with a warning that names the zip. A spec that only a mod's map
+names and that neither the base install nor the installed mod has is an error. A spec
+that a base-game map also names is checked against the base install alone. A path in the
 base install's snapshot that this repo no longer ships is a **warning**, not an error:
 it is the normal state after a file is removed here, until the base game takes the next
 copy of this repo. Read each one; see "Relationship to the base install".

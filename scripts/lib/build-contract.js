@@ -10,6 +10,7 @@
 // in-game checks behind individual rules are named where they exist.
 
 const { byName } = require("./ai-data.js");
+const { byFolder, factionOf } = require("./factions.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
   NOT_IN_REFERENCE,
@@ -420,15 +421,15 @@ function conditionIdentity(condition) {
 // it. This is what the separator is for, and nothing else checks that it is used.
 //
 // The engine reads a tier as one flat list, so every entry is compared with every other.
-// The one pair that may share is an entry under `mla/` and one under `legion/`: an army
-// has the units of one faction, so one base never holds the builders of both. A folder
-// such as `subpersonalities/` holds both factions, and its entries get no such pass.
+// The pairs that may share are entries in two faction folders (scripts/lib/factions.js):
+// an army has the units of one faction, so one base never holds the builders of both.
+// The exception is a faction whose army also builds some MLA units, such as Exiles with
+// the MLA orbital fabber: an `mla/` entry with one of those builders gets no pass against
+// that faction's entries. A folder such as `subpersonalities/` holds every faction, and
+// its entries get no pass either.
 //
 // Not checked: one entry that lists several builders. An entry builds one unit, so its
 // builders are silos of one kind, and those share by the ruling on the issue.
-const FACTION_FOLDERS = ["mla", "legion"];
-const factionOf = (file) =>
-  file.split("/").find((part) => FACTION_FOLDERS.includes(part)) || null;
 
 // An entry of another shape is skipped: this check compares builder names, and it is
 // not the place to report a wrong type. Nothing here turns a value into a string,
@@ -454,9 +455,18 @@ function separatedConditions(entry) {
   return found;
 }
 
+// Whether the army of `other`'s faction also owns a builder of this `mla/` entry.
+const builtByArmyOf = (mla, other) =>
+  mla.faction === "mla" &&
+  mla.builderList.some((builder) =>
+    byFolder(other.faction).ownsMlaBuilders.includes(builder)
+  );
+
 const mayShare = (one, two) =>
   one.builders === two.builders ||
-  Boolean(one.faction && two.faction && one.faction !== two.faction);
+  (Boolean(one.faction && two.faction && one.faction !== two.faction) &&
+    !builtByArmyOf(one, two) &&
+    !builtByArmyOf(two, one));
 
 function reportShared(tier, group, findings) {
   for (const user of group) {
@@ -480,13 +490,15 @@ function checkSeparatedConditions(tier, findings) {
     if (!hasComparableShape(entry)) {
       continue;
     }
+    const builderList = [...new Set(entry.builders)].sort(byName);
     const user = {
       file,
       name:
         typeof entry.name === "string" && entry.name
           ? entry.name
           : `#${build.index}`,
-      builders: [...new Set(entry.builders)].sort(byName).join(", "),
+      builders: builderList.join(", "),
+      builderList,
       faction: factionOf(file),
     };
     for (const [identity, test] of separatedConditions(entry)) {
