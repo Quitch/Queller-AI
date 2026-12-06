@@ -474,11 +474,8 @@ entry for all its basic land units, so those do not trace.
 | `DefenseSatellite`, `OrbitalExtractor`, `BasicRadarSattelite`, `AdvancedRadarSattelite`, `OrbitalFighter`, `OrbitalDeathLaser` |                             | `BugAnchor`, `BugJig`, `BugOrbitalRadar`, `BugAdvancedOrbitalRadar`, `Seeker`, `BugLaserPlatform` |                                   | C        |
 | `OrbitalBattleShip`                                                                                                            | Omega                       | `Tyrant`                                                                                          | Behemoth                          | D        |
 | `TeslaGunship`                                                                                                                 | Zeus                        | `BugAirTitan`                                                                                     | Zeus                              | N        |
-| `AirScout`                                                                                                                     | Firefly                     | `BugAirScout`                                                                                     | Bug Air Scout                     | D        |
+| `AirScout`                                                                                                                     | Firefly                     | `BugBasicFighter`                                                                                 | Bug Fighter                       | P        |
 | the naval units                                                                                                                |                             | the MLA keys, built by the naval hives                                                            |                                   | N        |
-
-`BugAirScout` is not in the Bug Faction map. It is in `unit_maps/bugs_queller.json`, the
-one Queller file for the faction.
 
 The Bug Faction AI copies one generic base-game entry for all its basic land units, so
 these are picks:
@@ -561,8 +558,9 @@ and pool counts that name no chassis type, leave out `NoBuild` (maintainer's rul
 The other mobile land units that are `NoBuild` are the commanders and the Exiles
 vehicle fabricators. The pool counts already left both out; the teleporter row and the
 `Defense` rows of the land attack templates now leave out the commanders too. The air
-counts keep `NoBuild` units, because the Bugs air scout is `NoBuild` and Queller
-builds it.
+counts keep `NoBuild` units: the only `NoBuild` units they match are the Bugs air scout
+and the Exiles Vulture, which no player can build and Queller does not build (see "Air
+scouts").
 
 No unit of the base game, Legion or the Exiles changes squad.
 
@@ -613,6 +611,54 @@ game). In 20 to 160 tests, it passed that and its pool count of 40 or more, and
 landed. **`Inferred.`** The platoons that did form had no enemy that the army could see
 to attack, so their Boomers stayed too. The base game's Boom Raid platoons have the
 same tests.
+
+### Air scouts
+
+No player can build the Bugs air scout (`bug_air_scout`). It is `NoBuild`, and its line
+in the Bug Faction's build bar (`ui/mods/bugs_faction/shared_build.js`) is commented
+out, so the hive's build menu leaves it out. A hive can still build it for an AI, so
+Queller does not, and neither does the Bug Faction AI. The Bug Fighter scouts in its
+place in Gold, Platinum and Uber (maintainer's ruling):
+
+- The factory entries that built the air scout build the Bug Fighter, at the same
+  priorities and with the same tests, except that they count Bug Fighters
+  (`Air & Mobile & Fighter & Basic & Custom2`) where they counted air scouts.
+- The `Air Scout Platoon - Bug Fighter` item in `platoon_builds/scout.json` sends Bug
+  Fighters out in the `Air_Scout_Queller` template. Its tests are those of the factory
+  entries, with `<=` in place of `<`, because the fighter in the pool is one of the units
+  they count. So in Gold it takes a Bug Fighter while the planet has no other. Platinum
+  and Uber also take one while the planet has no more Bug Fighters than its radius
+  divided by 250 or 150, and the AI does not see the whole planet. No tier takes one
+  while `BaseThreatened` is true. The tests set the limit: the item has no instance cap.
+- The `Air Scout Platoon` item keeps its pool count of air scouts only. At priority 200
+  with no instance cap, above the fighter attack platoons (100 to 105), it would take
+  every Bug Fighter.
+- The Bugs build entries have no air scout tests (maintainer's ruling). Gold's Piranha
+  entry loses its two, which leaves two groups that are the same, so one goes. Silver's
+  Bug Fighter entry counts `Air & Fighter`, not `Air & (Fighter | Scout)`.
+- The land, offensive land, tank and naval scout platoons keep their air scout tests,
+  and these leave the Bug Fighter out (maintainer's ruling). With it, a Bug Fighter in a
+  fighter attack platoon would count, so land scouting would not start again when only
+  the scouting fighters are lost. For a Bugs army these tests always pass, so it sends
+  land and naval units to scout at all times, as every army does in Bronze, Casual and
+  Silver, where no faction builds an air scout.
+- Platinum's and Uber's `Fighter Scout Platoon` already took basic fighters, the Bug
+  Fighter among them, while the enemy has air units on the planet.
+
+**Tested** in two Pax games (economy 3, build 124731, to 15 minutes), one before this
+change and one after it: Bugs Gold, Platinum and Uber armies against MLA armies of the
+same tiers.
+
+- Before, each Bugs army built one or two air scouts, the first at 69 seconds
+  (Platinum), 228 (Gold) and 329 (Uber). After, no army built one, and the first Bug
+  Fighters came at 69, 122 and 122 seconds.
+- In the first minutes after the change, one to three Bug Fighters of the Gold and Uber
+  armies flew 550 to 950 from their commander, and the others stayed near the base.
+- The item's limits held. Its debug lines show its count of Bug Fighters failing in
+  every tier, and a pool probe saw Bug Fighters waiting in the pool past the limit
+  for the fighter platoons. `BaseThreatened` in a platoon list gave no error.
+- At most 12, 9 and 10 Bug Fighters were alive in the Gold, Platinum and Uber armies,
+  against 8, 3 and 7 before.
 
 ### Subpersonalities
 
@@ -774,6 +820,8 @@ Ruled by the maintainer, 2026-12-05:
 - **Orbital Mine** left out, as the Kessler's twin (see "What Queller does not build").
 - **The Alpha Boomer** at the priority of the other Advanced Hive entries, with the
   Boom's conditions (see "Which hive builds what").
+- **The Bug Fighter as the air scout** (2026-12-06), with no air scout tests in the Bugs
+  build entries (see "Air scouts").
 
 ### A Bug Faction effect on every AI
 

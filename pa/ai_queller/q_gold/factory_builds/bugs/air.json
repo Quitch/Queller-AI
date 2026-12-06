@@ -74,8 +74,8 @@
       ]
     },
     {
-      "name": "Bugs - Firefly",
-      "to_build": "BugAirScout",
+      "name": "Bugs - Bug Fighter - Scout",
+      "to_build": "BugBasicFighter",
       "instance_count": 1,
       "max_num_assisters": 10,
       "priority": 98,
@@ -88,7 +88,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Air & Scout",
+            "unit_type_string0": "Air & Mobile & Fighter & Basic & Custom2",
             "compare0": "<",
             "boolean": true,
             "value0": 1

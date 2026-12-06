@@ -14,12 +14,12 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 
 | Tier         | Files | Build entries | Templates | Unit map keys | Config            |
 | ------------ | ----- | ------------- | --------- | ------------- | ----------------- |
-| `q_casual`   | 99    | 480           | 19        | 427           | {"unit_cap":3000} |
-| `q_bronze`   | 101   | 504           | 21        | 427           | {"unit_cap":3000} |
-| `q_silver`   | 101   | 485           | 30        | 427           | {"unit_cap":3000} |
-| `q_gold`     | 121   | 593           | 40        | 427           | {"unit_cap":3000} |
-| `q_platinum` | 121   | 624           | 45        | 427           | {"unit_cap":3000} |
-| `q_uber`     | 128   | 760           | 47        | 427           | {"unit_cap":3000} |
+| `q_casual`   | 98    | 480           | 19        | 426           | {"unit_cap":3000} |
+| `q_bronze`   | 100   | 504           | 21        | 426           | {"unit_cap":3000} |
+| `q_silver`   | 100   | 485           | 30        | 426           | {"unit_cap":3000} |
+| `q_gold`     | 120   | 594           | 40        | 426           | {"unit_cap":3000} |
+| `q_platinum` | 120   | 625           | 45        | 426           | {"unit_cap":3000} |
+| `q_uber`     | 127   | 761           | 47        | 426           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -34,10 +34,10 @@ The engine scans an `ai_path` recursively and merges every `.json` it finds, so 
 | `platoon_builds`                  | 9        | 9        | 9        | 9      | 9          | 9      |
 | `platoon_templates`               | 9        | 9        | 9        | 9      | 9          | 9      |
 | `factory_builds/mla`              | 7        | 7        | 7        | 7      | 7          | 7      |
-| `unit_maps`                       | 7        | 7        | 7        | 7      | 7          | 7      |
 | `factory_builds/legion`           | 7        | 7        | 7        | 7      | 7          | 6      |
 | `factory_builds/bugs`             | 6        | 6        | 6        | 6      | 6          | 6      |
 | `factory_builds/exiles`           | 6        | 6        | 6        | 6      | 6          | 6      |
+| `unit_maps`                       | 6        | 6        | 6        | 6      | 6          | 6      |
 | `(tier root)`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `fabber_builds/subpersonalities`  | -        | -        | -        | -      | -          | 5      |
 | `platoon_builds/subpersonalities` | -        | -        | -        | -      | -          | 2      |
@@ -51,7 +51,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `fabber_builds`  | 226      | 246      | 240      | 296    | 316        | 397    |
 | `factory_builds` | 233      | 231      | 213      | 248    | 252        | 283    |
-| `platoon_builds` | 21       | 27       | 32       | 49     | 56         | 80     |
+| `platoon_builds` | 21       | 27       | 32       | 50     | 57         | 81     |
 
 ## Where the tiers diverge
 
@@ -123,7 +123,6 @@ Same relative path, byte-identical JSON, in all tiers. Nothing keeps these in st
 - `unit_maps/ai_unit_map.json`
 - `unit_maps/ai_unit_map_x1.json`
 - `unit_maps/bugs.json`
-- `unit_maps/bugs_queller.json`
 - `unit_maps/exiles.json`
 - `unit_maps/legion.json`
 - `unit_maps/mla.json`
@@ -138,8 +137,8 @@ Set on a build item to say what the resulting platoon does, or - on a fabber ite
 | `AreaBuild`                     | -        | -        | 8        | 16     | 28         | 28     |
 | `TeleportFabberToPlanet`        | 4        | 8        | 8        | 8      | 8          | 8      |
 | `BuilderAssist`                 | 4        | 4        | 4        | 4      | 4          | 8      |
+| `Scout`                         | 1        | 3        | 3        | 6      | 7          | 8      |
 | `BomberAttack`                  | 2        | 2        | 2        | 6      | 7          | 7      |
-| `Scout`                         | 1        | 3        | 3        | 5      | 6          | 7      |
 | `TransportToPlanet`             | 4        | 4        | 4        | 4      | 4          | 4      |
 | `FighterAttack`                 | 1        | 1        | 1        | 5      | 6          | 6      |
 | `OrbitalFabberMoveToPlanet`     | 3        | 3        | 3        | 3      | 3          | 3      |

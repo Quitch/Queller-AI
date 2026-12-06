@@ -51,7 +51,7 @@ const MOD_FACTIONS = [
   {
     name: "Bug Faction",
     folder: "bugs",
-    maps: ["bugs.json", "bugs_queller.json"],
+    maps: ["bugs.json"],
     unitTypes: ["Custom2"],
     mods: ["com.pa.ferretmaster.bugs"],
     companions: ["com.pa.ferretmaster.commander-merge"],
