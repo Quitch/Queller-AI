@@ -1074,6 +1074,103 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
 
 // A zero count's `boolean` is set by whether it counts the unit its own entry builds,
 // decided from unit specs.
+test("a zero count is checked in each game its entry runs in", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkZeroCountBoolean,
+  } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zero-games-"));
+  try {
+    const write = (relative, json) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(json));
+    };
+    const factory = "/pa/units/bot_factory/bot_factory.json";
+    const types = (...names) => ({
+      unit_types: names.map((name) => `UNITTYPE_${name}`),
+    });
+    write(factory, types("Factory", "Structure", "Basic", "Bot"));
+    write("pa/units/unit_list.json", { units: [factory] });
+    // Legion ships its own copy of the factory, without `Bot`; Exiles lists the base
+    // game's factory and ships no copy, so it reads the base game's.
+    write(`legion${factory}`, types("Factory", "Structure", "Basic"));
+    write("legion/pa/units/unit_list.json", { units: [factory] });
+    write("exiles/pa/units/unit_list.json", { units: [factory] });
+    const installs = ["legion", "exiles"].map((folder) => ({
+      faction: byFolder(folder),
+      roots: [path.join(tmp, folder)],
+    }));
+    const run = (file, condition, mods = installs) => {
+      const tier = {
+        name: "tier",
+        unitMap: new Map([
+          [
+            "BotFactory",
+            { file: "unit_maps/ai_unit_map.json", entry: { spec_id: factory } },
+          ],
+        ]),
+        builds: [
+          {
+            file,
+            entry: {
+              name: "Entry",
+              to_build: "BotFactory",
+              build_conditions: [[condition]],
+            },
+          },
+        ],
+      };
+      const findings = new Findings("test");
+      checkZeroCountBoolean([tier], tmp, mods, findings);
+      return {
+        errors: findings.errors.map((e) => e.message),
+        warnings: findings.warnings.map((w) => w.message),
+      };
+    };
+    const count = (type, extra = {}) => ({
+      test_type: "UnitCountOnPlanet",
+      unit_type_string0: type,
+      compare0: "<",
+      value0: 1,
+      ...extra,
+    });
+    // An MLA entry runs with and without each mod. Where they agree, the verdict
+    // stands; where Legion's copy decides otherwise, no boolean is right in both.
+    assert.strictEqual(
+      run("fabber_builds/mla/a.json", count("Factory & Basic")).errors.length,
+      1
+    );
+    const split = run("fabber_builds/mla/a.json", count("Bot & Factory"));
+    assert.deepStrictEqual(split.errors, []);
+    assert.match(
+      split.warnings[0],
+      /with no faction mod or Exiles but not with/
+    );
+    // A Legion entry runs only with Legion, so Legion's copy decides, whatever order
+    // the mods are installed in and whichever other mod lists the same unit.
+    for (const mods of [installs, [...installs].reverse()]) {
+      const legion = (extra) =>
+        run("fabber_builds/legion/a.json", count("Bot & Factory", extra), mods);
+      assert.deepStrictEqual(legion().errors, []);
+      assert.match(
+        legion({ boolean: true }).errors[0],
+        /does not count the unit this entry builds/
+      );
+    }
+    // An entry for a mod that is not installed is not checked.
+    assert.deepStrictEqual(
+      run("fabber_builds/bugs/a.json", count("Factory & Basic")).errors,
+      []
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("a zero count sets boolean true only where it counts its entry's unit", () => {
   const fs = require("node:fs");
   const os = require("node:os");
@@ -1081,6 +1178,7 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
   const {
     checkZeroCountBoolean,
   } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zero-"));
   try {
     const write = (relative, json) => {
@@ -1115,7 +1213,12 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       AnyBasicFactory: { unit_types: "Factory & Basic" },
       LegionUnit: { spec_id: "/pa/units/l_unit/l_unit.json" },
     };
-    const errors = (toBuild, condition, file = "fabber_builds/a.json") => {
+    const errors = (
+      toBuild,
+      condition,
+      file = "fabber_builds/a.json",
+      installs = []
+    ) => {
       const tier = {
         name: "tier",
         unitMap: new Map(
@@ -1133,7 +1236,7 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
         ],
       };
       const findings = new Findings("test");
-      checkZeroCountBoolean([tier], tmp, [], findings);
+      checkZeroCountBoolean([tier], tmp, installs, findings);
       return findings.errors.map((e) => e.message);
     };
     const count = (type, extra = {}) => ({
@@ -1158,20 +1261,15 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       errors("BotFactory", { ...standIn, boolean: true })[0],
       /does not count the unit this entry builds/
     );
-    // By ruling, the Bug Faction's research token tests count tokens being built.
-    const research = "fabber_builds/bugs/research.json";
-    assert.deepStrictEqual(
-      errors("BotFactory", { ...standIn, boolean: true }, research),
-      []
-    );
-    assert.match(
-      errors("BotFactory", standIn, research)[0],
-      /counts a research token/
-    );
-    assert.match(
-      errors("BotFactory", own, research)[0],
-      /counts the unit this entry/
-    );
+    // By ruling, the Bug Faction's research token tests count tokens being built. A
+    // Bug Faction entry runs only in a game with the mod, so the mod is installed.
+    const research = (condition) =>
+      errors("BotFactory", condition, "fabber_builds/bugs/research.json", [
+        { faction: byFolder("bugs"), roots: [tmp] },
+      ]);
+    assert.deepStrictEqual(research({ ...standIn, boolean: true }), []);
+    assert.match(research(standIn)[0], /counts a research token/);
+    assert.match(research(own)[0], /counts the unit this entry/);
     // A key named by unit types builds every unit in the unit list that matches.
     assert.strictEqual(
       errors("AnyScout", count("Scout"), "factory_builds/a.json").length,
