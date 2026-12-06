@@ -170,6 +170,11 @@
             "test_type": "CanAffordBuildDemand"
           },
           {
+            "test_type": "HaveSeenEnemyUnits",
+            "unit_type_string0": "Advanced & Air - Fighter - Factory - Fabber",
+            "boolean": true
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Air",
             "string1": "AntiAir",

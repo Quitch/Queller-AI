@@ -554,6 +554,11 @@
             "test_type": "CanAffordBuildDemand"
           },
           {
+            "test_type": "HaveSeenEnemyUnits",
+            "unit_type_string0": "Advanced & Air - Fighter - Factory - Fabber",
+            "boolean": true
+          },
+          {
             "test_type": "UnitCountInBase",
             "unit_type_string0": "Structure & Advanced & AirDefense",
             "compare0": "<",

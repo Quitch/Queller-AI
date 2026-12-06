@@ -415,6 +415,30 @@ the Slammer would in an army with the same units.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
+### What the Atropa waits for
+
+The Atropa "will not target fighters or basic units" (its description). So every Atropa
+group, in every tier, also waits until the army has seen an enemy advanced aircraft that
+is not a fighter (maintainer's ruling, 2026-12-06): `HaveSeenEnemyUnits`
+`Advanced & Air - Fighter - Factory - Fabber`, `boolean` true. Of the base game's and the
+three faction mods' units, it takes in the advanced bombers and gunships, the Zeus and the
+Loki, and Legion's Meteor, which has neither type, and also two transports, Legion's
+Comet and the Exiles Heron, Legion's Infiltrator scout, and the Angel. The test comes
+right after `CanAffordBuildDemand`, as in the Umbrella's entries, so the affordability
+test is reached as before. The test reads a permanent record of what the AI has seen in
+plain sight on the planet, so the wait is for a sighting on the Atropa's own planet; the
+PA dev team expects an ally's units to count too.
+
+**Tested** in two sandbox games (public build 124731, Duelist, economy 10, Exiles Gold
+against an Idle MLA army), with probe entries that held only the test. After two enemy
+Peregrines (advanced fighters) were spawned beside the Exiles Commander, a probe for
+`Advanced & Air & Fighter` passed within a second, and the probe for the Atropa's
+expression kept failing (11 times in the second game, the last 24 seconds after the
+spawn). At its first evaluation after three enemy Hornets were spawned there, it passed.
+With an Exiles advanced fabber spawned, the Gold Atropa entry passed
+`CanAffordBuildDemand` and failed on the new test before the Hornets; it was not
+evaluated again after them, so it was not seen building an Atropa.
+
 ### The Lamya
 
 The Exiles long-range artillery (Lamya, `ExilesLongRangeArtillery`) gets no entry. Its
