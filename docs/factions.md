@@ -444,26 +444,32 @@ the Slammer would in an army with the same units.
   evaluated 27 times (failing on `CanAffordBuildDemand` and `UnitCountInBase`), each
   army built Anchors (from this entry or "Anchor - Mex", not told apart), and the
   server log had no new kind of error.
-- By the maintainer's decision of 2026-12-06, MLA's and Legion's placement rules that need
-  structures nearby (`"alliance": "Ally"`, `>=`) and would otherwise take in the Atropa,
-  through `Factory` or `Important`, also exclude `AirDefense` (an anchor such as
-  `Structure - Defense` already leaves it out). `Ally` counts allied armies' units too (so
-  the dev team's reference says of `UnitCountAroundBase`, which takes the same filter; not
-  tested for placement), so in a team game an Exiles ally's Atropa stands in for the
-  factory or energy plant that these rules place a defence beside. In each of these rules,
-  `- AirDefense` leaves out the Atropa and no other unit of the base game, Legion, Exiles
-  or the Bug Faction. The Legion Rampart's
+- By the maintainer's decisions of 2026-12-06, MLA's and Legion's placement rules that
+  need structures nearby (`"alliance": "Ally"`, `>=`), and their base counts of units in
+  the base (`UnitCountInBase`), also exclude `AirDefense` where they would otherwise take
+  in the Atropa through `Factory` or `Important` (an anchor such as `Structure - Defense`
+  already leaves it out). `UnitCountInBase` counts allied units, and so does an `Ally`
+  placement rule (so the dev team's reference says of `UnitCountAroundBase`, which takes
+  the same filter; not tested for placement), so in a team game an Exiles ally's Atropa
+  stands in for the factory or energy plant that a defence is built for and placed beside.
+  In each of these counts, `- AirDefense` leaves out the Atropa and no other unit of the
+  base game, Legion, Exiles or the Bug Faction. The Legion Rampart's
   `Structure - (Advanced & SurfaceDefense & CombatFabAdvBuild & Custom1)` rule keeps the
   Atropa: it counts every anti-air turret too, and a shield over an allied Atropa covers a
   real structure. Uber's "Rampart - Base" has no such rule: it anchors on
-  `Structure & (EnergyProduction | Factory)`, one of the rules changed, so it leaves the
-  Atropa out. These entries' base counts are not changed: `UnitCountInBase` counts allied
-  units, so they still take in an allied Atropa. **Tested:** as a load test only. In a
-  team game on Clutch (public build 124731, economy 10, to 606 seconds), an MLA Gold army
-  and a Legion Gold army, each allied with an Exiles Gold army, built basic, anti-air and
-  naval defences from entries with these rules (not told apart from their "- Mex" twins),
-  and the server log had no new kind of error. Neither Exiles army built an Atropa, so the
-  exclusion itself was not seen at work.
+  `Structure & (EnergyProduction | Factory)`, and by the maintainer's ruling leaves the
+  Atropa out with the others. The anti-air caps (`Structure & AirDefense` and
+  `Structure & Advanced & AirDefense` in the base) and the basic anti-air spacing rule
+  still count an Atropa, own or allied, by the maintainer's ruling: it is an anti-air
+  structure. **Tested:** as load tests only. In a team game on Clutch (public build
+  124731, economy 10, to 606 seconds), an MLA Gold army and a Legion Gold army, each
+  allied with an Exiles Gold army, built basic, anti-air and naval defences from entries
+  with the placement rules (not told apart from their "- Mex" twins), and the server log
+  had no new kind of error. In a second team game on Clutch, at Uber (to 485 seconds), an
+  Atropa of each Exiles ally was spawned 60 from the MLA and the Legion Commander at 31
+  seconds and stood to the end; both armies built defences from entries with these counts,
+  and the server log had no new kind of error. No game compared a base with and without
+  the change, so the exclusion itself was not seen at work.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
