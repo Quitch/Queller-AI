@@ -585,7 +585,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Tactical",
+            "unit_type_string0": "(Structure & Advanced & (SurfaceDefense | Tactical) - (CombatFabAdvBuild & Custom1)) | (Structure & Tactical)",
             "compare0": "<",
             "value0": 1
           },

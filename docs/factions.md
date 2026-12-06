@@ -775,16 +775,24 @@ its build stance is `Continuous`, so a launcher loads itself.
 As with Exiles, these entries count their own unit with another expression. Where an
 MLA count is in some tiers only, the table names them.
 
-| Unit                     | MLA count                                                                             | Bugs count                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Bug Sniper               | `Bot & Advanced & Artillery - Titan`                                                  | `Advanced & Artillery & TacticalDefense - Titan`                           |
-| Bug Fab                  | `Fabber & Basic & Tank`                                                               | `Fabber & Basic & Land`                                                    |
-| Advanced Fabrication Bot | `Fabber & Advanced & Tank`                                                            | `Fabber & Advanced & Land`                                                 |
-| Pike                     | `Structure & Advanced & (SurfaceDefense \| Tactical) - (CombatFabAdvBuild & Custom1)` | `Structure & Tactical`                                                     |
-| Lilu Nest                | `Structure & Artillery & Basic`, in any order, in the counts and the placement rules  | `Structure & Artillery & AirDefense`                                       |
-| Belcher                  | `Bot & Mobile & Heavy` (Bronze, Silver to Platinum)                                   | `Tank & Basic & Custom2 & Mobile - FactoryBuild`                           |
-| Behemoth                 | `Orbital & Fighter & Heavy` (Silver to Platinum)                                      | `Orbital & Heavy & Mobile`                                                 |
-| Hydra                    | `Tank & Artillery & Advanced` (Q-Uber)                                                | `Tank & Artillery & Advanced & Mobile & Custom2 - TacticalDefense - Titan` |
+| Unit                     | MLA count                                                                            | Bugs count                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Bug Sniper               | `Bot & Advanced & Artillery - Titan`                                                 | `Advanced & Artillery & TacticalDefense - Titan`                           |
+| Bug Fab                  | `Fabber & Basic & Tank`                                                              | `Fabber & Basic & Land`                                                    |
+| Advanced Fabrication Bot | `Fabber & Advanced & Tank`                                                           | `Fabber & Advanced & Land`                                                 |
+| Lilu Nest                | `Structure & Artillery & Basic`, in any order, in the counts and the placement rules | `Structure & Artillery & AirDefense`                                       |
+| Belcher                  | `Bot & Mobile & Heavy` (Bronze, Silver to Platinum)                                  | `Tank & Basic & Custom2 & Mobile - FactoryBuild`                           |
+| Behemoth                 | `Orbital & Fighter & Heavy` (Silver to Platinum)                                     | `Orbital & Heavy & Mobile`                                                 |
+| Hydra                    | `Tank & Artillery & Advanced` (Q-Uber)                                               | `Tank & Artillery & Advanced & Mobile & Custom2 - TacticalDefense - Titan` |
+
+The base entries of the Advanced Laser Defense Tower and the Catapult share one limit:
+`Structure & Advanced & (SurfaceDefense | Tactical) - (CombatFabAdvBuild & Custom1)`,
+the advanced surface defences and tactical launchers in the base. The Pike is a basic
+structure, so that count does not see it. The base entries of the Pike and the Stealth
+Turret keep the shared limit and add the Pike to it (`(MLA count) | (Structure & Tactical)`),
+so Pikes and Stealth Turrets together stay under the MLA limit. In Q-Uber, only the first
+group of the Catapult's base entry has the shared limit, and the other groups count
+`Structure & Tactical`, as the Pike's do.
 
 In Bronze and Casual, the Hornet is built only while the army has no Kestrel, and the
 Kestrel only while it has no Hornet; in Gold, the Hornet only while the army has no
