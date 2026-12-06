@@ -14,12 +14,12 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 
 | Tier         | Files | Build entries | Templates | Unit map keys | Config            |
 | ------------ | ----- | ------------- | --------- | ------------- | ----------------- |
-| `q_casual`   | 61    | 270           | 19        | 234           | {"unit_cap":3000} |
-| `q_bronze`   | 61    | 284           | 21        | 234           | {"unit_cap":3000} |
-| `q_silver`   | 61    | 271           | 30        | 234           | {"unit_cap":3000} |
-| `q_gold`     | 71    | 335           | 40        | 234           | {"unit_cap":3000} |
-| `q_platinum` | 71    | 347           | 40        | 234           | {"unit_cap":3000} |
-| `q_uber`     | 78    | 423           | 42        | 234           | {"unit_cap":3000} |
+| `q_casual`   | 79    | 364           | 19        | 326           | {"unit_cap":3000} |
+| `q_bronze`   | 80    | 383           | 21        | 326           | {"unit_cap":3000} |
+| `q_silver`   | 80    | 366           | 30        | 326           | {"unit_cap":3000} |
+| `q_gold`     | 95    | 451           | 40        | 326           | {"unit_cap":3000} |
+| `q_platinum` | 95    | 471           | 40        | 326           | {"unit_cap":3000} |
+| `q_uber`     | 102   | 571           | 42        | 326           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -29,11 +29,13 @@ The engine scans an `ai_path` recursively and merges every `.json` it finds, so 
 | --------------------------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `fabber_builds/legion`            | 12       | 12       | 12       | 17     | 17         | 17     |
 | `fabber_builds/mla`               | 12       | 12       | 12       | 17     | 17         | 17     |
+| `fabber_builds/exiles`            | 11       | 12       | 12       | 17     | 17         | 17     |
 | `platoon_builds`                  | 9        | 9        | 9        | 9      | 9          | 9      |
 | `platoon_templates`               | 9        | 9        | 9        | 9      | 9          | 9      |
 | `factory_builds/mla`              | 7        | 7        | 7        | 7      | 7          | 7      |
 | `factory_builds/legion`           | 7        | 7        | 7        | 7      | 7          | 6      |
-| `unit_maps`                       | 4        | 4        | 4        | 4      | 4          | 4      |
+| `factory_builds/exiles`           | 6        | 6        | 6        | 6      | 6          | 6      |
+| `unit_maps`                       | 5        | 5        | 5        | 5      | 5          | 5      |
 | `(tier root)`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `fabber_builds/subpersonalities`  | -        | -        | -        | -      | -          | 5      |
 | `platoon_builds/subpersonalities` | -        | -        | -        | -      | -          | 2      |
@@ -45,8 +47,8 @@ Which of the three build-list consumers each tier's entries belong to. All three
 
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `fabber_builds`  | 114      | 124      | 121      | 151    | 161        | 203    |
-| `factory_builds` | 135      | 133      | 118      | 135    | 135        | 149    |
+| `fabber_builds`  | 159      | 174      | 170      | 211    | 226        | 285    |
+| `factory_builds` | 184      | 182      | 164      | 191    | 194        | 215    |
 | `platoon_builds` | 21       | 27       | 32       | 49     | 51         | 71     |
 
 ## Where the tiers diverge
@@ -57,6 +59,16 @@ A behaviour change usually has to be applied to each tier separately. This table
 
 | File                                                 | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------------------------------------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
+| `fabber_builds/exiles/bot.json`                      | -        | -        | -        | yes    | yes        | yes    |
+| `fabber_builds/exiles/defense.json`                  | yes      | yes      | yes      | -      | -          | -      |
+| `fabber_builds/exiles/defense_air.json`              | -        | -        | -        | yes    | yes        | yes    |
+| `fabber_builds/exiles/defense_land.json`             | -        | -        | -        | yes    | yes        | yes    |
+| `fabber_builds/exiles/defense_naval.json`            | -        | -        | -        | yes    | yes        | yes    |
+| `fabber_builds/exiles/defense_orbital.json`          | -        | -        | -        | yes    | yes        | yes    |
+| `fabber_builds/exiles/defense_super.json`            | -        | -        | -        | yes    | yes        | yes    |
+| `fabber_builds/exiles/land.json`                     | yes      | yes      | yes      | -      | -          | -      |
+| `fabber_builds/exiles/misc_commander.json`           | -        | yes      | yes      | yes    | yes        | yes    |
+| `fabber_builds/exiles/vehicle.json`                  | -        | -        | -        | yes    | yes        | yes    |
 | `fabber_builds/legion/bot.json`                      | -        | -        | -        | yes    | yes        | yes    |
 | `fabber_builds/legion/defense.json`                  | yes      | yes      | yes      | -      | -          | -      |
 | `fabber_builds/legion/defense_air.json`              | -        | -        | -        | yes    | yes        | yes    |
@@ -97,6 +109,7 @@ Same relative path, byte-identical JSON, in all tiers. Nothing keeps these in st
 - `platoon_templates/transfer.json`
 - `unit_maps/ai_unit_map.json`
 - `unit_maps/ai_unit_map_x1.json`
+- `unit_maps/exiles.json`
 - `unit_maps/legion.json`
 - `unit_maps/mla.json`
 
@@ -107,16 +120,16 @@ Set on a build item to say what the resulting platoon does, or - on a fabber ite
 | Task type                       | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------------------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `LandAttack`                    | 5        | 9        | 14       | 21     | 20         | 39     |
-| `AreaBuild`                     | -        | -        | 4        | 8      | 14         | 14     |
+| `AreaBuild`                     | -        | -        | 6        | 12     | 21         | 21     |
+| `TeleportFabberToPlanet`        | 3        | 6        | 6        | 6      | 6          | 6      |
 | `BomberAttack`                  | 2        | 2        | 2        | 6      | 7          | 7      |
 | `Scout`                         | 1        | 3        | 3        | 5      | 6          | 7      |
-| `TeleportFabberToPlanet`        | 2        | 4        | 4        | 4      | 4          | 4      |
+| `BuilderAssist`                 | 3        | 3        | 3        | 3      | 3          | 6      |
 | `FighterAttack`                 | 1        | 1        | 1        | 5      | 6          | 6      |
 | `OrbitalLaserAttack`            | 3        | 3        | 3        | 3      | 3          | 3      |
-| `BuilderAssist`                 | 2        | 2        | 2        | 2      | 2          | 4      |
+| `TransportToPlanet`             | 3        | 3        | 3        | 3      | 3          | 3      |
 | `OrbitalFabberMoveToPlanet`     | 2        | 2        | 2        | 2      | 2          | 2      |
 | `OrbitalFabberMoveToSafePlanet` | 2        | 2        | 2        | 2      | 2          | 2      |
-| `TransportToPlanet`             | 2        | 2        | 2        | 2      | 2          | 2      |
 | `Artillery`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `NavalAttack`                   | 1        | 1        | 1        | 1      | 1          | 1      |
 | `Nuke`                          | 1        | 1        | 1        | 1      | 1          | 1      |
@@ -134,10 +147,10 @@ The role a slot's units take inside a platoon. See [engine vocabulary](engine-vo
 | Squad       | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ----------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `Defense`   | 9        | 11       | 23       | 25     | 29         | 29     |
-| `General`   | 7        | 8        | 14       | 19     | 23         | 25     |
+| `General`   | 8        | 9        | 15       | 20     | 24         | 25     |
 | `Artillery` | 4        | 5        | 11       | 14     | 17         | 19     |
 | `Fast`      | 2        | 3        | 9        | 12     | 15         | 15     |
-| `Close`     | 1        | 2        | 5        | 5      | 6          | 14     |
+| `Close`     | 1        | 2        | 5        | 5      | 6          | 21     |
 | `Suicide`   | 2        | 2        | 5        | 6      | 1          | 1      |
 | `Escort`    | 2        | 2        | 2        | 2      | 2          | 2      |
 
@@ -149,16 +162,16 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 
 | Tag           | Declared by                | Positive | Negative | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ------------- | -------------------------- | -------- | -------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `queller`     | 16 personalities           | 61       | -        | 23       | 20       | 5        | 5      | 5          | 3      |
+| `queller`     | 16 personalities           | 63       | -        | 24       | 21       | 5        | 5      | 5          | 3      |
 | `platoon`     | `qUberFFA`, `qUberPlatoon` | 22       | 22       | -        | -        | -        | -      | -          | 44     |
-| `tank`        | `qUberTank`                | 4        | 18       | -        | -        | -        | -      | -          | 22     |
-| `air`         | `qUberAir`                 | 4        | 14       | -        | -        | -        | -      | -          | 18     |
-| `bot`         | `qUberBot`                 | 2        | 14       | -        | -        | -        | -      | -          | 16     |
-| `land`        | `qUberLand`                | -        | 14       | -        | -        | -        | -      | -          | 14     |
-| `ffa`         | `qUberFFA`                 | 3        | 7        | -        | -        | -        | -      | -          | 10     |
-| `orbital`     | `qUberOrbital`             | 4        | 2        | -        | -        | -        | -      | -          | 6      |
-| `lateorbital` | `qUber1v1`, `qUberRush`    | -        | 4        | -        | -        | -        | -      | -          | 4      |
-| `1v1`         | `qUber1v1`                 | 1        | -        | -        | -        | -        | -      | -          | 1      |
+| `tank`        | `qUberTank`                | 5        | 23       | -        | -        | -        | -      | -          | 28     |
+| `air`         | `qUberAir`                 | 6        | 21       | -        | -        | -        | -      | -          | 27     |
+| `bot`         | `qUberBot`                 | 3        | 20       | -        | -        | -        | -      | -          | 23     |
+| `land`        | `qUberLand`                | -        | 21       | -        | -        | -        | -      | -          | 21     |
+| `ffa`         | `qUberFFA`                 | 3        | 8        | -        | -        | -        | -      | -          | 11     |
+| `orbital`     | `qUberOrbital`             | 6        | 3        | -        | -        | -        | -      | -          | 9      |
+| `lateorbital` | `qUber1v1`, `qUberRush`    | -        | 6        | -        | -        | -        | -      | -          | 6      |
+| `1v1`         | `qUber1v1`                 | 2        | -        | -        | -        | -        | -      | -          | 2      |
 
 ## Templates defined but never built
 

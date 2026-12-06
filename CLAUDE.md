@@ -76,7 +76,7 @@ within its own tier; every `test_type`, `task_type`, `squad`, `base_sort`,
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
 every fabber and factory build entry has a list of builders; no build entry sits at
-`priority` 0; every `HasPersonalityTag` string is declared in
+`priority` 0 unless `SWITCHED_OFF` in `scripts/validate/ai-schema.js` names it; every `HasPersonalityTag` string is declared in
 `new_game.js`; and the `unit_maps/` files stay identical across tiers.
 
 It also checks each build entry against the PA dev team's build-condition reference
@@ -99,7 +99,8 @@ does not.
 off at runtime. In a shipped file it is dead data: either the number is wrong or the
 entry should go. `Walker Foundry - Fabbers` sat at 0 in Gold and Platinum until
 `f5a55850`, and the base install's frozen snapshot still ships it that way, so a stock
-install is running that dead build today.
+install is running that dead build today. An entry kept at 0 on purpose goes in
+`SWITCHED_OFF`, with its reason.
 
 The enum whitelists are not hand-written. `scripts/lib/engine-vocabulary.json` is
 extracted from `bin_x64/server.exe` by `npm run refresh:vocabulary`, which walks the
@@ -326,14 +327,17 @@ of the source, so test a change to it in game.
 Nothing in a build list names a `.json` unit spec directly — `to_build` and `builders`
 name **unit map keys**, resolved by each tier's `unit_maps/` to a `spec_id` or a
 `unit_types` expression. That indirection is what makes the faction split work, and the
-four maps are identical across tiers (`validate:refs` asserts it).
+maps are identical across tiers (`validate:refs` asserts it).
 
 The consequence to hold on to: `UNITTYPE_Custom58` is the MLA/base-game faction tag and
 `UNITTYPE_Custom1` is Legion's, so with Legion absent its `spec_id`s do not resolve, its
 `Custom1` aggregates match nothing, and the whole `legion/` half of every tree is inert.
 That is why `fabber_builds/legion/` and `fabber_builds/mla/` sit side by side under one
 `ai_path` with **no gating condition between them** — do not add one. Legion expressions
-also reference a `Shield` unit type only Legion defines; expected, not a typo.
+also reference a `Shield` unit type only Legion defines; expected, not a typo. Exiles
+(`Custom6`) works the same way, with one exception: an Exiles army also builds the MLA
+orbital units, so it runs some `mla/` entries. `docs/factions.md` has the rules for
+writing a faction's folder.
 
 ### Build specs
 
@@ -448,6 +452,7 @@ the one that matches the question rather than loading all of it:
 | `docs/ai-engine.md`         | How PA's AI engine works, independent of this mod.       | no        |
 | `docs/architecture.md`      | How this mod is built; two end-to-end worked examples.   | no        |
 | `docs/engine-vocabulary.md` | Every legal enum value and its meaning.                  | yes       |
+| `docs/factions.md`          | How each faction's folder is written; its unit choices.  | no        |
 | `docs/releasing.md`         | How to cut a release; how `master` is built.             | no        |
 | `docs/tier-inventory.md`    | What is in each tier; **every count**.                   | yes       |
 

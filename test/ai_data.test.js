@@ -17,6 +17,7 @@ const {
   checkBuilders,
   checkBuildScalars,
   checkCondition,
+  checkSwitchedOffUsed,
 } = require("../scripts/validate/ai-schema.js");
 
 const VALIDATORS = [
@@ -38,8 +39,8 @@ for (const [name, validator] of VALIDATORS) {
   });
 }
 
-// The tree currently has no priority 0, so the "run() reports nothing" tests above
-// cannot distinguish a working check from one that never fires. These drive the check
+// The tree has priority 0 only on SWITCHED_OFF entries, so the "run() reports nothing"
+// tests above cannot distinguish a working check from one that never fires. These drive the check
 // directly. See f5a55850 for the real case: q_gold and q_platinum shipped
 // `Walker Foundry - Fabbers` at priority 0, and the base install still does.
 const scalars = (entry) => {
@@ -59,6 +60,31 @@ test("a real priority is not flagged", () => {
     scalars({ name: "Walker Foundry - Fabbers", priority: 376 }),
     []
   );
+});
+
+test("an entry switched off on purpose may have priority 0", () => {
+  assert.deepStrictEqual(
+    scalars({ name: "Exiles - NI-2 Chokehold", priority: 0 }),
+    []
+  );
+});
+
+test("an entry switched off on purpose must have priority 0", () => {
+  const errors = scalars({ name: "Exiles - NI-2 Chokehold", priority: 152 });
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /is in SWITCHED_OFF .* but has priority 152/);
+});
+
+test("a SWITCHED_OFF name that no build entry has is an error", () => {
+  const findings = new Findings("test");
+  const switchedOff = new Map([
+    ["Kept", "a reason"],
+    ["Renamed", "a reason"],
+  ]);
+  checkSwitchedOffUsed(new Set(["Kept", "Other"]), findings, switchedOff);
+  const errors = findings.errors.map((e) => e.message);
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /"Renamed" names no build entry/);
 });
 
 test("priority 0 is distinguished from an absent priority", () => {

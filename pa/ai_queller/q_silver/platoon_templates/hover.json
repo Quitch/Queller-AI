@@ -3,13 +3,13 @@
     "Amphibious_Attack_Large_Queller": {
       "units": [
         {
-          "unit_types": "(Amphibious & Bot & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Bot & Mobile) - (Important & Custom6) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 20,
           "squad": "Fast"
         },
         {
-          "unit_types": "(Amphibious & Tank & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Mobile & (Tank | (Bot & Important & Custom6))) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 20,
           "squad": "General"
@@ -37,13 +37,13 @@
     "Amphibious_Attack_XLarge_Queller": {
       "units": [
         {
-          "unit_types": "(Amphibious & Bot & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Bot & Mobile) - (Important & Custom6) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 30,
           "squad": "Fast"
         },
         {
-          "unit_types": "(Amphibious & Tank & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Mobile & (Tank | (Bot & Important & Custom6))) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 30,
           "squad": "General"
@@ -71,13 +71,13 @@
     "Amphibious_Attack_Huge_Queller": {
       "units": [
         {
-          "unit_types": "(Amphibious & Bot & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Bot & Mobile) - (Important & Custom6) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 40,
           "squad": "Fast"
         },
         {
-          "unit_types": "(Amphibious & Tank & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Mobile & (Tank | (Bot & Important & Custom6))) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 40,
           "squad": "General"
@@ -105,13 +105,13 @@
     "Amphibious_Attack_Max_Queller": {
       "units": [
         {
-          "unit_types": "(Amphibious & Bot & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Bot & Mobile) - (Important & Custom6) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": -1,
           "squad": "Fast"
         },
         {
-          "unit_types": "(Amphibious & Tank & Mobile) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Amphibious & Mobile & (Tank | (Bot & Important & Custom6))) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": -1,
           "squad": "General"

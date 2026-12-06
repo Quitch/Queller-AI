@@ -3,13 +3,13 @@
     "Land_Attack_Medium_Queller": {
       "units": [
         {
-          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - (Important & Custom6) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 10,
           "squad": "Fast"
         },
         {
-          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1) | (Bot & Important & Offense & Mobile & Custom6)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 10,
           "squad": "General"
@@ -43,13 +43,13 @@
     "Land_Attack_Large_Queller": {
       "units": [
         {
-          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - (Important & Custom6) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 20,
           "squad": "Fast"
         },
         {
-          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1) | (Bot & Important & Offense & Mobile & Custom6)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 20,
           "squad": "General"
@@ -83,13 +83,13 @@
     "Land_Attack_XLarge_Queller": {
       "units": [
         {
-          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - (Important & Custom6) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 30,
           "squad": "Fast"
         },
         {
-          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1) | (Bot & Important & Offense & Mobile & Custom6)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 30,
           "squad": "General"
@@ -123,13 +123,13 @@
     "Land_Attack_Huge_Queller": {
       "units": [
         {
-          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - (Important & Custom6) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 40,
           "squad": "Fast"
         },
         {
-          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1) | (Bot & Important & Offense & Mobile & Custom6)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": 40,
           "squad": "General"
@@ -163,13 +163,13 @@
     "Land_Attack_Max_Queller": {
       "units": [
         {
-          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "(Bot & Offense & Mobile) - (Heavy - Custom58) - (Advanced & Custom1) - (Important & Custom6) - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": -1,
           "squad": "Fast"
         },
         {
-          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
+          "unit_types": "((Tank & Offense & Mobile) | (Bot & Advanced & Offense & Mobile & Custom1) | (Bot & Important & Offense & Mobile & Custom6)) - Heavy - Fabber - Construction - Deconstruction - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - Radar - Recon - Scout",
           "min_count": 0,
           "max_count": -1,
           "squad": "General"

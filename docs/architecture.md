@@ -115,7 +115,7 @@ ways and separate `bot.json` from `vehicle.json`, and only `q_uber` has
 [the tier inventory](tier-inventory.md#where-the-tiers-diverge); check it before
 assuming the file you are editing exists elsewhere.
 
-Some files _are_ identical across every tier, notably the four `unit_maps/` files.
+Some files _are_ identical across every tier, notably the `unit_maps/` files.
 `validate:refs` asserts that for the unit maps specifically; for the rest it is only
 convention, and [the inventory](tier-inventory.md#files-identical-across-every-tier)
 lists what currently holds.
@@ -137,6 +137,10 @@ detect Legion or switch on it.
 
 Legion's unit-type expressions also reference a `Shield` unit type that only Legion
 defines. That is expected, not a typo, and `validate:base-install` whitelists it.
+
+The Exiles folder works the same way with `Custom6`, except that an Exiles army also
+builds the MLA orbital units and so runs some `mla/` entries.
+[Faction mods](factions.md) explains that, and how a faction's folder is written.
 
 ## 6. One `ai_path`, many personalities
 
@@ -374,8 +378,8 @@ from its spec. The first rule that matches wins:
 The land, amphibious, hover, and land titan templates have rows only for the squads
 that the units Queller builds need. Suicide units go to the boom templates (only
 silver and gold build them), and `Deconstruction` bots to the swarm raid templates. No
-hover unit that Queller builds needs `Close` or `Defense`, so the hover templates have
-no such row. A unit that Queller does not build, such as the Ward, can match a row
+hover unit of the base game or Legion needs `Close` or `Defense`, so the hover templates
+have no such row, except Uber's `Close` row for the Exiles Crocodile. A unit that Queller does not build, such as the Ward, can match a row
 that these rules would not give it.
 
 A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
@@ -387,8 +391,10 @@ use the unit types and faction tags that pick out the same units:
 - In Uber, the base game's advanced tanks are the ones that go to `Close` by rule 5
   (the Leveler; `Heavy` tanks have a row of their own), and every other advanced tank
   goes to `General`.
-- In `Land_Titan_Attack_Queller`, Legion's titans have rows of their own (`Custom1`),
-  and the other rows are written for the base game's titans.
+- In `Land_Titan_Attack_Queller`, Legion's and the Exiles' titans have rows of their
+  own (`Custom1`, `Custom6`), and the other rows are written for the base game's titans.
+- The other rows that pick out an Exiles unit (`Custom6`) are listed in
+  [Faction mods](factions.md), under "Platoon squads".
 
 When a faction adds a unit, or changes one, work out its squad from these rules and check
 which row takes it. If a unit lacks the unit type of its role, such as an artillery unit
