@@ -19,7 +19,7 @@
     },
     {
       "name": "Air Scout Platoon - Bug Fighter",
-      "to_build": "Air_Scout_Queller",
+      "to_build": "Air_Scout_Bug_Fighter_Queller",
       "instance_count": -1,
       "priority": 200,
       "build_conditions": [

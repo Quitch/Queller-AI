@@ -3,7 +3,15 @@
     "Air_Scout_Queller": {
       "units": [
         {
-          "unit_types": "Air & (Scout | (Mobile & Fighter & Basic & Custom2))",
+          "unit_types": "Air & Scout",
+          "max_count": 1
+        }
+      ]
+    },
+    "Air_Scout_Bug_Fighter_Queller": {
+      "units": [
+        {
+          "unit_types": "Air & Mobile & Fighter & Basic & Custom2",
           "max_count": 1
         }
       ]

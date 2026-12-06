@@ -17,9 +17,9 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 | `q_casual`   | 98    | 480           | 19        | 426           | {"unit_cap":3000} |
 | `q_bronze`   | 100   | 504           | 21        | 426           | {"unit_cap":3000} |
 | `q_silver`   | 100   | 485           | 30        | 426           | {"unit_cap":3000} |
-| `q_gold`     | 120   | 594           | 40        | 426           | {"unit_cap":3000} |
-| `q_platinum` | 120   | 625           | 45        | 426           | {"unit_cap":3000} |
-| `q_uber`     | 127   | 761           | 47        | 426           | {"unit_cap":3000} |
+| `q_gold`     | 120   | 594           | 41        | 426           | {"unit_cap":3000} |
+| `q_platinum` | 120   | 625           | 46        | 426           | {"unit_cap":3000} |
+| `q_uber`     | 127   | 761           | 48        | 426           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -196,9 +196,9 @@ A platoon template that no `platoon_builds` entry names. Every tier should read 
 | `q_casual`   | 19      | 0           |
 | `q_bronze`   | 21      | 0           |
 | `q_silver`   | 30      | 0           |
-| `q_gold`     | 40      | 0           |
-| `q_platinum` | 45      | 0           |
-| `q_uber`     | 47      | 0           |
+| `q_gold`     | 41      | 0           |
+| `q_platinum` | 46      | 0           |
+| `q_uber`     | 48      | 0           |
 
 - `q_casual` - none
 - `q_bronze` - none

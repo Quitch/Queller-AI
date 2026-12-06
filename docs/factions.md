@@ -632,15 +632,17 @@ place in Gold, Platinum and Uber (maintainer's ruling):
   priorities and with the same tests, except that they count Bug Fighters
   (`Air & Mobile & Fighter & Basic & Custom2`) where they counted air scouts.
 - The `Air Scout Platoon - Bug Fighter` item in `platoon_builds/scout.json` sends Bug
-  Fighters out in the `Air_Scout_Queller` template. Its tests are those of the factory
-  entries, with `<=` in place of `<`, because the fighter in the pool is one of the units
-  they count. So in Gold it takes a Bug Fighter while the planet has no other. Platinum
-  and Uber also take one while the planet has no more Bug Fighters than its radius
-  divided by 250 or 150, and the AI does not see the whole planet. No tier takes one
-  while `BaseThreatened` is true. The tests set the limit: the item has no instance cap.
-- The `Air Scout Platoon` item keeps its pool count of air scouts only. At priority 200
-  with no instance cap, above the fighter attack platoons (100 to 105), it would take
-  every Bug Fighter.
+  Fighters out in its own template, `Air_Scout_Bug_Fighter_Queller`. Its tests are those
+  of the factory entries, with `<=` in place of `<`, because the fighter in the pool is
+  one of the units they count. So in Gold it takes a Bug Fighter while the planet has no
+  other. Platinum and Uber also take one while the planet has no more Bug Fighters than
+  its radius divided by 250 or 150, and the AI does not see the whole planet. No tier
+  takes one while `BaseThreatened` is true. The tests set the limit: the item has no
+  instance cap.
+- The `Air Scout Platoon` item and its `Air_Scout_Queller` template are unchanged, so
+  that item never takes a Bug Fighter. At priority 200 with no instance cap, above the
+  fighter attack platoons (100 to 105), it would otherwise take every Bug Fighter, and in
+  an army that also has another faction's air scout, Bug Fighters past the limits above.
 - The Bugs build entries have no air scout tests (maintainer's ruling). Gold's Piranha
   entry loses its two, which leaves two groups that are the same, so one goes. Silver's
   Bug Fighter entry counts `Air & Fighter`, not `Air & (Fighter | Scout)`.
