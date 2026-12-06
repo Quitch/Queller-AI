@@ -19,7 +19,7 @@
     "Land_Scout_Queller": {
       "units": [
         {
-          "unit_types": "Land & Scout",
+          "unit_types": "Land & Scout - NoBuild",
           "max_count": 1
         }
       ]

@@ -550,6 +550,20 @@ In `Land_Titan_Attack_Queller`, the `Artillery` row of the other land titans rem
 - **Rak:** `General`, from the row `Tank & Titan & Mobile & Custom2 - Heavy - Artillery`.
   It is neither `Heavy` nor `Artillery`, and its turret turns faster than its body.
 
+The Behemoth's shots land as Assault Rippers (`bug_land_drone`), units of the army that
+fired them. No platoon takes them, on purpose: the Bug Faction took away their `Bot`
+type so that the AI would not send them back to base (Bug Faction commit `721fe93`).
+With a `guard_radius` of 300, they fight where they land, and they live only about 15
+seconds: a weapon that does no damage destroys them (`ammo_source` `time`, `fire_delay`
+15, `self_destruct`). The land pool counts and the `General` row of
+`Teleporter_Attack_Queller` would still take them. So these, and the other land rows
+and pool counts that name no chassis type, leave out `NoBuild` (maintainer's ruling).
+The other mobile land units that are `NoBuild` are the commanders and the Exiles
+vehicle fabricators. The pool counts already left both out; the teleporter row and the
+`Defense` rows of the land attack templates now leave out the commanders too. The air
+counts keep `NoBuild` units, because the Bugs air scout is `NoBuild` and Queller
+builds it.
+
 No unit of the base game, Legion or the Exiles changes squad.
 
 **Tested** in an Amplus game of two Bugs Q-Uber armies (economy 10, labs build 124743),
@@ -563,7 +577,14 @@ The Matriarch's shots land as Boomers (`bug_boomer`), units of the army that fir
 them. Bronze to Gold have Boom platoons, because their MLA armies build the Boom.
 Platinum and Uber had none, so no platoon took the Boomers: in one Uber game, 246 had
 gathered by 25 minutes. Both now have the base game's five Boom Raid platoons
-(maintainer's ruling), as `Boom_Raid_*_Queller`:
+(maintainer's ruling), as `Boom_Raid_*_Queller`.
+
+Unlike the Assault Ripper, a Boomer is a `Bot` and not `NoBuild`, so these platoons
+take it. The Bug Faction's own AI builds Boomers, and the base game's Boom Raid
+platoons take every Boomer, built or spawned. Boomer Eggs also hatch Boomers
+(`bug_boomer_r`). A Boomer has a `guard_radius` of 80, against the Assault Ripper's 300. It has no timer: it blows itself up only on a target within 10.
+
+The Boom Raid platoons:
 
 - As in the base game, they form at 1, 4, 10, 20 and 40 Boomers in the pool, at
   priorities 109 to 105, with one platoon of each size at a time. The base game's

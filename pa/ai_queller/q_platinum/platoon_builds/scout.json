@@ -83,7 +83,7 @@
         [
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Land & Scout",
+            "unit_type_string0": "Land & Scout - NoBuild",
             "compare0": ">=",
             "value0": 1
           },
@@ -101,7 +101,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Land & Scout",
+            "unit_type_string0": "Land & Scout - NoBuild",
             "compare0": ">=",
             "value0": 1
           }
