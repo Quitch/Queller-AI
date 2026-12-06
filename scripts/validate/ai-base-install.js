@@ -541,9 +541,9 @@ function countsOwnUnitInGames(condition, owns) {
 }
 
 // The finding for a zero count whose verdict is known, as [level, message], or null.
-function zeroCountFinding(condition, toBuild, counts) {
+function zeroCountFinding(condition, file, toBuild, counts) {
   if (typeof counts === "boolean") {
-    const message = zeroCountError(condition, toBuild, counts);
+    const message = conditionError(condition, file, toBuild, counts);
     return message && ["error", message];
   }
   return [
@@ -573,6 +573,14 @@ function zeroCountError(condition, toBuild, counts) {
   return null;
 }
 
+function ruledError(condition) {
+  return condition.boolean === true
+    ? null
+    : `${condition.test_type} "${condition.unit_type_string0}" counts a research ` +
+        `token, which by the maintainer's ruling counts tokens still being built - ` +
+        `set "boolean": true`;
+}
+
 function* zeroCountEntries(tiers) {
   for (const tier of tiers) {
     for (const { file, entry } of tier.builds) {
@@ -586,11 +594,22 @@ function* zeroCountEntries(tiers) {
   }
 }
 
+// Files whose zero counts of another unit count units still being built, by the
+// maintainer's ruling: a Bug Faction research token is a bonus for the whole army, so
+// there is never a reason for a second one (docs/factions.md, "Research").
+const RULED_STAND_INS = [/^fabber_builds\/bugs\/research\.json$/];
+
+function conditionError(condition, file, toBuild, counts) {
+  return !counts && RULED_STAND_INS.some((re) => re.test(file))
+    ? ruledError(condition)
+    : zeroCountError(condition, toBuild, counts);
+}
+
 // A zero count that counts the unit its own entry builds is a guard against a second
 // copy, so it counts units still being built: `boolean` true. One that counts some
 // other unit lets a stand-in be built until that unit exists, and an unfinished one
-// does not do its job yet, so it counts finished units only (a ruling on PR #271).
-// Platoon builds build no unit, so they are not checked.
+// does not do its job yet, so it counts finished units only (a ruling on PR #271),
+// except in RULED_STAND_INS. Platoon builds build no unit, so they are not checked.
 function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
   const games = zeroCountGames(mediaPath, installs);
   const tally = { checked: 0, unresolved: 0, undecided: 0, partial: 0 };
@@ -608,7 +627,7 @@ function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
         continue;
       }
       tally.checked++;
-      const finding = zeroCountFinding(condition, entry.to_build, counts);
+      const finding = zeroCountFinding(condition, file, entry.to_build, counts);
       if (finding) {
         findings[finding[0]](
           `${tier.name}/${file} ("${entry.name}")`,

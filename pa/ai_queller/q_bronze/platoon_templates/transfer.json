@@ -3,7 +3,7 @@
     "Teleporter_Attack_Queller": {
       "units": [
         {
-          "unit_types": "Land & Mobile - Fabber - Titan",
+          "unit_types": "Land & Mobile - Fabber - Titan - NoBuild",
           "min_count": 0,
           "max_count": -1,
           "squad": "General"

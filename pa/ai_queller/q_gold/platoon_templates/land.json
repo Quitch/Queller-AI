@@ -21,19 +21,19 @@
           "squad": "Close"
         },
         {
-          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
+          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan - NoBuild",
           "min_count": 0,
           "max_count": 10,
           "squad": "Artillery"
         },
         {
-          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct",
+          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - NoBuild",
           "min_count": 0,
           "percent": 0.2,
           "squad": "Defense"
         },
         {
-          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense",
+          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - NoBuild",
           "min_count": 0,
           "percent": 0.1,
           "squad": "Defense"
@@ -61,19 +61,19 @@
           "squad": "Close"
         },
         {
-          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
+          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan - NoBuild",
           "min_count": 0,
           "max_count": 20,
           "squad": "Artillery"
         },
         {
-          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct",
+          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - NoBuild",
           "min_count": 0,
           "percent": 0.2,
           "squad": "Defense"
         },
         {
-          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense",
+          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - NoBuild",
           "min_count": 0,
           "percent": 0.1,
           "squad": "Defense"
@@ -101,19 +101,19 @@
           "squad": "Close"
         },
         {
-          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
+          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan - NoBuild",
           "min_count": 0,
           "max_count": 30,
           "squad": "Artillery"
         },
         {
-          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct",
+          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - NoBuild",
           "min_count": 0,
           "percent": 0.2,
           "squad": "Defense"
         },
         {
-          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense",
+          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - NoBuild",
           "min_count": 0,
           "percent": 0.1,
           "squad": "Defense"
@@ -141,19 +141,19 @@
           "squad": "Close"
         },
         {
-          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
+          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan - NoBuild",
           "min_count": 0,
           "max_count": 40,
           "squad": "Artillery"
         },
         {
-          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct",
+          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - NoBuild",
           "min_count": 0,
           "percent": 0.2,
           "squad": "Defense"
         },
         {
-          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense",
+          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - NoBuild",
           "min_count": 0,
           "percent": 0.1,
           "squad": "Defense"
@@ -181,19 +181,19 @@
           "squad": "Close"
         },
         {
-          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan",
+          "unit_types": "(Land & Offense & Mobile & (Artillery | Tactical)) - Fabber - Construction - Titan - NoBuild",
           "min_count": 0,
           "max_count": -1,
           "squad": "Artillery"
         },
         {
-          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct",
+          "unit_types": "(Land & Mobile & (AirDefense | OrbitalDefense)) - Fabber - Construction - Titan - Artillery - Tactical - SelfDestruct - NoBuild",
           "min_count": 0,
           "percent": 0.2,
           "squad": "Defense"
         },
         {
-          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense",
+          "unit_types": "(Land & Mobile & (Scout | Construction | Radar | Recon)) - Fabber - Titan - Artillery - Tactical - SelfDestruct - AirDefense - OrbitalDefense - NoBuild",
           "min_count": 0,
           "percent": 0.1,
           "squad": "Defense"
@@ -203,7 +203,7 @@
     "Boom_Attack_Medium_Queller": {
       "units": [
         {
-          "unit_types": "Bot & SelfDestruct",
+          "unit_types": "Bot & SelfDestruct & Mobile",
           "min_count": 0,
           "max_count": 10,
           "squad": "Suicide"
@@ -213,7 +213,7 @@
     "Boom_Attack_Large_Queller": {
       "units": [
         {
-          "unit_types": "Bot & SelfDestruct",
+          "unit_types": "Bot & SelfDestruct & Mobile",
           "min_count": 0,
           "max_count": 20,
           "squad": "Suicide"
@@ -223,7 +223,7 @@
     "Boom_Attack_XLarge_Queller": {
       "units": [
         {
-          "unit_types": "Bot & SelfDestruct",
+          "unit_types": "Bot & SelfDestruct & Mobile",
           "min_count": 0,
           "max_count": 30,
           "squad": "Suicide"
@@ -233,7 +233,7 @@
     "Boom_Attack_Huge_Queller": {
       "units": [
         {
-          "unit_types": "Bot & SelfDestruct",
+          "unit_types": "Bot & SelfDestruct & Mobile",
           "min_count": 0,
           "max_count": 40,
           "squad": "Suicide"
@@ -243,7 +243,7 @@
     "Boom_Attack_Max_Queller": {
       "units": [
         {
-          "unit_types": "Bot & SelfDestruct",
+          "unit_types": "Bot & SelfDestruct & Mobile",
           "min_count": 0,
           "max_count": -1,
           "squad": "Suicide"

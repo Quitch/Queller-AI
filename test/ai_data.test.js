@@ -1181,6 +1181,7 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
   const {
     checkZeroCountBoolean,
   } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zero-"));
   try {
     const write = (relative, json) => {
@@ -1215,7 +1216,12 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       AnyBasicFactory: { unit_types: "Factory & Basic" },
       LegionUnit: { spec_id: "/pa/units/l_unit/l_unit.json" },
     };
-    const errors = (toBuild, condition, file = "fabber_builds/a.json") => {
+    const errors = (
+      toBuild,
+      condition,
+      file = "fabber_builds/a.json",
+      installs = []
+    ) => {
       const tier = {
         name: "tier",
         unitMap: new Map(
@@ -1233,7 +1239,7 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
         ],
       };
       const findings = new Findings("test");
-      checkZeroCountBoolean([tier], tmp, [], findings);
+      checkZeroCountBoolean([tier], tmp, installs, findings);
       return findings.errors.map((e) => e.message);
     };
     const count = (type, extra = {}) => ({
@@ -1258,6 +1264,15 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       errors("BotFactory", { ...standIn, boolean: true })[0],
       /does not count the unit this entry builds/
     );
+    // By ruling, the Bug Faction's research token tests count tokens being built. A
+    // Bug Faction entry runs only in a game with the mod, so the mod is installed.
+    const research = (condition) =>
+      errors("BotFactory", condition, "fabber_builds/bugs/research.json", [
+        { faction: byFolder("bugs"), roots: [tmp] },
+      ]);
+    assert.deepStrictEqual(research({ ...standIn, boolean: true }), []);
+    assert.match(research(standIn)[0], /counts a research token/);
+    assert.match(research(own)[0], /counts the unit this entry/);
     // A key named by unit types builds every unit in the unit list that matches.
     assert.strictEqual(
       errors("AnyScout", count("Scout"), "factory_builds/a.json").length,

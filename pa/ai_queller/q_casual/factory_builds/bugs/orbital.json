@@ -1,0 +1,280 @@
+{
+  "build_list": [
+    {
+      "name": "Bugs - Bug Orbital Fab",
+      "to_build": "BugOrbitalFab",
+      "instance_count": 1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["AnyBugFactoryOrbital"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Orbital & Fabber",
+            "compare0": "<",
+            "value0": 2
+          }
+        ],
+        [
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BugOrbitalFab"
+          },
+          {
+            "test_type": "UnitRatioOnPlanet",
+            "unit_type_string0": "Fabber & Orbital",
+            "unit_type_string1": "(Factory & Construction) & Orbital",
+            "compare0": "<",
+            "value0": 5
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - ARKYD - This Planet",
+      "to_build": "BugOrbitalRadar",
+      "instance_count": 1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["BugOrbitalLauncher"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "ThisPlanetNeedsReconAssistance",
+            "boolean": true
+          }
+        ],
+        [
+          {
+            "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Orbital & (Recon | Scout) & Mobile",
+            "compare0": "<",
+            "boolean": true,
+            "value0": 1
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - ARKYD - Other Planet",
+      "to_build": "BugOrbitalRadar",
+      "instance_count": 1,
+      "shared_instance_count": "ReconAssistance",
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["BugOrbitalLauncher"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "OtherPlanetNeedsReconAssistance",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCountInCelestialTransit",
+            "unit_type_string0": "Orbital & (Recon | Scout)",
+            "compare0": "<",
+            "value0": 1
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Seeker",
+      "to_build": "Seeker",
+      "instance_count": -1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["AnyBugFactoryOrbital"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "HasPersonalityTag",
+            "string0": "queller",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Basic & Fighter) - Mobile - Structure",
+            "compare0": "==",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Seeker with Vision",
+      "to_build": "SeekerVision",
+      "instance_count": -1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["AnyBugFactoryOrbital"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "HasPersonalityTag",
+            "string0": "queller",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Basic & Fighter) - Mobile - Structure",
+            "compare0": ">",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Astraeus",
+      "to_build": "BugOrbitalLander",
+      "instance_count": 1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["AnyBugFactoryOrbital"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "PlanetWithoutPresence",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetIsGasGiant",
+            "boolean": false
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Orbital & Transport",
+            "compare0": "<",
+            "boolean": true,
+            "value0": 1
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Bug Laser Platform",
+      "to_build": "BugLaserPlatform",
+      "instance_count": -1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["BugGasHive"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "HasPersonalityTag",
+            "string0": "queller",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & LaserPlatform) - Mobile - Structure",
+            "compare0": ">",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Advanced Radar Satellite - This Planet",
+      "to_build": "BugAdvancedOrbitalRadar",
+      "instance_count": 1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["BugGasHive"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "ThisPlanetNeedsReconAssistance",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & Radar) - Mobile - Structure",
+            "compare0": ">",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Advanced Radar Satellite - Other Planet",
+      "to_build": "BugAdvancedOrbitalRadar",
+      "instance_count": 1,
+      "shared_instance_count": "ReconAssistance",
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["BugGasHive"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "OtherPlanetNeedsReconAssistance",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCountInCelestialTransit",
+            "unit_type_string0": "Orbital & Recon",
+            "compare0": "<",
+            "value0": 1
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & Radar) - Mobile - Structure",
+            "compare0": ">",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Chomper",
+      "to_build": "Chomper",
+      "instance_count": -1,
+      "max_num_assisters": 5,
+      "priority": 97,
+      "builders": ["BugGasHive"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "HasPersonalityTag",
+            "string0": "queller",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & Fighter) - Mobile - Structure",
+            "compare0": ">",
+            "value0": 0
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Behemoth",
+      "to_build": "Tyrant",
+      "instance_count": -1,
+      "max_num_assisters": 5,
+      "priority": 97,
+      "builders": ["BugGasHive"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "HasPersonalityTag",
+            "string0": "queller",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Orbital & Advanced & Heavy) - Mobile - Structure",
+            "compare0": ">",
+            "value0": 0
+          }
+        ]
+      ]
+    }
+  ]
+}
