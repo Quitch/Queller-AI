@@ -14,6 +14,7 @@
 - Legion Necromancers join amphibious platoons as artillery, and Investigators as scouts in the Defense squad, instead of in the Fast squad
 - Uber Legion's Havocs and Scorpions fight in the General squad instead of the Close squad
 - Uber Legion's Thor fights in the Close squad, and every other difficulty's Odin in the General squad
+- Bronze waits for four basic fighters or air scouts before it sends fighters out to scout, instead of counting advanced fighters, which cannot join the scouting group
 
 ## v5.27.0 - 2026-12-03
 
