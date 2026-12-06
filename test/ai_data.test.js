@@ -1074,6 +1074,103 @@ test("a fabber build that waits for a threatened base needs a Commander", () => 
 
 // A zero count's `boolean` is set by whether it counts the unit its own entry builds,
 // decided from unit specs.
+test("a zero count is checked in each game its entry runs in", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkZeroCountBoolean,
+  } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-zero-games-"));
+  try {
+    const write = (relative, json) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(json));
+    };
+    const factory = "/pa/units/bot_factory/bot_factory.json";
+    const types = (...names) => ({
+      unit_types: names.map((name) => `UNITTYPE_${name}`),
+    });
+    write(factory, types("Factory", "Structure", "Basic", "Bot"));
+    write("pa/units/unit_list.json", { units: [factory] });
+    // Legion ships its own copy of the factory, without `Bot`; Exiles lists the base
+    // game's factory and ships no copy, so it reads the base game's.
+    write(`legion${factory}`, types("Factory", "Structure", "Basic"));
+    write("legion/pa/units/unit_list.json", { units: [factory] });
+    write("exiles/pa/units/unit_list.json", { units: [factory] });
+    const installs = ["legion", "exiles"].map((folder) => ({
+      faction: byFolder(folder),
+      roots: [path.join(tmp, folder)],
+    }));
+    const run = (file, condition, mods = installs) => {
+      const tier = {
+        name: "tier",
+        unitMap: new Map([
+          [
+            "BotFactory",
+            { file: "unit_maps/ai_unit_map.json", entry: { spec_id: factory } },
+          ],
+        ]),
+        builds: [
+          {
+            file,
+            entry: {
+              name: "Entry",
+              to_build: "BotFactory",
+              build_conditions: [[condition]],
+            },
+          },
+        ],
+      };
+      const findings = new Findings("test");
+      checkZeroCountBoolean([tier], tmp, mods, findings);
+      return {
+        errors: findings.errors.map((e) => e.message),
+        warnings: findings.warnings.map((w) => w.message),
+      };
+    };
+    const count = (type, extra = {}) => ({
+      test_type: "UnitCountOnPlanet",
+      unit_type_string0: type,
+      compare0: "<",
+      value0: 1,
+      ...extra,
+    });
+    // An MLA entry runs with and without each mod. Where they agree, the verdict
+    // stands; where Legion's copy decides otherwise, no boolean is right in both.
+    assert.strictEqual(
+      run("fabber_builds/mla/a.json", count("Factory & Basic")).errors.length,
+      1
+    );
+    const split = run("fabber_builds/mla/a.json", count("Bot & Factory"));
+    assert.deepStrictEqual(split.errors, []);
+    assert.match(
+      split.warnings[0],
+      /with no faction mod or Exiles but not with/
+    );
+    // A Legion entry runs only with Legion, so Legion's copy decides, whatever order
+    // the mods are installed in and whichever other mod lists the same unit.
+    for (const mods of [installs, [...installs].reverse()]) {
+      const legion = (extra) =>
+        run("fabber_builds/legion/a.json", count("Bot & Factory", extra), mods);
+      assert.deepStrictEqual(legion().errors, []);
+      assert.match(
+        legion({ boolean: true }).errors[0],
+        /does not count the unit this entry builds/
+      );
+    }
+    // An entry for a mod that is not installed is not checked.
+    assert.deepStrictEqual(
+      run("fabber_builds/bugs/a.json", count("Factory & Basic")).errors,
+      []
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("a zero count sets boolean true only where it counts its entry's unit", () => {
   const fs = require("node:fs");
   const os = require("node:os");
