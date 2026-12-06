@@ -15,7 +15,7 @@ Counts live in [the tier inventory](tier-inventory.md). Nothing here states a nu
 | `mla/`    | MLA (base game)  | none                             | `ai_unit_map.json`, `ai_unit_map_x1.json`, `mla.json` |
 | `legion/` | Legion Expansion | `com.pa.legion-expansion-server` | `legion.json`                                         |
 | `exiles/` | Exiles           | `com.pa.nik.exiles`              | `exiles.json`                                         |
-| `bugs/`   | Bug Faction      | `com.pa.ferretmaster.bugs`       | `bugs.json`, `bugs_queller.json`                      |
+| `bugs/`   | Bug Faction      | `com.pa.ferretmaster.bugs`       | `bugs.json`                                           |
 
 `scripts/lib/factions.js` holds the same table for the validators. Add a faction there
 first: `validate:schema` rejects a unit_maps file that no faction lists.
@@ -582,7 +582,7 @@ unit. Which squad a unit is in cannot be seen from outside the engine.
 The Matriarch's shots land as Boomers (`bug_boomer`), units of the army that fired
 them. Bronze to Gold have Boom platoons, because their MLA armies build the Boom.
 Platinum and Uber had none, so no platoon took the Boomers: in one Uber game, 246 had
-gathered by 25 minutes. Both now have the base game's five Boom Raid platoons
+gathered by 25 minutes. Both now have the base game's Boom Raid platoons
 (maintainer's ruling), as `Boom_Raid_*_Queller`.
 
 Unlike the Assault Ripper, a Boomer is a `Bot` and not `NoBuild`, so these platoons
@@ -607,7 +607,7 @@ Every Boom row and pool count in every tier names `Mobile` (see
 
 **Tested** in sandbox games on Duelist (economy 10, build 124731), each of one Bugs army
 against an Idle army, with a Matriarch spawned for the Bugs army. The Matriarch's
-Boomers entered the pool. Q-Uber formed all five Boom Raid platoons. Platinum formed
+Boomers entered the pool. Q-Uber formed every Boom Raid platoon. Platinum formed
 Medium to Max, and Q-Uber Platoon formed its Medium to XLarge copies and Max; in both,
 the threat ceiling held back Small.
 
