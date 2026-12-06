@@ -592,9 +592,18 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   Stealth Ripper, Warrior Grunt, Fast Needler and Seeker with vision: the base entry
   requires the token count to be 0, the twin requires more than 0.
 - **Token tests.** As in the Bug Faction AI, except that the five orbital ones also
-  remove `Structure`. Each orbital research structure carries the types its token test
-  names (for example `Orbital & Advanced & Fighter`), so without it the test passes as
-  soon as the structure stands, before the token is built.
+  remove `Structure`, and the Stealth Ripper's adds `RadarJammer`. Each orbital research
+  structure carries the types its token test names (for example
+  `Orbital & Advanced & Fighter`), so without it the test passes as soon as the
+  structure stands, before the token is built. Without `RadarJammer`, the Stealth
+  Ripper's test also counts the Boomer Mine token; the Ripper and Stealth Ripper entries
+  use the same test. Ferret-Master/Bug-Faction#88 makes that change in the Bug Faction
+  AI.
+- **One guard left out.** The Bug Faction AI's Stealth Ripper entry also requires that
+  the army have no `(Factory & Bot & Basic) - Orbital`. The Swarm Hive matches that, so
+  the entry fails while the army has a Swarm Hive, the hive the research is for.
+  Queller's entry leaves the test out (maintainer's ruling);
+  Ferret-Master/Bug-Faction#87 removes it from the Bug Faction AI.
 - **Two research structures of one kind.** The entries set `cross_planet_shared_count`,
   as the storage entries do, so that `instance_count` holds across the army. In a test
   game without it, one army built two research structures of the same kind. In a second
@@ -655,15 +664,16 @@ its build stance is `Continuous`, so a launcher loads itself.
 As with Exiles, these entries count their own unit with another expression. Where an
 MLA count is in some tiers only, the table names them.
 
-| Unit                     | MLA count                                                                             | Bugs count                                       |
-| ------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Bug Sniper               | `Bot & Advanced & Artillery - Titan`                                                  | `Advanced & Artillery & TacticalDefense - Titan` |
-| Bug Fab                  | `Fabber & Basic & Tank`                                                               | `Fabber & Basic & Land`                          |
-| Advanced Fabrication Bot | `Fabber & Advanced & Tank`                                                            | `Fabber & Advanced & Land`                       |
-| Pike                     | `Structure & Advanced & (SurfaceDefense \| Tactical) - (CombatFabAdvBuild & Custom1)` | `Structure & Tactical`                           |
-| Lilu Nest                | `Structure & Artillery & Basic`, in any order, in the counts and the placement rules  | `Structure & Artillery & AirDefense`             |
-| Belcher                  | `Bot & Mobile & Heavy` (Bronze, Silver to Platinum)                                   | `Tank & Basic & Custom2 & Mobile - FactoryBuild` |
-| Behemoth                 | `Orbital & Fighter & Heavy` (Silver to Platinum)                                      | `Orbital & Heavy & Mobile`                       |
+| Unit                     | MLA count                                                                             | Bugs count                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Bug Sniper               | `Bot & Advanced & Artillery - Titan`                                                  | `Advanced & Artillery & TacticalDefense - Titan`                           |
+| Bug Fab                  | `Fabber & Basic & Tank`                                                               | `Fabber & Basic & Land`                                                    |
+| Advanced Fabrication Bot | `Fabber & Advanced & Tank`                                                            | `Fabber & Advanced & Land`                                                 |
+| Pike                     | `Structure & Advanced & (SurfaceDefense \| Tactical) - (CombatFabAdvBuild & Custom1)` | `Structure & Tactical`                                                     |
+| Lilu Nest                | `Structure & Artillery & Basic`, in any order, in the counts and the placement rules  | `Structure & Artillery & AirDefense`                                       |
+| Belcher                  | `Bot & Mobile & Heavy` (Bronze, Silver to Platinum)                                   | `Tank & Basic & Custom2 & Mobile - FactoryBuild`                           |
+| Behemoth                 | `Orbital & Fighter & Heavy` (Silver to Platinum)                                      | `Orbital & Heavy & Mobile`                                                 |
+| Hydra                    | `Tank & Artillery & Advanced` (Q-Uber)                                                | `Tank & Artillery & Advanced & Mobile & Custom2 - TacticalDefense - Titan` |
 
 In Bronze and Casual, the Hornet is built only while the army has no Kestrel, and the
 Kestrel only while it has no Hornet; in Gold, the Hornet only while the army has no
@@ -673,6 +683,17 @@ gunship. The Bugs entries keep that choice between the Stheno and the Basilisk:
   gunship, does not stop it.
 - The Basilisk's and the Harpy's count of Hornets (`Air & Tactical & Advanced`) becomes
   `Air & Bomber & Advanced - Titan`, the Stheno, which has no `Tactical`.
+
+Two Q-Uber ratios needed more than a rename:
+
+- The Hydra's count is the Sheller alone in MLA. As written it also takes in the Hydra
+  research structure, the Bug Sniper and the Matriarch, so the Bugs count in the table
+  names the Hydra alone.
+- The Bug Sniper is held to one for every two Slammers, but no Bugs unit matches the
+  Slammer expression. With a count of 0 below the line, the engine compares the Sniper
+  count itself, which allows one Sniper per planet. The Bugs entry counts the Manticore
+  and the Scorcher, whose unit types are the same:
+  `Tank & Mobile & Advanced & Custom2 - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - Titan`.
 
 ### Picks
 

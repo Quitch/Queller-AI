@@ -238,7 +238,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Advanced & Artillery & TacticalDefense - Titan",
-            "unit_type_string1": "Bot & Mobile & Advanced - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
+            "unit_type_string1": "Tank & Mobile & Advanced & Custom2 - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - Titan",
             "compare0": "<=",
             "value0": 0.5
           }
@@ -266,7 +266,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Advanced & Artillery & TacticalDefense - Titan",
-            "unit_type_string1": "Bot & Mobile & Advanced - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
+            "unit_type_string1": "Tank & Mobile & Advanced & Custom2 - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - Titan",
             "compare0": "<=",
             "value0": 0.5
           }

@@ -868,7 +868,7 @@
           },
           {
             "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Tank & Artillery & Advanced",
+            "unit_type_string0": "Tank & Artillery & Advanced & Mobile & Custom2 - TacticalDefense - Titan",
             "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
             "compare0": "<",
             "value0": 0.05
@@ -894,7 +894,7 @@
           },
           {
             "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Tank & Artillery & Advanced",
+            "unit_type_string0": "Tank & Artillery & Advanced & Mobile & Custom2 - TacticalDefense - Titan",
             "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
             "compare0": "<",
             "value0": 0.05
