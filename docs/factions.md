@@ -509,16 +509,20 @@ draws 4,000 energy a second. No Atropa's build target changed before the game en
 
 **Tested** in two more Duelist sandbox games on build 124731 (economy 10, 2026-12-06):
 
-- Two Idle armies, so no AI gave an order. An Atropa was spawned at 15 seconds, and 8
+- Two Idle armies, so no AI gave an order. An Atropa was spawned at 25 seconds, and 8
   enemy Advanced Fabrication Aircraft, unarmed and killed by one missile, 100 beyond it at
   205 seconds. They came into view over about 40 seconds (two were never seen). The
   first two seen were shot down within 3 seconds; then 4 were alive at once, and from
-  then on the Atropa shot one down every 36 to 40 seconds until none was left. A missile
-  costs 2,000 metal and the build arm draws 60 metal a second, 33 seconds a missile: the
-  Atropa reloads itself.
-- An Exiles Gold army against an Idle army: the Atropa spawned for the AI kept one build
-  target for 275 seconds, then took a new one within 17 seconds of two enemy Hornets
-  coming into its range. No Queller factory build has a builder that matches the Atropa,
-  so the AI never gives it an order.
+  then on the Atropa shot one down about every 37 seconds (34 to 42, sampled every 3
+  seconds) until none was left. A missile costs 2,000 metal and the build arm draws 60
+  metal a second, 33 seconds a missile: the Atropa reloads itself.
+- The same test with the Atropa owned by an Exiles Gold army, against an Idle army: on a
+  test copy where that army builds no unit from a factory and no structure that can shoot
+  at air, at economy 50 so that it is never short of metal, with the Atropa 300 from its
+  Commander, out of the Commander's anti-air range. The kills came at the same intervals
+  as above, within the sampling, except the last, which came 25 to 31 seconds after the
+  one before (cause not checked). No Queller factory build has a builder that matches the
+  Atropa, so the AI never gives it an order: an AI's Atropa reloads at least as fast as
+  a player's that is given no order.
 
 How many missiles an Atropa holds is not measured.
