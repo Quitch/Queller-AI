@@ -521,6 +521,14 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
   the MLA bot factory's arrival entries build a Basic Hive:
   `Bugs - Basic Hive - Arrived on a contested world`, and for `bot`,
   `Bugs - Uber Bot - Basic Hive - Arrived on a new asteroid`.
+- In Platinum, the Basic Hive entries are the MLA vehicle factory's, which wait for one
+  `(Bot | Naval)` basic factory for each 250 of planet radius, and every Swarm Hive entry
+  waits for a Basic Hive. Each group of the Basic Hive entries with that radius test has a
+  twin that builds a Basic Hive while the planet has none, unfinished ones counted.
+  Without the twin, a Platinum army built no land hive on a planet of radius 250 or more.
+  Tested in a Pax game of Bugs and MLA armies of Gold, Platinum and Uber (economy 3,
+  build 124731, to 15 minutes): the Platinum Bugs army's first land hive was a Basic
+  Hive at 16 seconds, and again on the second planet it reached.
 
 **Tested** in a Pax game of six Bugs Q-Uber armies, one for each personality (economy
 3, labs build 124743, to 25 minutes): on each of the 21 planets the armies reached, 15 of

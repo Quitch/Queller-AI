@@ -43,6 +43,35 @@
           },
           {
             "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
+            "compare0": "<",
+            "value0": 1,
+            "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicHive"
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BasicHive"
+          }
+        ],
+        [
+          {
+            "test_type": "PlanetIsRespawnable",
+            "boolean": false
+          },
+          {
+            "test_type": "AloneOnPlanet",
             "boolean": true
           },
           {
@@ -62,6 +91,43 @@
             "unit_type_string0": "(Bot | Naval) & (Factory & Construction) & Basic",
             "compare0": ">=",
             "value0": 250
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicHive"
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BasicHive"
+          }
+        ],
+        [
+          {
+            "test_type": "PlanetIsRespawnable",
+            "boolean": false
+          },
+          {
+            "test_type": "AloneOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetIsMainEcoBase",
+            "boolean": true
+          },
+          {
+            "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
+            "boolean": true
+          },
+          {
+            "test_type": "OtherPlanetNeedsLandUnitAssistance",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
+            "compare0": "<",
+            "value0": 1,
+            "boolean": true
           },
           {
             "test_type": "CanAffordPotentialDrain",
@@ -130,6 +196,35 @@
           },
           {
             "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
+            "compare0": "<",
+            "value0": 1,
+            "boolean": true
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicHive"
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BasicHive"
+          }
+        ],
+        [
+          {
+            "test_type": "PlanetIsRespawnable",
+            "boolean": false
+          },
+          {
+            "test_type": "AloneOnPlanet",
             "boolean": true
           },
           {
@@ -149,6 +244,43 @@
             "unit_type_string0": "(Bot | Naval) & (Factory & Construction) & Basic",
             "compare0": ">=",
             "value0": 250
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "BasicHive"
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "BasicHive"
+          }
+        ],
+        [
+          {
+            "test_type": "PlanetIsRespawnable",
+            "boolean": false
+          },
+          {
+            "test_type": "AloneOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetIsMainEcoBase",
+            "boolean": true
+          },
+          {
+            "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
+            "boolean": true
+          },
+          {
+            "test_type": "OtherPlanetNeedsLandUnitAssistance",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
+            "compare0": "<",
+            "value0": 1,
+            "boolean": true
           },
           {
             "test_type": "CanAffordPotentialDrain",
