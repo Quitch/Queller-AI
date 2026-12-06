@@ -876,12 +876,13 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   `bugs/` copies of MLA's "Anchor - Base" counts, Ally placement anchors and base counts
   of allied units (section 3, "Expressions changed") drop their `- AirDefense`. The Uber
   placement rules and base counts that also count `Important` structures keep it, because
-  the Atropa is `Important`. **Tested:** as load tests only. In a team game on Clutch
-  (public build 124731, Uber, economy 10, to 491 seconds), a Bugs army allied with an
-  Exiles army ran with the placement rules, and in a second (to 484 seconds) with the base
-  counts too, an Atropa of its Exiles ally spawned 60 world units from its Commander at 31
-  seconds and standing to the end. The server logs had no new kind of error. The Bugs army
-  built none of these entries' units in either game.
+  the Atropa is `Important`. **Tested:** as load tests only, on Clutch (public build
+  124731, Uber, economy 10). In a team game to 491 seconds, a Bugs army allied with an
+  Exiles army ran with the placement rules; no Atropa stood in that game. In a second, to
+  484 seconds, it ran with the base counts too, and an Atropa of its Exiles ally was
+  spawned 60 world units from its Commander at 31 seconds and stood to the end. The server
+  logs had no new kind of error. The Bugs army built none of these entries' units in
+  either game.
 
 ### Faction units with no MLA twin
 
