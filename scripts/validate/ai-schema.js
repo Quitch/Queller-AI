@@ -35,6 +35,7 @@ const {
   runAsScript,
 } = require("../lib/ai-data.js");
 const {
+  MOVER_RULE,
   checkConditionContract,
   checkEntryContract,
   checkSeparatedConditions,
@@ -99,7 +100,24 @@ function checkUnitMap(tier, findings) {
   }
 }
 
-function checkTemplateSquad(at, name, squad, findings) {
+// The task_type of each platoon build that forms each template.
+function formingTasks(tier) {
+  const tasks = new Map();
+  for (const { file, entry } of tier.builds) {
+    if (
+      kindOf(file) === "platoon_builds" &&
+      entry &&
+      typeof entry.to_build === "string"
+    ) {
+      const forming = tasks.get(entry.to_build) || new Set();
+      forming.add(entry.task_type);
+      tasks.set(entry.to_build, forming);
+    }
+  }
+  return tasks;
+}
+
+function checkTemplateSquad(at, name, squad, findings, tasks) {
   for (const key of Object.keys(squad)) {
     if (!KNOWN.templateUnitKey.has(key)) {
       findings.error(at, `template "${name}" squad has unknown key "${key}"`);
@@ -112,12 +130,11 @@ function checkTemplateSquad(at, name, squad, findings) {
     findings.error(at, `template "${name}" has a squad without unit_types`);
   } else if (
     typeof squad.unit_types === "string" &&
-    !selectsMovers(squad.unit_types)
+    !selectsMovers(squad.unit_types, tasks)
   ) {
     findings.error(
       at,
-      `template "${name}" squad "${squad.unit_types}" must require Mobile, or ` +
-        "Structure for a structure platoon (issue #268)"
+      `template "${name}" squad "${squad.unit_types}" ${MOVER_RULE} (issue #268)`
     );
   }
   // max_count -1 is the engine's "no limit" sentinel, so it is deliberately not
@@ -137,6 +154,7 @@ function checkTemplateSquad(at, name, squad, findings) {
 }
 
 function checkTemplates(tier, findings) {
+  const tasks = formingTasks(tier);
   for (const [name, { file, definition }] of tier.templates) {
     const at = `${tier.name}/${file}`;
     const extra = Object.keys(definition).filter((k) => k !== "units");
@@ -156,7 +174,7 @@ function checkTemplates(tier, findings) {
       findings.error(at, `template "${name}" has no squads`);
     }
     for (const squad of definition.units) {
-      checkTemplateSquad(at, name, squad, findings);
+      checkTemplateSquad(at, name, squad, findings, tasks.get(name) || []);
     }
   }
 }

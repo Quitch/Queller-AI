@@ -580,8 +580,6 @@ const fakeTier = () => ({
       "Two_Guns",
       { definition: { units: [{ unit_types: "Artillery", max_count: 2 }] } },
     ],
-    ["Walkers", { definition: { units: [{ unit_types: "Land & Mobile" }] } }],
-    ["Statues", { definition: { units: [{ unit_types: "Land - Mobile" }] } }],
   ]),
 });
 
@@ -631,57 +629,70 @@ test("a unit_count_rules range above the engine's maximum is flagged", () => {
 });
 
 test("a platoon pool count must take only units that can move", () => {
-  const pool = (test, expression, kind = "platoon_builds") =>
-    contractErrors(
-      {
-        test_type: test,
-        unit_type_string0: expression,
-        ...(test === "UnitPoolRatio"
-          ? { unit_type_string1: "Bot & Mobile" }
-          : {}),
-        compare0: ">=",
-        value0: 1,
-      },
-      kind
-    );
+  const pool = (
+    test,
+    expression,
+    task = "LandAttack",
+    file = "platoon_builds/a.json"
+  ) =>
+    entryErrors(file, {
+      name: "Platoon",
+      task_type: task,
+      build_conditions: [
+        [
+          {
+            test_type: test,
+            unit_type_string0: expression,
+            ...(test === "UnitPoolRatio"
+              ? { unit_type_string1: "Bot & Mobile" }
+              : {}),
+            compare0: ">=",
+            value0: 1,
+          },
+        ],
+      ],
+    });
   assert.match(
     pool("UnitPoolCount", "Bot & SelfDestruct")[0],
-    /must require Mobile, or Structure/
+    /"Bot & SelfDestruct" in unit_type_string0 of UnitPoolCount, which must require Mobile, or Structure for an Artillery, Nuke or UnitCannon platoon/
   );
   assert.strictEqual(pool("UnitPoolRatio", "Land & Titan").length, 1);
   assert.deepStrictEqual(
     pool("UnitPoolCount", "Bot & Mobile & SelfDestruct"),
     []
   );
-  assert.deepStrictEqual(pool("UnitPoolCount", "Structure & Nuke"), []);
+  for (const task of ["Artillery", "Nuke", "UnitCannon"]) {
+    assert.deepStrictEqual(pool("UnitPoolCount", "Structure & Nuke", task), []);
+  }
+  // Only a structure platoon counts buildings.
+  assert.strictEqual(pool("UnitPoolCount", "Land & Structure").length, 1);
   // Only a platoon build forms platoons, and only the pool tests count the pool.
   assert.deepStrictEqual(
-    pool("UnitPoolCount", "Orbital & Transport", "fabber_builds"),
-    []
-  );
-  assert.deepStrictEqual(
-    contractErrors(
-      {
-        test_type: "UnitCountOnPlanet",
-        unit_type_string0: "Air & Scout",
-        compare0: "<",
-        value0: 1,
-      },
-      "platoon_builds"
+    pool(
+      "UnitPoolCount",
+      "Orbital & Transport",
+      undefined,
+      "fabber_builds/a.json"
     ),
     []
   );
+  assert.deepStrictEqual(pool("UnitCountOnPlanet", "Air & Scout"), []);
 });
 
 test("a platoon template squad must take only units that can move", () => {
   const { checkTemplates } = require("../scripts/validate/ai-schema.js");
-  const errors = (unitTypes) => {
+  const errors = (unitTypes, ...tasks) => {
     const findings = new Findings("test");
     const units = [{ unit_types: unitTypes, min_count: 1, max_count: 1 }];
     checkTemplates(
       {
         name: "tier",
         templates: new Map([["T", { file: "t.json", definition: { units } }]]),
+        builds: tasks.map((task, index) => ({
+          file: "platoon_builds/a.json",
+          entry: { name: `P${index}`, to_build: "T", task_type: task },
+          index,
+        })),
       },
       findings
     );
@@ -690,10 +701,20 @@ test("a platoon template squad must take only units that can move", () => {
   assert.match(errors("Bot & SelfDestruct")[0], /must require Mobile/);
   assert.match(errors("Bot & Mobile | Bot & SelfDestruct")[0], /must require/);
   assert.deepStrictEqual(errors("(Bot & Offense & Mobile) - Titan"), []);
+  // A teleport platoon drops what cannot walk through.
+  assert.strictEqual(errors("Land - Mobile", "TeleportLandToPlanet").length, 1);
+  assert.deepStrictEqual(errors("Land & Mobile", "TeleportLandToPlanet"), []);
+  // Structure is for templates that only structure platoons form, or that none forms.
   assert.deepStrictEqual(errors("Structure & Nuke"), []);
+  assert.deepStrictEqual(errors("Structure & Nuke", "Nuke"), []);
+  assert.strictEqual(errors("Land & Structure", "LandAttack").length, 1);
+  assert.strictEqual(
+    errors("Structure & Nuke", "Nuke", "LandAttack").length,
+    1
+  );
 });
 
-test("artillery and teleport platoons need templates they can use up", () => {
+test("an artillery platoon needs a template it can use up", () => {
   const platoon = (task, template) =>
     entryErrors("platoon_builds/a.json", {
       name: "Platoon",
@@ -704,11 +725,6 @@ test("artillery and teleport platoons need templates they can use up", () => {
   assert.match(
     platoon("Artillery", "Two_Guns")[0],
     /one squad with max_count 1/
-  );
-  assert.deepStrictEqual(platoon("TeleportLandToPlanet", "Walkers"), []);
-  assert.match(
-    platoon("TeleportLandToPlanet", "Statues")[0],
-    /every squad must require Mobile/
   );
 });
 

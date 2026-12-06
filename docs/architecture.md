@@ -341,7 +341,8 @@ optional (`min_count: 0`), so the platoon forms with whatever matches, up to `ma
 **Both require `Mobile`.** A platoon moves no faster than its slowest unit, so a unit that
 cannot move, such as the Exiles dead Tin (`Bot & SelfDestruct`), would hold it in place.
 `validate:schema` fails a template squad or a platoon build's pool count that does not
-require `Mobile`, unless it selects `Structure` for a structure platoon (issue #268).
+require `Mobile`, unless it selects `Structure` and only `Artillery`, `Nuke` or `UnitCannon`
+platoon builds use it (issue #268).
 
 `PlatoonManager` pulls matching units from the unassigned pool, assigns each slot's
 `squad` role, and hands the platoon its `LandAttack` task. From there the `land_attack`

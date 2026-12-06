@@ -78,14 +78,19 @@ const own = (table, key) =>
 // is the dev team's.
 const MAX_UNIT_COUNT_RANGE = 200;
 
-const TELEPORT_TASKS = new Set(["TeleportLandToPlanet"]);
-
 // Issue #268. A platoon moves no faster than its slowest unit, so a unit that cannot move
-// must not join one or count towards one. Structure platoons (artillery, nukes, the Unit
-// Cannon) take buildings on purpose.
+// must not join one or count towards one. Only these platoons take buildings, on purpose.
+const STRUCTURE_TASKS = new Set(["Artillery", "Nuke", "UnitCannon"]);
 const POOL_COUNT_TESTS = new Set(["UnitPoolCount", "UnitPoolRatio"]);
-const selectsMovers = (expression) =>
-  requiresType(expression, "Mobile") || requiresType(expression, "Structure");
+const MOVER_RULE =
+  "must require Mobile, or Structure for an Artillery, Nuke or UnitCannon platoon";
+
+// Whether an expression takes only units that a platoon of each of `tasks` can use. A
+// template that no platoon build forms has no task, and may select Structure.
+const selectsMovers = (expression, tasks) =>
+  requiresType(expression, "Mobile") ||
+  ([...tasks].every((task) => STRUCTURE_TASKS.has(task)) &&
+    requiresType(expression, "Structure"));
 
 // fabber_builds, factory_builds or platoon_builds.
 const kindOf = (file) => file.split("/")[0];
@@ -225,27 +230,9 @@ function checkConditionContract(at, name, condition, kind, findings) {
     return;
   }
   checkLayers(report, condition);
-  if (kind === "platoon_builds") {
-    checkPoolMovers(report, condition);
-  }
   const specific = own(SPECIFIC, test);
   if (specific) {
     specific(report, condition);
-  }
-}
-
-function checkPoolMovers(report, condition) {
-  if (!POOL_COUNT_TESTS.has(condition.test_type)) {
-    return;
-  }
-  for (const key of UNIT_TYPE_KEYS) {
-    const expression = condition[key];
-    if (typeof expression === "string" && !selectsMovers(expression)) {
-      report(
-        `counts "${expression}" in ${key}, which must require Mobile, or ` +
-          "Structure for a structure platoon"
-      );
-    }
   }
 }
 
@@ -328,26 +315,44 @@ function requiresType(expression, type) {
 }
 
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
-// platoon uses one structure; a teleport platoon uses only what can walk through.
+// platoon uses one structure. A teleport platoon uses only what can walk through, which
+// ai-schema.js checks with every other platoon's squads (issue #268).
 function checkTemplateShape(report, tier, entry) {
   const template = tier.templates.get(entry.to_build);
   const squads = template && template.definition.units;
   if (!Array.isArray(squads)) {
     return;
   }
-  if (entry.task_type === "Artillery") {
-    if (squads.length !== 1 || squads[0].max_count !== 1) {
-      report(
-        `forms "${entry.to_build}" for an Artillery task, which uses one unit - ` +
-          "the template must be one squad with max_count 1"
-      );
+  if (
+    entry.task_type === "Artillery" &&
+    (squads.length !== 1 || squads[0].max_count !== 1)
+  ) {
+    report(
+      `forms "${entry.to_build}" for an Artillery task, which uses one unit - ` +
+        "the template must be one squad with max_count 1"
+    );
+  }
+}
+
+function checkPoolMovers(report, entry) {
+  const groups = Array.isArray(entry.build_conditions)
+    ? entry.build_conditions
+    : [];
+  for (const condition of groups.flat()) {
+    if (!condition || !POOL_COUNT_TESTS.has(condition.test_type)) {
+      continue;
     }
-  } else if (TELEPORT_TASKS.has(entry.task_type)) {
-    if (!squads.every((squad) => requiresType(squad.unit_types, "Mobile"))) {
-      report(
-        `forms "${entry.to_build}" for a teleport task - every squad must ` +
-          "require Mobile"
-      );
+    for (const key of UNIT_TYPE_KEYS) {
+      const expression = condition[key];
+      if (
+        typeof expression === "string" &&
+        !selectsMovers(expression, [entry.task_type])
+      ) {
+        report(
+          `counts "${expression}" in ${key} of ${condition.test_type}, which ` +
+            MOVER_RULE
+        );
+      }
     }
   }
 }
@@ -391,6 +396,7 @@ function checkEntryContract(tier, build, findings) {
   checkPlacementRange(report, entry);
   if (kind === "platoon_builds") {
     checkTemplateShape(report, tier, entry);
+    checkPoolMovers(report, entry);
   }
 }
 
@@ -496,6 +502,7 @@ function checkSeparatedConditions(tier, findings) {
 
 module.exports = {
   MAX_UNIT_COUNT_RANGE,
+  MOVER_RULE,
   checkConditionContract,
   checkEntryContract,
   checkSeparatedConditions,
