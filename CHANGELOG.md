@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Gold and Platinum no longer keep building Advanced Air Factories and Advanced Flyer Foundries on a planet they hold alone with fewer than three land factories; alone on their main base planet, they build one only as their first advanced factory, as they do their other advanced factories
+- Gold and Platinum no longer keep building Advanced Air Factories and Advanced Flyer Foundries on a planet they hold alone with fewer than three land factories; on their main base planet held alone, one can be their first advanced factory, as their bot and vehicle factories can
 - Every difficulty counts buildings and units still being built when it checks whether it has one yet, so it no longer starts a second before the first is finished
 - Legion Enforcers fight in the General squad of land platoons, and Monstrosities in the Close squad, instead of in the Fast squad
 - Legion Corsairs and Panzers join hover platoons only as artillery
