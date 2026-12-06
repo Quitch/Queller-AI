@@ -62,7 +62,9 @@ The subpersonality files are shared by every faction. Each MLA entry in
 
 The Exiles orbital launcher builds the MLA orbital fabber, and that fabber builds MLA
 orbital structures, including the MLA orbital factory. So an Exiles army runs the
-`mla/` entries whose builders are the MLA orbital fabber or orbital factory, unchanged:
+`mla/` entries whose builders are the MLA orbital fabber or orbital factory, unchanged
+but for one edit for its sake: MLA's "Anchor - Base" entries leave out the Atropa (see
+"Expressions changed"):
 
 - An entry whose builders are only `OrbitalFabber`, `OrbitalFactory`,
   `AnyMLAOrbitalFactory` or `AnyAdvancedFactory` has no Exiles twin. The `mla/` entry is
@@ -427,14 +429,15 @@ the Slammer would in an army with the same units.
   still count, as the MLA silos and the Halley do. By the maintainer's ruling, the
   counts and placement anchors of a structure to build beside or defend also exclude
   `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`, and
-  the seven others that take in a factory. Without this, an Atropa is the anchor that
+  the other such counts that take in a factory. Without this, an Atropa is the anchor that
   the next Atropa is placed beside, and it stands in for the factory that a base needs
   before it builds basic defences. In each of these counts, `- AirDefense` leaves out
   the Atropa and no other unit an Exiles army builds. **Tested:** in the second game
   under the Aurora Turret (above), the 3 Atropas and the Aurora were placed by these
   counts, and the server log had no new kind of error. An Exiles army also builds the
-  MLA orbital fabber, which runs MLA's "Anchor - Base" entries, so in every tier their
-  base count and placement anchor exclude `AirDefense` too (maintainer's decision,
+  MLA orbital fabber, which runs MLA's "Anchor - Base" entries, so their base count in
+  every tier, and their placement anchor in every tier but Casual (whose placement rule
+  counts only orbital defences), exclude `AirDefense` too (maintainer's decision,
   2026-12-06). No base-game unit is both `AirDefense` and in those counts, so an MLA
   army is not affected. **Tested:** with an MLA and an Exiles Gold army each given two
   orbital fabbers and an Avenger, the MLA army's Gold "Anchor - Base" entry was
@@ -505,11 +508,13 @@ Turret stood near them for part of that time, so the test does not separate the 
 against an Idle army, 2026-12-06): each of the 5 Atropas the AI built had a build target
 from the first sample after it was finished, with no order from the AI. Its build arm
 draws 4,000 energy a second. No Atropa's build target changed before the game ended,
-180 and 220 seconds after the first Atropa of each game was finished.
+180 and 220 seconds after the first Atropa of each game was finished: as the reload tests
+below show, an Atropa with nothing to shoot keeps one build target, and takes a new one
+after it fires.
 
-**Tested** in two more Duelist sandbox games on build 124731 (economy 10, 2026-12-06):
+**Tested** in two more Duelist sandbox games on build 124731 (2026-12-06):
 
-- Two Idle armies, so no AI gave an order. An Atropa was spawned at 25 seconds, and 8
+- Economy 10, two Idle armies, so no AI gave an order. An Atropa was spawned at 25 seconds, and 8
   enemy Advanced Fabrication Aircraft, unarmed and killed by one missile, 100 beyond it at
   205 seconds. They came into view over about 40 seconds (two were never seen). The
   first two seen were shot down within 3 seconds; then 4 were alive at once, and from
@@ -522,7 +527,8 @@ draws 4,000 energy a second. No Atropa's build target changed before the game en
   Commander, out of the Commander's anti-air range. The kills came at the same intervals
   as above, within the sampling, except the last, which came 25 to 31 seconds after the
   one before (cause not checked). No Queller factory build has a builder that matches the
-  Atropa, so the AI never gives it an order: an AI's Atropa reloads at least as fast as
-  a player's that is given no order.
+  Atropa, so the AI never gives it an order, and with metal to spare an AI's Atropa
+  reloads at least as fast as a player's that is given none. An army short of metal is
+  not tested.
 
 How many missiles an Atropa holds is not measured.
