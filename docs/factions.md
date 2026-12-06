@@ -432,7 +432,15 @@ the Slammer would in an army with the same units.
   before it builds basic defences. In each of these counts, `- AirDefense` leaves out
   the Atropa and no other unit an Exiles army builds. **Tested:** in the second game
   under the Aurora Turret (above), the 3 Atropas and the Aurora were placed by these
-  counts, and the server log had no new kind of error.
+  counts, and the server log had no new kind of error. An Exiles army also builds the
+  MLA orbital fabber, which runs MLA's "Anchor - Base" entries, so in every tier their
+  base count and placement anchor exclude `AirDefense` too (maintainer's decision,
+  2026-12-06). No base-game unit is both `AirDefense` and in those counts, so an MLA
+  army is not affected. **Tested:** with an MLA and an Exiles Gold army each given two
+  orbital fabbers and an Avenger, the MLA army's Gold "Anchor - Base" entry was
+  evaluated 27 times (failing on `CanAffordBuildDemand` and `UnitCountInBase`), each
+  army built Anchors (from this entry or "Anchor - Mex", not told apart), and the
+  server log had no new kind of error.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
