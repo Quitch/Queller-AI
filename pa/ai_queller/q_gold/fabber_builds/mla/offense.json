@@ -30,7 +30,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & (EnergyProduction | Factory)",
+            "unit_type_string0": "Structure & (EnergyProduction | Factory) - AirDefense",
             "compare0": ">=",
             "value0": 1
           },
@@ -115,7 +115,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & (EnergyProduction | Factory)",
+            "unit_type_string0": "Structure & (EnergyProduction | Factory) - AirDefense",
             "compare0": ">=",
             "value0": 3
           },
@@ -146,7 +146,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & (EnergyProduction | Factory)",
+            "unit_type_string0": "Structure & (EnergyProduction | Factory) - AirDefense",
             "compare0": ">=",
             "value0": 3
           },
