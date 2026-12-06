@@ -416,6 +416,45 @@ the Slammer would in an army with the same units.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
+### What the Atropa waits for
+
+The Atropa "will not target fighters or basic units" (its description). So every Atropa
+group, in every tier, also waits until the army has seen an enemy advanced aircraft that
+is not a fighter (maintainer's ruling, 2026-12-06): `HaveSeenEnemyUnits`
+`Advanced & Air - Fighter - Factory - Fabber`, `boolean` true. Of the base game's and the
+three faction mods' units, it takes in the advanced bombers and gunships, the air titans
+(the Zeus, the Bug Faction's own Zeus and the Loki), and Legion's Meteor, which has
+neither type, and also two transports, Legion's Comet and the Exiles Heron, Legion's
+Infiltrator scout, and the Angel. The test comes
+right after `CanAffordBuildDemand`, as in the Umbrella's entries, so the affordability
+test is reached as before. The test reads a permanent record of what the AI has seen in
+plain sight on the planet, so the wait is for a sighting on the Atropa's own planet. The
+army's own units do not count; the PA dev team expects an ally's units to count. An
+aircraft first spotted on radar is never recorded, even once it is in plain sight, so
+where the army's radar covers the ground a raid crosses, that raid does not end the
+wait, and the Atropa may never be built. The maintainer keeps the test with this limit
+(2026-12-06).
+
+**Tested** in two sandbox games (public build 124731, Duelist, economy 10, Exiles Gold
+against an Idle MLA army), with probe entries that held only the test. After two enemy
+Peregrines (advanced fighters) were spawned beside the Exiles Commander, a probe for
+`Advanced & Air & Fighter` passed within a second, and the probe for the Atropa's
+expression kept failing (11 times in the second game, the last 24 seconds after the
+spawn). At its first evaluation after three enemy Hornets were spawned there, it passed.
+With an Exiles advanced fabber spawned, the Gold Atropa entry passed
+`CanAffordBuildDemand` and failed on the new test before the Hornets; it was not
+evaluated again after them, so it was not seen building an Atropa.
+
+**Tested** in two more games of the same setup. With an Exiles radar spawned at the base,
+three enemy Hornets were spawned 330 from the Commander, inside the radar's range of 450
+and out of sight, and 50 seconds later two Exiles scouts and a fabber were spawned beside
+them: the probe for the Atropa's expression stayed false (145 evaluations) until a fourth
+Hornet was spawned in plain sight beside the Commander, 135 seconds after the first
+three, and then passed. A probe for `Custom6`, which only Exiles units carry, stayed
+false for the whole game (188 evaluations), and in the other game a probe for
+`Advanced & Air & Gunship` stayed false after an Exiles gunship of the army's own was
+spawned.
+
 ### The Lamya
 
 The Exiles long-range artillery (Lamya, `ExilesLongRangeArtillery`) gets no entry. Its
