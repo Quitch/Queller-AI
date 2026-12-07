@@ -446,6 +446,25 @@ function checkBuildKeys(at, name, entry, findings) {
   if (entry.base_sort !== undefined && !KNOWN.baseSort.has(entry.base_sort)) {
     findings.error(at, `"${name}" has unknown base_sort "${entry.base_sort}"`);
   }
+  checkTargetLayers(at, name, entry.target_layers, findings);
+}
+
+function checkTargetLayers(at, name, layers, findings) {
+  if (layers === undefined) {
+    return;
+  }
+  if (!Array.isArray(layers) || layers.length === 0) {
+    findings.error(
+      at,
+      `"${name}" has target_layers that is not a non-empty list of world layers`
+    );
+    return;
+  }
+  for (const layer of layers) {
+    if (!KNOWN.worldLayer.has(layer)) {
+      findings.error(at, `"${name}" has unknown target layer "${layer}"`);
+    }
+  }
 }
 
 function checkBuildConditions(at, name, conditions, findings, kind) {
@@ -625,6 +644,7 @@ module.exports = {
   checkFactionNames,
   checkPlacement,
   checkSwitchedOffUsed,
+  checkTargetLayers,
   checkTemplates,
   checkUnitMap,
 };

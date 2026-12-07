@@ -485,6 +485,7 @@
         "placement_rules",
         "priority",
         "shared_instance_count",
+        "target_layers",
         "task_type",
         "to_build"
       ],
@@ -503,9 +504,10 @@
         "to_build"
       ],
       "fromBaseDataOnly": ["name", "priority"],
-      "documentedOnly": ["debug"],
+      "documentedOnly": ["debug", "target_layers"],
       "documentedReasons": {
-        "debug": "PA dev team's reference; seen working under --ai-debug"
+        "debug": "PA dev team's reference; seen working under --ai-debug",
+        "target_layers": "PA dev team's change #1952 (2026-12-07), not yet released; 124731 and 124749 ignore it"
       }
     },
     "condition_key": {

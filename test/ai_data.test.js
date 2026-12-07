@@ -18,6 +18,7 @@ const {
   checkBuildScalars,
   checkCondition,
   checkSwitchedOffUsed,
+  checkTargetLayers,
 } = require("../scripts/validate/ai-schema.js");
 
 const VALIDATORS = [
@@ -387,6 +388,27 @@ test("debug is a known key that may not ship switched on", () => {
   const condition = { test_type: "AloneOnPlanet", boolean: true };
   assert.match(contractErrors({ ...condition, debug: true })[0], /debug on/);
   assert.deepStrictEqual(contractErrors({ ...condition, debug: false }), []);
+});
+
+test("target_layers takes a non-empty list of known world layers", () => {
+  assert.ok(vocabulary.build_spec_key.values.includes("target_layers"));
+  const layerErrors = (layers) => {
+    const findings = new Findings("test");
+    checkTargetLayers("tier/file.json", "Raid", layers, findings);
+    return findings.errors.map((e) => e.message);
+  };
+  assert.deepStrictEqual(layerErrors(undefined), []);
+  assert.deepStrictEqual(layerErrors(["WL_AnySurface"]), []);
+  assert.match(layerErrors("WL_AnySurface")[0], /not a non-empty list/);
+  assert.match(layerErrors([])[0], /not a non-empty list/);
+  assert.match(
+    layerErrors(["AnySurface"])[0],
+    /unknown target layer "AnySurface"/
+  );
+  assert.match(
+    layerErrors(["WL_Seabed"])[0],
+    /unknown target layer "WL_Seabed"/
+  );
 });
 
 test("a parameter the test does not read is an error", () => {
