@@ -431,8 +431,9 @@ No validator checks it, so keep it by hand when you copy an entry from its MLA t
     a time while land units can reach the enemy, and "Drifter - Hover" builds them
     without a limit when they cannot. The Exiles Crocodile has the same pair, and the
     Legion Corsair has both in one entry.
-  - An entry that tests it false, to build the unit only where land units cannot reach
-    the enemy: the Legion Stoke from Silver up.
+  - A group that tests it false, to build the unit where land units cannot reach the
+    enemy: the Legion Stoke from Silver up. Platinum also builds the Stoke before it
+    has seen the enemy, in a second group that does not test it.
 
 ---
 
