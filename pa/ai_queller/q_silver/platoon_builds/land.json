@@ -152,7 +152,8 @@
           }
         ]
       ],
-      "task_type": "LandAttack"
+      "task_type": "LandAttack",
+      "target_layers": ["WL_AnySurface"]
     },
     {
       "name": "Land Attack Platoon XLarge",
@@ -184,7 +185,8 @@
           }
         ]
       ],
-      "task_type": "LandAttack"
+      "task_type": "LandAttack",
+      "target_layers": ["WL_AnySurface"]
     },
     {
       "name": "Land Attack Platoon Huge",
@@ -216,7 +218,8 @@
           }
         ]
       ],
-      "task_type": "LandAttack"
+      "task_type": "LandAttack",
+      "target_layers": ["WL_AnySurface"]
     },
     {
       "name": "Land Attack Platoon Max",
@@ -242,7 +245,8 @@
           }
         ]
       ],
-      "task_type": "LandAttack"
+      "task_type": "LandAttack",
+      "target_layers": ["WL_AnySurface"]
     }
   ]
 }
