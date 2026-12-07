@@ -409,6 +409,28 @@ test("target_layers takes a non-empty list of known world layers", () => {
     layerErrors(["WL_Seabed"])[0],
     /unknown target layer "WL_Seabed"/
   );
+
+  const buildErrors = (file) => {
+    const findings = new Findings("test");
+    const entry = {
+      name: "Raid",
+      priority: 1,
+      builders: ["Commander"],
+      task_type: "LandAttack",
+      target_layers: ["WL_AnySurface"],
+    };
+    checkBuild(
+      { name: "q_test", templates: new Map() },
+      { file, entry, index: 0 },
+      findings
+    );
+    return findings.errors.map((e) => e.message).join("\n");
+  };
+  assert.doesNotMatch(buildErrors("platoon_builds/land.json"), /target_layers/);
+  assert.match(
+    buildErrors("fabber_builds/land.json"),
+    /"Raid" has target_layers outside a platoon build/
+  );
 });
 
 test("a parameter the test does not read is an error", () => {

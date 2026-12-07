@@ -580,6 +580,12 @@ function checkBuild(tier, build, findings) {
   if (file.startsWith("platoon_builds/") && !entry.task_type) {
     findings.error(at, `"${name}" is a platoon build with no task_type`);
   }
+  if (
+    entry.target_layers !== undefined &&
+    !file.startsWith("platoon_builds/")
+  ) {
+    findings.error(at, `"${name}" has target_layers outside a platoon build`);
+  }
   if (entry.placement_rules) {
     checkPlacement(at, name, entry.placement_rules, findings);
   }

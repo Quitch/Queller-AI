@@ -287,7 +287,7 @@ amphibious platoon that a land platoon absorbs follows the land platoon's list.
 
 **Tested:** on the public release, build 124731, and on Steam's `labs` build, 124749, on
 2026-12-07, the engine parses the key and ignores it. In three AI-only games on each
-build, stock Absurd against Absurd on Crag, the ten stock Land Raid and Land Attack items
+build, stock Absurd against Absurd on Crag, the stock Land Raid and Land Attack items
 carried no list, `["WL_Orbital"]` or `["WL_AnySurface"]`, with `debug` on. The land
 platoons formed about as often and lasted about as long with each list. A list the engine
 applied would have left the `["WL_Orbital"]` platoons with no target.
@@ -649,11 +649,13 @@ What these documents say about the engine comes from more than one build of it.
 
 | Build                          | What comes from it, or how it differs                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it.    |
+| Public release, 124731         | What a player on Steam's default branch runs. The `target_layers`              |
+|                                | **Tested:** note of 2026-12-07 is from games on it.                            |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
 | Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
+| Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
