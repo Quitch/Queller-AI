@@ -343,6 +343,11 @@ const NOTES = {
     debug:
       "Switches on the printing of the entry's conditions that set `debug` " +
       "themselves. `validate:schema` rejects a shipped `true`.",
+    target_layers:
+      "World layers a platoon's weapons may target; it narrows what the weapons " +
+      "can hit and never widens it. Without it, one unit that can hit the seabed " +
+      "makes its whole land platoon look for seabed targets. No released build " +
+      "reads it yet: 124731 and 124749 ignore it.",
   },
   alliance: {
     Ally: "Also accepted as `Allied`.",
@@ -433,7 +438,9 @@ const CATEGORIES = [
     source:
       "engine string table, plus the base game's own AI data; `debug` per the PA " +
       "dev team's build-condition reference (2026-12-01), and seen working on the " +
-      "labs build 124743 the same day",
+      "labs build 124743 the same day; `target_layers` per the PA dev team's change " +
+      "#1952 (2026-12-07), and seen ignored on the public release 124731 and the labs " +
+      "build 124749 the same day",
   },
   {
     key: "task_type",

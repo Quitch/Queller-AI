@@ -245,22 +245,23 @@ keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_confi
 
 ### Item fields
 
-| Field                       | Type     | Meaning                                                                                                                   |
-| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `name`                      | string   | Label, and what `--ai-log` prints. **Not an identifier** - duplicates are legal.                                          |
-| `to_build`                  | string   | A unit-map key, or a platoon template name. Optional - an item without one is a pure task.                                |
-| `instance_count`            | int      | Maximum simultaneous live-plus-queued instances of _this item_. `-1` is unlimited.                                        |
-| `shared_instance_count`     | string   | A **named counter**, not a number. Every item declaring the same string competes for one budget.                          |
-| `cross_planet_shared_count` | bool     | Count the shared counter across all planets rather than per planet.                                                       |
-| `priority`                  | int      | Higher wins. Only ever compared within the same consumer, so the scales differ between fabber, factory and platoon lists. |
-| `builders`                  | string[] | Unit-map keys naming which units may execute this item. Fabber and factory lists only.                                    |
-| `min_num_assisters`         | int      | Lower bound on extra fabbers pulled onto the build.                                                                       |
-| `max_num_assisters`         | int      | Upper bound.                                                                                                              |
-| `base_sort`                 | enum     | The order in which a fabber build takes the planet's bases. Fabber lists only.                                            |
-| `task_type`                 | enum     | What the resulting platoon does, or what kind of construction task this is.                                               |
-| `placement_rules`           | object   | Where the thing may go. See [section 7](#7-placement).                                                                    |
-| `build_conditions`          | array    | When the item may fire. See below.                                                                                        |
-| `enabled`                   | bool     | Parsed by the engine and used by no stock data - a free on/off switch.                                                    |
+| Field                       | Type     | Meaning                                                                                                                                     |
+| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                      | string   | Label, and what `--ai-log` prints. **Not an identifier** - duplicates are legal.                                                            |
+| `to_build`                  | string   | A unit-map key, or a platoon template name. Optional - an item without one is a pure task.                                                  |
+| `instance_count`            | int      | Maximum simultaneous live-plus-queued instances of _this item_. `-1` is unlimited.                                                          |
+| `shared_instance_count`     | string   | A **named counter**, not a number. Every item declaring the same string competes for one budget.                                            |
+| `cross_planet_shared_count` | bool     | Count the shared counter across all planets rather than per planet.                                                                         |
+| `priority`                  | int      | Higher wins. Only ever compared within the same consumer, so the scales differ between fabber, factory and platoon lists.                   |
+| `builders`                  | string[] | Unit-map keys naming which units may execute this item. Fabber and factory lists only.                                                      |
+| `min_num_assisters`         | int      | Lower bound on extra fabbers pulled onto the build.                                                                                         |
+| `max_num_assisters`         | int      | Upper bound.                                                                                                                                |
+| `base_sort`                 | enum     | The order in which a fabber build takes the planet's bases. Fabber lists only.                                                              |
+| `task_type`                 | enum     | What the resulting platoon does, or what kind of construction task this is.                                                                 |
+| `placement_rules`           | object   | Where the thing may go. See [section 7](#7-placement).                                                                                      |
+| `build_conditions`          | array    | When the item may fire. See below.                                                                                                          |
+| `enabled`                   | bool     | Parsed by the engine and used by no stock data - a free on/off switch.                                                                      |
+| `target_layers`             | string[] | World layers a platoon's weapons may target. Platoon lists only, and no released build reads it yet: see [`target_layers`](#target_layers). |
 
 For the legal values of `base_sort` and `task_type`, see
 [engine vocabulary](engine-vocabulary.md).
@@ -271,6 +272,25 @@ Two traps in that table:
   anything; it creates a counter group named `"3"`.
 - **`priority: 0` means the item is never selected.** It is not "lowest priority". A
   shipped entry at 0 is dead data.
+
+### `target_layers`
+
+**Reported (dev team).** The PA dev team's change #1952, 2026-12-07, which no released
+build has yet. A platoon build item may list world layers in `target_layers`. The list
+only narrows what the platoon's weapons can hit; an item without one is unchanged.
+Without one, a single unit whose weapon can hit the seabed (Slammer, Recluse, Colonel,
+Grenadier, Sheller or Skitter) makes its whole land platoon look for seabed targets. In
+the same change the stock AI's Land Raid and Land Attack builds get `["WL_AnySurface"]`,
+and Amphibious Raid gets none. Platoons with the same task merge without going through
+the pool, and Amphibious Raid, Land Raid and Land Attack all use `LandAttack`, so an
+amphibious platoon that a land platoon absorbs follows the land platoon's list.
+
+**Tested:** on the public release, build 124731, and on Steam's `labs` build, 124749, on
+2026-12-07, the engine parses the key and ignores it. In three AI-only games on each
+build, stock Absurd against Absurd on Crag, the stock Land Raid and Land Attack items
+carried no list, `["WL_Orbital"]` or `["WL_AnySurface"]`, with `debug` on. The land
+platoons formed about as often and lasted about as long with each list. A list the engine
+applied would have left the `["WL_Orbital"]` platoons with no target.
 
 ### Which base an item is measured against
 
@@ -629,11 +649,13 @@ What these documents say about the engine comes from more than one build of it.
 
 | Build                          | What comes from it, or how it differs                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it.    |
+| Public release, 124731         | What a player on Steam's default branch runs. The `target_layers`              |
+|                                | **Tested:** note of 2026-12-07 is from games on it.                            |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
 | Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
+| Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read

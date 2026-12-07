@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
 - Every difficulty plays the Exiles faction when the Exiles mod is installed
 - In a team game with an Exiles ally, MLA and Legion armies no longer treat the ally's Atropa as a factory when they decide whether and where to build defences and artillery
 - Every difficulty plays the Bug Faction when the Bug Faction mod is installed

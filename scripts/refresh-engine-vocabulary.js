@@ -99,6 +99,12 @@ const DOCUMENTED = {
   },
   build_spec_key: {
     debug: "PA dev team's reference; seen working under --ai-debug",
+    // Added by the PA dev team's change #1952 (2026-12-07), which no released build
+    // has yet. The public release 124731 and the labs build 124749 parse it and ignore
+    // it (tested 2026-12-07), so it can ship ahead of the engine.
+    target_layers:
+      "PA dev team's change #1952 (2026-12-07), not yet released; 124731 and " +
+      "124749 ignore it",
   },
 };
 
