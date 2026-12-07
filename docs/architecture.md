@@ -410,6 +410,25 @@ which row takes it. If a unit lacks the unit type of its role, such as an artill
 without `Artillery`, ask its faction for the type rather than writing a row for that one
 unit.
 
+### Which land units wait for a land route
+
+`CanDeployLandFromBase` is true when land units can drive from the base to the enemy
+([engine vocabulary](engine-vocabulary.md#bases)). The bot and vehicle factory entries
+at priority 97 and 199, which build the army, use it by how the unit moves: the
+`navigation.type` of its spec, not its unit types.
+
+- A unit that moves only on land needs `CanDeployLandFromBase` true in each group that
+  builds it to fight on its own planet. A group for a planet held alone, for another
+  planet (`OtherPlanetCanReceiveLandUnitAssistance`), or for a base under threat
+  (`BaseThreatRatio`) does not: the unit fights at home or goes through a teleporter.
+- A hover or amphibious unit does not test it, because it can cross water. The Exiles
+  Lice and Meerkat move as amphibious units without the `Amphibious` unit type, and
+  follow this rule.
+- The exception is a hover unit built two ways, as the Drifter is: "Drifter - Not Hover"
+  builds one at a time while land units can reach the enemy, and "Drifter - Hover"
+  builds them without a limit when they cannot. The Exiles Crocodile has the same pair,
+  and the Legion Corsair has both in one entry.
+
 ---
 
 ## 9. Validation
