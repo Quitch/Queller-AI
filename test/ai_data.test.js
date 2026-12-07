@@ -1809,7 +1809,7 @@ test("a unit map key defined in two map files is reported", () => {
   }
 });
 
-test("MLA keys are in the two maps GW-AI-Overhaul reads, never mla.json", () => {
+test("only the two maps GW-AI-Overhaul reads are MLA maps, and mla.json is not", () => {
   const { factionOfMap } = require("../scripts/lib/factions.js");
   assert.strictEqual(factionOfMap("unit_maps/ai_unit_map.json").folder, "mla");
   assert.strictEqual(
