@@ -415,19 +415,24 @@ unit.
 `CanDeployLandFromBase` is true when land units can drive from the base to the enemy
 ([engine vocabulary](engine-vocabulary.md#bases)). The bot and vehicle factory entries
 at priority 97 and 199, which build the army, use it by how the unit moves: the
-`navigation.type` of its spec, not its unit types.
+`navigation.type` of its spec, not its unit types. Fabber entries are outside this rule.
+No validator checks it, so keep it by hand when you copy an entry from its MLA twin.
 
 - A unit that moves only on land needs `CanDeployLandFromBase` true in each group that
   builds it to fight on its own planet. A group for a planet held alone, for another
   planet (`OtherPlanetCanReceiveLandUnitAssistance`), or for a base under threat
-  (`BaseThreatRatio`) does not: the unit fights at home or goes through a teleporter.
+  (`BaseThreatRatio`, or `BaseThreatened` true) does not: the unit fights at home or
+  goes through a teleporter.
 - A hover or amphibious unit does not test it, because it can cross water. The Exiles
   Lice and Meerkat move as amphibious units without the `Amphibious` unit type, and
   follow this rule.
-- The exception is a hover unit built two ways, as the Drifter is: "Drifter - Not Hover"
-  builds one at a time while land units can reach the enemy, and "Drifter - Hover"
-  builds them without a limit when they cannot. The Exiles Crocodile has the same pair,
-  and the Legion Corsair has both in one entry.
+- The exceptions test it on purpose:
+  - A hover unit built two ways, as the Drifter is: "Drifter - Not Hover" builds one at
+    a time while land units can reach the enemy, and "Drifter - Hover" builds them
+    without a limit when they cannot. The Exiles Crocodile has the same pair, and the
+    Legion Corsair has both in one entry.
+  - An entry that tests it false, to build the unit only where land units cannot reach
+    the enemy: the Legion Stoke from Silver up.
 
 ---
 
