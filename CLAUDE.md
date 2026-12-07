@@ -625,3 +625,9 @@ the server. Consequences worth knowing before editing:
 - GWO's `ops` table (`append`, `prepend`, `replace`, `remove`, `new`, `squad`) matches
   build entries by `name` and by unit map key, so renaming a build entry in those three
   tiers is a cross-repo change.
+- **An MLA army's unit map in a GW battle is `q_uber`'s `ai_unit_map.json` and
+  `ai_unit_map_x1.json`, and nothing else.** GWO builds it from those two files for
+  every Queller army, whatever its tier. With GW Server Mods 1.6.3 or later, the battle
+  gets this mod's copies of them in place of GWO's. So an MLA key that Queller adds goes
+  in `ai_unit_map.json` (`docs/factions.md`, "The factions"), never in a file of its
+  own: `validate:schema` rejects one.
