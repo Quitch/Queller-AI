@@ -14,12 +14,12 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 
 | Tier         | Files | Build entries | Templates | Unit map keys | Config            |
 | ------------ | ----- | ------------- | --------- | ------------- | ----------------- |
-| `q_casual`   | 98    | 480           | 19        | 426           | {"unit_cap":3000} |
-| `q_bronze`   | 100   | 504           | 21        | 426           | {"unit_cap":3000} |
-| `q_silver`   | 100   | 485           | 30        | 426           | {"unit_cap":3000} |
-| `q_gold`     | 120   | 594           | 41        | 426           | {"unit_cap":3000} |
-| `q_platinum` | 120   | 625           | 46        | 426           | {"unit_cap":3000} |
-| `q_uber`     | 127   | 761           | 48        | 426           | {"unit_cap":3000} |
+| `q_casual`   | 97    | 480           | 19        | 426           | {"unit_cap":3000} |
+| `q_bronze`   | 99    | 504           | 21        | 426           | {"unit_cap":3000} |
+| `q_silver`   | 99    | 485           | 30        | 426           | {"unit_cap":3000} |
+| `q_gold`     | 119   | 594           | 41        | 426           | {"unit_cap":3000} |
+| `q_platinum` | 119   | 625           | 46        | 426           | {"unit_cap":3000} |
+| `q_uber`     | 126   | 761           | 48        | 426           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -37,7 +37,7 @@ The engine scans an `ai_path` recursively and merges every `.json` it finds, so 
 | `factory_builds/legion`           | 7        | 7        | 7        | 7      | 7          | 6      |
 | `factory_builds/bugs`             | 6        | 6        | 6        | 6      | 6          | 6      |
 | `factory_builds/exiles`           | 6        | 6        | 6        | 6      | 6          | 6      |
-| `unit_maps`                       | 6        | 6        | 6        | 6      | 6          | 6      |
+| `unit_maps`                       | 5        | 5        | 5        | 5      | 5          | 5      |
 | `(tier root)`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `fabber_builds/subpersonalities`  | -        | -        | -        | -      | -          | 5      |
 | `platoon_builds/subpersonalities` | -        | -        | -        | -      | -          | 2      |
@@ -125,7 +125,6 @@ Same relative path, byte-identical JSON, in all tiers. Nothing keeps these in st
 - `unit_maps/bugs.json`
 - `unit_maps/exiles.json`
 - `unit_maps/legion.json`
-- `unit_maps/mla.json`
 
 ## Task types in use
 

@@ -10,12 +10,12 @@ Counts live in [the tier inventory](tier-inventory.md). Nothing here states a nu
 
 ## 1. The factions
 
-| Folder    | Faction          | Mod                              | Unit maps                                             |
-| --------- | ---------------- | -------------------------------- | ----------------------------------------------------- |
-| `mla/`    | MLA (base game)  | none                             | `ai_unit_map.json`, `ai_unit_map_x1.json`, `mla.json` |
-| `legion/` | Legion Expansion | `com.pa.legion-expansion-server` | `legion.json`                                         |
-| `exiles/` | Exiles           | `com.pa.nik.exiles`              | `exiles.json`                                         |
-| `bugs/`   | Bug Faction      | `com.pa.ferretmaster.bugs`       | `bugs.json`                                           |
+| Folder    | Faction          | Mod                              | Unit maps                                 |
+| --------- | ---------------- | -------------------------------- | ----------------------------------------- |
+| `mla/`    | MLA (base game)  | none                             | `ai_unit_map.json`, `ai_unit_map_x1.json` |
+| `legion/` | Legion Expansion | `com.pa.legion-expansion-server` | `legion.json`                             |
+| `exiles/` | Exiles           | `com.pa.nik.exiles`              | `exiles.json`                             |
+| `bugs/`   | Bug Faction      | `com.pa.ferretmaster.bugs`       | `bugs.json`                               |
 
 `scripts/lib/factions.js` holds the same table for the validators. Add a faction there
 first: `validate:schema` rejects a unit_maps file that no faction lists.
@@ -23,6 +23,14 @@ first: `validate:schema` rejects a unit_maps file that no faction lists.
 A faction's unit map is the mod author's own file, copied unchanged into every tier, so
 that a new release of the mod can be compared with it. A key the mod does not define, and
 that Queller needs, goes in a separate file named for the faction.
+
+MLA is the exception. Its keys that the base game does not define, such as the
+`AnyMLA*Factory` keys, go at the end of `ai_unit_map.json`. GW-AI-Overhaul builds an MLA
+army's unit map in Galactic War from `ai_unit_map.json` and `ai_unit_map_x1.json` alone,
+so a key in a third file is missing from those battles. The base install's snapshot still
+has an `mla.json` with the same keys, and it loads beside them until the base game takes
+a new copy of this repo. The values are the same, so this changes nothing, and
+`validate:base-install` warns about each copy.
 
 ## 2. How a faction's builds are written
 

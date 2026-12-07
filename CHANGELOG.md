@@ -16,6 +16,7 @@
 - Uber Legion's Thor fights in the Close squad, and every other difficulty's Odin in the General squad
 - Bronze waits for four basic fighters or air scouts before it sends fighters out to scout, instead of counting advanced fighters, which cannot join the scouting group
 - Bronze and Silver no longer count bomb bots, titans, or the MLA nanoswarm among the land units they wait for before they send out a land scouting group, so the group no longer forms short of units or with none it can use
+- In Galactic War with GW Server Mods 1.6.3 or later, Queller enemies and Sub Commanders build orbital fabbers and orbital units from their orbital factories again
 
 ## v5.27.0 - 2026-12-03
 

@@ -78,20 +78,19 @@ An `ai_path` points at a tier directory. The engine reads it recursively and fla
 subdirectories away, so the layout below is organisation for humans, not structure the
 engine sees.
 
-| Path                            | Contents                                                    |
-| ------------------------------- | ----------------------------------------------------------- |
-| `ai_config.json`                | the unit cap; read per `ai_path` with no fallback           |
-| `unit_maps/ai_unit_map.json`    | base-game units, friendly name to spec                      |
-| `unit_maps/ai_unit_map_x1.json` | TITANS units, following the base game's additive convention |
-| `unit_maps/mla.json`            | MLA faction aggregates, gated `& Custom58`                  |
-| `unit_maps/legion.json`         | Legion faction aggregates, gated `& Custom1`                |
-| `fabber_builds/mla/`            | what fabbers and the Commander construct, MLA               |
-| `fabber_builds/legion/`         | the same for Legion                                         |
-| `factory_builds/mla/`           | what factories produce, MLA                                 |
-| `factory_builds/legion/`        | the same for Legion                                         |
-| `platoon_builds/`               | which platoons form and what task each takes                |
-| `platoon_templates/`            | what those platoons are made of                             |
-| `*/subpersonalities/`           | `q_uber` only - builds gated on a subpersonality tag        |
+| Path                            | Contents                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `ai_config.json`                | the unit cap; read per `ai_path` with no fallback                                           |
+| `unit_maps/ai_unit_map.json`    | base-game units, friendly name to spec, then the MLA faction aggregates, gated `& Custom58` |
+| `unit_maps/ai_unit_map_x1.json` | TITANS units, following the base game's additive convention                                 |
+| `unit_maps/legion.json`         | Legion faction aggregates, gated `& Custom1`                                                |
+| `fabber_builds/mla/`            | what fabbers and the Commander construct, MLA                                               |
+| `fabber_builds/legion/`         | the same for Legion                                                                         |
+| `factory_builds/mla/`           | what factories produce, MLA                                                                 |
+| `factory_builds/legion/`        | the same for Legion                                                                         |
+| `platoon_builds/`               | which platoons form and what task each takes                                                |
+| `platoon_templates/`            | what those platoons are made of                                                             |
+| `*/subpersonalities/`           | `q_uber` only - builds gated on a subpersonality tag                                        |
 
 Within `fabber_builds/` and `factory_builds/` the filenames are by subject - `economy`,
 `intel`, `offense`, `orbital`, `titans`, and so on. `platoon_builds/` and
