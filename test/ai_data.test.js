@@ -1735,19 +1735,20 @@ test("a spec_id is looked up in the install of the faction whose map names it", 
     const both = run(
       {
         BugGone: ["bugs.json", "/pa/units/gone/gone.json"],
-        Gone: ["mla.json", "/pa/units/gone/gone.json"],
+        Gone: ["ai_unit_map_x1.json", "/pa/units/gone/gone.json"],
       },
       []
     );
     assert.strictEqual(both.errors.length, 1);
     assert.match(
       both.errors[0],
-      /mla\.json \("Gone"\).*does not exist in the base install -/
+      /ai_unit_map_x1\.json \("Gone"\).*does not exist in the base install -/
     );
     // A base-game key is never looked up in a mod.
     assert.match(
-      run({ Gone: ["mla.json", "/pa/units/t_fab/t_fab.json"] }, [exiles])
-        .errors[0],
+      run({ Gone: ["ai_unit_map_x1.json", "/pa/units/t_fab/t_fab.json"] }, [
+        exiles,
+      ]).errors[0],
       /does not exist in the base install -/
     );
     // A file no faction lists is reported, even where a base-game map names the spec.
@@ -1806,6 +1807,16 @@ test("a unit map key defined in two map files is reported", () => {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("MLA keys are in the two maps GW-AI-Overhaul reads, never mla.json", () => {
+  const { factionOfMap } = require("../scripts/lib/factions.js");
+  assert.strictEqual(factionOfMap("unit_maps/ai_unit_map.json").folder, "mla");
+  assert.strictEqual(
+    factionOfMap("unit_maps/ai_unit_map_x1.json").folder,
+    "mla"
+  );
+  assert.strictEqual(factionOfMap("unit_maps/mla.json"), undefined);
 });
 
 test("a build entry name belongs to one faction folder", () => {

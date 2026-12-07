@@ -16,10 +16,12 @@
 //   MLA orbital factory, so the `mla/` entries those build for are live in an Exiles
 //   army too.
 
+// GW-AI-Overhaul builds an MLA army's unit map from these two files alone, so an MLA key
+// in any other unit_maps file is missing in Galactic War. Do not add a third.
 const BASE_FACTION = {
   name: "MLA",
   folder: "mla",
-  maps: ["ai_unit_map.json", "ai_unit_map_x1.json", "mla.json"],
+  maps: ["ai_unit_map.json", "ai_unit_map_x1.json"],
 };
 
 const MOD_FACTIONS = [
