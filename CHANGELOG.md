@@ -2,21 +2,14 @@
 
 ## Unreleased
 
+- Every difficulty supports the Bug faction
+- Every difficulty supports the Exiles faction
 - Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
-- Every difficulty plays the Exiles faction when the Exiles mod is installed
 - In a team game with an Exiles ally, MLA and Legion armies no longer treat the ally's Atropa as a factory when they decide whether and where to build defences and artillery
-- Every difficulty plays the Bug Faction when the Bug Faction mod is installed
-- Platinum and Uber put the Boomers a Bug Faction Matriarch fires into Boom Raid platoons
-- Bomb bot platoons leave out units that cannot move, such as a dead Exiles Tin
 - Gold and Platinum no longer keep building Advanced Air Factories and Advanced Flyer Foundries on a planet they hold alone with fewer than three land factories; on their main base planet held alone, one can be their first advanced factory, as their bot and vehicle factories can
-- Every difficulty counts buildings and units still being built when it checks whether it has one yet, so it no longer starts a second before the first is finished
-- Legion Enforcers fight in the General squad of land platoons, and Monstrosities in the Close squad, instead of in the Fast squad
-- Legion Corsairs and Panzers join hover platoons only as artillery
-- Legion Necromancers join amphibious platoons as artillery, and Investigators as scouts in the Defense squad, instead of in the Fast squad
-- Uber Legion's Havocs and Scorpions fight in the General squad instead of the Close squad
-- Uber Legion's Thor fights in the Close squad, and every other difficulty's Odin in the General squad
-- Bronze waits for four basic fighters or air scouts before it sends fighters out to scout, instead of counting advanced fighters, which cannot join the scouting group
-- Bronze and Silver no longer count bomb bots, titans, or the MLA nanoswarm among the land units they wait for before they send out a land scouting group, so the group no longer forms short of units or with none it can use
+- Every difficulty counts buildings and units still being built when it checks whether it has one yet where it only wants one
+- Legion units are assigned to squads that better suit their usage
+- Bronze correctly counts whether it can form an land or air scout platoon
 - In Galactic War with GW Server Mods 1.6.3 or later, Queller enemies and Sub Commanders build orbital fabbers and orbital units from their orbital factories again
 
 ## v5.27.0 - 2026-12-03
