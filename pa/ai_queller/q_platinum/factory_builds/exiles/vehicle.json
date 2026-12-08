@@ -1,7 +1,7 @@
 {
   "build_list": [
     {
-      "name": "Exiles - Fabrication Vehicle",
+      "name": "Exiles - Hover Fabricator",
       "to_build": "ExilesBasicVehicleFabber",
       "instance_count": 1,
       "max_num_assisters": 10,
@@ -26,10 +26,6 @@
           {
             "test_type": "AloneOnPlanet",
             "boolean": false
-          },
-          {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
           },
           {
             "test_type": "CanAffordPotentialDrain",
@@ -340,7 +336,7 @@
       ]
     },
     {
-      "name": "Exiles - Advanced Vehicle Fabricator",
+      "name": "Exiles - Advanced Hover Fabricator",
       "to_build": "ExilesAdvancedVehicleFabber",
       "instance_count": 1,
       "max_num_assisters": 10,
