@@ -368,7 +368,8 @@ titans, and for the Atlas and the Ares).
 Every key in `exiles.json` that no entry in any tier builds or names as a builder, and
 why.
 A unit that is the twin of an MLA unit is built only in the tiers whose `mla/` folder
-builds that MLA unit.
+builds that MLA unit. A pick can narrow that further: every tier builds the Spark, but
+only Q-Uber Bot builds the Tin (see "Picks").
 
 | Exiles unit                                  | Key                                                           | Why                                                                                                                                                       |
 | -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
