@@ -11,7 +11,7 @@
 - Legion units are assigned to squads that better suit their usage
 - Bronze correctly counts whether it can form an land or air scout platoon
 - In Galactic War with GW Server Mods 1.6.3 or later, Queller enemies and Sub Commanders build orbital fabbers and orbital units from their orbital factories again
-- Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish, alongside their Orcas and Bowheads, so that they can hit amphibious units under water
+- Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish, alongside their Orcas and Bowheads, so that their fleets can return fire on amphibious units under water
 
 ## v5.27.0 - 2026-12-03
 
