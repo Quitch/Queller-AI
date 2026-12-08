@@ -23,7 +23,7 @@
       "instance_count": -1,
       "max_num_assisters": 10,
       "priority": 97,
-      "builders": ["LegionFactoryBasicBot", "LegionOrbitalAdvancedCannon"],
+      "builders": ["LegionOrbitalAdvancedCannon"],
       "build_conditions": [
         [
           {
@@ -94,7 +94,7 @@
       "instance_count": -1,
       "max_num_assisters": 10,
       "priority": 97,
-      "builders": ["LegionFactoryBasicVehicle", "LegionOrbitalAdvancedCannon"],
+      "builders": ["LegionOrbitalAdvancedCannon"],
       "build_conditions": [
         [
           {
