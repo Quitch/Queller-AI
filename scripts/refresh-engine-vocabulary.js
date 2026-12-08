@@ -44,7 +44,6 @@ const {
 } = require("./lib/vocabulary-reference.js");
 
 const REPO_ROOT = path.join(__dirname, "..");
-const AI_ROOT = path.join(REPO_ROOT, "pa", "ai_queller");
 const OUTPUT = path.join(__dirname, "lib", "engine-vocabulary.json");
 const MARKDOWN_OUTPUT = path.join(REPO_ROOT, "docs", "engine-vocabulary.md");
 
@@ -437,19 +436,18 @@ const CATEGORY_KEYS = [
   "template_unit_key",
 ];
 
-// Tallies every vocabulary value an AI tree uses, and - for build conditions - which
-// parameter keys each test_type is actually written with.
+// Tallies every vocabulary value an AI tree uses.
 //
 // Run over the base game's data it serves two purposes: the value set recovers enum
 // members the binary scan missed (everything the shipped game does is valid by
-// construction), and the counts go into the reference document. Run over this repo it
-// is purely descriptive: which of the engine's vocabulary Queller actually reaches for.
+// construction), and the counts go into the reference document. It is not run over this
+// repo: those counts would change with every data edit, and the document is only
+// regenerated after a PA patch.
 function tallyTree(roots) {
   const counts = {};
   CATEGORY_KEYS.forEach((key) => {
     counts[key] = new Map();
   });
-  const parameters = new Map();
 
   const bump = (map, value) => map.set(value, (map.get(value) || 0) + 1);
   const add = (category, value) => {
@@ -509,20 +507,6 @@ function tallyTree(roots) {
     if (THREAT_RATIO_TESTS.has(condition.test_type)) {
       addInfluence(condition.string1);
     }
-    // Which parameters this test_type is written with in practice. The engine's key
-    // table says what a condition object *may* contain; this says what each condition
-    // type actually does contain, which is the more useful thing to document.
-    if (condition.test_type) {
-      if (!parameters.has(condition.test_type)) {
-        parameters.set(condition.test_type, new Set());
-      }
-      const seen = parameters.get(condition.test_type);
-      Object.keys(condition).forEach((k) => {
-        if (k !== "test_type") {
-          seen.add(k);
-        }
-      });
-    }
   };
 
   const observeBuild = (entry) => {
@@ -559,7 +543,7 @@ function tallyTree(roots) {
       Object.values(json.platoon_templates || {}).forEach(observeTemplate);
     }
   }
-  return { counts, parameters };
+  return { counts };
 }
 
 // Applies the repo's own Prettier settings to generated output, so a regenerated file
@@ -640,7 +624,6 @@ async function main() {
     path.join(mediaPath, "pa", "ai"),
     path.join(mediaPath, "pa_ex1", "ai"),
   ]);
-  const modTally = tallyTree([AI_ROOT]);
   const observed = valueSets(baseTally);
   const placementRun = splitPlacementRun(runs.placement_and_sort, observed);
 
@@ -712,25 +695,15 @@ async function main() {
   );
 
   // The same whitelists as prose, for people rather than for the validator: what each
-  // one governs, how heavily this repo uses each value, and what it means where that is
-  // documented. See scripts/lib/vocabulary-reference.js for the curated half.
-  const usage = {};
+  // one governs, how heavily the base game uses each value, and what it means where that
+  // is documented. See scripts/lib/vocabulary-reference.js for the curated half.
+  const baseCounts = {};
   for (const key of CATEGORY_KEYS) {
-    usage[key] = {
-      here: Object.fromEntries(modTally.counts[key]),
-      base: Object.fromEntries(baseTally.counts[key]),
-    };
+    baseCounts[key] = Object.fromEntries(baseTally.counts[key]);
   }
-  const parameters = Object.fromEntries(
-    [...modTally.parameters].map(([test, keys]) => [
-      test,
-      [...keys].sort(byText),
-    ])
-  );
   const markdown = renderMarkdown({
     vocabulary,
-    usage,
-    parameters,
+    baseCounts,
     generatedFrom: output.generatedFrom,
   });
   fs.mkdirSync(path.dirname(MARKDOWN_OUTPUT), { recursive: true });
