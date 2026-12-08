@@ -14,6 +14,7 @@
 - Uber builds Storms and Orbweavers against enemy aircraft only where its land units can reach the enemy, as it does Spinners and Patriots; it still builds them when aircraft threaten a base
 - Uber Legion builds Minimen only where its land units can reach the enemy, like its other land units
 - Gold, Platinum, and Uber Legion build Corsairs when MLA would build Grenadiers, without needing a land route to the enemy
+- Uber Legion builds Stokes as MLA builds Drifters: freely where its land units cannot reach the enemy, without waiting to see enemy ships, and one at a time against a strong enemy land army where they can
 
 ## v5.27.0 - 2026-12-03
 
