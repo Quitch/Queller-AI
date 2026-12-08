@@ -71,6 +71,8 @@ The subpersonality files are shared by every faction. Each MLA entry in
 `fabber_builds/subpersonalities/{1v1,air,bot,tank}.json` and
 `factory_builds/subpersonalities/orbital.json` has a faction twin beside it, named
 `<Faction> - ` and the MLA entry's name. `ffa.json` holds Legion entries only.
+`factory_builds/subpersonalities/bot.json` holds one Exiles entry with no MLA entry
+beside it: the Tin's (see "Picks").
 
 ## 3. Exiles
 
@@ -170,8 +172,10 @@ Ruled by the maintainer, 2026-12-04:
   entry adds a ship that can hit units on the seabed, and the Hardtack cannot: it has an
   anti-air weapon and a torpedo interceptor. So `Exiles - Fiend - Beware Subs` has no
   shared count.
-- **Tin** (2026-12-08): not built by Q-Uber, although Q-Uber's `mla/` folder builds its
-  twin, the Spark. The other tiers build it on the Spark's entries.
+- **Tin** (2026-12-08): built only by Q-Uber Bot, although every tier's `mla/` folder
+  builds its twin, the Spark. Its one entry, `Exiles - Uber Bot - Tin` in
+  `factory_builds/subpersonalities/bot.json`, has the conditions of Q-Uber's Spark entry,
+  each group led by the `bot` tag test.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
