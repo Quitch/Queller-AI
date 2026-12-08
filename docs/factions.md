@@ -21,9 +21,9 @@ Counts live in [the tier inventory](tier-inventory.md). Nothing here states a nu
 first: `validate:schema` rejects a unit_maps file that no faction lists.
 
 A faction's unit map is the mod author's own file, copied unchanged into every tier, so
-that a new release of the mod can be compared with it. The one exception is in
-`exiles.json` (see "The vehicle fabricators"). A key the mod does not define, and
-that Queller needs, goes in a separate file named for the faction.
+that a new release of the mod can be compared with it. Queller's `exiles.json` differs
+from the mod's file in two keys (see "The vehicle fabricators"). A key the mod does not
+define, and that Queller needs, goes in a separate file named for the faction.
 
 MLA is the exception. Its keys that the base game does not define, such as the
 `AnyMLA*Factory` keys, go at the end of `ai_unit_map.json`. GW-AI-Overhaul builds an MLA
@@ -155,7 +155,8 @@ the build bar offers the Hover Fabricator and the Advanced Hover Fabricator
 ones for an AI, because its `buildable_types` does not leave out `NoBuild`. So
 Queller's `exiles.json` gives the two keys the hover fabricators (maintainer's ruling).
 This is the one place where it differs from the mod's file, until the mod's own map
-does the same. Both fabricators hover, so their factory entries do not test
+does the same (NikolaMX/Exiles-Faction#40, fixed by NikolaMX/Exiles-Faction#41). Both
+fabricators hover, so their factory entries do not test
 `CanDeployLandFromBase`
 ([Which land units wait for a land route](architecture.md#which-land-units-wait-for-a-land-route)).
 
@@ -760,8 +761,8 @@ seconds: a weapon that does no damage destroys them (`ammo_source` `time`, `fire
 and pool counts that name no chassis type, leave out `NoBuild` (maintainer's ruling).
 The other mobile land units that are `NoBuild` are the commanders and the Exiles
 Fabrication Vehicle and Advanced Vehicle Fabricator, which Queller does not build (see
-"The vehicle fabricators"). The pool counts already left both out; the teleporter row and the
-`Defense` rows of the land attack templates now leave out the commanders too. The air
+"The vehicle fabricators"). The pool counts already left all three out; the teleporter
+row and the `Defense` rows of the land attack templates now leave out the commanders too. The air
 counts keep `NoBuild` units: the only `NoBuild` units they match are the Bugs air scout
 and the Exiles Vulture, which no player can build and Queller does not build (see "Air
 scouts").
