@@ -281,12 +281,12 @@ const TESTED = {
     "on all 260 checks until an Ares was made with `create_unit` about 30 from " +
     "the Normal AI's Commander, for the ally, and true from 1.5 seconds later on " +
     "all 1,243 checks to the end of the log. A control probe for `Air & Scout` " +
-    "passed only after an enemy Firefly was made there. The log names the " +
-    "probe's army as the Normal AI. It does not name the army the Ares was made " +
-    "for, but shows that army allied to one army and hostile to the third. An " +
-    "army's own units are not recorded (below), so the Ares was the ally's. So an " +
-    "ally's units are recorded, as the note expects. This game had no Queller " +
-    "personality, and no army that shares control with its ally. " +
+    "passed only after an enemy Firefly was made there. The armies in the log " +
+    "give each army's name and number: the probe ran for the Normal AI, and the " +
+    "Ares was made for the Idle ally's number. The two were allied with a shared " +
+    "economy. So an ally's units are recorded, as the note expects. This game had " +
+    "no Queller personality, no ally that does not share its economy, and no " +
+    "army that shares control with its ally. " +
     RELEASE_BUILD +
     "2026-12-06: in sandbox games on Duelist, a Q-Gold AI with an Exiles " +
     "Commander against an Idle MLA army, a probe for `Custom6`, which only Exiles " +
