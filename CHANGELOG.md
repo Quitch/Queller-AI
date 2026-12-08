@@ -6,6 +6,7 @@
 - Every difficulty supports the Exiles faction
 - Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
 - In a team game with an Exiles ally, MLA and Legion armies no longer treat the ally's Atropa as a factory when they decide whether and where to build defences and artillery
+- Gold, Platinum, and Uber build minesweepers once they have seen an Exiles Tin, which leaves a mine when it dies
 - Gold and Platinum no longer keep building Advanced Air Factories and Advanced Flyer Foundries on a planet they hold alone with fewer than three land factories; on their main base planet held alone, one can be their first advanced factory, as their bot and vehicle factories can
 - Every difficulty counts buildings and units still being built when it checks whether it has one yet where it only wants one
 - Legion units are assigned to squads that better suit their usage
