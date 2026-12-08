@@ -532,8 +532,9 @@ the Slammer would in an army with the same units.
   the Narwhal's twin, and leaves out the Skipper, which is typed `Hover` (see "Counts of
   an entry's own unit"). That branch now removes `Custom6`, and a new branch,
   `Naval & Hover & Offense & Mobile & Custom6`, takes in the Skipper. No unit of the base
-  game, Legion or the Bug Faction changes. Bronze and Silver form their naval scout
-  platoon from `Naval_Attack_Queller`, which takes both ships, and are not changed.
+  game, Legion or the Bug Faction changes. Bronze and Silver build no Skipper. Their
+  naval scout platoon forms from `Naval_Attack_Queller` once the pool holds enough
+  ships that are not `Hover`, and they are not changed.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
