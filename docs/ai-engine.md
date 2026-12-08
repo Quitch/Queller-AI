@@ -502,15 +502,14 @@ comparison operators exist, is under
 [defaults and switched-off conditions](#defaults-and-switched-off-conditions).
 
 **The complete list of condition types, what each one means, and how heavily the stock
-AI and this repo use each, is in [engine vocabulary](engine-vocabulary.md#build-condition-types).**
+AI uses each, is in [engine vocabulary](engine-vocabulary.md#build-condition-types).**
 That document is generated from the engine's own enum table, so it is the authority; this
 one deliberately does not duplicate it.
 
 Two things about it worth knowing up front:
 
-- The engine supports condition types that no shipped data uses. The "Base AI" and
-  "Used here" columns in that table are a map of which engine features have never been
-  reached for.
+- The engine supports condition types that no shipped data uses. A `-` in the "Base AI"
+  column of that table marks one the stock AI never reaches for.
 - An unrecognised `test_type` is not a load error. The engine logs
   `BuildCondition: Unknown condition type: %s` under `--ai-log` and the condition simply
   never passes, which is indistinguishable from a condition that is merely unmet. This

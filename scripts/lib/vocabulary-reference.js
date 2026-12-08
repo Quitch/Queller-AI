@@ -12,8 +12,8 @@
 // SOURCING RULE, and the reason this file is worth trusting: nothing here is inferred
 // from a value's name. A note exists only where a cited source says it, and the source
 // is named per category in `sources`. A value with no documented meaning gets no note
-// rather than a plausible guess - the tables still carry its observed parameters and
-// usage counts, which are facts derived from the data.
+// rather than a plausible guess - the tables still carry its usage count in the base
+// game's AI, which is a fact derived from the data.
 //
 // Primary source is the palobby wiki, archived 2021-09-05:
 //   https://wiki.palobby.com/wiki/Planetary_Annihilation_AI_Build_Conditions (oldid 3483)
@@ -682,27 +682,18 @@ function noteCell(category, notes, value) {
   return parts.length ? parts.join(" ") : "-";
 }
 
-function renderRows(category, entry, usage, parameters, notes, values) {
+function renderRows(category, entry, baseCounts, notes, values) {
   const rows = [];
-  const withParameters = category.key === "test_type";
+  const withReference = category.key === "test_type";
   for (const value of values) {
-    const used = usage.here[value] || 0;
-    const base = usage.base[value] || 0;
+    const base = baseCounts[value] || 0;
     const cells = [
       code(value),
       provenance(entry, value),
-      used ? String(used) : "-",
       base ? String(base) : "-",
     ];
-    if (withParameters) {
-      const observed = parameters[value];
-      cells.push(
-        observed && observed.length
-          ? observed.map((p) => code(p)).join(", ")
-          : "-",
-        readsCell(value),
-        evaluatedCell(value)
-      );
+    if (withReference) {
+      cells.push(readsCell(value), evaluatedCell(value));
     }
     cells.push(escape(noteCell(category, notes, value)));
     rows.push(`| ${cells.join(" | ")} |`);
@@ -710,15 +701,15 @@ function renderRows(category, entry, usage, parameters, notes, values) {
   return rows;
 }
 
-function renderCategory(category, entry, usage, parameters) {
+function renderCategory(category, entry, baseCounts) {
   const notes = NOTES[category.key] || {};
-  const withParameters = category.key === "test_type";
-  const header = withParameters
-    ? "| Value | Source | Used here | Base AI | Parameters used here | Reads | Evaluated | Notes |"
-    : "| Value | Source | Used here | Base AI | Notes |";
-  const divider = withParameters
-    ? "| --- | --- | --- | --- | --- | --- | --- | --- |"
-    : "| --- | --- | --- | --- | --- |";
+  const withReference = category.key === "test_type";
+  const header = withReference
+    ? "| Value | Source | Base AI | Reads | Evaluated | Notes |"
+    : "| Value | Source | Base AI | Notes |";
+  const divider = withReference
+    ? "| --- | --- | --- | --- | --- | --- |"
+    : "| --- | --- | --- | --- |";
 
   const out = [
     `## ${category.title}`,
@@ -740,7 +731,7 @@ function renderCategory(category, entry, usage, parameters) {
   }
 
   const rowFor = (values) =>
-    renderRows(category, entry, usage, parameters, notes, values);
+    renderRows(category, entry, baseCounts, notes, values);
 
   if (category.grouped) {
     const grouped = new Set();
@@ -796,7 +787,7 @@ function sourceLine(generatedFrom) {
         "the PA build was not recorded).";
 }
 
-function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
+function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
   const lines = [
     "# Engine vocabulary",
     "",
@@ -820,9 +811,10 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "case: they are too short for the scan to tell from noise. " +
       "`documented` means neither source yields it and the generator trusts it for a " +
       "stated reason.",
-    "- **Used here** - occurrences in `pa/ai_queller/**`. A `-` means this mod does not " +
-      "use the value; it is still legal.",
-    "- **Base AI** - occurrences in the base game's own `pa/ai` and `pa_ex1/ai`.",
+    "- **Base AI** - occurrences in the base game's own `pa/ai` and `pa_ex1/ai`. A `-` " +
+      "means the base game does not use the value; it is still legal. There is no " +
+      "count for `pa/ai_queller/**`: it would change with every edit to this mod's " +
+      "data, and this document is only regenerated after a PA patch.",
     "- **Notes** - only present where a cited source says something. A `-` means no " +
       "documented meaning was found, not that the value does nothing. Nothing in this " +
       "column is inferred from the value's name.",
@@ -831,7 +823,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "for two seconds of game time; cached per base, or planet-wide, which means " +
       "evaluated against the planet's main base and shared by every base on the " +
       "planet. `none` means the test " +
-      "reads no parameter. Parameters used here never holds a key that is missing " +
+      "reads no parameter. This mod's data never sets a key that is missing " +
       "from Reads: the engine would ignore it, and `validate:schema` rejects it. " +
       "The one exception is `string0` on `FactoryHasOpenSlot` and " +
       "`FactorySlotsEmpty`: the missile entries set it so that two kinds of silo do " +
@@ -881,9 +873,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
     if (!entry) {
       continue;
     }
-    lines.push(
-      ...renderCategory(category, entry, usage[category.key], parameters)
-    );
+    lines.push(...renderCategory(category, entry, baseCounts[category.key]));
   }
   return lines.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
 }
