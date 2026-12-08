@@ -276,8 +276,9 @@ const TESTED = {
     "Nuclear Missile Launcher was refused in 5,129 of 5,129 checks.",
   HaveSeenEnemyUnits:
     "On Steam's `labs` build, 124749, on 2026-12-07: in a team skirmish on " +
-    "Duelist with unshared armies, a Normal AI and an Idle ally played against an " +
-    "Idle enemy, and a probe entry held only this test, for `Titan`. It was false " +
+    "Duelist with armies that do not share control, a Normal AI and an Idle ally " +
+    "played against an Idle enemy, and a probe entry held only this test, for " +
+    "`Titan`. It was false " +
     "on all 260 checks until an Ares was made with `create_unit` about 30 from " +
     "the Normal AI's Commander, for the ally, and true from 1.5 seconds later on " +
     "all 1,243 checks to the end of the log. A control probe for `Air & Scout` " +
