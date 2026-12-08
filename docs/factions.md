@@ -162,8 +162,10 @@ Ruled by the maintainer, 2026-12-04:
 - **Chimera and Cyclone** (2026-12-05) both built on the Ares's entries (see "The
   titans"). Their squad is not a pick: the squad rules give it (see "Platoon squads").
 - **Hellnew/ball** (2026-12-08) built on the Ant's entries, beside the Bolt, not on the
-  Inferno's. Its entries are named `Exiles - Hellnew/ball`, the spec's display name. Its
-  squad does not change: it is a `Heavy` tank, so it joins `Close` (see "Platoon squads").
+  Inferno's. Its entries and the Bolt's have the same priority and conditions, so when
+  both pass, the engine picks one by a rule that is not documented. Its entries are named
+  `Exiles - Hellnew/ball`, the spec's display name. Its squad does not change: it is a
+  `Heavy` tank, so it joins `Close` (see "Platoon squads").
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
