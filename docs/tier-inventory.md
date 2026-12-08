@@ -14,12 +14,12 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 
 | Tier         | Files | Build entries | Templates | Unit map keys | Config            |
 | ------------ | ----- | ------------- | --------- | ------------- | ----------------- |
-| `q_casual`   | 97    | 480           | 19        | 426           | {"unit_cap":3000} |
-| `q_bronze`   | 99    | 504           | 21        | 426           | {"unit_cap":3000} |
-| `q_silver`   | 99    | 485           | 30        | 426           | {"unit_cap":3000} |
-| `q_gold`     | 119   | 594           | 41        | 426           | {"unit_cap":3000} |
-| `q_platinum` | 119   | 625           | 46        | 426           | {"unit_cap":3000} |
-| `q_uber`     | 126   | 764           | 48        | 426           | {"unit_cap":3000} |
+| `q_casual`   | 97    | 479           | 19        | 426           | {"unit_cap":3000} |
+| `q_bronze`   | 99    | 503           | 21        | 426           | {"unit_cap":3000} |
+| `q_silver`   | 99    | 484           | 30        | 426           | {"unit_cap":3000} |
+| `q_gold`     | 119   | 593           | 41        | 426           | {"unit_cap":3000} |
+| `q_platinum` | 119   | 624           | 46        | 426           | {"unit_cap":3000} |
+| `q_uber`     | 127   | 765           | 48        | 426           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -40,8 +40,8 @@ The engine scans an `ai_path` recursively and merges every `.json` it finds, so 
 | `unit_maps`                       | 5        | 5        | 5        | 5      | 5          | 5      |
 | `(tier root)`                     | 1        | 1        | 1        | 1      | 1          | 1      |
 | `fabber_builds/subpersonalities`  | -        | -        | -        | -      | -          | 5      |
+| `factory_builds/subpersonalities` | -        | -        | -        | -      | -          | 2      |
 | `platoon_builds/subpersonalities` | -        | -        | -        | -      | -          | 2      |
-| `factory_builds/subpersonalities` | -        | -        | -        | -      | -          | 1      |
 
 ## Build entries by consumer
 
@@ -50,7 +50,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `fabber_builds`  | 226      | 246      | 240      | 296    | 316        | 397    |
-| `factory_builds` | 233      | 231      | 213      | 248    | 252        | 286    |
+| `factory_builds` | 232      | 230      | 212      | 247    | 251        | 287    |
 | `platoon_builds` | 21       | 27       | 32       | 50     | 57         | 81     |
 
 ## Where the tiers diverge
@@ -105,6 +105,7 @@ A behaviour change usually has to be applied to each tier separately. This table
 | `fabber_builds/subpersonalities/ffa.json`            | -        | -        | -        | -      | -          | yes    |
 | `fabber_builds/subpersonalities/tank.json`           | -        | -        | -        | -      | -          | yes    |
 | `factory_builds/legion/starcannon.json`              | yes      | yes      | yes      | yes    | yes        | -      |
+| `factory_builds/subpersonalities/bot.json`           | -        | -        | -        | -      | -          | yes    |
 | `factory_builds/subpersonalities/orbital.json`       | -        | -        | -        | -      | -          | yes    |
 | `platoon_builds/subpersonalities/platoon_hover.json` | -        | -        | -        | -      | -          | yes    |
 | `platoon_builds/subpersonalities/platoon_land.json`  | -        | -        | -        | -      | -          | yes    |
@@ -178,7 +179,7 @@ The subpersonality mechanism: one `ai_path` serves many personalities, and `HasP
 | `queller`     | 16 personalities           | 72       | -        | 29       | 25       | 5        | 5      | 5          | 3      |
 | `platoon`     | `qUberFFA`, `qUberPlatoon` | 26       | 26       | -        | -        | -        | -      | -          | 52     |
 | `air`         | `qUberAir`                 | 8        | 28       | -        | -        | -        | -      | -          | 36     |
-| `bot`         | `qUberBot`                 | 8        | 26       | -        | -        | -        | -      | -          | 34     |
+| `bot`         | `qUberBot`                 | 10       | 26       | -        | -        | -        | -      | -          | 36     |
 | `tank`        | `qUberTank`                | 6        | 28       | -        | -        | -        | -      | -          | 34     |
 | `land`        | `qUberLand`                | -        | 28       | -        | -        | -        | -      | -          | 28     |
 | `ffa`         | `qUberFFA`                 | 3        | 9        | -        | -        | -        | -      | -          | 12     |
