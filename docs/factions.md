@@ -459,6 +459,13 @@ too, so the Hyena, the Lice and the Meerkat share one limit, as the combat fabri
 the Skitter do in an MLA army. A test for none keeps the unit's own count: an intel entry
 builds a Lice while the army has no Lice, and a Meerkat while it has no Meerkat.
 
+A Tin leaves a dead Tin when it dies, and the dead Tin is a mine: it is seen only on
+the mine layer, and it explodes. Every test that builds minesweepers on seeing mines
+also takes in a seen live Tin (`Custom6 & Bot & Heavy & Mobile`, which matches no other
+Exiles unit), so that the army has mine vision before the dead Tins are there to see.
+Uber's "Suspect Mines" entries do not take it in, because each has a "Minesweeper" twin
+that does.
+
 The maintainer has asked the Exiles mod for the missing types
 (NikolaMX/Exiles-Faction#33): `Artillery` for the Torch, the Brick, the Taipan and the
 Cyclops, `AirDefense` for the Tarantula, and `SurfaceDefense` for the Anti Ballistics.
