@@ -56,6 +56,13 @@ variant>`. `Exiles - Atropa - Base` is the Exiles twin of `Flak Cannon - Base`. 
   rule as the MLA entries: `boolean` true, which also counts units still being built,
   where the type takes in the entry's own unit, and the default, finished units only,
   where it counts another unit.
+- **`CanDeployLandFromBase`.** Follows how the faction unit moves, not the MLA entry, by
+  the rule in
+  [Which land units wait for a land route](architecture.md#which-land-units-wait-for-a-land-route).
+  So the Bug Faction's Ripper and Stealth Ripper and the Exiles Cub and Rhino wait for a
+  land route, as the amphibious Dox and Slammer do not, and the amphibious Needler, Fast
+  Needler, Scorcher, and Belcher and the hover Gremlin do not wait for one, as the Ant,
+  Leveler, and Spark do.
 
 The faction mod's own AI, under its `pa/ai/`, is the reference for what each unit is for,
 not a source of entries. Queller personalities never load it.

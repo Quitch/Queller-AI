@@ -802,6 +802,10 @@
             "boolean": false
           },
           {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
             "test_type": "HaveSeenEnemyUnits",
             "unit_type_string0": "Tank & Advanced - Heavy - Artillery - AirDefense",
             "boolean": true
@@ -824,6 +828,10 @@
           {
             "test_type": "AloneOnPlanet",
             "boolean": false
+          },
+          {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
           },
           {
             "test_type": "HaveSeenEnemyUnits",
@@ -894,6 +902,10 @@
             "boolean": true
           },
           {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
             "test_type": "PlanetHighestEnemyArmyThreatRatio",
             "string0": "Air",
             "string1": "AntiAir",
@@ -911,6 +923,10 @@
         [
           {
             "test_type": "EnemyAirPresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "CanDeployLandFromBase",
             "boolean": true
           },
           {

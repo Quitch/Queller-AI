@@ -176,10 +176,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
-          },
-          {
             "test_type": "HaveSeenEnemyUnits",
             "unit_type_string0": "(Construction & Mobile - Fabber - Commander - Custom6) | (Fabber & Custom2 & FactoryBuild - Orbital) | (Custom6 & RadarJammer & Mobile) | (Custom6 & Land & Artillery & Mobile & Advanced) | (Defense & (CombatFabBuild | (Land & Naval)) - NoBuild - Important) | (Defense & Naval & CombatFabAdvBuild - FabBuild - FabAdvBuild - NoBuild)",
             "boolean": true
@@ -481,10 +477,6 @@
           {
             "test_type": "AloneOnPlanet",
             "boolean": false
-          },
-          {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
           }
         ],
         [
@@ -891,10 +883,6 @@
           {
             "test_type": "BaseThreatened",
             "boolean": false
-          },
-          {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
           },
           {
             "test_type": "HaveSeenEnemyUnits",
