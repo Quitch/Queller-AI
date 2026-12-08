@@ -509,7 +509,8 @@ one deliberately does not duplicate it.
 Two things about it worth knowing up front:
 
 - The engine supports condition types that no shipped data uses. A `-` in the "Base AI"
-  column of that table marks one the stock AI never reaches for.
+  column of that table marks one that the base game's `pa/ai` and `pa_ex1/ai` never use;
+  grep `pa/ai_queller` to see whether Queller does.
 - An unrecognised `test_type` is not a load error. The engine logs
   `BuildCondition: Unknown condition type: %s` under `--ai-log` and the condition simply
   never passes, which is indistinguishable from a condition that is merely unmet. This

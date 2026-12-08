@@ -425,7 +425,7 @@ const CATEGORIES = [
     fields: ["`build_list[].build_conditions[][].*`"],
     summary:
       "Every key the engine reads from a condition object. Which of them a given " +
-      "condition uses depends on its `test_type` - see the parameter columns above.",
+      "condition uses depends on its `test_type` - see the Reads column above.",
     source:
       "engine string table; `debug` per the PA dev team's build-condition reference " +
       "(2026-12-01), and seen working on the labs build 124743 the same day",
@@ -812,9 +812,10 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       "`documented` means neither source yields it and the generator trusts it for a " +
       "stated reason.",
     "- **Base AI** - occurrences in the base game's own `pa/ai` and `pa_ex1/ai`. A `-` " +
-      "means the base game does not use the value; it is still legal. There is no " +
-      "count for `pa/ai_queller/**`: it would change with every edit to this mod's " +
-      "data, and this document is only regenerated after a PA patch.",
+      "means neither uses the value; it is still legal. Queller is not counted, neither " +
+      "the base game's copy in `pa_ex1/ai_queller` nor `pa/ai_queller/**` here: this " +
+      "repo's count would change with every edit to its data, and this document is " +
+      "only regenerated after a PA patch.",
     "- **Notes** - only present where a cited source says something. A `-` means no " +
       "documented meaning was found, not that the value does nothing. Nothing in this " +
       "column is inferred from the value's name.",
