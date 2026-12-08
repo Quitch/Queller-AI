@@ -143,7 +143,7 @@
           },
           {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "(Defense & (CombatFabBuild | (Land & Naval)) - NoBuild - Important) | (Defense & Naval & CombatFabAdvBuild - FabBuild - FabAdvBuild - NoBuild)",
+            "unit_type_string0": "(Defense & (CombatFabBuild | (Land & Naval)) - NoBuild - Important) | (Defense & Naval & CombatFabAdvBuild - FabBuild - FabAdvBuild - NoBuild) | (Custom6 & Bot & Heavy & Mobile)",
             "boolean": true
           },
           {

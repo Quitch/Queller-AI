@@ -593,6 +593,33 @@ false for the whole game (188 evaluations), and in the other game a probe for
 `Advanced & Air & Gunship` stayed false after an Exiles gunship of the army's own was
 spawned.
 
+### What the minesweepers look for
+
+A Tin leaves a dead Tin when it dies, and the dead Tin is a mine: it is seen only on the
+mine layer, and it explodes. So every `HaveSeenEnemyUnits` test that builds minesweepers
+on seeing mines also takes in a live Tin, `Custom6 & Bot & Heavy & Mobile`, which matches
+no other Exiles unit (maintainer's ruling, 2026-12-08). These are Q-Uber's "Minesweeper"
+and "Intel/Minesweeper" entries, and Gold's and Platinum's mine entries, in every
+faction's folder. The dead Tin is not in the test, because it can be seen only with the
+mine vision that the test builds. Uber's "Suspect Mines" entries do not take in the Tin,
+because each has a "Minesweeper" twin that does. Each of these entries builds one unit
+at a time, and only while the army has fewer than 2 to 5 scouts and combat fabricators
+for every 100 of its land combat units.
+
+The test is the best the engine offers for this, and it has the limits described in
+"What the Atropa waits for". A Tin first spotted on radar is never recorded, so Tins
+that come in under the army's radar do not open the test. An ally's units are recorded
+too, so in a team game an Exiles ally's own Tins open it, as an ally's combat
+fabricators and mines already did. The maintainer keeps the test with these limits
+(2026-12-08).
+
+**Tested** in a sandbox game (labs build 124749, Alloy, against Q-Uber with an MLA
+Commander), with probe entries that held only the test. Three enemy Tins were spawned
+about 70 from the Commander: within 2 seconds the probes for Q-Uber's and for Gold's and
+Platinum's expressions passed, and the same expressions without the Tin stayed false
+for the rest of the game, also after the Tins died and left three dead Tins. No
+minesweeper was seen being built from a sighting.
+
 ### The Lamya
 
 The Exiles long-range artillery (Lamya, `ExilesLongRangeArtillery`) gets no entry. Its
