@@ -13,6 +13,9 @@
 - In Galactic War with GW Server Mods 1.6.3 or later, Queller enemies and Sub Commanders build orbital fabbers and orbital units from their orbital factories again
 - Uber builds Storms and Orbweavers against enemy aircraft only where its land units can reach the enemy, as it does Spinners and Patriots; it still builds them when aircraft threaten a base
 - Uber Legion builds Minimen only where its land units can reach the enemy, like its other land units
+- Gold Legion builds Corsairs whenever MLA would build Grenadiers, without its old limit of one fifth of its land army
+- Platinum and Uber Legion build Corsairs only against a strong enemy army, as MLA does Grenadiers, and Uber builds them one at a time; where land units cannot reach the enemy, they no longer build them freely
+- Uber Legion builds Stokes as MLA builds Drifters: freely where its land units cannot reach the enemy, without waiting to see enemy ships, and one at a time against a strong enemy army where they can
 
 ## v5.27.0 - 2026-12-03
 
