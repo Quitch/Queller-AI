@@ -227,7 +227,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "((Naval & WaterHover & Offense & Mobile) | (Naval & Custom1 & Basic & Offense & Mobile - AirDefense - Sub)) - Fabber - Construction - Titan",
+            "unit_type_string0": "((Naval & WaterHover & Offense & Mobile - Custom6) | (Naval & Hover & Offense & Mobile & Custom6) | (Naval & Custom1 & Basic & Offense & Mobile - AirDefense - Sub)) - Fabber - Construction - Titan",
             "compare0": ">=",
             "value0": 1
           }
@@ -235,7 +235,7 @@
         [
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "((Naval & WaterHover & Offense & Mobile) | (Naval & Custom1 & Basic & Offense & Mobile - AirDefense - Sub)) - Fabber - Construction - Titan",
+            "unit_type_string0": "((Naval & WaterHover & Offense & Mobile - Custom6) | (Naval & Hover & Offense & Mobile & Custom6) | (Naval & Custom1 & Basic & Offense & Mobile - AirDefense - Sub)) - Fabber - Construction - Titan",
             "compare0": ">=",
             "value0": 1
           },
