@@ -133,38 +133,6 @@
       ]
     },
     {
-      "name": "Exiles - Lice - Mines",
-      "to_build": "ExilesLandScout",
-      "instance_count": 1,
-      "max_num_assisters": 10,
-      "priority": 97,
-      "builders": ["ExilesBasicBotFactory"],
-      "build_conditions": [
-        [
-          {
-            "test_type": "AloneOnPlanet",
-            "boolean": false
-          },
-          {
-            "test_type": "BaseThreatened",
-            "boolean": false
-          },
-          {
-            "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "(Construction & Mobile - Fabber - Commander - Custom6) | (Fabber & Custom2 & FactoryBuild - Orbital) | (Custom6 & RadarJammer & Mobile) | (Custom6 & Land & Artillery & Mobile & Advanced) | (Defense & (CombatFabBuild | (Land & Naval)) - NoBuild - Important) | (Defense & Naval & CombatFabAdvBuild - FabBuild - FabAdvBuild - NoBuild) | (Custom6 & Bot & Heavy & Mobile)",
-            "boolean": true
-          },
-          {
-            "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "(Land & Scout) | (Land & Mobile & Recon)",
-            "unit_type_string1": "Land & Mobile & Offense",
-            "compare0": "<",
-            "value0": 0.05
-          }
-        ]
-      ]
-    },
-    {
       "name": "Exiles - Bolt",
       "to_build": "ExilesLightLaserTank",
       "instance_count": -1,
@@ -738,7 +706,7 @@
           },
           {
             "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "(Land & Scout) | (Land & Mobile & Recon)",
+            "unit_type_string0": "Land & Mobile & Recon",
             "unit_type_string1": "Land & Mobile & Offense",
             "compare0": "<",
             "value0": 0.05
