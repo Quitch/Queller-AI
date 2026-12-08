@@ -426,9 +426,9 @@ No validator checks it, so keep it by hand when you copy an entry from its MLA t
 - A hover or amphibious unit does not test it, because it can cross water. The Exiles
   Lice and Meerkat move as amphibious units without the `Amphibious` unit type, and
   follow this rule.
-- In the intel and minesweeper entries at priority 98, a hover or amphibious unit does
-  not test it either, as in Uber's Lice and Meerkat "Intel/Minesweeper" entries. A
-  land-only unit there keeps its MLA twin's tests.
+- Uber's "Intel/Minesweeper" entries (priority 98, and 99 for Legion) follow the same
+  rule in the group that clears mines: the Lice, Meerkat, and Investigator do not test
+  it, and the land-only Skitter and Runner do.
 - The exceptions test it on purpose:
   - A hover unit built two ways, as the Drifter is: "Drifter - Not Hover" builds one at
     a time while land units can reach the enemy, and "Drifter - Hover" builds them
