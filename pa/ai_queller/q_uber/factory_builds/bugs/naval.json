@@ -228,6 +228,7 @@
       "name": "Bugs - Orca - Beware Subs",
       "to_build": "Destroyer",
       "instance_count": 1,
+      "shared_instance_count": "NavalSupport",
       "max_num_assisters": 10,
       "priority": 97,
       "builders": ["BasicNavalHive"],
@@ -314,6 +315,50 @@
             "unit_type_string1": "(Naval & Mobile) - Fabber - Hover",
             "compare0": "<",
             "value0": 0.05
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Bugs - Narwhal - Amphibious Protection",
+      "to_build": "Frigate",
+      "instance_count": 1,
+      "shared_instance_count": "NavalSupport",
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["BasicNavalHive"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "CanDeployNavalFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreatRatio",
+            "string0": "Sub",
+            "string1": "AntiSub",
+            "compare0": "<=",
+            "value0": 0.6
+          }
+        ],
+        [
+          {
+            "test_type": "EnemySurfacePresenceOnPlanet",
+            "boolean": true
+          },
+          {
+            "test_type": "CanDeployNavalFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "PlanetHighestEnemyArmyThreat",
+            "string0": "Naval",
+            "compare0": ">",
+            "value0": 0
           }
         ]
       ]

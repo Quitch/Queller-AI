@@ -166,6 +166,10 @@ Ruled by the maintainer, 2026-12-04:
   both pass, the engine picks one by a rule that is not documented. Its entries are named
   `Exiles - Hellnew/ball`, the spec's display name. Its squad does not change: it is a
   `Heavy` tank, so it joins `Close` (see "Platoon squads").
+- **Hardtack** (2026-12-08): no twin of Q-Uber's `Narwhal - Amphibious Protection`. That
+  entry adds a ship that can hit units on the seabed, and the Hardtack cannot: it has an
+  anti-air weapon and a torpedo interceptor. So `Exiles - Fiend - Beware Subs` has no
+  shared count.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
