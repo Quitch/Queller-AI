@@ -567,7 +567,7 @@ Infiltrator scout, and the Angel. The test comes
 right after `CanAffordBuildDemand`, as in the Umbrella's entries, so the affordability
 test is reached as before. The test reads a permanent record of what the AI has seen in
 plain sight on the planet, so the wait is for a sighting on the Atropa's own planet. The
-army's own units do not count; the PA dev team expects an ally's units to count. An
+army's own units do not count, and an ally's units do (tested, below). An
 aircraft first spotted on radar is never recorded, even once it is in plain sight, so
 where the army's radar covers the ground a raid crosses, that raid does not end the
 wait, and the Atropa may never be built. The maintainer keeps the test with this limit
@@ -592,6 +592,13 @@ three, and then passed. A probe for `Custom6`, which only Exiles units carry, st
 false for the whole game (188 evaluations), and in the other game a probe for
 `Advanced & Air & Gunship` stayed false after an Exiles gunship of the army's own was
 spawned.
+
+**Tested** in a team skirmish on Steam's labs build 124749 (2026-12-07, Duelist): a Normal
+AI and an Idle ally, unshared, against an Idle army. A probe for `Titan` was false on all
+260 checks until an Ares was spawned for the ally near the Normal AI's
+Commander, and true from 1.5 seconds later on all 1,243 checks to the end. A control
+probe for `Air & Scout` passed only after an enemy Firefly was spawned there. The PA dev
+team's reference had expected this, because the test does not check whose unit it is.
 
 ### What the minesweepers look for
 
