@@ -594,11 +594,13 @@ false for the whole game (188 evaluations), and in the other game a probe for
 spawned.
 
 **Tested** in a team skirmish on Steam's labs build 124749 (2026-12-07, Duelist): a Normal
-AI and an Idle ally, unshared, against an Idle army. A probe for `Titan` was false on all
+AI and an Idle ally, with separate control and a shared economy, against an Idle army. A
+probe for `Titan` was false on all
 260 checks until an Ares was spawned for the ally near the Normal AI's
 Commander, and true from 1.5 seconds later on all 1,243 checks to the end. A control
 probe for `Air & Scout` passed only after an enemy Firefly was spawned there. The PA dev
-team's reference had expected this, because the test does not check whose unit it is.
+team's reference had expected this, because the test does not check whose unit it is. An
+ally that does not share its economy was not tested.
 
 ### What the minesweepers look for
 
