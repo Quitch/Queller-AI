@@ -109,23 +109,24 @@ Evidence, in order of strength:
 Every MLA key `X` for which the map has `ExilesX` maps to it (N), with these
 exceptions and additions:
 
-| MLA key                                         | MLA unit         | Exiles key                             | Exiles unit      | Evidence                           |
-| ----------------------------------------------- | ---------------- | -------------------------------------- | ---------------- | ---------------------------------- |
-| `Commander`                                     | Commander        | `ExilesCommander`                      | Commander        | N                                  |
-| `AnyBasicFabber`                                | basic fabbers    | `AnyExilesBasicFabber`                 |                  | N                                  |
-| `AnyAdvancedFabber`                             | advanced fabbers | `AnyExilesAdvancedFabber`              |                  | N                                  |
-| `SeaScout`                                      | Piranha          | `ExilesGunboat`                        | Skipper          | N (stock `Gunboat` is that spec)   |
-| `Sub`                                           | Barracuda        | `ExilesMeleeSub`                       | Scilla           | N                                  |
-| `MissileSub`                                    | Kraken           | `ExilesTorpedoSub`                     | Moray            | N                                  |
-| `FlakTank`                                      | Storm            | `ExilesAdvancedAAVehicle`              | Cougar           | N                                  |
-| `HeavyBomber`                                   | Wyrm             | `ExilesHeavyBomber`                    | Eagle-Owl        | C                                  |
-| `LandScout`                                     | Skitter          | `ExilesLandScout`                      | Lice             | N; a bot, built by the bot factory |
-| `FortressVehicle`                               | Ares             | `ExilesHoverTitan`, `ExilesDemitTitan` | Cyclone, Chimera | P                                  |
-| `OrbitalFabber` and the other MLA orbital units |                  | the MLA key                            |                  | the mixed army                     |
+| MLA key                                         | MLA unit         | Exiles key                                     | Exiles unit        | Evidence                           |
+| ----------------------------------------------- | ---------------- | ---------------------------------------------- | ------------------ | ---------------------------------- |
+| `Commander`                                     | Commander        | `ExilesCommander`                              | Commander          | N                                  |
+| `AnyBasicFabber`                                | basic fabbers    | `AnyExilesBasicFabber`                         |                    | N                                  |
+| `AnyAdvancedFabber`                             | advanced fabbers | `AnyExilesAdvancedFabber`                      |                    | N                                  |
+| `SeaScout`                                      | Piranha          | `ExilesGunboat`                                | Skipper            | N (stock `Gunboat` is that spec)   |
+| `Sub`                                           | Barracuda        | `ExilesMeleeSub`                               | Scilla             | N                                  |
+| `MissileSub`                                    | Kraken           | `ExilesTorpedoSub`                             | Moray              | N                                  |
+| `FlakTank`                                      | Storm            | `ExilesAdvancedAAVehicle`                      | Cougar             | N                                  |
+| `HeavyBomber`                                   | Wyrm             | `ExilesHeavyBomber`                            | Eagle-Owl          | C                                  |
+| `LandScout`                                     | Skitter          | `ExilesLandScout`                              | Lice               | N; a bot, built by the bot factory |
+| `FortressVehicle`                               | Ares             | `ExilesHoverTitan`, `ExilesDemitTitan`         | Cyclone, Chimera   | P                                  |
+| `LightLaserTank`                                | Ant              | `ExilesLightLaserTank`, `ExilesBasicArmorTank` | Bolt, Hellnew/ball | P                                  |
+| `OrbitalFabber` and the other MLA orbital units |                  | the MLA key                                    |                    | the mixed army                     |
 
 No Exiles twin, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
 Catapult, Locusts, Icarus, Horsefly, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser
-Defense Tower, Pelter, Stingray and Bluehawk.
+Defense Tower, Pelter, Stingray, Bluehawk and Inferno.
 
 - **Stinger:** the Exiles mod has no basic anti-air bot.
 - **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
@@ -138,6 +139,8 @@ Defense Tower, Pelter, Stingray and Bluehawk.
   ruling). Each gets entries of its own (see "Faction units with no MLA twin").
 - **Atlas:** the Chimera is not its twin (maintainer's ruling). The Chimera and the
   Cyclone both get the Ares's entries (see "The titans").
+- **Inferno:** the Hellnew/ball, the Exiles basic armour tank, is built on the Ant's
+  entries (maintainer's ruling).
 
 ### Picks
 
@@ -158,8 +161,15 @@ Ruled by the maintainer, 2026-12-04:
   is not the Bluehawk's twin. A first step: both may need builds of their own.
 - **Chimera and Cyclone** (2026-12-05) both built on the Ares's entries (see "The
   titans"). Their squad is not a pick: the squad rules give it (see "Platoon squads").
-- **Hellball** (2026-12-05): the Exiles basic armour tank's entries are named
-  `Exiles - Hellball`. The tank's spec gives its display name as `Hellnew/ball`.
+- **Hellnew/ball** (2026-12-08) built on the Ant's entries, beside the Bolt, not on the
+  Inferno's. Its entries and the Bolt's have the same priority and conditions, so when
+  both pass, the engine picks one by a rule that is not documented. Its entries are named
+  `Exiles - Hellnew/ball`, the spec's display name. Its squad does not change: it is a
+  `Heavy` tank, so it joins `Close` (see "Platoon squads").
+- **Hardtack** (2026-12-08): no twin of Q-Uber's `Narwhal - Amphibious Protection`. That
+  entry adds a ship that can hit units on the seabed, and the Hardtack cannot: it has an
+  anti-air weapon and a torpedo interceptor. So `Exiles - Fiend - Beware Subs` has no
+  shared count.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
@@ -502,6 +512,12 @@ the Slammer would in an army with the same units.
   Commander at 31 seconds and stood to the end; both armies built defences from entries
   with these counts, and the server log had no new kind of error. No game compared a base
   with and without the change, so the exclusion itself was not seen at work.
+- In Silver and Gold, the Jaguar's cap counts `Land & Mobile & (Heavy - Basic)`, not
+  `Land & Mobile & (Heavy - (Bot & Basic))` (maintainer's ruling, 2026-12-08). The
+  Hellnew/ball is typed `Heavy`, and on the Ant's entries it has no cap of its own, so
+  without this it fills the Jaguar's share of the army and holds the Jaguar back. In an
+  Exiles army the change leaves out the Hellnew/ball and no other unit. Platinum and
+  Uber cap the Jaguar on `Tank & Heavy & Advanced`, which never took it in.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
