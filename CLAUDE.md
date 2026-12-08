@@ -121,11 +121,11 @@ Re-run it after a PA patch; the extraction asserts its own anchors and fails lou
 rather than emitting a truncated whitelist.
 
 The same command also writes **`docs/engine-vocabulary.md`** — the human-readable half.
-Every whitelist, the JSON keys it governs, how often each value is used here versus in
-the base game's own AI data, the parameters each build condition is actually written
-with, and what the value means where a cited source says so. Read it when you need to
-know whether the engine has a condition for something before writing one; the "Used
-here" column doubles as a map of which engine features Queller has never reached for.
+Every whitelist, the JSON keys it governs, how often the base game's own AI data uses
+each value, and what the value means where a cited source says so. Read it when you need
+to know whether the engine has a condition for something before writing one. It has no
+counts for `pa/ai_queller/**`: those change with every data edit, and the document is
+only regenerated after a PA patch, so they drifted. Grep the tree for those.
 
 Both generated files are written through Prettier by the generator, so regenerating
 never breaks `format:check`. Meanings live in `scripts/lib/vocabulary-reference.js`,
@@ -376,8 +376,9 @@ then bypasses — it drives factory and fabber mix with explicit `UnitRatioOnPla
 and `min_advanced_fabbers` _are_ live, via `MetMinBasicFabberCount` and
 `MetMinAdvancedFabberCount`.
 
-Per-value usage counts, for this repo and for the base game's own AI data, are in
-`docs/engine-vocabulary.md`.
+Per-value usage counts for the base game's own AI data are in
+`docs/engine-vocabulary.md`. For this repo, `docs/tier-inventory.md` counts task types,
+squad roles and personality tags per tier; grep `pa/ai_queller` for anything else.
 
 ### Platoon templates
 
@@ -513,7 +514,8 @@ shipped — checked against both this repo and the whole base install:
   copy; see "How the engine consumes a tier".
 
 Conversely, `cross_planet_shared_count` is used both here and in the base game's AI data
-(counts in `docs/engine-vocabulary.md`) but appears in no published documentation.
+(the base game's count is in `docs/engine-vocabulary.md`) but appears in no published
+documentation.
 
 The wiki's unit-type list is also incomplete. Base TITANS specs additionally use
 `UNITTYPE_Amphibious`, `Interplanetary`, `Radar`, `RadarJammer`, `TacticalDefense`,
