@@ -425,15 +425,21 @@ No validator checks it, so keep it by hand when you copy an entry from its MLA t
   goes through a teleporter.
 - A hover or amphibious unit does not test it, because it can cross water. The Exiles
   Lice and Meerkat move as amphibious units without the `Amphibious` unit type, and
-  follow this rule.
+  follow this rule. So does the hover Legion Corsair, although its MLA twin, the
+  Grenadier, tests it.
 - The exceptions test it on purpose:
-  - A hover unit built two ways, as the Drifter is: "Drifter - Not Hover" builds one at
-    a time while land units can reach the enemy, and "Drifter - Hover" builds them
-    without a limit when they cannot. The Exiles Crocodile has the same pair, and the
-    Legion Corsair has both in one entry.
+  - A hover or amphibious unit built two ways, as the Drifter is: "Drifter - Not Hover"
+    builds one at a time while land units can reach the enemy, and "Drifter - Hover"
+    builds them without a limit when they cannot. The Exiles Crocodile has the same
+    pair, and so does the amphibious Legion Stoke in Uber.
   - A group that tests it false, to build the unit where land units cannot reach the
-    enemy: the Legion Stoke from Silver up. Platinum also builds the Stoke before it
-    has seen the enemy, in a second group that does not test it.
+    enemy: the Legion Stoke in Silver, Gold, and Platinum. The Drifter needs no such
+    test there: at priority 96 it builds only when no 97 entry passes, which on MLA
+    means where land units cannot reach the enemy. The Stoke stays at 97, because the
+    Corsair shares its factory at 97 and passes there too (in Platinum, once the enemy
+    army's `AntiSurface` threat reaches 840), so a Stoke at 96 would not be built.
+    Platinum also builds the Stoke before it has seen the enemy, in a second group that
+    does not test it.
 
 ---
 
