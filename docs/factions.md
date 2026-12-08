@@ -158,8 +158,8 @@ Ruled by the maintainer, 2026-12-04:
   is not the Bluehawk's twin. A first step: both may need builds of their own.
 - **Chimera and Cyclone** (2026-12-05) both built on the Ares's entries (see "The
   titans"). Their squad is not a pick: the squad rules give it (see "Platoon squads").
-- **Hellball** (2026-12-05): the Exiles basic armour tank's entries are named
-  `Exiles - Hellball`. The tank's spec gives its display name as `Hellnew/ball`.
+- **Hellnew/ball** (2026-12-08): the Exiles basic armour tank's entries are named
+  `Exiles - Hellnew/ball`, the spec's display name.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
