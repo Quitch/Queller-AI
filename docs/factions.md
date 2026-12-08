@@ -458,10 +458,11 @@ Lice mine entry, and Q-Uber's "Intel/Minesweeper" entry for the Lice is
 that counts minesweepers counts them and not the Lice. A ratio test that counts
 scouts, `Land & Scout`, becomes `Land & Mobile & Recon` (the Meerkat), and one that
 counts scouts and combat fabricators, `Land & Mobile & (Construction | Scout) - Fabber`,
-becomes `Land & Mobile & (Construction | Recon) - Fabber` (the Meerkat and the Hyena).
-The Hyena's ratio test changes too, so the Hyena and the Meerkat share one limit, as the
-combat fabricator and the Skitter do in an MLA army, and a Lice built to scout takes no
-room under it. A test for none keeps the unit's own count: an intel entry builds a Lice
+becomes `Land & Mobile & (Construction | Recon) - Fabber` (the Meerkat and the Hyena,
+and, as in MLA, the Commander, which is `Construction` and not `Fabber`). The Hyena's
+ratio test changes too, so the Hyena and the Meerkat share one limit, as the combat
+fabricator and the Skitter do in an MLA army, and a Lice built to scout takes no room
+under it. A test for none keeps the unit's own count: an intel entry builds a Lice
 while the army has no Lice, and a Meerkat while it has no Meerkat.
 
 The maintainer has asked the Exiles mod for the missing types
