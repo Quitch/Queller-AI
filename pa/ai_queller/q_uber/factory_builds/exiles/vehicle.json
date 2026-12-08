@@ -209,10 +209,6 @@
             "boolean": false
           },
           {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
-          },
-          {
             "test_type": "HaveSeenEnemyUnits",
             "unit_type_string0": "(Defense & (CombatFabBuild | (Land & Naval)) - NoBuild - Important) | (Defense & Naval & CombatFabAdvBuild - FabBuild - FabAdvBuild - NoBuild)",
             "boolean": true
@@ -1223,10 +1219,6 @@
           {
             "test_type": "BaseThreatened",
             "boolean": false
-          },
-          {
-            "test_type": "CanDeployLandFromBase",
-            "boolean": true
           },
           {
             "test_type": "HaveSeenEnemyUnits",

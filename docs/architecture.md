@@ -427,6 +427,9 @@ No validator checks it, so keep it by hand when you copy an entry from its MLA t
   Lice and Meerkat move as amphibious units without the `Amphibious` unit type, and
   follow this rule. So does the hover Legion Corsair, although its MLA twin, the
   Grenadier, tests it.
+- Uber's "Intel/Minesweeper" entries (priority 98, and 99 for Legion) follow the same
+  rule in the group that clears mines: the Lice, Meerkat, and Investigator do not test
+  it, and the land-only Skitter and Runner do.
 - The exceptions test it on purpose:
   - A hover or amphibious unit built two ways, as the Drifter is in Uber: "Drifter - Not
     Hover" builds one at a time while land units can reach the enemy and an enemy
