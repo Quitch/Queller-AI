@@ -153,6 +153,10 @@ Ruled by the maintainer, 2026-12-04:
   titans"). Their squad is not a pick: the squad rules give it (see "Platoon squads").
 - **Hellball** (2026-12-05): the Exiles basic armour tank's entries are named
   `Exiles - Hellball`. The tank's spec gives its display name as `Hellnew/ball`.
+- **Hardtack** (2026-12-08): no twin of Q-Uber's `Narwhal - Amphibious Protection`. That
+  entry adds a ship that can hit units on the seabed, and the Hardtack cannot: it has an
+  anti-air weapon and a torpedo interceptor. So `Exiles - Fiend - Beware Subs` has no
+  shared count.
 - **Role types.** The Torch, the Brick, the Taipan and the Cyclops should have
   `Artillery`, the Tarantula `AirDefense`, and the Anti Ballistics `SurfaceDefense`:
   for the Cyclops and the Anti Ballistics, the types the Exiles mod's own AI expects.
