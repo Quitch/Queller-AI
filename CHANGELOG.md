@@ -18,6 +18,7 @@
 - Platinum and Uber Legion build Corsairs only against a strong enemy army, as MLA does Grenadiers, and Uber builds them one at a time; where land units cannot reach the enemy, they no longer build them freely
 - Uber Legion builds Stokes as MLA builds Drifters: freely where its land units cannot reach the enemy, without waiting to see enemy ships, and one at a time against a strong enemy army where they can
 - Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish, alongside their Orcas and Bowheads, so that their fleets can return fire on amphibious units under water
+- Casual and Bronze Legion bot and vehicle factories no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
 
 ## v5.27.0 - 2026-12-03
 
