@@ -21,7 +21,8 @@ Counts live in [the tier inventory](tier-inventory.md). Nothing here states a nu
 first: `validate:schema` rejects a unit_maps file that no faction lists.
 
 A faction's unit map is the mod author's own file, copied unchanged into every tier, so
-that a new release of the mod can be compared with it. A key the mod does not define, and
+that a new release of the mod can be compared with it. The one exception is in
+`exiles.json` (see "The vehicle fabricators"). A key the mod does not define, and
 that Queller needs, goes in a separate file named for the faction.
 
 MLA is the exception. Its keys that the base game does not define, such as the
@@ -143,6 +144,20 @@ Defense Tower, Pelter, Stingray, Bluehawk and Inferno.
   Cyclone both get the Ares's entries (see "The titans").
 - **Inferno:** the Hellnew/ball, the Exiles basic armour tank, is built on the Ant's
   entries (maintainer's ruling).
+
+### The vehicle fabricators
+
+The Exiles mod's own unit map gives `ExilesBasicVehicleFabber` and
+`ExilesAdvancedVehicleFabber` the Fabrication Vehicle and the Advanced Vehicle
+Fabricator (`t_tank_fab`, `t_tank_fab_adv`). Since Exiles 0.8 both are `NoBuild`, and
+the build bar offers the Hover Fabricator and the Advanced Hover Fabricator
+(`battle_fab`, `battle_fab_adv`) in their place. A vehicle factory still builds the old
+ones for an AI, because its `buildable_types` does not leave out `NoBuild`. So
+Queller's `exiles.json` gives the two keys the hover fabricators (maintainer's ruling).
+This is the one place where it differs from the mod's file, until the mod's own map
+does the same. Both fabricators hover, so their factory entries do not test
+`CanDeployLandFromBase`
+([Which land units wait for a land route](architecture.md#which-land-units-wait-for-a-land-route)).
 
 ### Picks
 
@@ -744,7 +759,8 @@ seconds: a weapon that does no damage destroys them (`ammo_source` `time`, `fire
 `Teleporter_Attack_Queller` would still take them. So these, and the other land rows
 and pool counts that name no chassis type, leave out `NoBuild` (maintainer's ruling).
 The other mobile land units that are `NoBuild` are the commanders and the Exiles
-vehicle fabricators. The pool counts already left both out; the teleporter row and the
+Fabrication Vehicle and Advanced Vehicle Fabricator, which Queller does not build (see
+"The vehicle fabricators"). The pool counts already left both out; the teleporter row and the
 `Defense` rows of the land attack templates now leave out the commanders too. The air
 counts keep `NoBuild` units: the only `NoBuild` units they match are the Bugs air scout
 and the Exiles Vulture, which no player can build and Queller does not build (see "Air

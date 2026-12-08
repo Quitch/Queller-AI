@@ -21,10 +21,10 @@
       "spec_id": "/pa/units/land/hyena/hyena.json"
     },
     "ExilesBasicVehicleFabber": {
-      "spec_id": "/pa/units/land/t_tank_fab/t_tank_fab.json"
+      "spec_id": "/pa/units/exiles/battle_fab/battle_fab.json"
     },
     "ExilesAdvancedVehicleFabber": {
-      "spec_id": "/pa/units/land/t_tank_fab_adv/t_tank_fab_adv.json"
+      "spec_id": "/pa/units/exiles/battle_fab_adv/battle_fab_adv.json"
     },
     "ExilesBasicAirFabber": {
       "spec_id": "/pa/units/air/t_air_fab/t_air_fab.json"
