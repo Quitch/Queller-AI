@@ -525,6 +525,16 @@ the Slammer would in an army with the same units.
   without this it fills the Jaguar's share of the army and holds the Jaguar back. In an
   Exiles army the change leaves out the Hellnew/ball and no other unit. Platinum and
   Uber cap the Jaguar on `Tank & Heavy & Advanced`, which never took it in.
+- In Gold, Platinum and Uber, the naval scout platoon takes the Skipper, the Piranha's
+  twin (maintainer's ruling, 2026-12-08). Its template `Naval_Scout_Queller` and the two
+  pool counts of "Naval Scout Platoon" select the Piranha with
+  `Naval & WaterHover & Offense & Mobile`. In an Exiles army that takes in the Hardtack,
+  the Narwhal's twin, and leaves out the Skipper, which is typed `Hover` (see "Counts of
+  an entry's own unit"). That branch now removes `Custom6`, and a new branch,
+  `Naval & Hover & Offense & Mobile & Custom6`, takes in the Skipper. No unit of the base
+  game, Legion or the Bug Faction changes. Bronze and Silver build no Skipper. Their
+  naval scout platoon forms from `Naval_Attack_Queller` once the pool holds enough
+  ships that are not `Hover`, and they are not changed.
 - In a count of the army's own units, a clause that removes Legion units (`- Custom1`)
   does nothing for an Exiles army, and is left out.
 
