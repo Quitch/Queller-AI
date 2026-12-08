@@ -274,6 +274,25 @@ const TESTED = {
     "2026-12-02, before the entries had a " +
     "`string0`, an Anti-Nuke Launcher with three empty sockets beside a full " +
     "Nuclear Missile Launcher was refused in 5,129 of 5,129 checks.",
+  HaveSeenEnemyUnits:
+    "On Steam's `labs` build, 124749, on 2026-12-07: in a team skirmish on " +
+    "Duelist with unshared armies, a Normal AI and an Idle ally played against an " +
+    "Idle enemy, and a probe entry held only this test, for `Titan`. It was false " +
+    "on all 260 checks until an Ares was made with `create_unit` about 30 from " +
+    "the Normal AI's Commander, for the ally, and true from 1.5 seconds later on " +
+    "all 1,243 checks to the end of the log. A control probe for `Air & Scout` " +
+    "passed only after an enemy Firefly was made there. The log does not name " +
+    "the armies, but the probe's army was one of the allied pair, and an army's " +
+    "own units are not recorded, so the Ares was the ally's. So an ally's units " +
+    "are recorded, as the note expects. " +
+    RELEASE_BUILD +
+    "2026-12-06: in sandbox games on Duelist, a probe for `Custom6`, which only " +
+    "Exiles units carry, stayed false all game for an Exiles army, and a probe " +
+    "for `Advanced & Air & Gunship` stayed false after a gunship of the army's " +
+    "own was made. The games are described under " +
+    "[what the Atropa waits for](factions.md#what-the-atropa-waits-for). A " +
+    "Queller personality and an army that shares control with its ally were not " +
+    "tested.",
   PlanetWithoutPresence: PRESENCE_TESTED,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
