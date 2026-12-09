@@ -754,13 +754,10 @@ that the engine never reads the `Artillery` map back. Only AI files that name
 `Artillery` use it, so what it does is up to their rules. In Queller that is the
 `PlanetThreat` `Artillery` `> 0` test on the Umbrella entries and their faction twins,
 beside `HaveSeenEnemyUnits` `Factory & Artillery`, which in the base game only the Unit
-Cannon matches.
-
-**Open question.** The same answer says a mobile unit adds its damage only to
-`AntiSurface` and `AntiAir`, but the logged values below show mobile units on `AntiSub`
-and `AntiOrbital` too. The logged values are what the labs build 124749 computed. Either
-the answer described mobile artillery only, or `main` scores mobile units differently.
-Reading the same values on the first release built from `main` settles it.
+Cannon matches. The answer also says a mobile unit, mobile artillery included, gets
+no mark and adds only its damage, naming `AntiSurface` and `AntiAir`. It was given about
+`Artillery` and nuke threat, so those two are not a full list: the logged values below
+show mobile units on `AntiSub` and `AntiOrbital` too.
 
 Tested 2026-12-08 on the labs build 124749, from the `--ai-debug` values with Exiles
 loaded:
