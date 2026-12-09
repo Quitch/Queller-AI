@@ -388,7 +388,9 @@ have no such row, except Uber's `Close` row for the Exiles Crocodile. A unit tha
 that these rules would not give it. The land rows and pool counts that name no chassis
 type (`Bot`, `Tank`, `Hover`, or `Amphibious`) leave out `NoBuild`, apart from the land
 titan counts. They do not take a unit that an army gets without building it, such as
-the Bug Faction's Assault Ripper.
+the Bug Faction's Assault Ripper. The land army that ratio and count tests measure
+(`Land & Mobile & Offense ...`) leaves out `NoBuild` too, so it counts neither the
+commanders nor the Assault Ripper: neither ever joins a platoon.
 
 A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
 explosion, so where rules 2, 4, and 5 split units that share their types, the rows
