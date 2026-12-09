@@ -3,6 +3,7 @@
 ## Unreleased
 
 - No difficulty counts its commanders as combat fabricators, so on a planet with a commander, Casual, Bronze, Silver, and Gold build combat fabricators, and Gold, Platinum, and Uber minesweepers, with 20 to 50 fewer land combat units per commander, depending on difficulty
+- No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army, so each unit it builds in proportion to that army, or once that army is large enough, needs one more land combat unit per commander or Assault Ripper on the planet
 - Every difficulty supports the Bug faction
 - Every difficulty supports the Exiles faction
 - Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them

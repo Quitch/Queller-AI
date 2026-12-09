@@ -96,7 +96,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & (Construction | Recon) - Fabber - Commander",
-            "unit_type_string1": "Land & Mobile & Offense",
+            "unit_type_string1": "Land & Mobile & Offense - NoBuild",
             "compare0": "<",
             "value0": 0.03
           }
@@ -109,7 +109,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & (Construction | Recon) - Fabber - Commander",
-            "unit_type_string1": "Land & Mobile & Offense",
+            "unit_type_string1": "Land & Mobile & Offense - NoBuild",
             "compare0": "<",
             "value0": 0.03
           },
