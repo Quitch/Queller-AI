@@ -285,11 +285,18 @@ const NOTES = {
     Naval: HEALTH_NOTE,
     Sub: HEALTH_NOTE,
     Orbital: HEALTH_NOTE,
-    AntiSurface: DAMAGE_NOTE + " A fabber scores 1.",
+    AntiSurface:
+      DAMAGE_NOTE +
+      " A fabber scores 1. An advanced Artillery structure adds nothing here, only " +
+      "its `Artillery` mark. A basic Artillery structure and a Tactical structure add " +
+      "their damage too.",
     AntiAir: DAMAGE_NOTE,
     AntiSub: DAMAGE_NOTE,
     AntiOrbital: DAMAGE_NOTE,
-    Artillery: COUNT_NOTE,
+    Artillery:
+      "1 for each Artillery or Tactical structure, and 0 for every mobile unit, " +
+      "mobile artillery included: a count, not a strength. The engine never reads " +
+      "this type itself. Only AI files that name it use it.",
     Nuke: COUNT_NOTE,
     AntiNuke: COUNT_NOTE,
     AntiPlanet: COUNT_NOTE,
@@ -531,7 +538,10 @@ const CATEGORIES = [
     source:
       "engine string table, plus the base game's own AI data; what `Economy` and " +
       "`EconomyProduction` score per the PA dev team, reading the engine source " +
-      "(2026-12-01); the other types from the per-unit values the server logs under " +
+      "(2026-12-01); which units carry the `Artillery` mark and what artillery adds to " +
+      "`AntiSurface` per the PA dev team, reading the engine source on `main` " +
+      "(2026-12-09), and matching the values logged on the labs build 124749 " +
+      "(2026-12-08); the other types from the per-unit values the server logs under " +
       "`--ai-debug`, read on the labs build 124743 (2026-12-01)",
   },
   {

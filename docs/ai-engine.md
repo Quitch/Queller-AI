@@ -730,14 +730,53 @@ the labs build, 124743, and compared with the unit specs:
   that kind of target. For a simple weapon the value is its rate of fire times its
   damage.
 - **`Artillery`, `Nuke`, `AntiNuke` and `AntiPlanet` are counts.** A unit with the ability
-  scores 1.
+  scores 1. For `Artillery` that is each Artillery or Tactical structure. A mobile unit,
+  mobile artillery included, scores 0 on `Artillery`.
+- **Advanced artillery structures add no `AntiSurface`.** An advanced Artillery
+  structure, such as the Holkins or the Unit Cannon, gets only its `Artillery` mark. A
+  basic Artillery structure, such as the Pelter, and a Tactical structure, such as the
+  Catapult, also add their damage to `AntiSurface`.
 - **`Commander` is a fixed 100000** for each Commander.
-- **Reach is the longest weapon range.** A unit with no weapon gets a small fixed reach.
+- **Reach is the longest weapon range**, also when that weapon deals no damage, such as a
+  self-destruct timer. A unit with no weapon gets a small fixed reach, and the nuke and
+  anti-nuke launchers get a reach of 1.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
 has. `Economy` and `EconomyProduction` are covered in
 [engine vocabulary](engine-vocabulary.md#influence-types).
+
+**Reported (dev team), 2026-12-09.** The PA dev team's reading of the engine source on
+`main`: which units get the `Artillery` mark, which artillery adds to `AntiSurface`, and
+that the engine never reads the `Artillery` map back. Only AI files that name
+`Artillery` use it, so what it does is up to their rules. In Queller that is the
+`PlanetThreat` `Artillery` `> 0` test on the Umbrella entries and their faction twins,
+beside `HaveSeenEnemyUnits` `Factory & Artillery`, which in the base game only the Unit
+Cannon matches. The same answer says
+a mobile unit adds its damage only to `AntiSurface` and `AntiAir`, but the logged
+values below show mobile units on `AntiSub` and `AntiOrbital` too.
+
+Tested 2026-12-08 on the labs build 124749, from the `--ai-debug` values with Exiles
+loaded:
+
+| Unit                            | Kind                         | Reach | `Artillery` | `AntiSurface` |
+| ------------------------------- | ---------------------------- | ----- | ----------- | ------------- |
+| Pelter (`artillery_short`)      | basic Artillery structure    | 240   | 1           | 61.2          |
+| Holkins (`artillery_long`)      | advanced Artillery structure | 600   | 1           | 0             |
+| Unit Cannon                     | advanced Artillery structure | 5000  | 1           | 0             |
+| Catapult                        | advanced Tactical structure  | 280   | 1           | 250           |
+| Sheller (`tank_heavy_mortar`)   | mobile artillery             | 260   | 0           | 101           |
+| Grenadier (`bot_grenadier`)     | mobile artillery             | 140   | 0           | 60            |
+| Exiles Ambush Turret (deployed) | structure                    | 5000  | 0           | 225           |
+
+The Ambush Turret's reach is its zero-damage self-destruct recover tool's `max_range`.
+The mobile anti-nuke, `tank_anti_nuke`, scores 1 on `AntiNuke`. Mobile units also score
+on `AntiSub` and `AntiOrbital`: the Sheller 101 and the Bumblebee (`bomber`) 429.25 on
+`AntiSub`, the Avenger (`orbital_fighter`) 40 on `AntiOrbital`.
+
+One consequence, from these rules and not tested in a game: a remembered enemy Holkins
+or Unit Cannon adds nothing to `AntiSurface`, so on its own it cannot make a base not
+Active, and the `AntiSurface` threat tests and ratios do not count it.
 
 #### Getting the numbers for a threshold
 
