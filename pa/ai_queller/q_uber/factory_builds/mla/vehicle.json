@@ -220,7 +220,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & (Construction | Scout) - Fabber - Commander",
-            "unit_type_string1": "Land & Mobile & Offense",
+            "unit_type_string1": "Land & Mobile & Offense - NoBuild",
             "compare0": "<",
             "value0": 0.05
           }
@@ -256,7 +256,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & (Construction | Scout) - Fabber - Commander",
-            "unit_type_string1": "Land & Mobile & Offense",
+            "unit_type_string1": "Land & Mobile & Offense - NoBuild",
             "compare0": "<",
             "value0": 0.05
           }
@@ -349,7 +349,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & (Heavy - (Bot & Basic))",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.2
           }
@@ -365,7 +365,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & (Heavy - (Bot & Basic))",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.2
           },
@@ -407,7 +407,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & AirDefense - (Tank & Advanced)",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.2
           }
@@ -431,7 +431,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & AirDefense - (Tank & Advanced)",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.2
           }
@@ -448,7 +448,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & AirDefense - (Tank & Advanced)",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.1
           }
@@ -482,7 +482,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Land & Mobile & AirDefense - (Tank & Advanced)",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.2
           }
@@ -752,7 +752,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Heavy & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.01
           }
@@ -772,7 +772,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Heavy & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.01
           },
@@ -807,7 +807,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Artillery & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.05
           }
@@ -827,7 +827,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Artillery & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.05
           },
@@ -875,7 +875,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Mobile & AirDefense & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.05
           }
@@ -905,7 +905,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Mobile & AirDefense & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.05
           }
@@ -943,7 +943,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Mobile & AirDefense & Advanced",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.05
           }

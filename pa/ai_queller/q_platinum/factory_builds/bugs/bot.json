@@ -157,7 +157,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Basic & Custom2 & Mobile - FactoryBuild",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.2
           }
@@ -178,7 +178,7 @@
           {
             "test_type": "UnitRatioOnPlanet",
             "unit_type_string0": "Tank & Basic & Custom2 & Mobile - FactoryBuild",
-            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber",
+            "unit_type_string1": "Land & Mobile & Offense - Deconstruction - Fabber - NoBuild",
             "compare0": "<",
             "value0": 0.2
           }
