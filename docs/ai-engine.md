@@ -261,7 +261,7 @@ keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_confi
 | `placement_rules`           | object   | Where the thing may go. See [section 7](#7-placement).                                                                                      |
 | `build_conditions`          | array    | When the item may fire. See below.                                                                                                          |
 | `enabled`                   | bool     | Parsed by the engine and used by no stock data - a free on/off switch.                                                                      |
-| `target_layers`             | string[] | World layers a platoon's weapons may target. Platoon lists only, and no released build reads it yet: see [`target_layers`](#target_layers). |
+| `target_layers`             | string[] | World layers a platoon's weapons may target. Platoon lists only, and public build 124731 ignores it: see [`target_layers`](#target_layers). |
 
 For the legal values of `base_sort` and `task_type`, see
 [engine vocabulary](engine-vocabulary.md).
@@ -275,8 +275,8 @@ Two traps in that table:
 
 ### `target_layers`
 
-**Reported (dev team).** The PA dev team's change #1952, 2026-12-07, which no released
-build has yet. A platoon build item may list world layers in `target_layers`. The list
+**Reported (dev team).** The PA dev team's change #1952, 2026-12-07, which the public
+release lacks. A platoon build item may list world layers in `target_layers`. The list
 only narrows what the platoon's weapons can hit; an item without one is unchanged.
 Without one, a single unit whose weapon can hit the seabed (Slammer, Recluse, Colonel,
 Grenadier, Sheller or Skitter) makes its whole land platoon look for seabed targets. In
@@ -291,6 +291,18 @@ build, stock Absurd against Absurd on Crag, the stock Land Raid and Land Attack 
 carried no list, `["WL_Orbital"]` or `["WL_AnySurface"]`, with `debug` on. The land
 platoons formed about as often and lasted about as long with each list. A list the engine
 applied would have left the `["WL_Orbital"]` platoons with no target.
+
+Steam's `labs` build 124750, of 2026-12-10, ships the stock data. The base game's
+`platoon_land_builds.json` gives `["WL_AnySurface"]` to Land Raid and Land Attack Platoon
+Small to Max, and not to Land Attack Titan. Every stock Queller tier gives it to the Land
+Attack items in `land.json`, Huge included, and to the Uber subpersonalities' Land Attack
+items; its `titans.json` files are unchanged, so Land Attack Titan has no list there
+either.
+
+**Open question.** Whether the 124750 engine applies the list. Its data carries the
+list, and its `server.exe` changed with it, but no game has been run on it. Rerun the
+2026-12-07 `["WL_Orbital"]` game on that build: if the land platoons then disband at
+once, the engine applies the list.
 
 ### Which base an item is measured against
 
@@ -656,6 +668,7 @@ What these documents say about the engine comes from more than one build of it.
 |                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
+| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data.                        |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
