@@ -30,7 +30,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory & Orbital",
+            "unit_type_string0": "(Factory & Construction) & Orbital",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -55,7 +55,7 @@
           },
           {
             "test_type": "UnitCount",
-            "unit_type_string0": "Factory & Orbital",
+            "unit_type_string0": "(Factory & Construction) & Orbital",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -82,7 +82,7 @@
           },
           {
             "test_type": "UnitCount",
-            "unit_type_string0": "Factory & Orbital",
+            "unit_type_string0": "(Factory & Construction) & Orbital",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -119,7 +119,7 @@
           },
           {
             "test_type": "UnitCount",
-            "unit_type_string0": "Factory & Orbital",
+            "unit_type_string0": "(Factory & Construction) & Orbital",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -173,7 +173,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory & Orbital",
+            "unit_type_string0": "(Factory & Construction) & Orbital",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -226,7 +226,7 @@
           },
           {
             "test_type": "UnitRatioOnPlanet",
-            "unit_type_string0": "Factory & Orbital",
+            "unit_type_string0": "(Factory & Construction) & Orbital",
             "unit_type_string1": "(Factory & Construction) - Orbital - PlanetEngine",
             "compare0": "<",
             "value0": 0.05

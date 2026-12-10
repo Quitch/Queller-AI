@@ -122,14 +122,15 @@ lists what currently holds.
 ### The Unit Cannon's fallback entries
 
 In Silver, Gold, Platinum and Uber, `factory_builds/mla/unitcannon.json` has
-`Slammer - Unit Cannon` at priority 100, and the Ant, Dox and Spark entries at 50 (Uber
-has no Spark entry). Their conditions pass at all times. The Unit Cannon builds from its
-highest passing entry, and goes down to a lower one when it cannot build that entry's
-unit ([which item a factory builds](ai-engine.md#which-item-a-factory-builds)). So
-while the Unit Cannon can build the Slammer it builds Slammers, and Silver's and Gold's
-Stitch when its ratio test passes. The entries at 50 are a fallback for an army whose Unit
-Cannon cannot build the Slammer. They were added in `df69c1c4` (2022) for
-GW-AI-Overhaul. Casual and Bronze have every entry at 100, so they build a mix.
+`Slammer - Unit Cannon` at priority 100, and the Ant, Dox and Spark entries at 50. Their
+conditions pass at all times. The Unit Cannon builds from its highest passing entry, and
+goes down to a lower one when it cannot build that entry's unit
+([which item a factory builds](ai-engine.md#which-item-a-factory-builds)). So while the
+Unit Cannon can build the Slammer it builds Slammers, and Silver's and Gold's Stitch when
+its ratio test passes. The entries at 50 are a fallback for an army whose Unit Cannon
+cannot build the Slammer. They were added in `df69c1c4` (2022) for GW-AI-Overhaul,
+except Uber's Spark entry, which was added for #362. Casual and Bronze have every entry
+at 100, so they build a mix.
 
 Two things take the Slammer away from an army:
 

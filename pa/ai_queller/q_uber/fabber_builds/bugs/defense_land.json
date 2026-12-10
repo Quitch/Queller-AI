@@ -155,7 +155,7 @@
           },
           {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "Bot & SelfDestruct & Basic & Mobile",
+            "unit_type_string0": "Bot & SelfDestruct & Mobile",
             "boolean": true
           },
           {
