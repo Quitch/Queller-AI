@@ -482,10 +482,12 @@ the Slammer would in an army with the same units.
 
 ### Expressions changed
 
-- `Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense`, the test for an
-  advanced factory, also excludes `AirDefense` and `PlanetEngine`. The Exiles Atropa
-  (advanced anti-air) and the Exiles planet engine are typed `Factory & Advanced`. Without
-  this, one Atropa reads as an advanced factory and holds back the first real one.
+- `Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense - PlanetEngine`, the
+  test for an advanced factory, also excludes `AirDefense`. The Exiles Atropa (advanced
+  anti-air) is typed `Factory & Advanced`. Without this, one Atropa reads as an advanced
+  factory and holds back the first real one. The MLA, Legion, and Exiles planet engines
+  are typed `Factory & Advanced` too, so the `mla/`, `legion/`, and `exiles/` tests all
+  leave out `PlanetEngine`.
 - A fabber ratio's `Factory & Basic & Land - Orbital` becomes
   `(Bot | Tank) & Factory & Basic`, because the Exiles basic bot factory has no `Land`.
 - `(Factory & Land) - Orbital` becomes
@@ -1007,6 +1009,10 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   spawned 60 world units from its Commander at 31 seconds and stood to the end. The server
   logs had no new kind of error. The Bugs army built none of these entries' units in
   either game.
+- The `bugs/` test for an advanced factory has no `- PlanetEngine`. The Bug Halley is not
+  typed `Factory`, so no count of the army's own factories takes it in, and a Bugs army
+  builds its first Advanced Hive on a planet with a Bug Halley, as the other factions do
+  beside their planet engines.
 
 ### Faction units with no MLA twin
 
