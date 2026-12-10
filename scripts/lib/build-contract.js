@@ -292,10 +292,10 @@ const unwrapped = (operand) =>
     ? operand.slice(1, -1)
     : null;
 
-// Whether every unit an expression matches carries `type`. The engine's operator
-// precedence is not documented, so this answers yes only where every reading agrees:
-// the type is `&`-joined to everything on its left, or every side of an `|` requires it.
-// An expression that mixes `|` with the other operators at one level gets no.
+// Whether every unit an expression matches carries `type`. As a guard, this answers yes
+// only where every grouping of the operators agrees: the type is `&`-joined to
+// everything on its left, or every side of an `|` requires it. An expression that mixes
+// `|` with the other operators at one level gets no.
 function requiresType(expression, type) {
   const { operands, operators } = topLevel(expression);
   const requires = (operand) => {
@@ -316,8 +316,11 @@ function requiresType(expression, type) {
 }
 
 // Whether a unit that carries `types` matches an expression, once for each reading of
-// the operators, since the engine's precedence is not documented: first applied left
-// to right, then with `|` applied last.
+// the operators: index 0 applies them left to right, index 1 applies `|` last. Index 1
+// is the engine's (docs/ai-engine.md, "Unit-type expressions"): use it alone to check a
+// spec's `buildable_types`, where index 0 has stock factories and fabbers unable to
+// build units they build. Index 0 stays as a guard, so the checks that use both act
+// only where they agree.
 function matchReadings(expression, types) {
   return [false, true].map((orLast) => matches(expression, types, orLast));
 }
