@@ -658,11 +658,11 @@ const allOf = (names) =>
 // tested for three such expressions, inferred for the rest (docs/ai-engine.md, section
 // 7). The engine judges each game on its own, and a faction's types match only in a
 // game with its mod, so a rule is judged in each game its entry runs in. A game whose
-// unit list cannot be read cannot judge.
+// unit list cannot be read cannot judge, and the note names it.
 function checkCountRuleMatches(tiers, mediaPath, installs, findings) {
-  const games = gamesWithUnits(mediaPath, installs).filter(
-    ({ units }) => units.length
-  );
+  const all = gamesWithUnits(mediaPath, installs);
+  const games = all.filter(({ units }) => units.length);
+  const unread = all.filter(({ units }) => !units.length).map(gameName);
   let checked = 0;
   let skipped = 0;
   for (const { tier, file, entry, expression } of countRuleExpressions(tiers)) {
@@ -687,7 +687,10 @@ function checkCountRuleMatches(tiers, mediaPath, installs, findings) {
   findings.note(
     `${checked} placement rule(s) matched against the units of the games their entry ` +
       `runs in; ${skipped} skipped, no unit list found for any game their entry runs in` +
-      missing(installs)
+      missing(installs) +
+      (unread.length
+        ? `; no unit list read for ${allOf(unread)}, so not judged there`
+        : "")
   );
 }
 

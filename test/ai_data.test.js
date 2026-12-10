@@ -1520,7 +1520,10 @@ test("a placement rule must match a unit in a game its entry runs in", () => {
       "0 placement rule(s) matched against the units of the games their entry runs " +
       "in; 1 skipped, no unit list found for any game their entry runs in";
     assert.deepStrictEqual(skipped(installs).warnings, []);
-    assert.strictEqual(skipped(installs).notes, note);
+    assert.strictEqual(
+      skipped(installs).notes,
+      `${note}; no unit list read for the Bug Faction game, so not judged there`
+    );
     assert.deepStrictEqual(skipped(installs.slice(0, 2)).warnings, []);
     assert.strictEqual(
       skipped(installs.slice(0, 2)).notes,
