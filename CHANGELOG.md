@@ -32,6 +32,10 @@
 - No difficulty treats land mines (its own or an ally's), Bug faction Charging Portals, or the acid pools and stun fields that Exiles and Bug faction weapons leave behind as torpedo launchers or ships when it decides what to build
 - Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
 - No difficulty treats a Bug faction Hydra research structure as a Unit Cannon when deciding to build Umbrellas, Tolas, or Bug Umbrellas
+- Uber's commander also builds its defence tower against bomb bots once it has seen a Bug faction Alpha Boomer
+- Legion armies no longer count Starcannons as orbital factories when deciding whether to build a Starship Projector or Starship Foundry, or how many Fabrication Starships to build, and Gold when deciding whether to send an orbital fabber from its main base to another planet
+- Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
+- MLA and Legion armies no longer treat a Halley or Diplomat as an advanced factory, which could stop them building their first advanced factory on its planet
 - A land mine (its own or an ally's), a Bug faction Charging Portal, or an acid pool left by an Exiles or Bug faction weapon in a base no longer stops any difficulty building torpedo launchers there
 - Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while a land mine, a Bug faction Charging Portal, or an acid pool or stun field left by an Exiles or Bug faction weapon is in the base
 

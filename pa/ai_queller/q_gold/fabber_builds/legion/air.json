@@ -344,7 +344,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
+            "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense - PlanetEngine",
             "compare0": ">=",
             "value0": 1
           },
@@ -364,7 +364,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
+            "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense - PlanetEngine",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -401,7 +401,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense",
+            "unit_type_string0": "Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense - PlanetEngine",
             "compare0": "<",
             "boolean": true,
             "value0": 1
