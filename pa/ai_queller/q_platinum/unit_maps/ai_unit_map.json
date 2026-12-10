@@ -60,6 +60,9 @@
     "AdvancedEnergyGenerator": {
       "spec_id": "/pa/units/land/energy_plant_adv/energy_plant_adv.json"
     },
+    "GeothermalPlant": {
+      "spec_id": "/pa/units/land/geothermal/geothermal.json"
+    },
     "EnergyStorage": {
       "spec_id": "/pa/units/land/energy_storage/energy_storage.json"
     },

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Once a Planetary Annihilation update adds them, every difficulty builds Geothermal Plants on energy spots
 - Every difficulty supports the Bug faction
 - Every difficulty supports the Exiles faction
 - Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
