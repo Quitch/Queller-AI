@@ -719,7 +719,7 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The stock `target_layers` lists are read from its data. The operator order     |
-|                                | **Tested:** note of 2026-12-10 is from a game on it, and the factory item      |
+|                                | **Tested:** notes of 2026-12-10 are from games on it, and the factory item     |
 |                                | **Tested:** note of 2026-12-10 is from games on it.                            |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
@@ -1065,8 +1065,9 @@ logs `One or both metal extractor names did not resolved to a spec. This is bad!
 
 ### Unit-type expressions
 
-Used by `unit_types`, `unit_type_string0/1`, `unit_type_string`, and the networks'
-`outputToTypes`.
+Used by `unit_types` in unit maps and platoon templates, a build condition's
+`unit_type_string0` and `unit_type_string1`, the `unit_type_string` of a placement
+rule's `unit_count_rules`, and the networks' `outputToTypes`.
 
 | Operator | Meaning              |
 | -------- | -------------------- |
@@ -1089,9 +1090,9 @@ A canonical expression, meaning "raid-capable bots":
 **`&` and `-` apply before `|`.** `A & B | C & D` is `(A & B) | (C & D)`, and
 `A | B - C` is `A | (B - C)`. Brackets are needed where `|` is to apply first, and where
 the right side of a `-` is more than one type, as in `A - (B | C)` or `A - (B - C)`.
-This is tested only for a build condition's `unit_type_string0`, and inferred for a
-spec's `buildable_types`; the evidence for each is below. The other uses are the first
-open question below.
+This is tested for a build condition's `unit_type_string0` and for the `unit_types` of a
+unit map and of a platoon template, and inferred for a spec's `buildable_types`; the
+evidence for each is below. The other uses are the first open question below.
 
 **`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
 factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
@@ -1121,14 +1122,31 @@ gave the same result at every check from sim minute 1 to sim minute 2:
 Only `&` and `-` first fits every row. The last row shows that an expression that
 matches nothing prints `false`, not nothing.
 
-**`Open question.`** Only a build condition's `unit_type_string0` was tested. Its
-`unit_type_string1`, the unit maps' `unit_types`, the platoon templates'
+**Tested:** on the same build and day, the unit maps and the platoon templates read `&`
+before `|` too. Each probe had three Q-Gold entries with `debug` on: one whose expression
+matches only with `&` and `-` first, a control that matches in every order, and one that
+matches nothing.
+
+- **Unit maps.** Fabber entries whose `builders` keys had `unit_types`
+  `Air & Commander | Commander | Commander & Air`, `Commander` and `Commander & Air`.
+  The first two were checked together every time: 10 times in one game, and 13 times in
+  a second game that added the third entry. The third was never checked, so an entry is
+  checked only for a builder that its key matches.
+- **Platoon templates.** Platoon entries with `instance_count` 1, whose templates take
+  one unit of `Air & G | G | G & Air`, of `G`, and of
+  `Mobile & Land & Air - Fabber - Commander`, where `G` is
+  `(Mobile & Land - Fabber - Commander)`. The first two formed a platoon at sim 2:31 and
+  2:51 and stayed active. The third never formed, though its `UnitPoolCount` test passed
+  at every check from sim 3:01 until the probe stopped at sim 5:00.
+
+Neither probe put a `-` beside a `|` at one level, so in these two fields only `&`
+against `|` is tested.
+
+**`Open question.`** A build condition's `unit_type_string1`, a placement rule's
 `unit_type_string` and the networks' `outputToTypes` are taken to use the same parser,
-but none was tested. Two `debug` fabber entries would settle it for the unit maps: one
-whose `builders` key has `unit_types` `Air & Commander | Commander | Commander & Air`,
-which of the four orders in the table only `&` and `-` first lets match the Commander,
-and a control whose key is plain `Commander`. Once the control is checked for the
-Commander, the first entry is checked as well only if `&` and `-` apply first.
+but none was tested, and neither was `-` against `|` in the unit maps and templates. The
+probes above would settle each, with `Commander | Commander - Commander` for `-` against
+`|`, beside a control that matches in every order.
 
 **`Open question.`** The order of `&` and `-` between themselves is not tested:
 `A - B & C` can be `(A - B) & C` or `A - (B & C)`. Nothing above separates the two, and
