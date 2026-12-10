@@ -1052,7 +1052,8 @@ A canonical expression, meaning "raid-capable bots":
 ```
 
 **`&` and `-` apply before `|`.** `A & B | C & D` is `(A & B) | (C & D)`, and
-`A | B - C` is `A | (B - C)`. Brackets are needed only where `|` is to apply first.
+`A | B - C` is `A | (B - C)`. Brackets are needed where `|` is to apply first, and where
+the right side of a `-` is more than one type, as in `A - (B | C)` or `A - (B - C)`.
 
 The stock `buildable_types` show it. The TITANS vehicle factory's, in
 `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is

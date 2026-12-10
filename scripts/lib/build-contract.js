@@ -317,9 +317,10 @@ function requiresType(expression, type) {
 
 // Whether a unit that carries `types` matches an expression, once for each reading of
 // the operators: index 0 applies them left to right, index 1 applies `|` last. Index 1
-// is the engine's (docs/ai-engine.md, "Unit-type expressions"): use it alone to check a
-// spec's `buildable_types`, where index 0 has stock factories and fabbers unable to
-// build units they build. Index 0 stays as a guard, so the checks that use both act
+// is the engine's order for `|` (docs/ai-engine.md, "Unit-type expressions"): use it
+// alone to check a spec's `buildable_types`, where index 0 has stock factories and
+// fabbers unable to build units they build. Both apply `&` and `-` left to right, an
+// order that is not tested. Index 0 stays as a guard, so the checks that use both act
 // only where they agree.
 function matchReadings(expression, types) {
   return [false, true].map((orLast) => matches(expression, types, orLast));
