@@ -414,13 +414,13 @@ their conditions for a planet where the AI had only three tanks and an energy pl
 
 ### Which item a factory builds
 
-**Tested:** on Steam's `labs` build 124750, on 2026-12-10. A factory builds only from the
-passing items of the highest priority, and goes down to a lower item only when it cannot
-build the unit. In three AI-only skirmishes on Lock, Q-Silver at economy 5 against an
-Idle AI, a Unit Cannon made with `create_unit` for Q-Silver was watched through its
-`build_target` for 100 to 175 seconds. Its items are `Slammer - Unit Cannon` and
-`Stitch - Unit Cannon` at priority 100, and Ant, Dox and Spark at 50. Every condition on
-them passes at all times, except the Stitch's ratio test.
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10, with one Unit Cannon. It built
+only from the passing items of the highest priority, and went down to a lower item only
+when it could not build the unit. In three AI-only skirmishes on Lock, Q-Silver at
+economy 5 against an Idle AI, a Unit Cannon made with `create_unit` for Q-Silver was
+watched through its `build_target` for 100 to 175 seconds. Its items are
+`Slammer - Unit Cannon` and `Stitch - Unit Cannon` at priority 100, and Ant, Dox and Spark
+at 50. Every condition on them passes at all times, except the Stitch's ratio test.
 
 | Game                                                        | What the Unit Cannon built           |
 | ----------------------------------------------------------- | ------------------------------------ |
@@ -430,13 +430,18 @@ them passes at all times, except the Stitch's ratio test.
 
 - **An item whose unit the factory cannot build is still tried first.** Community Mods
   leaves a disabled unit out of the `unit_list.json` it gives the server, so the Unit
-  Cannon could not build the Slammer. For each build the server logged
+  Cannon could not build the Slammer. The server logged
   `FactoryManager: Attempted to order a factory [<factory spec>] to build [<unit spec>], which it is not able to do.`
-  as an `ERROR`, 17 times for 16 builds, and the cannon then built from an item at 50.
+  as an `ERROR` 17 times across the 16 builds. 15 of the builds came from the items at
+  50, and 1 was a Stitch at 100.
 - **An item whose unit's spec does not load is never tried.** With the Slammer's path
   plus `.player` in the unit map, the server logged
   `Error opening struct UnitSpec spec "<path>", file failed to load` once, as the map
   loaded, and logged no order for the Slammer after it.
+
+**`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
+Cannon was watched. The same three games with a vehicle factory and its own entries
+would settle it.
 
 ### The unit pool
 
