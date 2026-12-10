@@ -21,6 +21,7 @@
 - Casual and Bronze Legion bot and vehicle factories no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
 - No difficulty counts its commanders as combat fabricators when calculating army composition
 - No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army when calculating army composition
+- Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while one of its own or an ally's Slammers is in the base
 
 ## v5.27.0 - 2026-12-03
 
