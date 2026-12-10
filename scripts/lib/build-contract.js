@@ -75,6 +75,14 @@ const LAYER_KEYS = {
 const own = (table, key) =>
   Object.hasOwn(table, key) ? table[key] : undefined;
 
+// The tests that only the labs build has read only `boolean`. The reference gives them
+// no timing or scope, so condition-reference.js has no entry for them.
+const LABS_ONLY = { reads: [], boolean: "expected", separators: [] };
+
+const referenceFor = (test) =>
+  own(TEST_TYPE_REFERENCE, test) ||
+  (NOT_IN_REFERENCE.includes(test) ? LABS_ONLY : undefined);
+
 // "AIPlacementSpec: Unit count rule range above max of: " is in the binary; the number
 // is the dev team's.
 const MAX_UNIT_COUNT_RANGE = 200;
@@ -208,14 +216,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
         "shipping"
     );
   }
-  if (NOT_IN_REFERENCE.includes(test)) {
-    report(
-      "uses a test that only Steam's labs build has, so it is switched off for " +
-        "every player on the default branch"
-    );
-    return;
-  }
-  const reference = own(TEST_TYPE_REFERENCE, test);
+  const reference = referenceFor(test);
   if (!reference) {
     return;
   }
@@ -246,7 +247,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
 // two entries do not share one stored result (issue #205). checkSeparatedConditions
 // checks that it does that.
 function ignoredParameters(condition) {
-  const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
+  const reference = referenceFor(condition.test_type);
   if (!reference) {
     return [];
   }

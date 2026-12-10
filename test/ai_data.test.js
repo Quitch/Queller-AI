@@ -373,13 +373,21 @@ test("CanFindPlaceToBuild is an error in a factory build", () => {
   assert.deepStrictEqual(contractErrors(condition, "fabber_builds"), []);
 });
 
-test("a test only the labs build has is an error", () => {
-  const errors = contractErrors({
-    test_type: "AllEnergySpotsFull",
+test("a test only the labs build has sets boolean and nothing else", () => {
+  assert.deepStrictEqual(
+    contractErrors({ test_type: "CanFindEnergySpotToBuild", boolean: true }),
+    []
+  );
+  const unset = contractErrors({ test_type: "AllEnergySpotsFull" });
+  assert.strictEqual(unset.length, 1);
+  assert.match(unset[0], /does not set boolean/);
+  const extra = contractErrors({
+    test_type: "BaseHasEmptyEnergySpot",
     boolean: true,
+    string0: "Geothermal",
   });
-  assert.strictEqual(errors.length, 1);
-  assert.match(errors[0], /only Steam's labs build has/);
+  assert.strictEqual(extra.length, 1);
+  assert.match(extra[0], /sets string0, which the test does not read/);
 });
 
 test("debug is a known key that may not ship switched on", () => {

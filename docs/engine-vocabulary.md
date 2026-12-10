@@ -23,7 +23,7 @@ The question a single build condition asks. Conditions within a group are AND'd 
 
 Evaluation cadence, per the wiki: every 2 seconds for every base by default. Some conditions are real time (every tick), some planet wide (once per planet) and some system fixed (evaluated once at start). The Evaluated column gives the PA dev team's per-test reading, which has two kinds and no evaluated-once kind: recomputed every tick, or reused for two seconds of game time - see [how conditions are evaluated](ai-engine.md#how-conditions-are-evaluated). Per the same reference, names are matched case-insensitively and no test has an alias.
 
-The reference does not describe `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot`, `CanFindEnergySpotToBuild`, which sit under Ungrouped. They are the energy-spot counterparts of the metal-spot tests, each reading only `boolean`, and exist only in Steam's `labs` build. Data that used one would work on labs only.
+The reference does not describe `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot`, `CanFindEnergySpotToBuild`, which sit under Ungrouped. They are the energy-spot counterparts of the metal-spot tests, each reading only `boolean`, and exist only in Steam's `labs` build. On any other build a condition that uses one never passes.
 
 ### Personality
 

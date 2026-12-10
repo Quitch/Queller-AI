@@ -407,7 +407,7 @@ const CATEGORIES = [
         present.map((name) => "`" + name + "`").join(", ") +
         ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
         "metal-spot tests, each reading only `boolean`, and exist only in Steam's " +
-        "`labs` build. Data that used one would work on labs only."
+        "`labs` build. On any other build a condition that uses one never passes."
       );
     },
     source:

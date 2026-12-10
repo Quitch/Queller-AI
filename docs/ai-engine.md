@@ -754,7 +754,8 @@ release. For build conditions, the builds differ in these ways:
 - **Energy spots, on labs only.** The labs build has energy-spot tests that no other
   build has: `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot` and
   `CanFindEnergySpotToBuild`. They belong to a map-making feature that has not been
-  released.
+  released. On any other build a condition that uses one is an unrecognised test, so it
+  never passes.
 
 Two more differences on `main` change what the AI gets to see, not how a condition works.
 An allied radar jammer now hides a unit from enemy radar, where the release honours only
