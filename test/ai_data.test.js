@@ -730,13 +730,47 @@ test("the layers the binary's run lacks are whitelisted, except the alias", () =
 test("a unit_count_rules range above the engine's maximum is flagged", () => {
   const entry = (range) => ({
     name: "Spaced",
-    placement_rules: { unit_count_rules: [{ range }] },
+    placement_rules: {
+      unit_count_rules: [{ unit_type_string: "Tank", range }],
+    },
   });
   assert.match(
     entryErrors("fabber_builds/a.json", entry(250))[0],
     /range of 250, above the engine's maximum of 200/
   );
   assert.deepStrictEqual(entryErrors("fabber_builds/a.json", entry(200)), []);
+});
+
+// Issue #381. The engine does not apply a rule on an empty expression.
+test("a unit_count_rules rule needs a unit_type_string", () => {
+  const errors = (rule) =>
+    entryErrors("fabber_builds/a.json", {
+      name: "Spread",
+      placement_rules: { unit_count_rules: [rule] },
+    });
+  assert.match(errors({ range: 50 })[0], /does not set unit_type_string/);
+  assert.match(
+    errors({ unit_type_string: 5 })[0],
+    /unit_type_string of type number, expected string/
+  );
+  assert.match(
+    errors({ unit_type_string: null })[0],
+    /unit_type_string of type null, expected string/
+  );
+  for (const empty of ["", "  "]) {
+    assert.match(
+      errors({ unit_type_string: empty })[0],
+      /empty unit_count_rules unit_type_string, which matches no unit/
+    );
+  }
+  assert.deepStrictEqual(errors({ unit_type_string: "Tank" }), []);
+  assert.deepStrictEqual(
+    entryErrors("fabber_builds/a.json", {
+      name: "Spread",
+      placement_rules: { unit_count_rules: [null, "Tank"] },
+    }),
+    []
+  );
 });
 
 test("a platoon pool count must take only units that can move", () => {
@@ -971,7 +1005,9 @@ test("a parameter of the wrong JSON type is flagged", () => {
     entryErrors("fabber_builds/a.json", {
       name: "Spaced",
       debug: "true",
-      placement_rules: { unit_count_rules: [{ range: "250" }] },
+      placement_rules: {
+        unit_count_rules: [{ unit_type_string: "Tank", range: "250" }],
+      },
     }).join("\n"),
     /debug of type string[\s\S]*range of type string/
   );
@@ -1124,7 +1160,9 @@ test("a wrong type is reported once, and null by name", () => {
     entryErrors("fabber_builds/a.json", {
       name: "Nulls",
       debug: null,
-      placement_rules: { unit_count_rules: [{ range: null }, null] },
+      placement_rules: {
+        unit_count_rules: [{ unit_type_string: "Tank", range: null }, null],
+      },
     }).join("\n"),
     /debug of type null[\s\S]*range of type null/
   );
@@ -1342,6 +1380,145 @@ test("a zero count is checked in each game its entry runs in", () => {
     assert.match(
       bugs.notes.join("\n"),
       /1 skipped, their unit not found \(not installed here: Bug Faction\)/
+    );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// Issue #381. A placement rule that matches no unit is not applied.
+test("a placement rule must match a unit in a game its entry runs in", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const {
+    checkCountRuleMatches,
+  } = require("../scripts/validate/ai-base-install.js");
+  const { byFolder } = require("../scripts/lib/factions.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-rule-match-"));
+  try {
+    const write = (relative, json) => {
+      const file = path.join(tmp, relative);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(
+        file,
+        typeof json === "string" ? json : JSON.stringify(json)
+      );
+    };
+    const spec = (name) => `/pa/units/${name}/${name}.json`;
+    const types = (...names) => ({
+      unit_types: names.map((name) => `UNITTYPE_${name}`),
+    });
+    write(spec("tank"), types("Tank", "Mobile", "Land"));
+    write(spec("aa"), types("Structure", "AirDefense"));
+    write("pa/units/unit_list.json", { units: [spec("tank"), spec("aa")] });
+    write(`legion${spec("shield")}`, types("Structure", "Shield"));
+    write("legion/pa/units/unit_list.json", {
+      units: [spec("tank"), spec("aa"), spec("shield")],
+    });
+    write("exiles/pa/units/unit_list.json", { units: [spec("tank")] });
+    // A unit list that cannot be read leaves its game unable to judge.
+    write("bugs/pa/units/unit_list.json", "{");
+    const installs = ["legion", "exiles", "bugs"].map((folder) => ({
+      faction: byFolder(folder),
+      roots: [path.join(tmp, folder)],
+    }));
+    const run = (file, rules, toBuild = "Turret", mods = installs) => {
+      const tier = {
+        name: "tier",
+        unitMap: new Map([
+          [
+            "Turret",
+            {
+              file: "unit_maps/ai_unit_map.json",
+              entry: { spec_id: spec("aa") },
+            },
+          ],
+          [
+            "Shield",
+            {
+              file: "unit_maps/legion.json",
+              entry: { spec_id: spec("shield") },
+            },
+          ],
+        ]),
+        builds: [
+          {
+            file,
+            entry: {
+              name: "Entry",
+              to_build: toBuild,
+              placement_rules: {
+                unit_count_rules: rules.map((unit_type_string) => ({
+                  unit_type_string,
+                })),
+              },
+            },
+          },
+        ],
+      };
+      const findings = new Findings("test");
+      checkCountRuleMatches([tier], tmp, mods, findings);
+      return {
+        warnings: findings.warnings.map((w) => w.message),
+        errors: findings.errors,
+        notes: findings.notes.join("\n"),
+      };
+    };
+    const mla = "fabber_builds/mla/a.json";
+    const legion = "fabber_builds/legion/a.json";
+    // A rule that matches a unit passes, in the base game or only in the game of the
+    // faction that runs the entry.
+    assert.deepStrictEqual(run(mla, ["Structure & AirDefense"]).warnings, []);
+    assert.deepStrictEqual(run(legion, ["Structure & Shield"]).warnings, []);
+    // An MLA entry also runs in a Legion game, where the rule matches.
+    assert.deepStrictEqual(run(mla, ["Structure & Shield"]).warnings, []);
+    // `&` and `-` apply left to right, so this is (Shield - Structure) & AirDefense.
+    assert.strictEqual(
+      run(legion, ["Shield - Structure & AirDefense"]).warnings.length,
+      1
+    );
+    const none = run(mla, ["Commander & Air"]);
+    assert.strictEqual(none.warnings.length, 1);
+    assert.match(
+      none.warnings[0],
+      /rule on "Commander & Air", which matches no unit in the base game, the Legion Expansion game, or the Exiles game - a rule that matches no unit is not applied/
+    );
+    assert.deepStrictEqual(none.errors, []);
+    assert.match(
+      run(mla, ["Commander & Air"], "Turret", installs.slice(0, 1)).warnings[0],
+      /no unit in the base game or the Legion Expansion game - /
+    );
+    // A Legion entry runs only with Legion, and a shared folder's entry only with the
+    // faction of the unit it builds.
+    assert.match(
+      run(legion, ["Tank & Structure"]).warnings[0],
+      /matches no unit in the Legion Expansion game - /
+    );
+    assert.match(
+      run("fabber_builds/subpersonalities/a.json", ["Tank & Shield"], "Shield")
+        .warnings[0],
+      /matches no unit in the Legion Expansion game - /
+    );
+    assert.match(
+      run(legion, ["Tank & Structure"], "Unmapped").warnings[0],
+      /matches no unit in the Legion Expansion game - /
+    );
+    // build-contract.js reports a rule that is missing, not a string, or empty.
+    assert.deepStrictEqual(run(mla, [undefined, 5, "", " "]).warnings, []);
+    // Not judged: an entry whose game's unit list cannot be read, and one whose mod is
+    // not installed.
+    const skipped = (mods) =>
+      run("fabber_builds/bugs/a.json", ["Commander & Air"], "Turret", mods);
+    const note =
+      "0 placement rule(s) matched against the units of the games their entry runs " +
+      "in; 1 skipped, no unit list found for any game their entry runs in";
+    assert.deepStrictEqual(skipped(installs).warnings, []);
+    assert.strictEqual(skipped(installs).notes, note);
+    assert.deepStrictEqual(skipped(installs.slice(0, 2)).warnings, []);
+    assert.strictEqual(
+      skipped(installs.slice(0, 2)).notes,
+      `${note} (not installed here: Bug Faction)`
     );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

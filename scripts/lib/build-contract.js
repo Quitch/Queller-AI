@@ -386,23 +386,46 @@ function checkPoolMovers(report, entry) {
   }
 }
 
-function checkPlacementRange(report, entry) {
+// The engine does not apply a rule on an empty expression, and says nothing
+// (docs/ai-engine.md, section 7).
+function checkRuleExpression(report, rule) {
+  const expression = rule.unit_type_string;
+  if (expression === undefined) {
+    report("has a unit_count_rules rule that does not set unit_type_string");
+  } else if (typeof expression !== "string") {
+    report(
+      `has a unit_count_rules unit_type_string of type ${typeName(expression)}, ` +
+        "expected string"
+    );
+  } else if (expression.trim() === "") {
+    report(
+      "has an empty unit_count_rules unit_type_string, which matches no unit, so " +
+        "the rule is not applied"
+    );
+  }
+}
+
+function checkRuleRange(report, rule) {
+  if (rule.range !== undefined && typeof rule.range !== "number") {
+    report(
+      `has a unit_count_rules range of type ${typeName(rule.range)}, ` +
+        "expected number"
+    );
+  } else if (rule.range > MAX_UNIT_COUNT_RANGE) {
+    report(
+      `has a unit_count_rules range of ${rule.range}, above the engine's ` +
+        `maximum of ${MAX_UNIT_COUNT_RANGE}`
+    );
+  }
+}
+
+function checkCountRules(report, entry) {
   const rules = entry.placement_rules && entry.placement_rules.unit_count_rules;
   for (const rule of Array.isArray(rules) ? rules : []) {
     // ai-schema.js reports a rule that is not an object.
-    if (!rule || typeof rule !== "object") {
-      continue;
-    }
-    if (rule.range !== undefined && typeof rule.range !== "number") {
-      report(
-        `has a unit_count_rules range of type ${typeName(rule.range)}, ` +
-          "expected number"
-      );
-    } else if (rule.range > MAX_UNIT_COUNT_RANGE) {
-      report(
-        `has a unit_count_rules range of ${rule.range}, above the engine's ` +
-          `maximum of ${MAX_UNIT_COUNT_RANGE}`
-      );
+    if (rule && typeof rule === "object") {
+      checkRuleExpression(report, rule);
+      checkRuleRange(report, rule);
     }
   }
 }
@@ -422,7 +445,7 @@ function checkEntryContract(tier, build, findings) {
   if (entry.base_sort !== undefined && kind !== "fabber_builds") {
     report("sets base_sort, which only a fabber build reads");
   }
-  checkPlacementRange(report, entry);
+  checkCountRules(report, entry);
   if (kind === "platoon_builds") {
     checkTemplateShape(report, tier, entry);
     checkPoolMovers(report, entry);
