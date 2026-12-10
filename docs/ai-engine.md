@@ -441,6 +441,18 @@ at 50. Every condition on them passes at all times, except the Stitch's ratio te
   loaded. The cannon's `build_target` never showed a Slammer, and the log has no refused
   order for the Slammer under either path. The second game's 17 were all for its plain
   path.
+- **A `builders` key offers the item to every unit it matches.** That includes a unit
+  that cannot build the item, and one that builds nothing at all: each such unit gets
+  the refused order above. Seen on the labs build 124750 on 2026-12-10,
+  issue #373, in AI-only skirmishes on Piratical at economy 5. Probe items at priority
+  1000 named `AnyAdvancedFactory`, `AnyLegionFactoryAdvanced` or
+  `AnyExilesAdvancedFactory` as their only builder, before those keys left out
+  everything but the advanced factories of a planet. Refused orders were logged for the
+  Halley, the Diplomat, the Exiles Halley, the Atropa, the Lamya, the Strategic Missile
+  Launcher, and the nuke and anti-nuke launchers. An Orbital Factory and a Unit Cannon
+  made with `create_unit` built nothing but probe items: 47 Hermes and 36 Skitters.
+  With the keys narrowed, refused orders named only advanced air, bot, and naval
+  factories, so the log lists a key's members.
 
 **`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
 Cannon was watched. The same three games with a vehicle factory and its own entries
