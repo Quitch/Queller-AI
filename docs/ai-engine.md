@@ -1069,13 +1069,16 @@ so the `Commander & Air` entries with `<` 0 and `>=` 1000, the `""` entry and th
 rule on any of those three does nothing, and nothing reports it. Only `Ally` rules on
 fabber entries were tried.
 
-**`Inferred (behaviour).`** A rule is not applied whenever its expression matches no
-unit spec. The three tested expressions reach an empty set in three different ways, and
-the three `-` rules below fit it too. Confidence is high for expressions of real type
-names. A misspelled or unknown name was not tried; `checkUnitTypes` in
-`scripts/validate/ai-base-install.js` reports one. A `>=` 1000 rule on a misspelled
-name, such as `Comander`, would settle that case: the entry is placed if the rule is not
-applied.
+**`Inferred (behaviour).`** An `Ally` rule on a fabber entry is not applied whenever its
+expression matches no unit spec. The evidence is that the three tested expressions
+reach an empty set in three different ways; the three `-` rules below are consistent
+with it, but are no evidence on their own. Confidence is high for an expression of real
+type names, and low for a misspelled or unknown name, which was not tried.
+`checkUnitTypes` in `scripts/validate/ai-base-install.js` reports such a name. A `>=`
+1000 rule on another expression of real names that matches no unit spec, such as
+`Commander & Orbital`, and one on a misspelled name, such as `Comander`, would settle
+each case: the entry is placed if the rule is not applied. `Enemy` rules and factory
+entries were not tried.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and
@@ -1154,7 +1157,9 @@ apply first, and where the right side of a `-` is more than one type, as in
 build-condition field that holds an expression, except those of
 `UnitCountInCelestialTransit` and `CanProvideAirSupportWithPoolUnits`. They are also
 tested for the `unit_types` of a unit map and of a platoon template, for a placement
-rule's `unit_type_string`, and for a spec's `buildable_types`. The evidence for each is
+rule's `unit_type_string`, and for the factory build lists that a spec's
+`buildable_types` gives the UI. That the server reads `buildable_types` the same way is
+tested only for `&` before `|`, and inferred for the rest. The evidence for each is
 below. The two conditions and the networks' `outputToTypes` are the open question below.
 
 The stock `buildable_types` follow this order. The TITANS vehicle factory's, in
@@ -1174,19 +1179,28 @@ Queller under test shadowed one or more of the TITANS basic factories with a tes
 from `model.unitSpecs` in `live_game`, which the UI fills from the engine's `unit_specs`
 reply to its `request_spec_data` call (`ui/main/game/live_game/live_game.js`). These
 games do not show which process builds that reply, so the lists may be the client's
-reading of the expression and not the server's. Each list below
-differs from the stock factory's, so the test spec was in use, and the naval factory,
-which no game shadowed, kept its stock list. `L` stands for
+reading of the expression and not the server's. Each list below differs from the stock
+factory's, so the client was using the test spec, and the naval factory, which no game
+shadowed, kept its stock list. `L` stands for
 `Land & Mobile & Tank & Basic & FactoryBuild & Custom58`.
 
-The server, which decides what a factory may build, was checked only where the AI
-tried it, and was consistent with the lists. In the game with
-`(L - Fabber) | (L - Fabber) - (L - Fabber)`, the server log has 1,225 `FactoryManager`
+The server, which decides what a factory may build, used the test spec in the game
+with `(L - Fabber) | (L - Fabber) - (L - Fabber)`: its log has 1,225 `FactoryManager`
 errors for orders to the vehicle factory to build the vehicle fabber,
-`which it is not able to do`, though the stock factory builds that fabber. Read left to
-right the list would be empty and the order refused too, so this result does not tell
-the two apart on its own. So for the server, only `&` before `|` is shown, by the stock
-factories above.
+`which it is not able to do`, though the stock factory builds that fabber. Every reading
+of that expression leaves the fabber out, so this shows only that the server used the
+test spec, not how it read it.
+
+**`Inferred (behaviour).`** The server reads `buildable_types` in this order too. For
+`&` before `|` the stock factories show it: the server lets the TITANS vehicle factory
+build the Ant. For the other three rules, the evidence is that the server reads the
+AI's own expressions in this order in every field tested in this section. Confidence is
+high. Factory-build entries whose only builder is a test factory would settle it, as
+the server logs `not able to do` for each order it refuses. With the air factory above,
+an order for the fighter is refused if `&` comes before `-`. With the bot factory, an
+order for the bot fabber is accepted only if `-` groups from the right. With the vehicle
+factory, `(L - Fabber) | (L - Fabber) - (L - Fabber)`, an order for the Ant is refused
+if `|` applies before `-`.
 
 - **`&` before `|`.** The vehicle factory, with
   `L | Bot & Fabber & Basic & Mobile & FactoryBuild & Custom58`, listed its seven basic
