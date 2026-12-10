@@ -21,7 +21,7 @@
 - Casual and Bronze Legion bot and vehicle factories no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
 - No difficulty counts its commanders as combat fabricators when calculating army composition
 - No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army when calculating army composition
-- Casual to Platinum no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
+- Casual to Platinum MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
 
 ## v5.27.0 - 2026-12-03
 
