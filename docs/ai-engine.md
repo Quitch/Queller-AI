@@ -412,6 +412,37 @@ requires a base or a fabber there, and the code does not say whether that is mea
 team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
 their conditions for a planet where the AI had only three tanks and an energy plant.
 
+### Which item a factory builds
+
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10, with one Unit Cannon. It built
+only from the passing items of the highest priority, and went down to a lower item only
+when it could not build the unit. In three AI-only skirmishes on Lock, Q-Silver at
+economy 5 against an Idle AI, a Unit Cannon made with `create_unit` for Q-Silver was
+watched through its `build_target` for 100 to 175 seconds. Its items are
+`Slammer - Unit Cannon` and `Stitch - Unit Cannon` at priority 100, and Ant, Dox and Spark
+at 50. Every condition on them passes at all times, except the Stitch's ratio test.
+
+| Game                                                        | What the Unit Cannon built           |
+| ----------------------------------------------------------- | ------------------------------------ |
+| Unchanged                                                   | 14 Slammers and 2 Stitches           |
+| The Slammer disabled in Community Mods' unit restrictions   | 6 Sparks, 5 Dox, 4 Ants and 1 Stitch |
+| `AdvancedAssaultBot` set to a `spec_id` that does not exist | 7 Dox, 5 Ants, 3 Sparks and 1 Stitch |
+
+- **An item whose unit the factory cannot build is still tried first.** Community Mods
+  leaves a disabled unit out of the `unit_list.json` it gives the server, so the Unit
+  Cannon could not build the Slammer. The server logged
+  `FactoryManager: Attempted to order a factory [<factory spec>] to build [<unit spec>], which it is not able to do.`
+  as an `ERROR` 17 times across the 16 builds. 15 of the builds came from the items at
+  50, and 1 was a Stitch at 100.
+- **An item whose unit's spec does not load is never tried.** With the Slammer's path
+  plus `.player` in the unit map, the server logged
+  `Error opening struct UnitSpec spec "<path>", file failed to load` once, as the map
+  loaded, and logged no order for the Slammer after it.
+
+**`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
+Cannon was watched. The same three games with a vehicle factory and its own entries
+would settle it.
+
 ### The unit pool
 
 **Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, the
@@ -684,7 +715,9 @@ What these documents say about the engine comes from more than one build of it.
 |                                | are from games on it.                                                          |
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The stock `target_layers` lists are read from its data.                        |
+|                                | The stock `target_layers` lists are read from its data. The operator order     |
+|                                | **Tested:** note of 2026-12-10 is from a game on it, and the factory item      |
+|                                | **Tested:** note of 2026-12-10 is from games on it.                            |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -1049,6 +1082,56 @@ A canonical expression, meaning "raid-capable bots":
 ```text
 (Bot & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - SelfDestruct
 ```
+
+**`&` and `-` apply before `|`.** `A & B | C & D` is `(A & B) | (C & D)`, and
+`A | B - C` is `A | (B - C)`. Brackets are needed where `|` is to apply first, and where
+the right side of a `-` is more than one type, as in `A - (B | C)` or `A - (B - C)`.
+This is tested only for a build condition's `unit_type_string0`, and inferred for a
+spec's `buildable_types`; the evidence for each is below. The other uses are the first
+open question below.
+
+**`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
+factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
+`(Land & Mobile & Tank & Basic | Tank & Fabber & Basic & Mobile) & FactoryBuild & Custom58`.
+Read left to right, or with `|` first, the bracket needs `Fabber`, so the factory could
+build only its fabber, but it builds the Ant. The basic bot, vehicle and air fabbers'
+lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the right,
+everything in such a list would need `Land`, but the metal extractor, which every fabber
+builds, does not carry it. This is read from what the stock units build, not tested. A
+test factory whose `buildable_types` is `Tank & Basic | Bot & Basic & Fabber` would
+settle it: its build bar holds both the Ant and the basic bot fabber only if `&` applies
+first.
+
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10, the AI reads its own
+expressions the same way. In an AI-only skirmish on Duelist, a Q-Gold platoon entry with
+`debug` on held a `UnitCountOnPlanet` condition with `> 0` for each expression below. Each
+gave the same result at every check from sim minute 1 to sim minute 2:
+
+| Expression                           | Left to right | From the right | `\|` first | `&` and `-` first | Logged  |
+| ------------------------------------ | ------------- | -------------- | ---------- | ----------------- | ------- |
+| `Commander \| Commander & Air`       | nothing       | Commander      | nothing    | Commander         | `true`  |
+| `Commander \| Commander - Commander` | nothing       | Commander      | nothing    | Commander         | `true`  |
+| `Air & Commander \| Commander`       | Commander     | nothing        | nothing    | Commander         | `true`  |
+| `Commander - Air`                    | Commander     | Commander      | Commander  | Commander         | `true`  |
+| `Commander & Air`                    | nothing       | nothing        | nothing    | nothing           | `false` |
+
+Only `&` and `-` first fits every row. The last row shows that an expression that
+matches nothing prints `false`, not nothing.
+
+**`Open question.`** Only a build condition's `unit_type_string0` was tested. Its
+`unit_type_string1`, the unit maps' `unit_types`, the platoon templates'
+`unit_type_string` and the networks' `outputToTypes` are taken to use the same parser,
+but none was tested. Two `debug` fabber entries would settle it for the unit maps: one
+whose `builders` key has `unit_types` `Air & Commander | Commander | Commander & Air`,
+which of the four orders in the table only `&` and `-` first lets match the Commander,
+and a control whose key is plain `Commander`. Once the control is checked for the
+Commander, the first entry is checked as well only if `&` and `-` apply first.
+
+**`Open question.`** The order of `&` and `-` between themselves is not tested:
+`A - B & C` can be `(A - B) & C` or `A - (B & C)`. Nothing above separates the two, and
+`matchReadings` in `scripts/lib/build-contract.js` reads them left to right. A `debug`
+condition on `Commander - Commander & Air` would settle it: read left to right it
+matches nothing, and with `&` first it matches the Commander.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit

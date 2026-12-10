@@ -143,7 +143,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Naval & Defense",
+            "unit_type_string0": "Structure & Naval & Defense - Land",
             "compare0": "<",
             "value0": 4
           },
@@ -297,7 +297,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Naval & Defense",
+            "unit_type_string0": "Structure & Naval & Defense - Land",
             "compare0": "<",
             "value0": 18
           },
@@ -462,7 +462,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Advanced & Naval & Defense",
+            "unit_type_string0": "Structure & Advanced & Naval & Defense - Land",
             "compare0": "<",
             "value0": 12
           },
