@@ -24,16 +24,13 @@
 - Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen a Slammer there
 - Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while one of its own or an ally's Slammers is in the base
 - Uber's commander no longer builds its defence tower against bomb bots after seeing an Exiles dead Tin or a Bug faction Boomer Mine research token
-- Casual to Platinum MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
-- Casual to Platinum Bug armies no longer count the Spire as a land factory when deciding how many Bug Fabs to build
 - A Unit Cannon, Lilu Nest, Hydra research structure, or an ally's Lamya in a base no longer stops Platinum and Uber building a Holkins or Bug Holkins there, or Legion a Gustav
-- MLA, Legion, and Exiles armies correctly count their factories
+- MLA, Legion, Exiles, and Bug armies correctly count their factories
 - No difficulty treats land mines (its own or an ally's), Bug faction Charging Portals, or the acid pools and stun fields that Exiles and Bug faction weapons leave behind as torpedo launchers or ships when it decides what to build
 - Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
 - No difficulty treats a Bug faction Hydra research structure as a Unit Cannon when deciding to build Umbrellas, Tolas, or Bug Umbrellas
 - Uber's commander also builds its defence tower against bomb bots once it has seen a Bug faction Alpha Boomer
 - Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
-- MLA and Legion armies no longer treat a Halley or Diplomat as an advanced factory, which could stop them building their first advanced factory on its planet
 - Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen an enemy's or an ally's mine, Bug faction Charging Portal, or Bug faction Cheap Combat Fab Unlock there
 - A land mine (its own or an ally's), a Bug faction Charging Portal, or an acid pool left by an Exiles or Bug faction weapon in a base no longer stops any difficulty building torpedo launchers there
 - Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while a land mine, a Bug faction Charging Portal, or an acid pool or stun field left by an Exiles or Bug faction weapon is in the base
