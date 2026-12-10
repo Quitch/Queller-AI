@@ -1123,8 +1123,9 @@ apply first, and where the right side of a `-` is more than one type, as in
 `A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for the
 `unit_type_string0` of `UnitCountOnPlanet` and the `unit_type_string1` of
 `UnitRatioOnPlanet`, for the `unit_types` of a unit map and of a platoon template, and
-for a placement rule's `unit_type_string`. The first is also inferred for a spec's `buildable_types`. The
-evidence for each is below. The other uses are the open question below.
+for a placement rule's `unit_type_string`. The first is also inferred for a spec's
+`buildable_types`. The evidence for each is below. The other uses are the open question
+below.
 
 **`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
 factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
@@ -1256,12 +1257,13 @@ in games without it.
 The validators read expressions in this order: `matchesExpression` and `requiresType` in
 `scripts/lib/build-contract.js`.
 
-**`Open question.`** The `unit_type_string0` and `unit_type_string1` of the other build
-conditions, such as `UnitRatio`, `UnitPoolCount` and `UnitPoolRatio`, and the networks'
-`outputToTypes` are taken to use the same parser, but were not tested. `debug`
-conditions like those above would settle the build conditions; for the pool tests, the
-pool must hold the mobile units. No probe is known for `outputToTypes`, as no build entry
-holds them; the dev team could answer it from the source.
+**`Open question.`** The other build-condition fields, such as the `unit_type_string0`
+of `UnitRatioOnPlanet` and the fields of `UnitRatio`, `UnitPoolCount` and
+`UnitPoolRatio`, and the networks' `outputToTypes` are taken to use the same parser, but
+were not tested. `debug` conditions like those above would settle the build conditions;
+for the pool tests, the pool must hold the mobile units. No probe is known for
+`outputToTypes`, as no build entry holds them; the dev team could answer it from the
+source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
