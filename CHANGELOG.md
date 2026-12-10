@@ -24,6 +24,11 @@
 - Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen a Slammer there
 - Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while one of its own or an ally's Slammers is in the base
 - Uber's commander no longer builds its defence tower against bomb bots after seeing an Exiles dead Tin or a Bug faction Boomer Mine research token
+- Casual to Platinum MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
+- Casual to Platinum Bug armies no longer count the Spire as a land factory when deciding how many Bug Fabs to build
+- A Unit Cannon, Lilu Nest, Hydra research structure, or an ally's Lamya in a base no longer stops Platinum and Uber building a Holkins or Bug Holkins there, or Legion a Gustav
+- MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, Unit Cannons, or planet engines as factories when deciding whether a planet has a factory yet
+- Silver and Platinum MLA, Legion, and Exiles armies no longer let nuke and anti-nuke launchers, Unit Cannons, or planet engines raise their limit on air factories on a planet, and Platinum on orbital launchers
 - No difficulty treats land mines, its own or an ally's, or the acid pools and stun fields that Exiles and Bug faction weapons leave behind, as torpedo launchers or ships when it decides what to build
 
 ## v5.27.0 - 2026-12-03
