@@ -1158,8 +1158,8 @@ as above:
 
 **Tested:** in two more games on the same build and day, `&` and `-` apply left to
 right among themselves, and a run of `-` groups from the left. `X - X & Air` matches `X`
-only with `&` first, or grouped from the right, which the `&` probes above rule out.
-`X - X - X` matches `X` only with `-` grouped from the right. With brackets,
+only with `&` first or with `&` and `-` grouped from the right, and `X - X - X` only
+with `-` grouped from the right. With brackets,
 `X - (X - X & Air)` and `X - (X - X - X)` turn that round: each matches `X` only in the
 order this section gives. Applying `-` before `&` gives the same units as left to right
 for every expression, so no probe can tell those two apart.
@@ -1192,8 +1192,8 @@ two fabber entries for a cheap structure would settle it: one whose `unit_count_
 need an allied unit of `Air & Commander | Commander | Commander & Air` within range, and
 a control that needs a plain `Commander`. The first is built only if `&` and `-` apply
 first. Entries that need `Commander - (Commander - Commander & Air)` and
-`Commander - (Commander - Commander - Commander)` would settle the second rule the same
-way. No probe is known for `outputToTypes`, which no build entry holds; the dev team
+`Commander - (Commander - Commander - Commander)` would settle whether `&` and `-` apply
+left to right among themselves there. No probe is known for `outputToTypes`, which no build entry holds; the dev team
 could answer it from the source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
