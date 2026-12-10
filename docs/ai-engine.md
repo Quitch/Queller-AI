@@ -1043,11 +1043,11 @@ conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
 **Tested:** on Steam's `labs` build 124751, on 2026-12-10, a rule in `unit_count_rules`
-stops a build when no site meets it, but a rule on `""` or on `Commander & Air`, two real
-unit types that no unit spec carries together, is not applied. In AI-only skirmishes on
-Duelist, Q-Gold fabber entries for cheap structures each had one rule on `Ally` units
-within 200, with `FromBaseCenter`. Titan specs exist, but no unit in these games was a
-`Titan`. No unit spec carries both `Commander` and `Air`.
+stops a build when no site meets it, but a rule on `""`, on `Commander & Air` or on
+`Commander - Commander` is not applied. In AI-only skirmishes on Duelist, Q-Gold fabber
+entries for cheap structures each had one rule on `Ally` units within 200, with
+`FromBaseCenter`. Titan specs exist, but no unit in these games was a `Titan`. No unit
+spec carries both `Commander` and `Air`, and `Commander - Commander` matches nothing.
 
 | Rule                                                 | Result                                                                       |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -1060,13 +1060,27 @@ within 200, with `FromBaseCenter`. Titan specs exist, but no unit in these games
 | `Commander & Air` `<` 0                              | Placed by sim 1:41.                                                          |
 | `Commander & Air` `>` 0                              | Placed by sim 2:46.                                                          |
 | `""` `>=` 1000                                       | Placed by sim 0:37.                                                          |
+| `Commander - Commander` `>=` 1000                    | Placed by sim 1:40.                                                          |
 
 "Not placed" means that no such structure was in the AI's army at the last unit count,
 which came after the last check. No count is below 0, and the AI never had 1,000 units,
-so the `Commander & Air` entries with `<` 0 and `>=` 1000 and the `""` entry were placed
-only because their rule was not applied. So a rule on either expression does nothing,
-and nothing reports it. A misspelled or unknown unit type name was not tried. Only
-`Ally` rules on fabber entries were tried.
+so the `Commander & Air` entries with `<` 0 and `>=` 1000, the `""` entry and the
+`Commander - Commander` entry were placed only because their rule was not applied. So a
+rule on any of those three does nothing, and nothing reports it. Only `Ally` rules on
+fabber entries were tried.
+
+**`Inferred (behaviour).`** An `Ally` rule on a fabber entry is not applied whenever its
+expression matches no unit spec. The evidence is that the three tested expressions
+reach an empty set in three different ways, while the `Titan` rules, whose specs exist
+though no unit was a `Titan`, were applied. The three `-` rules below are consistent
+with it, but are no evidence on their own. Confidence is high for an expression of real
+type names, and low for a misspelled or unknown name, which was not tried.
+`checkUnitTypes` in `scripts/validate/ai-base-install.js` reports such a name. A `>=`
+1000 rule on a misspelled name, such as `Comander`, would settle that case: the entry is
+placed if the rule is not applied. For real names, a test mod that adds to the unit list
+a spec carrying both `Commander` and `Air`, which no unit builds, would settle it: the
+`Commander & Air` `>=` 1000 entry is then not placed if the rule was skipped only
+because its expression matched no spec. `Enemy` rules were not tried.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and
@@ -1145,26 +1159,60 @@ apply first, and where the right side of a `-` is more than one type, as in
 build-condition field that holds an expression, except those of
 `UnitCountInCelestialTransit` and `CanProvideAirSupportWithPoolUnits`. They are also
 tested for the `unit_types` of a unit map and of a platoon template, for a placement
-rule's `unit_type_string`, and for a spec's `buildable_types`. The evidence for each is
-below. The two conditions and the networks' `outputToTypes` are the open question below.
+rule's `unit_type_string`, and for the factory build lists that a spec's
+`buildable_types` gives the UI. That the server reads `buildable_types` the same way is
+tested only for `&` before `|`, and inferred for `-` before `|` and for the order among
+`&` and `-`. The evidence for each is below. The two conditions and the networks'
+`outputToTypes` are the open question below.
 
-The stock `buildable_types` follow this order. The TITANS vehicle factory's, in
+The stock `buildable_types` follow this order, and normal play shows that the server
+applies their `&` before `|`. The TITANS vehicle factory's, in
 `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
 `(Land & Mobile & Tank & Basic | Tank & Fabber & Basic & Mobile) & FactoryBuild & Custom58`.
 Read left to right, or with `|` first, the bracket needs `Fabber`, so the factory could
-build only its fabber, but it builds the Ant. The basic bot, vehicle and air fabbers'
-lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the right,
-everything in such a list would need `Land`, but the metal extractor, which every fabber
-builds, does not carry it.
+build only its fabber, but the server lets it build the Ant. The basic bot, vehicle and
+air fabbers' lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the
+right, everything in such a list would need `Land`, but the server lets every fabber
+build the metal extractor, which does not carry it.
 
-**Tested:** on Steam's `labs` build 124751, on 2026-12-10, `buildable_types` reads
-expressions in this section's order. In three AI-only skirmishes on Duelist, the copy of
+**Tested:** on Steam's `labs` build 124751, on 2026-12-10, the factories' build lists
+read `buildable_types` in this section's order. In three AI-only skirmishes on Duelist,
+the copy of
 Queller under test shadowed one or more of the TITANS basic factories with a test
 `buildable_types`. 20 seconds after the start, the probe read the factories' build lists
-from the `unit_specs` message that the server sends to the client. Each list below
-differs from the stock factory's, so the test spec was in use, and the naval factory,
-which no game shadowed, kept its stock list. `L` stands for
+from `model.unitSpecs` in `live_game`, which the UI fills from the engine's `unit_specs`
+reply to its `request_spec_data` call (`ui/main/game/live_game/live_game.js`). These
+games do not show which process builds that reply, so the lists may be the client's
+reading of the expression and not the server's. Each list below differs from the stock
+factory's, so the client was using the test spec, and the naval factory, which no game
+shadowed, kept its stock list. `L` stands for
 `Land & Mobile & Tank & Basic & FactoryBuild & Custom58`.
+
+The server, which decides what a factory may build, used the test spec in the game
+with `(L - Fabber) | (L - Fabber) - (L - Fabber)`: its log has 1,225 `FactoryManager`
+errors for orders to the vehicle factory to build the vehicle fabber,
+`which it is not able to do`, though the stock factory builds that fabber. Every reading
+of that expression leaves the fabber out, so this shows only that the server used the
+test spec, not how it read it. The logs hold nothing more. The server logs only the
+orders it refuses, and the AI logs only its `debug` entries, none of which ordered a
+tank, so no log shows whether the AI ordered one. This game's unit count covered only
+the probe structures and the Commanders, so it does not show whether a tank was built
+either. The other two games stopped 22 seconds into play with no refusal.
+
+**`Inferred (behaviour).`** For `-` before `|` and for the order among `&` and `-`, the
+server reads `buildable_types` in this order too. The evidence is that it reads the
+stock lists' `&` before `|` this way, as above, and the AI's own expressions in this
+order in every field tested in this section. Confidence is high. Factory-build entries
+whose only builder is a test factory, each the only entry for its factory, would settle
+it, with a unit count that covers the unit: an order was accepted if the count then
+shows the unit, and refused if the server logs `not able to do` for it. A game with
+neither sign settles nothing. With the vehicle factory,
+`(L - Fabber) | (L - Fabber) - (L - Fabber)`, an order for the Ant is refused if the
+expression is read left to right or with `|` first. With the bot factory, an order for
+the bot fabber is refused if `-` groups from the left, and accepted if it groups from
+the right. With the air factory, an order for the fighter is accepted if `&` and `-`
+apply left to right, and refused if `&` comes first or `-` groups from the right, so a
+refusal needs the bot-factory result beside it.
 
 - **`&` before `|`.** The vehicle factory, with
   `L | Bot & Fabber & Basic & Mobile & FactoryBuild & Custom58`, listed its seven basic
