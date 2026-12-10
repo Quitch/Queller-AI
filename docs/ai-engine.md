@@ -818,8 +818,8 @@ has. `Economy` and `EconomyProduction` are covered in
 that the engine never reads the `Artillery` map back. Only AI files that name
 `Artillery` use it, so what it does is up to their rules. In Queller that is the
 `PlanetThreat` `Artillery` `> 0` test on the Umbrella entries and their faction twins,
-beside `HaveSeenEnemyUnits` `Factory & Artillery`, which in the base game only the Unit
-Cannon matches. The answer also says a mobile unit, mobile artillery included, gets
+beside `HaveSeenEnemyUnits` `Factory & Artillery - Tank`, which in the base game only the
+Unit Cannon matches. The answer also says a mobile unit, mobile artillery included, gets
 no mark and adds only its damage, naming `AntiSurface` and `AntiAir`. It was given about
 `Artillery` and nuke threat, so those two are not a full list: the logged values below
 show mobile units on `AntiSub` and `AntiOrbital` too.

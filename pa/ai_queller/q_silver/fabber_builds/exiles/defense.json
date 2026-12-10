@@ -836,7 +836,7 @@
           },
           {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "Factory & Artillery",
+            "unit_type_string0": "Factory & Artillery - Tank",
             "boolean": true
           },
           {
