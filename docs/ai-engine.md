@@ -1181,8 +1181,8 @@ for every expression, so no probe can tell those two apart.
   priority, never formed, though each one's `UnitPoolCount` test passed 1,758 times from
   sim 1:18 until the probe stopped at sim 5:17.
 
-`matchReadings` in `scripts/lib/build-contract.js` still also tries `&` first, and the
-checks that use it act only where the two orders agree.
+The validators read expressions in this order: `matchesExpression` and `requiresType` in
+`scripts/lib/build-contract.js`.
 
 **`Open question.`** A build condition's `unit_type_string1`, a placement rule's
 `unit_type_string` and the networks' `outputToTypes` are taken to use the same parser,

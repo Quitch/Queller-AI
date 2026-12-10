@@ -18,7 +18,7 @@ const {
   runAsScript,
   toPosix,
 } = require("../lib/ai-data.js");
-const { matchReadings, requiresType } = require("../lib/build-contract.js");
+const { matchesExpression, requiresType } = require("../lib/build-contract.js");
 const {
   findBaseInstall,
   findFactionInstall,
@@ -487,44 +487,33 @@ function ownUnitsByGame(file, found, games) {
     .filter(({ own }) => own);
 }
 
-// The units a unit map key builds, as a list for each order of `&` and `-` that
-// matchReadings tries, or null where the key cannot be resolved.
+// The units a unit map key builds, or null where the key cannot be resolved.
 function ownUnits(found, units, resolve) {
   const { spec_id: specId, unit_types: expression } = found.entry;
   if (specId) {
     const types = inherited(specId, "unit_types", resolve);
-    return Array.isArray(types)
-      ? [0, 1].map(() => [new Set(types.map(stripped))])
-      : null;
+    return Array.isArray(types) ? [new Set(types.map(stripped))] : null;
   }
   if (typeof expression !== "string") {
     return null;
   }
-  const readings = [0, 1].map((reading) =>
-    units.filter((types) => matchReadings(expression, types)[reading])
-  );
-  return readings.every((list) => list.length) ? readings : null;
+  const matched = units.filter((types) => matchesExpression(expression, types));
+  return matched.length ? matched : null;
 }
 
-// Whether a zero count counts the unit its entry builds: true or false, "partial" where
-// it counts only some of the units a key matches, since the unit the entry builds then
-// decides, or "undecided" where the orders of `&` and `-` disagree.
+// Whether a zero count counts the unit its entry builds: true or false, or "partial"
+// where it counts only some of the units a key matches, since the unit the entry builds
+// then decides.
 function countsOwnUnit(condition, own) {
-  const readings = own.map((list, reading) => {
-    const covered = list.filter(
-      (types) => matchReadings(condition.unit_type_string0, types)[reading]
-    ).length;
-    return covered && covered < list.length ? null : covered > 0;
-  });
-  if (readings.includes(null)) {
-    return "partial";
-  }
-  return readings[0] === readings[1] ? readings[0] : "undecided";
+  const covered = own.filter((types) =>
+    matchesExpression(condition.unit_type_string0, types)
+  ).length;
+  return covered && covered < own.length ? "partial" : covered > 0;
 }
 
 // Whether a zero count counts its entry's unit in the games the entry runs in: true or
 // false where they agree, the names of the games on each side where they do not, or
-// "partial" or "undecided" where a game cannot say.
+// "partial" where a game cannot say.
 function countsOwnUnitInGames(condition, owns) {
   const verdicts = owns.map(({ game, own }) => ({
     name: gameName(game),
@@ -612,7 +601,7 @@ function conditionError(condition, file, toBuild, counts) {
 // except in RULED_STAND_INS. Platoon builds build no unit, so they are not checked.
 function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
   const games = zeroCountGames(mediaPath, installs);
-  const tally = { checked: 0, unresolved: 0, undecided: 0, partial: 0 };
+  const tally = { checked: 0, unresolved: 0, partial: 0 };
   for (const { tier, file, entry, zeros } of zeroCountEntries(tiers)) {
     const found = tier.unitMap.get(entry.to_build);
     const owns = found ? ownUnitsByGame(file, found, games) : [];
@@ -641,8 +630,7 @@ function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
       `the unit their entry builds; ${tally.unresolved} skipped, their unit not ` +
       "found" +
       missing(installs) +
-      `; ${tally.undecided} skipped, the orders of & and - disagree; ` +
-      `${tally.partial} skipped, they count only some of the units their key matches`
+      `; ${tally.partial} skipped, they count only some of the units their key matches`
   );
 }
 
