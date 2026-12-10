@@ -6,8 +6,9 @@ check, in the server log. [The AI engine](ai-engine.md#12-diagnostics) covers th
 options, and [defaults and switched-off conditions](ai-engine.md#defaults-and-switched-off-conditions)
 covers the `debug` key.
 
-Every observation here was made with `--ai-log` and `--ai-debug` on the public release
-or a labs build between 2026-12-01 and 2026-12-09.
+Every observation here was made with `--ai-log` and `--ai-debug` between 2026-12-01 and
+2026-12-09, on the public release (124731) or a labs build (124743 or later). None of
+it is known to differ between those builds.
 
 ## Before the game
 
@@ -34,7 +35,7 @@ for each value you want to watch:
   "build_list": [
     {
       "name": "Probe - enemy surface presence",
-      "to_build": "Boom_Attack_Medium_Queller",
+      "to_build": "Land_Attack_Max_Queller",
       "instance_count": -1,
       "priority": 10000,
       "debug": true,
@@ -74,8 +75,9 @@ for each value you want to watch:
   `BuildItem` lines, never its condition line. The unique value also stops the probe
   sharing its result with the real entries, so counts of passes in a probed game are not
   what a normal game does.
-- **A `to_build` template the pool can fill.** If the pool cannot fill it, the attack
-  tests such as `CanAttackWithPoolUnitsLand` fail for that reason.
+- **A `to_build` template the pool can fill**, from the tier you probe.
+  `Land_Attack_Max_Queller` is in every tier. If the pool cannot fill the template, the
+  attack tests such as `CanAttackWithPoolUnitsLand` fail for that reason.
 - **What you probe in the entry's `name`.** The log prints the name, not the strings, so
   name the layer, unit type, or threshold there.
 - A new probe file in `pa/ai_queller/<tier>/platoon_builds/` makes the server log one
@@ -114,7 +116,8 @@ state that ends before then.
   No lines in one game is not evidence that an entry is dead. To find where searches
   stop, add a ladder: never-passing entries (`PlanetCount >= 50000`, a different value
   on each) with the same `builders`, `to_build`, and `placement_rules` as the real
-  entry, one just below each priority level of the real entries. The line count for each
+  entry, one just below each priority level of the real entries, with `debug` on each
+  rung and on its condition as in the probe entry above. The line count for each
   rung shows where the searches stop.
 - **A `factory_builds` probe prints only when that factory is idle and its search reaches
   the probe's priority.** A busy factory printed two lines or fewer in minutes. For a

@@ -450,21 +450,21 @@ Three ways a unit ends up in no pool and no platoon, for the rest of the game:
   exactly one unit, or a unit-cannon platoon whose unit has no factory, ends at once
   with its units stuck. Stock templates avoid both.
 
-**A template row that a structure can match will draft it.** A structure that matches a
-template enters the pool, so a row such as stock's `Orbital & Fighter`, with no
-`& Mobile`, drafts any immobile unit of those types. No stock unit is one, but Bug
-Faction's orbital research stations and unlock units are. In a game on 2026-08-30 the
-stock AI built and stationed Bug Faction's Chomper fighters, and they never engaged. Bug
-Faction fixed it by adding `& Mobile` to the rows.
-**`Inferred (behaviour).`** A platoon moves no faster than its slowest member, and here
-that member cannot move. A game in which one template drafts a structure and a mobile
-unit, with the platoon's position sampled, would settle it. Add `& Mobile` to every row
-that should take only units that move.
+**A template row that a structure can match will draft it.**
+**`Inferred (behaviour).`** The pool takes a structure that matches a template (above),
+so a row such as stock's `Orbital & Fighter`, with no `& Mobile`, can draft any immobile
+unit of those types. No stock unit is one, but Bug Faction's orbital research stations
+and unlock units are. In a game on 2026-08-30 the stock AI built and stationed Bug
+Faction's Chomper fighters, and they never engaged. Bug Faction fixed it by adding
+`& Mobile` to the rows. The likely mechanism is that a platoon moves no faster than its
+slowest member, and here that member cannot move. A game in which one template drafts a
+structure and a mobile unit, with the platoon's position sampled, would settle it. Add
+`& Mobile` to every row that should take only units that move.
 
 `Mobile` does not mean "can teleport". The Titans' land specs (`titan_bot`,
-`titan_vehicle`) are `Mobile` and set `teleportable` to `null`, where `base_bot` sets it
-to `{}`. So a teleport-to-planet template that must not draft a Titan needs `- Titan`
-as well.
+`titan_vehicle`) are `Mobile` and set `teleportable` to `null`, where their bases
+(`base_bot`, `base_vehicle`) set it to `{}`. So a teleport-to-planet template that must
+not draft a Titan needs `- Titan` as well.
 
 ### `to_build` spans two namespaces
 
@@ -1338,16 +1338,18 @@ build entries, not templates, so both definitions load for every AI that reads t
 Which one a platoon gets has varied. The test was whether Hornets left with the
 Bumblebees, which only the tutorial definition allows:
 
-- 2026-11-30, a Galactic War battle under GW-AI-Overhaul, `/pa/ai/`: the
+- 2026-11-27, a skirmish with `--nomods` on build 124739, `/pa/ai/`: the
   `platoon_templates.json` definition. The Hornets stayed at base.
+- 2026-11-30, a Galactic War battle under GW-AI-Overhaul on labs build 124743,
+  `/pa/ai/`: the `platoon_templates.json` definition. The Hornets stayed at base.
 - 2026-12-03, the same mod's `/pa/ai_penchant/` tree: the tutorial definition. The
   Hornets stayed home once the tutorial file there held no duplicate name.
 - 2026-12-08, a skirmish on labs build 124749 with another server mod mounted,
   `/pa/ai/`: the tutorial definition.
 
-**`Open question.`** What decides the winner; what is mounted may matter. A skirmish
-with no mods that spawns Hornets and Bumblebees for a stock AI, then the same with one
-server mod mounted, would show whether mounting alone changes it. Until then, give a
+**`Open question.`** What decides the winner; what is mounted, or the build, may
+matter. On labs build 124749, the same Hornet and Bumblebee test with no mods, then
+with one server mod that ships no AI files, would separate the two. Until then, give a
 template a name that no other file in the tree uses.
 
 For per-value usage counts across the stock tree, see the "Base AI" column in
@@ -1419,13 +1421,16 @@ revisiting when it is fixed.
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                              | no          |
 
 **Reported (dev team), 2026-12-04**, from a server dump of a frozen game: the AI works
-out how many nuke missiles it needs to kill a Commander as the Commander's health
-divided by the missile's direct `damage`. With `damage` 0 the answer is 0, so the nuke
-task waits for ever with a loaded launcher and a target, and the sim waits on the AI.
+out how many nuke missiles to fire at a Commander from the Commander's health and the
+missile's direct `damage`, and with `damage` 0 that count comes out as 0. The nuke task
+then waits for ever with a loaded launcher and a target, and the sim waits on the AI.
 The sim stops, `server.exe` keeps about one core busy, and the server log goes silent.
 This is PA bug 1854. `damage` 1 is enough to avoid it: in a game on 2026-12-04, two
 stock Absurd AIs loaded and fired faction missiles changed to `damage` 1, and the sim
-ran on. A build entry at priority 0 does not stop a launcher whose `initial_build_spec`
+ran on. So the count is not simply health divided by `damage`,
+which would ask for thousands of missiles. **`Open question.`** How the count is
+worked out for a non-zero `damage`; a game that logs the nuke task's count for missiles
+of a few `damage` values would show it. A build entry at priority 0 does not stop a launcher whose `initial_build_spec`
 is the missile and whose build stance is `Continuous`, because it loads itself with no
 AI order. [Faction mods](factions.md) gives the missiles that Queller holds back for
 this.
