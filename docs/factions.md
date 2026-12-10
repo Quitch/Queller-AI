@@ -145,6 +145,23 @@ Defense Tower, Pelter, Stingray, Bluehawk and Inferno.
 - **Inferno:** the Hellnew/ball, the Exiles basic armour tank, is built on the Ant's
   entries (maintainer's ruling).
 
+The `Need for Ranged` radar entries are left out too (maintainer's ruling, 2026-12-10):
+the advanced radar's in Gold, Platinum and Uber, and the basic radar's in Platinum and
+Uber. Each waits for an artillery structure in the base. In an Exiles army the only
+artillery structures are the Folga and the Lamya, which Queller does not build (see "What
+Queller does not build"), and none of the five tests takes in the Lamya: the advanced
+radar's tests and Platinum's basic radar test remove `Factory`, which the Lamya is typed,
+and Uber's basic radar test asks for `Basic`. So the Exiles twins could pass only for an
+ally's artillery in the base. Uber's Exiles folder now has no basic radar entry, as Uber's
+`mla/` folder builds the basic radar only for artillery. **Tested:** in two 2v2 sandboxes
+on Clutch (labs build 124750, economy 10, Exiles armies only: Q-Uber and Q-Platinum against
+Q-Gold and Q-Uber), with a Lamya spawned near each Commander. In the game with the
+entries, a probe of `Advanced & Structure & Artillery - Factory` in the base never passed,
+while a probe of `Advanced & Structure & Artillery & Custom6` saw the Lamyas, and Q-Uber's
+basic radar entry failed at its artillery test each time it reached it. In the game
+without them, the first probe passed only for one Q-Uber army, from the first check after
+an MLA Holkins was spawned for its Q-Platinum ally in its base.
+
 ### The vehicle fabricators
 
 The Exiles mod's own unit map gives `ExilesBasicVehicleFabber` and
@@ -750,7 +767,10 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
 - The Swarm Hive builds no fabber, so its entries wait for a Basic Hive on the planet.
   In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
   Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
-  from then on, and was destroyed at 18 minutes.
+  from then on, and was destroyed at 18 minutes. A group of the MLA entry that builds
+  only while the planet has no basic factory can never pass beside that wait, so the
+  translation leaves it out: in Bronze and Silver, the group for the first factory on a
+  respawnable planet. The Basic Hive entry keeps its twin of that group.
 - A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
   units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
   Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
