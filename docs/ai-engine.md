@@ -437,9 +437,11 @@ at 50. Every condition on them passes at all times, except the Stitch's ratio te
 - **An item whose spec does not load is never ordered.** In the third game the unit map
   gave the Slammer's path plus `.player`, a file that does not exist. The server logged
   `Error opening struct UnitSpec spec "<path>", file failed to load` once, as the map
-  loaded, and no order for that spec after it. The Slammer was still disabled from the
-  second game, but the restriction names the Slammer's own path, not this one, so it
-  did not touch the item.
+  loaded. After that it logged no refused order for that spec, where the second game
+  logged 17. The server logs only the orders it refuses. The Slammer was still disabled
+  from the second game. That takes the Slammer's own path out of the server's
+  `unit_list.json`, which does not hold the `.player` path with or without the
+  restriction.
 
 **`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
 Cannon was watched. The same three games with a vehicle factory and its own entries
