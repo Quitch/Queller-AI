@@ -27,13 +27,11 @@
 - Casual to Platinum MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
 - Casual to Platinum Bug armies no longer count the Spire as a land factory when deciding how many Bug Fabs to build
 - A Unit Cannon, Lilu Nest, Hydra research structure, or an ally's Lamya in a base no longer stops Platinum and Uber building a Holkins or Bug Holkins there, or Legion a Gustav
-- MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, Unit Cannons, or planet engines as factories when deciding whether a planet has a factory yet
-- Silver and Platinum MLA, Legion, and Exiles armies no longer let nuke and anti-nuke launchers, Unit Cannons, or planet engines raise their limit on air factories on a planet, and Platinum on orbital launchers
+- MLA, Legion, and Exiles armies correctly count their factories
 - No difficulty treats land mines (its own or an ally's), Bug faction Charging Portals, or the acid pools and stun fields that Exiles and Bug faction weapons leave behind as torpedo launchers or ships when it decides what to build
 - Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
 - No difficulty treats a Bug faction Hydra research structure as a Unit Cannon when deciding to build Umbrellas, Tolas, or Bug Umbrellas
 - Uber's commander also builds its defence tower against bomb bots once it has seen a Bug faction Alpha Boomer
-- Legion armies no longer count Starcannons as orbital factories when deciding whether to build a Starship Projector or Starship Foundry, or how many Fabrication Starships to build, and Gold when deciding whether to send an orbital fabber from its main base to another planet
 - Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
 - MLA and Legion armies no longer treat a Halley or Diplomat as an advanced factory, which could stop them building their first advanced factory on its planet
 - Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen an enemy's or an ally's mine, Bug faction Charging Portal, or Bug faction Cheap Combat Fab Unlock there
