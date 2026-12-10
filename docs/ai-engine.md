@@ -1079,10 +1079,11 @@ types. At run time nothing reports it, except that the server log has one
 `ERROR readToken: Unknown unit type: Comander` line, with the same timestamp as the one
 check in which the `Comander` entry's only build condition, a `UnitCountOnPlanet`,
 passed. Only `Ally` rules on fabber entries were tried. This repo's validators check
-Queller's own data, not other mods: `validate:schema` reports a rule whose
-`unit_type_string` is empty, missing, or not a string, and `validate:base-install`
-reports a name that no unit spec in the base install carries, such as `Comander`, and
-warns on a rule that matches no unit in a game its entry runs in.
+Queller's own data, not other mods' files. `validate:schema` reports a rule whose
+`unit_type_string` is empty, missing, or not a string. `validate:base-install` reports
+a name that no base-game spec carries and no faction mod in `scripts/lib/factions.js`
+supplies, such as `Comander`. It also warns on a rule that matches no unit in a game
+its entry runs in: the base game, or a game with one of the faction mods that it finds.
 
 **Tested:** on the same build and day, the `Commander & Air` `>=` 1000 rule is skipped
 because its expression matches no unit spec. In two more games, the copy of Queller
@@ -1101,14 +1102,17 @@ not tried.
 
 **`Inferred (behaviour).`** An `Ally` rule on a fabber entry whose expression of real
 type names matches no loaded unit spec, though some spec could match it, is skipped for
-the same reason. The evidence is the `Commander & Air` `>=` 1000 pair above. Confidence is high for an expression that joins
-names with `&` alone, as the tested one does, and medium for one that uses `-` or `|`.
-`Commander - Land` and `Commander & Air | Commander - Land` match no stock spec, as
-every stock Commander spec carries `Land`, so a pair of games for each would settle its
-form: on stock specs a `>=` 1000 entry with the rule is placed, and with a test spec
-that carries `Commander` and not `Land` it is not. For `Commander - Commander`, for
-`""`, and for a name that is not a type, the cause was not tested: only the result
-above is known.
+the same reason. The evidence is the `Commander & Air` `>=` 1000 pair above. Confidence
+is high for a single name or for names joined with `&` alone, as in the tested rule,
+and medium for an expression that uses `-` or `|`. A pair of games for each rule would
+settle the untested forms: on stock specs a `>=` 1000 entry with the rule is placed,
+and with a test spec in the unit list that the rule matches, it is not. For a single
+name, the rule can be `Custom1`, a type that a faction mod supplies and no stock spec
+carries, with a test spec that carries `Custom1`. For `-` and `|`, the rules can be
+`Commander - Land` and `Commander & Air | Commander - Land`, with a test spec that
+carries `Commander` and not `Land`: neither matches a stock spec, as every stock
+Commander spec carries `Land`. For `Commander - Commander`, for `""`, and for a name
+that is not a type, the cause was not tested: only the result above is known.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and

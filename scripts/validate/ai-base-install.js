@@ -655,10 +655,11 @@ const allOf = (names) =>
     : names.join(" and ");
 
 // The engine does not apply a placement rule whose expression matches no unit spec:
-// tested for three such expressions, inferred for the rest (docs/ai-engine.md, section
-// 7). The engine judges each game on its own, and a faction's types match only in a
-// game with its mod, so a rule is judged in each game its entry runs in. A game whose
-// unit list cannot be read cannot judge, and the note names it.
+// tested on `Ally` rules for four such expressions, and inferred for other expressions
+// of real type names that some spec could match (docs/ai-engine.md, section 7). The
+// engine judges each game on its own, and a faction's types match only in a game with
+// its mod, so a rule is judged in each game its entry runs in. A game whose unit list
+// cannot be read cannot judge, and the note names it.
 function checkCountRuleMatches(tiers, mediaPath, installs, findings) {
   const all = gamesWithUnits(mediaPath, installs);
   const games = all.filter(({ units }) => units.length);
