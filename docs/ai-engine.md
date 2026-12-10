@@ -731,8 +731,11 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The stock `target_layers` lists are read from its data. The operator order     |
-|                                | **Tested:** notes of 2026-12-10 are from games on it, and the factory item     |
-|                                | **Tested:** note of 2026-12-10 is from games on it.                            |
+|                                | **Tested:** notes of 2026-12-10 for `unit_type_string0`, unit maps and         |
+|                                | templates are from games on it, and the factory item **Tested:** note of       |
+|                                | 2026-12-10 is from games on it.                                                |
+| Steam `labs`, 124751           | The operator order **Tested:** note of 2026-12-10 for `unit_type_string1` and  |
+|                                | placement rules, and the placement **Tested:** note, are from games on it.     |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -1038,7 +1041,7 @@ there anywhere legal to put this?" without committing. It is one of the two most
 conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
-**Tested:** on Steam's `labs` build 124750, on 2026-12-10, a `>=` rule in
+**Tested:** on Steam's `labs` build 124751, on 2026-12-10, a `>=` rule in
 `unit_count_rules` stops a build when no site meets it, but not when its expression
 matches no unit type. In AI-only skirmishes on Duelist, Q-Gold fabber entries each had
 one rule that needs allied units within 200. One that needs a `Commander` was built.
@@ -1118,10 +1121,10 @@ A canonical expression, meaning "raid-capable bots":
 `(A - B) & C`, and `A - B - C` is `(A - B) - C`. Brackets are needed where `|` is to
 apply first, and where the right side of a `-` is more than one type, as in
 `A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for a build
-condition's `unit_type_string0` and `unit_type_string1`, for the `unit_types` of a unit
-map and of a platoon template, and for a placement rule's `unit_type_string`. The first
-is also inferred for a spec's `buildable_types`. The evidence for each is below. The
-networks' `outputToTypes` are the open question below.
+condition's `unit_type_string0`, for the `unit_type_string1` of `UnitRatioOnPlanet`, for
+the `unit_types` of a unit map and of a platoon template, and for a placement rule's
+`unit_type_string`. The first is also inferred for a spec's `buildable_types`. The
+evidence for each is below. The other uses are the open question below.
 
 **`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
 factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
@@ -1208,9 +1211,9 @@ for every expression, so no probe can tell those two apart.
   priority, never formed, though each one's `UnitPoolCount` test passed 1,758 times from
   sim 1:18 until the probe stopped at sim 5:17.
 
-**Tested:** in five more games on the same build and day, a build condition's
-`unit_type_string1` and a placement rule's `unit_type_string` read expressions in the
-same order.
+**Tested:** in five more games on the same day, on Steam's `labs` build 124751, the
+`unit_type_string1` of `UnitRatioOnPlanet` and a placement rule's `unit_type_string`
+read expressions in the same order.
 
 - **`unit_type_string1`.** Q-Gold platoon entries held `UnitRatioOnPlanet` conditions,
   whose value is the count of `unit_type_string0` divided by the count of
@@ -1222,16 +1225,18 @@ same order.
   right. The third would not match every mobile unit with `|` first, read left to right,
   or grouped from the right. Each divided `Mobile` or `Mobile - Commander` in
   `unit_type_string0`, and the ratio was compared with 1 in ways that show whether it
-  matched the Commander, beside controls that give the same result in every order. All 17 conditions gave the
-  result this section's order predicts at each of 1,441 checks from sim 1:13 to 4:06.
-  Only `UnitRatioOnPlanet` was tried. `UnitPoolRatio` is taken to share its parser.
+  matched the Commander, beside controls that give the same result in every order. All
+  17 conditions gave the result this section's order predicts at each of 1,441 checks
+  from sim 1:13 to 4:06. Only `UnitRatioOnPlanet` was tried.
 - **Placement rules.** Q-Gold fabber entries for cheap structures each had one
   `unit_count_rules` rule that needs at least one allied unit of an expression within
   200, with `>=`, `Ally` and `FromBaseCenter`. A rule whose expression matches no unit
   type did not stop a build ([section 7](#7-placement)), so each expression ends in
   `| Titan`, which matches unit types but no unit in these games. In each pair below,
   the entry that was built matches the Commander in this section's order and not in the
-  other order named, and the entry that was not built does the reverse.
+  other order named, and the entry that was not built does the reverse. The entries
+  that were built were for a teleporter, a radar and a teleporter, and those that were
+  not for an energy storage, a metal storage and an orbital launcher.
 
 | Other order                | Built                                                      | Not built                                                                |
 | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -1243,15 +1248,18 @@ The three that were built were in place by sim 1:11. Of the three that were not,
 first was checked 219 times from sim 1:18 to 4:56 in one game and 2,544 times from 1:01
 to 5:30 in another, the second 691 times from 1:01 to 2:25, and the third 1,940 times
 from 2:24 to 6:34, and none was built by the last unit count. No other entry built
-these structures: the probe copy of Q-Gold had its own entries for them removed, and a
-control game with these entries left out built none of them in 5 minutes.
+these five structures: the probe copy of Q-Gold had its own entries for them removed,
+and a control game without these entries built none of them in 5 minutes.
 
 The validators read expressions in this order: `matchesExpression` and `requiresType` in
 `scripts/lib/build-contract.js`.
 
-**`Open question.`** The networks' `outputToTypes` are taken to use the same parser, but
-were not tested. No probe is known for them, as no build entry holds them; the dev team
-could answer it from the source.
+**`Open question.`** The `unit_type_string1` of `UnitRatio` and of `UnitPoolRatio`, and
+the networks' `outputToTypes`, are taken to use the same parser, but were not tested.
+`debug` conditions like the `UnitRatioOnPlanet` ones above would settle the first two;
+for `UnitPoolRatio`, the pool must hold the mobile units. No probe is known for
+`outputToTypes`, as no build entry holds them; the dev team could answer it from the
+source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
