@@ -456,10 +456,10 @@ function unitTypesByUnit(resolve) {
   return units;
 }
 
-// The games a zero count is checked in: one with no faction mod, and one with each
-// installed mod, whose copy of a unit replaces the base game's. Each is checked on its
-// own, because a game need not hold every mod.
-function zeroCountGames(mediaPath, installs) {
+// The games a check is judged in: one with no faction mod, and one with each installed
+// mod, whose copy of a unit replaces the base game's. Each is judged on its own, because
+// a game need not hold every mod.
+function gamesWithUnits(mediaPath, installs) {
   const factions = [null, ...installs.map(({ faction }) => faction)];
   return specResolvers(mediaPath, installs).map((resolve, i) => ({
     faction: factions[i],
@@ -471,7 +471,7 @@ function zeroCountGames(mediaPath, installs) {
 // The games an entry runs in: only those with its faction mod, for an entry in a mod's
 // folder or one that builds a mod's unit, and every game otherwise.
 function gamesFor(file, found, games) {
-  const faction = [byFolder(factionOf(file)), factionOfMap(found.file)].find(
+  const faction = [byFolder(factionOf(file)), factionOfMap(found?.file)].find(
     (f) => MOD_FACTIONS.includes(f)
   );
   return faction ? games.filter((game) => game.faction === faction) : games;
@@ -600,7 +600,7 @@ function conditionError(condition, file, toBuild, counts) {
 // does not do its job yet, so it counts finished units only (a ruling on PR #271),
 // except in RULED_STAND_INS. Platoon builds build no unit, so they are not checked.
 function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
-  const games = zeroCountGames(mediaPath, installs);
+  const games = gamesWithUnits(mediaPath, installs);
   const tally = { checked: 0, unresolved: 0, partial: 0 };
   for (const { tier, file, entry, zeros } of zeroCountEntries(tiers)) {
     const found = tier.unitMap.get(entry.to_build);
@@ -631,6 +631,66 @@ function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
       "found" +
       missing(installs) +
       `; ${tally.partial} skipped, they count only some of the units their key matches`
+  );
+}
+
+function* countRuleExpressions(tiers) {
+  for (const tier of tiers) {
+    for (const { file, entry } of tier.builds) {
+      const rules = entry.placement_rules?.unit_count_rules;
+      for (const rule of Array.isArray(rules) ? rules : []) {
+        // build-contract.js reports one that is missing, not a string, or empty.
+        const expression = rule?.unit_type_string;
+        if (typeof expression === "string" && expression.trim()) {
+          yield { tier, file, entry, expression };
+        }
+      }
+    }
+  }
+}
+
+const allOf = (names) =>
+  names.length > 2
+    ? `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`
+    : names.join(" and ");
+
+// The engine does not apply a placement rule whose expression matches no unit spec:
+// tested for three such expressions, inferred for the rest (docs/ai-engine.md, section
+// 7). The engine judges each game on its own, and a faction's types match only in a
+// game with its mod, so a rule is judged in each game its entry runs in. A game whose
+// unit list cannot be read cannot judge, and the note names it.
+function checkCountRuleMatches(tiers, mediaPath, installs, findings) {
+  const all = gamesWithUnits(mediaPath, installs);
+  const games = all.filter(({ units }) => units.length);
+  const unread = all.filter(({ units }) => !units.length).map(gameName);
+  let checked = 0;
+  let skipped = 0;
+  for (const { tier, file, entry, expression } of countRuleExpressions(tiers)) {
+    const runs = gamesFor(file, tier.unitMap.get(entry.to_build), games);
+    if (!runs.length) {
+      skipped++;
+      continue;
+    }
+    checked++;
+    const misses = runs.filter(
+      ({ units }) =>
+        !units.some((types) => matchesExpression(expression, types))
+    );
+    if (misses.length) {
+      findings.warn(
+        `${tier.name}/${file} ("${entry.name}")`,
+        `has a unit_count_rules rule on "${expression}", which matches no unit in ` +
+          `${allOf(misses.map(gameName))}, so the rule is not applied there`
+      );
+    }
+  }
+  findings.note(
+    `${checked} placement rule(s) matched against the units of the games their entry ` +
+      `runs in; ${skipped} skipped, no unit list found for any game their entry runs in` +
+      missing(installs) +
+      (unread.length
+        ? `; no unit list read for ${allOf(unread)}, so not judged there`
+        : "")
   );
 }
 
@@ -678,7 +738,7 @@ function run(findings) {
     findings.note(
       "SKIPPED - no base game install found. Pass its media folder as an argument " +
         "or set $PA_MEDIA_PATH to run the spec_id, unit-type, map-feature, Commander-builder, " +
-        "zero-count and shadow-coverage checks."
+        "zero-count, placement-rule, and shadow-coverage checks."
     );
     return "skipped";
   }
@@ -692,11 +752,13 @@ function run(findings) {
   checkPlacementFeatures(tiers, mediaPath, installs, findings);
   checkThreatenedFabberBuilds(tiers, mediaPath, installs, findings);
   checkZeroCountBoolean(tiers, mediaPath, installs, findings);
+  checkCountRuleMatches(tiers, mediaPath, installs, findings);
   checkShadowCoverage(mediaPath, findings);
   return `against ${mediaPath}`;
 }
 
 module.exports = {
+  checkCountRuleMatches,
   checkPlacementFeatures,
   checkSpecIds,
   checkShadowCoverage,
