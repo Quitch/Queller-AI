@@ -1066,8 +1066,10 @@ spec carries both `Commander` and `Air`, and `Commander - Commander` matches not
 which came after the last check. No count is below 0, and the AI never had 1,000 units,
 so the `Commander & Air` entries with `<` 0 and `>=` 1000, the `""` entry and the
 `Commander - Commander` entry were placed only because their rule was not applied. So a
-rule on any of those three does nothing, and nothing reports it. Only `Ally` rules on
-fabber entries were tried.
+rule on any of those three does nothing, and the game does not report it. Only `Ally`
+rules on fabber entries were tried. `validate:schema` reports a rule whose
+`unit_type_string` is empty, missing, or not a string, and `validate:base-install` warns
+on one that matches no unit in any game its entry runs in.
 
 **`Inferred (behaviour).`** An `Ally` rule on a fabber entry is not applied whenever its
 expression matches no unit spec. The evidence is that the three tested expressions
@@ -1075,7 +1077,8 @@ reach an empty set in three different ways, while the `Titan` rules, whose specs
 though no unit was a `Titan`, were applied. The three `-` rules below are consistent
 with it, but are no evidence on their own. Confidence is high for an expression of real
 type names, and low for a misspelled or unknown name, which was not tried.
-`checkUnitTypes` in `scripts/validate/ai-base-install.js` reports such a name. A `>=`
+`checkUnitTypes` in `scripts/validate/ai-base-install.js` reports such a name, and
+`checkCountRuleMatches` there warns on a rule of real names that matches no unit. A `>=`
 1000 rule on a misspelled name, such as `Comander`, would settle that case: the entry is
 placed if the rule is not applied. For real names, a test mod that adds to the unit list
 a spec carrying both `Commander` and `Air`, which no unit builds, would settle it: the
