@@ -5,10 +5,10 @@
 - Every difficulty supports the Bug faction
 - Every difficulty supports the Exiles faction
 - Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
-- In a team game with an Exiles ally, MLA and Legion armies no longer treat the ally's Atropa as a factory when they decide whether and where to build defences and artillery
+- MLA, Legion, Exiles, and Bug armies correctly count factories
 - Gold, Platinum, and Uber build minesweepers once they have seen an Exiles Tin
-- Gold and Platinum no longer keep building Advanced Air Factories and Advanced Flyer Foundries on a planet they hold alone with fewer than three land factories; on their main base planet held alone, one can be their first advanced factory, as their bot and vehicle factories can
-- Every difficulty counts buildings and units still being built when it checks whether it has one yet where it only wants one
+- Gold and Platinum no longer keep building advanced air factories on a planet they hold alone with fewer than three land factories; on their main base planet held alone, one can be their first advanced factory
+- Every difficulty correctly counts buildings and units still being built
 - Legion units are assigned to squads that better suit their usage
 - Bronze correctly counts whether it can form a land or air scout platoon
 - In Galactic War with GW Server Mods 1.6.3 or later, Queller enemies and Sub Commanders build orbital fabbers and orbital units from their orbital factories again
@@ -16,24 +16,16 @@
 - Uber Legion builds Minimen only where its land units can reach the enemy
 - Gold Legion builds more Corsairs
 - Platinum and Uber Legion build Corsairs only against a strong enemy army, and Uber builds them in limited number when there's a land route
-- Uber Legion builds Stokes as MLA builds Drifters: freely where its land units cannot reach the enemy, without waiting to see enemy ships, and one at a time against a strong enemy army where they can
-- Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish, alongside their Orcas and Bowheads, so that their fleets can return fire on amphibious units
-- Casual and Bronze Legion bot and vehicle factories no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
-- No difficulty counts its commanders as combat fabricators when calculating army composition
-- No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army when calculating army composition
-- Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen a Slammer there
-- Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while one of its own or an ally's Slammers is in the base
-- Uber's commander no longer builds its defence tower against bomb bots after seeing an Exiles dead Tin or a Bug faction Boomer Mine research token
-- A Unit Cannon, Lilu Nest, Hydra research structure, or an ally's Lamya in a base no longer stops Platinum and Uber building a Holkins or Bug Holkins there, or Legion a Gustav
-- MLA, Legion, Exiles, and Bug armies correctly count their factories
-- No difficulty treats land mines (its own or an ally's), Bug faction Charging Portals, or the acid pools and stun fields that Exiles and Bug faction weapons leave behind as torpedo launchers or ships when it decides what to build
+- Uber Legion builds Stokes freely where its land units cannot reach the enemy, without waiting to see enemy ships, and one at a time against a strong enemy army where they can
+- Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish
+- Casual and Bronze Legion no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
+- Every difficulty correctly calculates its army composition
+- Every difficulty correctly identifies naval units
+- Uber's commander correctly identifies bomb bots
+- Platinum and Uber correctly count advanced artillery
 - Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
-- No difficulty treats a Bug faction Hydra research structure as a Unit Cannon when deciding to build Umbrellas, Tolas, or Bug Umbrellas
-- Uber's commander also builds its defence tower against bomb bots once it has seen a Bug faction Alpha Boomer
-- Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
-- Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen an enemy's or an ally's mine, Bug faction Charging Portal, or Bug faction Cheap Combat Fab Unlock there
-- A land mine (its own or an ally's), a Bug faction Charging Portal, or an acid pool left by an Exiles or Bug faction weapon in a base no longer stops any difficulty building torpedo launchers there
-- Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while a land mine, a Bug faction Charging Portal, or an acid pool or stun field left by an Exiles or Bug faction weapon is in the base
+- Every difficulty correctly identifies Unit Cannons
+- Uber's Unit Cannon builds Sparks when it cannot build Slammers
 
 ## v5.27.0 - 2026-12-03
 
