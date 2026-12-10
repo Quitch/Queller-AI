@@ -1043,10 +1043,11 @@ conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
 **Tested:** on Steam's `labs` build 124751, on 2026-12-10, a rule in `unit_count_rules`
-stops a build when no site meets it, but a rule whose expression is empty or matches no
-unit type is not applied. In AI-only skirmishes on Duelist, Q-Gold fabber entries for
-cheap structures each had one rule on `Ally` units within 200, with `FromBaseCenter`.
-No unit in these games was a `Titan`, and no unit type matches `Commander & Air`.
+stops a build when no site meets it, but a rule whose expression is empty, or names
+real unit types that no unit carries together, is not applied. In AI-only skirmishes on
+Duelist, Q-Gold fabber entries for cheap structures each had one rule on `Ally` units
+within 200, with `FromBaseCenter`. No unit in these games was a `Titan`, and no unit
+carries both `Commander` and `Air`.
 
 | Rule                                                 | Result                                                                       |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -1064,9 +1065,10 @@ No unit in these games was a `Titan`, and no unit type matches `Commander & Air`
 which came after the last check. No count is below 0, and the AI never had 1,000 units,
 so the `Commander & Air` entries with `<` 0 and `>=` 1000 and the `""` entry were placed
 only because their rule was not applied. So a rule whose expression is empty, or names
-real unit types that no unit type combines, does nothing, and nothing reports it. A
-misspelled unit type name was not tried. Only `Ally` rules on fabber entries were
-tried.
+real unit types that no unit carries together, as `Commander & Air` does, does nothing,
+and nothing reports it. A misspelled unit type name, and an expression that matches
+nothing through `-`, such as `Commander - Commander`, were not tried. Only `Ally` rules
+on fabber entries were tried.
 
 ---
 
@@ -1268,13 +1270,13 @@ read expressions in the same order.
   is tested below.
 - **Placement rules.** Q-Gold fabber entries for cheap structures each had one
   `unit_count_rules` rule that needs at least one allied unit of an expression within
-  200, with `>=`, `Ally` and `FromBaseCenter`. A rule whose expression matches no unit
-  type did not stop a build ([section 7](#7-placement)), so each expression ends in
-  `| Titan`, which matches unit types but no unit in these games. In each pair below,
-  the entry that was built matches the Commander in this section's order and not in the
-  other order named, and the entry that was not built does the reverse. The entries
-  that were built were for a teleporter, a radar and a teleporter, and those that were
-  not for an energy storage, a metal storage and an orbital launcher.
+  200, with `>=`, `Ally` and `FromBaseCenter`. A rule on `Commander & Air`, which no
+  unit matches, did not stop a build ([section 7](#7-placement)), so each expression
+  ends in `| Titan`, which matches unit types but no unit in these games. In each pair
+  below, the entry that was built matches the Commander in this section's order and not
+  in the other order named, and the entry that was not built does the reverse. The
+  entries that were built were for a teleporter, a radar and a teleporter, and those
+  that were not for an energy storage, a metal storage and an orbital launcher.
 
 | Other order                | Built                                                      | Not built                                                                |
 | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -1288,8 +1290,9 @@ to 5:30 in another, the second 691 times from 1:01 to 2:25, and the third 1,940 
 from 2:24 to 6:34, and none was built by the last unit count. The probe copy of Q-Gold
 had its own entries for these five structures removed, and a control game without these
 entries built none of them in 5 minutes. The section 7 entry on `Commander & Air` with
-`>=` 1, which built teleporters, ran in the game with this table's radar entry; both
-teleporter entries in this table ran in games without it.
+`>=` 1, which built teleporters, ran in two games: one with this table's radar entry,
+and one with no entry from this table. Both teleporter entries in this table ran in
+games without it.
 
 **Tested:** in four more games on build 124751, on the same day, the other
 build-condition fields read expressions in the same order. Q-Gold entries held
@@ -1347,9 +1350,11 @@ Queller, AI-Bugfixes, AI-Personalities, Legion, Exiles, Bug Faction, Commander M
 GWO was one of `Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`,
 `Fabber & Orbital`, `Fabber - Orbital`, `Orbital & Recon` and
 `Orbital & (Recon | Scout)`. `debug` conditions like those above, on a game with a
-second planet the AI sends units to, or with air support asked for, would settle them,
-if a `Commander & Air` control fails while the matching control passes. Without that,
-an expression read in another order and matching nothing may give the same result.
+second planet the AI sends units to, or with air support asked for, would settle them.
+They need a control on the units the game provides, such as `Orbital & Fabber` for an
+orbital fabber in transit or `Mobile | Structure` for enemies near the request, to
+pass while `Commander & Air` fails. Without that, an expression read in another order
+and matching nothing may give the same result.
 The stock networks' `outputToTypes` do depend on it, as in
 `Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
 probe is known for `outputToTypes`, as no build entry holds them; the dev team could
