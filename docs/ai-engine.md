@@ -434,14 +434,13 @@ at 50. Every condition on them passes at all times, except the Stitch's ratio te
   `FactoryManager: Attempted to order a factory [<factory spec>] to build [<unit spec>], which it is not able to do.`
   as an `ERROR` 17 times across the 16 builds. 15 of the builds came from the items at
   50, and 1 was a Stitch at 100.
-- **An item whose spec does not load is never ordered.** In the third game the unit map
-  gave the Slammer's path plus `.player`, a file that does not exist. The server logged
+- **An item whose spec does not load is not built, and no refused order is logged for
+  it.** In the third game the unit map gave the Slammer's path plus `.player`, a file
+  that does not exist, and the Slammer was still disabled. The server logged
   `Error opening struct UnitSpec spec "<path>", file failed to load` once, as the map
-  loaded. After that it logged no refused order for that spec, where the second game
-  logged 17. The server logs only the orders it refuses. The Slammer was still disabled
-  from the second game. That takes the Slammer's own path out of the server's
-  `unit_list.json`, which does not hold the `.player` path with or without the
-  restriction.
+  loaded. The cannon's `build_target` never showed a Slammer, and the log has no refused
+  order for the Slammer under either path. The second game's 17 were all for its plain
+  path.
 
 **`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
 Cannon was watched. The same three games with a vehicle factory and its own entries
