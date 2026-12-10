@@ -450,14 +450,14 @@ Three ways a unit ends up in no pool and no platoon, for the rest of the game:
   exactly one unit, or a unit-cannon platoon whose unit has no factory, ends at once
   with its units stuck. Stock templates avoid both.
 
-**A template row that a structure can match will draft it.**
-**`Inferred (behaviour).`** The pool takes a structure that matches a template (above),
-so a row such as stock's `Orbital & Fighter`, with no `& Mobile`, can draft any immobile
-unit of those types. No stock unit is one, but Bug Faction's orbital research stations
-and unlock units are. In a game on 2026-08-30 the stock AI built and stationed Bug
-Faction's Chomper fighters, and they never engaged. Bug Faction fixed it by adding
-`& Mobile` to the rows. The likely mechanism is that a platoon moves no faster than its
-slowest member, and here that member cannot move. A game in which one template drafts a
+**A template row that a structure can match can draft it.** The pool takes a structure
+that matches a template (above), so a row such as stock's `Orbital & Fighter`, with no
+`& Mobile`, can draft any immobile unit of those types. No stock unit is one, but Bug
+Faction's orbital research stations and unlock units are. In a game on 2026-08-30 the
+stock AI built and stationed Bug Faction's Chomper fighters, and they never engaged. Bug
+Faction fixed it by adding `& Mobile` to the rows. **`Inferred (behaviour).`** The
+stations were drafted into the fighters' platoons, and a platoon moves no faster than
+its slowest member, which here cannot move. A game in which one template drafts a
 structure and a mobile unit, with the platoon's position sampled, would settle it. Add
 `& Mobile` to every row that should take only units that move.
 
@@ -1421,19 +1421,22 @@ revisiting when it is fixed.
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                              | no          |
 
 **Reported (dev team), 2026-12-04**, from a server dump of a frozen game: the AI works
-out how many nuke missiles to fire at a Commander from the Commander's health and the
-missile's direct `damage`, and with `damage` 0 that count comes out as 0. The nuke task
-then waits for ever with a loaded launcher and a target, and the sim waits on the AI.
-The sim stops, `server.exe` keeps about one core busy, and the server log goes silent.
-This is PA bug 1854. `damage` 1 is enough to avoid it: in a game on 2026-12-04, two
-stock Absurd AIs loaded and fired faction missiles changed to `damage` 1, and the sim
-ran on. So the count is not simply health divided by `damage`,
-which would ask for thousands of missiles. **`Open question.`** How the count is
-worked out for a non-zero `damage`; a game that logs the nuke task's count for missiles
-of a few `damage` values would show it. A build entry at priority 0 does not stop a launcher whose `initial_build_spec`
-is the missile and whose build stance is `Continuous`, because it loads itself with no
-AI order. [Faction mods](factions.md) gives the missiles that Queller holds back for
-this.
+out how many nuke missiles it needs to kill a Commander as the Commander's health
+divided by the missile's direct `damage`. With `damage` 0 that gives a bad result of 0,
+so the nuke task waits for ever with a loaded launcher and a target, and the sim waits
+on the AI. The sim stops, `server.exe` keeps about one core busy, and the server log
+goes silent. This is PA bug 1854.
+
+`damage` 1 is enough to avoid it: in a game on 2026-12-04, two stock Absurd AIs loaded
+and fired faction missiles changed to `damage` 1, and the sim ran on.
+**`Open question.`** Why the AI fires at all when health divided by 1 asks for
+thousands of missiles: the count may be capped, or the task may fire whatever is
+loaded. A game that logs the nuke task's count for a missile with a low `damage` would
+show which.
+
+A build entry at priority 0 does not stop a launcher whose `initial_build_spec` is the
+missile and whose build stance is `Continuous`, because it loads itself with no AI
+order. [Faction mods](factions.md) gives the missiles that Queller holds back for this.
 
 ---
 
