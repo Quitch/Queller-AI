@@ -729,12 +729,12 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124743           | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
-| Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The stock `target_layers` lists are read from its data. The operator order     |
+| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data. The operator order     |
 |                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                 |
 |                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the     |
 |                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
-| Steam `labs`, 124751           | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
+| Steam `labs`, 124751           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
 |                                | placement rules, the other build-condition fields and `buildable_types`, and   |
 |                                | the placement **Tested:** note, are from games on it.                          |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
@@ -1548,8 +1548,8 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749 and 124750 it comes immediately after, and that is the order
-the refresh asserts. The public release, 124731, has not been read since.
+On the labs builds 124749, 124750, and 124751 it comes immediately after, and that is
+the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 

@@ -354,8 +354,9 @@ const NOTES = {
       "World layers a platoon's weapons may target; it narrows what the weapons " +
       "can hit and never widens it. Without it, one unit that can hit the seabed " +
       "makes its whole land platoon look for seabed targets. The public release " +
-      "124731 and the labs build 124749 ignore it. The labs build 124750 has the " +
-      "key in its binary and in its stock data, and is not tested.",
+      "124731 and the labs build 124749 ignore it. The labs builds 124750 and " +
+      "124751 have the key in their binaries and in their stock data, and neither " +
+      "is tested.",
   },
   alliance: {
     Ally: "Also accepted as `Allied`.",
