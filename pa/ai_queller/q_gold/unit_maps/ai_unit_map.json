@@ -7,7 +7,7 @@
       "unit_types": "Factory & Basic & Custom58"
     },
     "AnyAdvancedFactory": {
-      "unit_types": "Factory & Advanced & Custom58"
+      "unit_types": "(Factory & Construction) & Advanced & Custom58 - Orbital - PlanetEngine"
     },
     "AnyBasicFabber": {
       "unit_types": "(Fabber & (Basic | Debug)) & Custom58 - Orbital"

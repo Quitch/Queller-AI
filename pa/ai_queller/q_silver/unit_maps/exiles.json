@@ -3,7 +3,7 @@
     "ExilesCommander": { "unit_types": "Commander & Custom6" },
     "AnyExilesBasicFactory": { "unit_types": "Factory & Basic & Custom6" },
     "AnyExilesAdvancedFactory": {
-      "unit_types": "Factory & Advanced & Custom6"
+      "unit_types": "(Factory & Construction) & Advanced & Custom6 - Orbital - PlanetEngine"
     },
     "AnyExilesBasicFabber": {
       "unit_types": "(Fabber & (Basic | Debug)) & Custom6 - Orbital - Structure"
