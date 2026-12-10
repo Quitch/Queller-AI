@@ -43,11 +43,11 @@ npm run lint:js               # eslint .
 npm run format:check          # prettier --check .
 npm run format:write          # prettier --write .
 npm run validate              # all five validate:* checks below, in sequence
-npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads
+npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads, empty placement rules
 npm run validate:refs         # cross-references: to_build/builders/condition targets, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
-npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, shadow coverage - needs the base game, skips without it
+npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, placement rules that match no unit, shadow coverage - needs the base game, skips without it
 npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits and the threat table)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
@@ -75,7 +75,9 @@ tell you about: every `to_build`, `builders` and unit-map-naming condition resol
 within its own tier; every `test_type`, `task_type`, `squad`, `base_sort`,
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
-every fabber and factory build entry has a list of builders; no build entry sits at
+every fabber and factory build entry has a list of builders; every placement rule in
+`unit_count_rules` has a `unit_type_string` that is not empty, since the engine does not
+apply a rule on an empty one; no build entry sits at
 `priority` 0 unless `SWITCHED_OFF` in `scripts/validate/ai-schema.js` names it; every
 platoon template squad and every `UnitPoolCount` or `UnitPoolRatio` in a platoon build
 requires `Mobile`, unless it selects `Structure` and no platoon build other than an
@@ -123,7 +125,7 @@ that is not a name, until `RUNS` lists that string as `noise`. A string that is 
 such as a function name, passes. So the refresh lists, by category, each value from the
 binary that it adds to the snapshot on disk or removes from it. Read that list from the
 first refresh after a patch: the next refresh compares with this one's output and lists
-nothing. The anchors are those of Steam's `labs` build 124750.
+nothing. The anchors are those of Steam's `labs` builds 124750 and 124751.
 
 The same command also writes **`docs/engine-vocabulary.md`** — the human-readable half.
 Every whitelist, the JSON keys it governs, how often the base game's own AI data uses
@@ -158,7 +160,10 @@ names and that neither the base install nor the installed mod has is an error. A
 that a base-game map also names is checked against the base install alone. A path in the
 base install's snapshot that this repo no longer ships is a **warning**, not an error:
 it is the normal state after a file is removed here, until the base game takes the next
-copy of this repo. Read each one; see "Relationship to the base install".
+copy of this repo. Read each one; see "Relationship to the base install". A placement
+rule whose expression matches no unit in a game its entry runs in is a **warning** too:
+the engine does not apply it in that game (`docs/ai-engine.md`, section 7), but a
+faction's types match only when that mod is found, so the result depends on the machine.
 
 `validate:docs` regenerates `docs/tier-inventory.md` in memory and fails if the committed
 copy differs, then checks that every relative link and heading anchor in `docs/`,

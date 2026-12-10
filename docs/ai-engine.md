@@ -729,12 +729,12 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124743           | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
-| Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The stock `target_layers` lists are read from its data. The operator order     |
+| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data. The operator order     |
 |                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                 |
 |                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the     |
 |                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
-| Steam `labs`, 124751           | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
+| Steam `labs`, 124751           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
 |                                | placement rules, the other build-condition fields and `buildable_types`, and   |
 |                                | the placement **Tested:** notes, are from games on it.                         |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
@@ -1043,16 +1043,16 @@ conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
 **Tested:** on Steam's `labs` build 124751, on 2026-12-10, a rule in `unit_count_rules`
-stops a build when no site meets it, but a rule whose expression matches no unit spec is
-not applied. In AI-only skirmishes on Duelist, Q-Gold fabber entries for cheap
-structures each had one rule on `Ally` units within 200, with `FromBaseCenter`. Titan
-specs exist, but no unit in these games was a `Titan`. `Commander - Commander` matches
-nothing, and `Comander` is not a type name. No stock unit spec carries both `Commander`
-and `Air`. Two games in the table also ran with the test factories of
-[section 8](#unit-type-expressions), as the first and third games of its test of the
-server's factory orders: the `Comander` game, which also loaded the test spec below, and
-the second `Commander & Air` `>=` 1000 game. Every other game in the table used the
-stock specs.
+stops a build when no site meets it, but each rule in the table below whose expression
+matched no unit spec in its game was not applied. In AI-only skirmishes on Duelist,
+Q-Gold fabber entries for cheap structures each had one rule on `Ally` units within
+200, with `FromBaseCenter`. Titan specs exist, but no unit in these games was a
+`Titan`. `Commander - Commander` matches nothing, and `Comander` is not a type name. No
+stock unit spec carries both `Commander` and `Air`. Two games in the table also ran with
+the test factories of [section 8](#unit-type-expressions), as the first and third games
+of its test of the server's factory orders: the `Comander` game, which also loaded the
+test spec below, and the second `Commander & Air` `>=` 1000 game. Every other game in
+the table used the stock specs.
 
 | Rule                                                 | Result                                                                       |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -1071,14 +1071,17 @@ stock specs.
 "Not placed" means that no such structure was in the AI's army at the last unit count,
 which came after the last check. No count is below 0, and the AI never had 1,000 units,
 so the `Commander & Air` entries with `<` 0 and `>=` 1000, the `""` entry, the
-`Commander - Commander` entry and the `Comander` entry were placed only because their
-rule was not applied. So, with the stock specs, a rule on any of those four does
-nothing. At run time nothing reports it, except that the server log has one
+`Commander - Commander` entry, and the `Comander` entry were placed only because their
+rule was not applied. So a rule on `""`, on `Commander - Commander`, or on `Comander`
+does nothing, and so does a `Commander & Air` rule while no loaded spec carries both
+types. At run time nothing reports it, except that the server log has one
 `ERROR readToken: Unknown unit type: Comander` line, with the same timestamp as the one
 check in which the `Comander` entry's only build condition, a `UnitCountOnPlanet`,
-passed. This repo's own validator, `checkUnitTypes` in
-`scripts/validate/ai-base-install.js`, reports such a name in Queller's data; it does
-not check other mods. Only `Ally` rules on fabber entries were tried.
+passed. Only `Ally` rules on fabber entries were tried. This repo's validators check
+Queller's own data, not other mods: `validate:schema` reports a rule whose
+`unit_type_string` is empty, missing, or not a string, and `validate:base-install`
+reports a name that no unit spec in the base install carries, such as `Comander`, and
+warns on a rule that matches no unit in a game its entry runs in.
 
 **Tested:** on the same build and day, the `Commander & Air` `>=` 1000 rule is skipped
 because its expression matches no unit spec. In two more games, the copy of Queller
@@ -1095,15 +1098,17 @@ the 399-check game was not run again. The 318-check game and its rerun are the s
 and third games of section 8's test of the server's factory orders. `Enemy` rules were
 not tried.
 
-**`Inferred (behaviour).`** Every `Ally` rule on a fabber entry whose expression of real
-type names matches no stock unit spec is skipped for the same reason. The evidence is
-the `Commander & Air` `>=` 1000 pair above. Confidence is high for an `&` form like the
-one tested, and medium for a `-` form. `Commander - Land` matches no stock spec, as
-every stock Commander spec carries `Land`, so a pair of games would settle the `-` form:
-on stock specs a `Commander - Land` `>=` 1000 entry is placed, and with a test spec that
-carries `Commander` and not `Land` it is not. For `Commander - Commander`, which no spec
-can ever match, for `""` and for a name that is not a type, the cause was not tested:
-only the result above is known.
+**`Inferred (behaviour).`** An `Ally` rule on a fabber entry is skipped for the same
+reason whenever its expression of real type names matches no loaded unit spec, unless
+no spec could ever match it, as for `Commander - Commander`. The evidence is the
+`Commander & Air` `>=` 1000 pair above. Confidence is high for an expression that joins
+names with `&` alone, as the tested one does, and medium for one that uses `-` or `|`.
+`Commander - Land` and `Commander & Air | Commander - Land` match no stock spec, as
+every stock Commander spec carries `Land`, so a pair of games for each would settle its
+form: on stock specs a `>=` 1000 entry with the rule is placed, and with a test spec
+that carries `Commander` and not `Land` it is not. For `Commander - Commander`, for
+`""`, and for a name that is not a type, the cause was not tested: only the result
+above is known.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and
@@ -1230,7 +1235,7 @@ shadowed, kept its stock list. `L` stands for
 **Tested:** on the same build and day, the server reads `buildable_types` with `-`
 before `|` and with `&` and `-` left to right; the stock lists above show its `&` before
 `|`. In three more AI-only skirmishes on Duelist, the copy of Queller under test
-shadowed the vehicle, bot and air factories with the expressions above, emptied every
+shadowed the vehicle, bot, and air factories with the expressions above, emptied every
 other factory-build list that names them, and gave each factory one factory-build entry,
 capped at three units. A unit count every 30 seconds showed what each factory built, and
 the server logs a `FactoryManager` error, `which it is not able to do`, for each order
@@ -1250,8 +1255,8 @@ that its bot factory used the test spec.
   second and third games, with no refusal. With `&` first, or grouped from the right,
   only the fabber is left.
 - **Bot factory,** `Bot & Mobile & Basic & FactoryBuild & Custom58 - Fabber - Fabber`:
-  the basic bot fabber was refused 3,825, 7,175 and 3,808 times and never built. Grouped
-  from the right, it is in.
+  the basic bot fabber was refused 3,825, 7,175, and 3,808 times and never built.
+  Grouped from the right, it is in.
 
 Of the readings these expressions separate, only this section's order fits all three.
 
@@ -1565,8 +1570,8 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749 and 124750 it comes immediately after, and that is the order
-the refresh asserts. The public release, 124731, has not been read since.
+On the labs builds 124749, 124750, and 124751 it comes immediately after, and that is
+the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 
