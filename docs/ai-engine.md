@@ -1077,8 +1077,9 @@ with it, but are no evidence on their own. Confidence is high for an expression 
 type names, and low for a misspelled or unknown name, which was not tried.
 `checkUnitTypes` in `scripts/validate/ai-base-install.js` reports such a name. A `>=`
 1000 rule on a misspelled name, such as `Comander`, would settle that case: the entry is
-placed if the rule is not applied. Another empty expression of real names would only
-add one more example. `Enemy` rules were not tried.
+placed if the rule is not applied. No game can settle the claim for every expression of
+real names, as each one adds only one more example; only the engine's source would.
+`Enemy` rules were not tried.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and
@@ -1163,14 +1164,14 @@ tested only for `&` before `|`, and inferred for `-` before `|` and for the orde
 `&` and `-`. The evidence for each is below. The two conditions and the networks'
 `outputToTypes` are the open question below.
 
-The stock `buildable_types` follow this order. The TITANS vehicle factory's, in
-`media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
+The stock `buildable_types` follow this order, and the server reads them so. The TITANS
+vehicle factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
 `(Land & Mobile & Tank & Basic | Tank & Fabber & Basic & Mobile) & FactoryBuild & Custom58`.
 Read left to right, or with `|` first, the bracket needs `Fabber`, so the factory could
-build only its fabber, but it builds the Ant. The basic bot, vehicle and air fabbers'
-lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the right,
-everything in such a list would need `Land`, but the metal extractor, which every fabber
-builds, does not carry it.
+build only its fabber, but the server lets it build the Ant. The basic bot, vehicle and
+air fabbers' lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the
+right, everything in such a list would need `Land`, but the server lets every fabber
+build the metal extractor, which does not carry it.
 
 **Tested:** on Steam's `labs` build 124751, on 2026-12-10, the factories' build lists
 read `buildable_types` in this section's order. In three AI-only skirmishes on Duelist,
@@ -1190,25 +1191,24 @@ with `(L - Fabber) | (L - Fabber) - (L - Fabber)`: its log has 1,225 `FactoryMan
 errors for orders to the vehicle factory to build the vehicle fabber,
 `which it is not able to do`, though the stock factory builds that fabber. Every reading
 of that expression leaves the fabber out, so this shows only that the server used the
-test spec, not how it read it. The logs hold nothing more: the server logs only the
-orders it refuses, the other two games stopped 22 seconds into play with no refusal,
-and this game's unit count covered only the probe structures and the Commanders, so it
-does not show whether a tank was built.
+test spec, not how it read it. The logs hold nothing more. The server logs only the
+orders it refuses, and the AI logs only its `debug` entries, none of which ordered a
+tank, so no log shows whether the AI ordered one. This game's unit count covered only
+the probe structures and the Commanders, and the other two games stopped 22 seconds
+into play with no refusal.
 
-**`Inferred (behaviour).`** The server reads `buildable_types` in this order too. For
-`&` before `|` the stock lists show it: the server lets the TITANS vehicle factory
-build the Ant, which rules out reading left to right or with `|` first, and every basic
-fabber build the metal extractor, which rules out grouping from the right. For `-`
-before `|` and for the order among `&` and `-`, the evidence is that the server reads
-the AI's own expressions in this order in every field tested in this section.
-Confidence is high. Factory-build entries whose only builder is a test factory would
-settle it, as the server logs `not able to do` for each order it refuses. With the
-vehicle factory, `(L - Fabber) | (L - Fabber) - (L - Fabber)`, an order for the Ant is
-refused if `|` applies before `-`. With the bot factory, an order for the bot fabber is
-refused if `-` groups from the left, and accepted if it groups from the right. With the
-air factory, an order for the fighter is accepted if `&` and `-` apply left to right,
-and refused if `&` comes first or `-` groups from the right, so a refusal needs the
-bot-factory result beside it.
+**`Inferred (behaviour).`** For `-` before `|` and for the order among `&` and `-`, the
+server reads `buildable_types` in this order too. The evidence is that it reads the
+stock lists' `&` before `|` this way, as above, and the AI's own expressions in this
+order in every field tested in this section. Confidence is high. Factory-build entries
+whose only builder is a test factory would settle it: an order was accepted if a unit
+count then shows the unit, and refused if the server logs `not able to do` for it. With
+the vehicle factory, `(L - Fabber) | (L - Fabber) - (L - Fabber)`, an order for the Ant
+is refused if the expression is read left to right or with `|` first. With the bot
+factory, an order for the bot fabber is refused if `-` groups from the left, and
+accepted if it groups from the right. With the air factory, an order for the fighter is
+accepted if `&` and `-` apply left to right, and refused if `&` comes first or `-`
+groups from the right, so a refusal needs the bot-factory result beside it.
 
 - **`&` before `|`.** The vehicle factory, with
   `L | Bot & Fabber & Basic & Mobile & FactoryBuild & Custom58`, listed its seven basic
