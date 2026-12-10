@@ -1049,10 +1049,10 @@ structures each had one rule on `Ally` units within 200, with `FromBaseCenter`. 
 specs exist, but no unit in these games was a `Titan`. `Commander - Commander` matches
 nothing, and `Comander` is not a type name. No stock unit spec carries both `Commander`
 and `Air`. Two games in the table also ran with the test factories of
-[section 8](#unit-type-expressions), as the first and third of its games on the
-server's orders: the `Comander` game, which also loaded the test spec below, and the
-second `Commander & Air` `>=` 1000 game. Every other game in the table used the stock
-specs.
+[section 8](#unit-type-expressions), as the first and third games of its test of the
+server's factory orders: the `Comander` game, which also loaded the test spec below, and
+the second `Commander & Air` `>=` 1000 game. Every other game in the table used the
+stock specs.
 
 | Rule                                                 | Result                                                                       |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -1072,12 +1072,13 @@ specs.
 which came after the last check. No count is below 0, and the AI never had 1,000 units,
 so the `Commander & Air` entries with `<` 0 and `>=` 1000, the `""` entry, the
 `Commander - Commander` entry and the `Comander` entry were placed only because their
-rule was not applied. So a rule on any of those four does nothing. At run time nothing
-reports it, except that the server log has one
+rule was not applied. So, with the stock specs, a rule on any of those four does
+nothing. At run time nothing reports it, except that the server log has one
 `ERROR readToken: Unknown unit type: Comander` line, with the same timestamp as the one
-check in which the `Comander` entry's only build condition, a unit count, passed. Before
-a game, `checkUnitTypes` in `scripts/validate/ai-base-install.js` reports a name that is
-not a unit type. Only `Ally` rules on fabber entries were tried.
+check in which the `Comander` entry's only build condition, a `UnitCountOnPlanet`,
+passed. This repo's own validator, `checkUnitTypes` in
+`scripts/validate/ai-base-install.js`, reports such a name in Queller's data; it does
+not check other mods. Only `Ally` rules on fabber entries were tried.
 
 **Tested:** on the same build and day, the `Commander & Air` `>=` 1000 rule is skipped
 because its expression matches no unit spec. In two more games, the copy of Queller
@@ -1085,23 +1086,24 @@ under test added to the unit list a test spec that carries only `Commander` and 
 copied from the air scout and built by nothing; the AI's threat table in the server log
 shows it loaded. A `Commander & Air` `>=` 1000 entry for a teleporter was then never
 placed: 318 checks from sim 1:39 to 7:12 in one game, where a `""` `>=` 1000 entry was
-placed by sim 1:42, and 399 checks from sim 0:31 to 7:09 in the other, where the
-Commander built an air factory and then kept trying that entry and built nothing else.
-The 318-check game, run again without the test spec, placed the teleporter by sim 2:46:
-that is the second `Commander & Air` `>=` 1000 game in the table. The cause rests on
-that pair of games; the 399-check game was not run again. The 318-check game and its
-rerun are the second and third of section 8's games on the server's orders. `Enemy`
-rules were not tried.
+placed by sim 1:42, and 399 checks from sim 0:31 to 7:09 in the other, which also had
+section 8's test factories but is not one of its games, and where the Commander built an
+air factory and then kept trying that entry and built nothing else. The 318-check game,
+run again without the test spec, placed the teleporter by sim 2:46: that is the second
+`Commander & Air` `>=` 1000 game in the table. The cause rests on that pair of games;
+the 399-check game was not run again. The 318-check game and its rerun are the second
+and third games of section 8's test of the server's factory orders. `Enemy` rules were
+not tried.
 
-**`Inferred (behaviour).`** Every rule on real type names that matches no unit spec is
-skipped for the same reason, `Commander - Commander` included, though no spec can ever
-match that one, so adding a spec cannot settle it. The evidence is the `Commander & Air`
-`>=` 1000 pair above and the same result for `Commander - Commander`. Confidence is
-high. `Commander - Land` matches no stock spec, as every stock Commander spec carries
-`Land`, so a pair of games would settle the `-` form: on stock specs a
-`Commander - Land` `>=` 1000 entry is placed, and with a test spec that carries
-`Commander` and not `Land` it is not. For `""` and for a name that is not a type, the
-cause was not tested: only the result above is known.
+**`Inferred (behaviour).`** Every `Ally` rule on a fabber entry whose expression of real
+type names matches no stock unit spec is skipped for the same reason. The evidence is
+the `Commander & Air` `>=` 1000 pair above. Confidence is high for an `&` form like the
+one tested, and medium for a `-` form. `Commander - Land` matches no stock spec, as
+every stock Commander spec carries `Land`, so a pair of games would settle the `-` form:
+on stock specs a `Commander - Land` `>=` 1000 entry is placed, and with a test spec that
+carries `Commander` and not `Land` it is not. For `Commander - Commander`, which no spec
+can ever match, for `""` and for a name that is not a type, the cause was not tested:
+only the result above is known.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and
