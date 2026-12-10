@@ -71,7 +71,10 @@ first step that fails, and it commits nothing. In order, it:
    zero, or if the version is already tagged.
 2. Runs `refresh:vocabulary`, then `refresh:inventory`. This is where
    `docs/engine-vocabulary.md` is brought up to date, because it needs
-   `bin_x64/server.exe` and `validate:docs` cannot check it.
+   `bin_x64/server.exe` and `validate:docs` cannot check it. The refresh's anchors are
+   those of Steam's `labs` build 124750. A build that lays the strings out in another
+   way stops the release here. The public release 124731 has not been read with these
+   anchors.
 3. Stamps `modinfo.json`: `version` from the heading, `date` as today, and `build` from
    `build.txt` beside the media folder.
 4. Runs `npm run verify`, then `git status --short`.
