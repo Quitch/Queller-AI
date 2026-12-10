@@ -1193,12 +1193,13 @@ with `(L - Fabber) | (L - Fabber) - (L - Fabber)`: its log has 1,225 `FactoryMan
 errors for orders to the vehicle factory to build the vehicle fabber,
 `which it is not able to do`, though the stock factory builds that fabber. Every reading
 of that expression leaves the fabber out, so this shows only that the server used the
-test spec, not how it read it. The logs hold nothing more. Besides the lines of the
-probe's `debug` build entries, none of which builds a tank, this game's log holds four
-kinds of AI line: the threat of every unit spec, which `--ai-debug` prints at the
-start; the bases each AI creates; map areas with their threat, listed twice; and the
-1,225 refusals. An order the server accepts leaves no line, so no log shows whether the
-AI ordered a tank. This game's unit count covered only the probe structures and the
+test spec, not how it read it. The logs hold nothing more about the factories' orders.
+Besides the lines of the probe's `debug` build entries, none of which builds a tank,
+this game's log holds four kinds of AI line: the threat of every unit spec, which
+`--ai-debug` prints at the start; the bases each AI creates; map areas with their
+threat, listed twice; and the 1,225 refusals. It names no order that the server
+accepted, not even for the Walls that the probe built, so no log shows whether the AI
+ordered a tank. This game's unit count covered only the probe structures and the
 Commanders, so it does not show whether a tank was built either. The other two games
 stopped 22 seconds into play with no refusal.
 
