@@ -32,6 +32,11 @@
 //
 // The output records which values came from where, and the PA build they were read
 // from, so a reviewer can audit the whitelist without re-running the extraction.
+//
+// Each run also prints, by category, each value from the binary that it adds to the
+// snapshot on disk or removes from it. A name the linker puts inside a run passes every
+// check, so that list is the only place it shows. The next run compares with this run's
+// output, so read the list from the first refresh after a patch.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -130,7 +135,9 @@ const PLACEMENT_RUN_FIELDS = {
 // of it: the linker can put another literal of the same function between two members.
 // Each is dropped, and each must be there. Any other string in a run must be a name
 // (MEMBER below), so a literal that arrives with a patch stops the refresh until it is
-// listed here. The anchors and the noise are those of Steam's labs build 124750.
+// listed here. A literal that is a name, such as a function name, passes, and only the
+// list of added values shows it. The anchors and the noise are those of Steam's labs
+// build 124750.
 const RUNS = {
   test_type: {
     first: "PotentialEnergyEfficiency",
@@ -620,6 +627,84 @@ function merge(binaryValues, observedSet, documented) {
   };
 }
 
+// The snapshot on disk that this refresh replaces, or why it cannot be read.
+function readSnapshot(file) {
+  try {
+    const snapshot = JSON.parse(fs.readFileSync(file, "utf8"));
+    return {
+      vocabulary: snapshot.vocabulary,
+      build: snapshot.generatedFrom?.build,
+    };
+  } catch (error) {
+    return { error: error.message };
+  }
+}
+
+// For each category in either snapshot, the values from the binary that `vocabulary`
+// has and `previous` lacks, and the reverse. Categories with neither are left out.
+function binaryChanges(previous, vocabulary) {
+  const names = new Set([
+    ...Object.keys(vocabulary),
+    ...Object.keys(previous ?? {}),
+  ]);
+  const changes = [];
+  for (const name of names) {
+    const before = new Set(previous?.[name]?.fromBinary ?? []);
+    const after = new Set(vocabulary[name]?.fromBinary ?? []);
+    const added = [...after].filter((value) => !before.has(value));
+    const removed = [...before].filter((value) => !after.has(value));
+    if (added.length || removed.length) {
+      changes.push({
+        name,
+        added: added.toSorted(byText),
+        removed: removed.toSorted(byText),
+      });
+    }
+  }
+  return changes;
+}
+
+function describeChanges(previous, vocabulary) {
+  if (previous.error) {
+    return [
+      "  values from server.exe not compared: the snapshot on disk could not be " +
+        `read (${previous.error})`,
+    ];
+  }
+  const against = previous.build
+    ? `the snapshot from build ${previous.build}`
+    : "the snapshot on disk";
+  const changes = binaryChanges(previous.vocabulary, vocabulary);
+  if (!changes.length) {
+    return [
+      `  values from server.exe: none added or removed against ${against}`,
+    ];
+  }
+  const lines = [
+    `  values from server.exe added or removed against ${against}:`,
+  ];
+  // The whitelist also takes values from the base data and DOCUMENTED, so a value
+  // the scan gains or loses is not always one the whitelist gains or loses.
+  const allowed = (entry, value) => (entry?.values ?? []).includes(value);
+  for (const { name, added, removed } of changes) {
+    added.forEach((value) =>
+      lines.push(
+        `    ${name.padEnd(19)} added   ${value}` +
+          (allowed(previous.vocabulary?.[name], value)
+            ? " (already allowed)"
+            : "")
+      )
+    );
+    removed.forEach((value) =>
+      lines.push(
+        `    ${name.padEnd(19)} removed ${value}` +
+          (allowed(vocabulary[name], value) ? " (still allowed)" : "")
+      )
+    );
+  }
+  return lines;
+}
+
 async function main() {
   const mediaPath = findBaseInstall(process.argv[2]);
   if (!mediaPath) {
@@ -711,14 +796,13 @@ async function main() {
     vocabulary,
   };
 
+  const previous = readSnapshot(OUTPUT);
+
   // Both outputs go through Prettier before being written. JSON.stringify puts every
   // array element on its own line; Prettier keeps short arrays inline. Writing the
   // stringify form would leave two generated files that fail `npm run format:check`
   // the moment anyone regenerated them.
-  fs.writeFileSync(
-    OUTPUT,
-    await format(JSON.stringify(output), OUTPUT, "json")
-  );
+  const json = await format(JSON.stringify(output), OUTPUT, "json");
 
   // The same whitelists as prose, for people rather than for the validator: what each
   // one governs, how heavily the base game uses each value, and what it means where that
@@ -737,6 +821,9 @@ async function main() {
     MARKDOWN_OUTPUT,
     await format(markdown, MARKDOWN_OUTPUT, "markdown")
   );
+  // The snapshot is written last because the next run compares with it: a run that
+  // fails before this point lists the same changes again.
+  fs.writeFileSync(OUTPUT, json);
 
   console.log(`Wrote ${path.relative(process.cwd(), OUTPUT)}`);
   console.log(`Wrote ${path.relative(process.cwd(), MARKDOWN_OUTPUT)}`);
@@ -763,6 +850,7 @@ async function main() {
         (extras.length ? `  (${extras.join(", ")})` : "")
     );
   }
+  describeChanges(previous, vocabulary).forEach((line) => console.log(line));
 }
 
 if (require.main === module) {
@@ -772,4 +860,10 @@ if (require.main === module) {
   });
 }
 
-module.exports = { extractRun, MEMBER };
+module.exports = {
+  binaryChanges,
+  describeChanges,
+  extractRun,
+  MEMBER,
+  readSnapshot,
+};
