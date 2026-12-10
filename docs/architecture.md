@@ -119,6 +119,39 @@ Some files _are_ identical across every tier, notably the `unit_maps/` files.
 convention, and [the inventory](tier-inventory.md#files-identical-across-every-tier)
 lists what currently holds.
 
+### The Unit Cannon's fallback entries
+
+In Silver, Gold, Platinum and Uber, `factory_builds/mla/unitcannon.json` has
+`Slammer - Unit Cannon` at priority 100, and the Ant, Dox and Spark entries at 50 (Uber
+has no Spark entry). Their conditions pass at all times. A factory takes a lower entry
+only when it cannot build the unit of a higher one
+([which item a factory builds](ai-engine.md#which-item-a-factory-builds)). So while the
+Unit Cannon can build the Slammer it builds Slammers, and Silver's and Gold's Stitch
+when its ratio test passes. The entries at 50 are a fallback for an army whose Unit
+Cannon cannot build the Slammer. They were added in `df69c1c4` (2022) for
+GW-AI-Overhaul. Casual and Bronze have every entry at 100, so they build a mix.
+
+Two things take the Slammer away from an army:
+
+- **Community Mods unit restrictions.** A player can disable units for a game. The
+  disabled units are not in the `unit_list.json` that the server gets, in any tier.
+  The tests behind the link above include this case.
+- **Galactic War.** GW-AI-Overhaul makes the specs of the player's side from the units
+  that the side holds, and appends the army's tag to every `spec_id` in its unit map.
+  So a unit that the side does not hold has a `spec_id` that does not load. The
+  Paratrooper Commander loadout gives the Unit Cannon and a set of basic land units,
+  the Ant, Dox and Spark among them, but not the Slammer. The player's Sub Commanders
+  and the star's ally use `q_silver` with Sub Commander Tactics Tech (`q_bronze`
+  without it), and the co-op AI players use `q_uber`.
+  **`Inferred (behaviour).`** The test with a `spec_id` that does not load reproduced
+  this state in a skirmish, not in a Galactic War battle. A battle with Paratrooper
+  Commander and Sub Commander Tactics Tech, before a card unlocks the Slammer, would
+  settle it: the Sub Commanders' Unit Cannons build Ants, Dox and Sparks, and the server
+  log has the failed-to-load line for `assault_bot_adv.json.player`.
+
+Gold and Platinum are not used by Galactic War, so only a unit restriction reaches their
+fallback entries.
+
 ## 5. The faction split
 
 Both factions' build data sits side by side under one `ai_path` with **no gating
