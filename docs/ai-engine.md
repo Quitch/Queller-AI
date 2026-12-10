@@ -261,7 +261,7 @@ keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_confi
 | `placement_rules`           | object   | Where the thing may go. See [section 7](#7-placement).                                                                                      |
 | `build_conditions`          | array    | When the item may fire. See below.                                                                                                          |
 | `enabled`                   | bool     | Parsed by the engine and used by no stock data - a free on/off switch.                                                                      |
-| `target_layers`             | string[] | World layers a platoon's weapons may target. Platoon lists only, and no released build reads it yet: see [`target_layers`](#target_layers). |
+| `target_layers`             | string[] | World layers a platoon's weapons may target. Platoon lists only, and public build 124731 ignores it: see [`target_layers`](#target_layers). |
 
 For the legal values of `base_sort` and `task_type`, see
 [engine vocabulary](engine-vocabulary.md).
@@ -275,8 +275,8 @@ Two traps in that table:
 
 ### `target_layers`
 
-**Reported (dev team).** The PA dev team's change #1952, 2026-12-07, which no released
-build has yet. A platoon build item may list world layers in `target_layers`. The list
+**Reported (dev team).** The PA dev team's change #1952, 2026-12-07, which the public
+release lacks. A platoon build item may list world layers in `target_layers`. The list
 only narrows what the platoon's weapons can hit; an item without one is unchanged.
 Without one, a single unit whose weapon can hit the seabed (Slammer, Recluse, Colonel,
 Grenadier, Sheller or Skitter) makes its whole land platoon look for seabed targets. In
