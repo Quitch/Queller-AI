@@ -1069,7 +1069,7 @@ so the `Commander & Air` entries with `<` 0 and `>=` 1000, the `""` entry and th
 rule on any of those three does nothing, and the game does not report it. Only `Ally`
 rules on fabber entries were tried. `validate:schema` reports a rule whose
 `unit_type_string` is empty, missing, or not a string, and `validate:base-install` warns
-on one that matches no unit in any game its entry runs in.
+on one that matches no unit in a game its entry runs in.
 
 **`Inferred (behaviour).`** An `Ally` rule on a fabber entry is not applied whenever its
 expression matches no unit spec. The evidence is that the three tested expressions

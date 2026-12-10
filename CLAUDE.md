@@ -158,9 +158,9 @@ that a base-game map also names is checked against the base install alone. A pat
 base install's snapshot that this repo no longer ships is a **warning**, not an error:
 it is the normal state after a file is removed here, until the base game takes the next
 copy of this repo. Read each one; see "Relationship to the base install". A placement
-rule whose expression matches no unit in any game its entry runs in is a **warning**
-too: the engine does not apply it (`docs/ai-engine.md`, section 7), but a faction's
-types match only when that mod is found, so the result depends on the machine.
+rule whose expression matches no unit in a game its entry runs in is a **warning** too:
+the engine does not apply it in that game (`docs/ai-engine.md`, section 7), but a
+faction's types match only when that mod is found, so the result depends on the machine.
 
 `validate:docs` regenerates `docs/tier-inventory.md` in memory and fails if the committed
 copy differs, then checks that every relative link and heading anchor in `docs/`,

@@ -1416,7 +1416,9 @@ test("a placement rule must match a unit in a game its entry runs in", () => {
     write("legion/pa/units/unit_list.json", {
       units: [spec("tank"), spec("aa"), spec("shield")],
     });
-    write("exiles/pa/units/unit_list.json", { units: [spec("tank")] });
+    write("exiles/pa/units/unit_list.json", {
+      units: [spec("tank"), spec("aa")],
+    });
     // A unit list that cannot be read leaves its game unable to judge.
     write("bugs/pa/units/unit_list.json", "{");
     const installs = ["legion", "exiles", "bugs"].map((folder) => ({
@@ -1471,8 +1473,12 @@ test("a placement rule must match a unit in a game its entry runs in", () => {
     // faction that runs the entry.
     assert.deepStrictEqual(run(mla, ["Structure & AirDefense"]).warnings, []);
     assert.deepStrictEqual(run(legion, ["Structure & Shield"]).warnings, []);
-    // An MLA entry also runs in a Legion game, where the rule matches.
-    assert.deepStrictEqual(run(mla, ["Structure & Shield"]).warnings, []);
+    // An MLA entry also runs in every game without Legion, where the rule matches
+    // nothing.
+    assert.match(
+      run(mla, ["Structure & Shield"]).warnings[0],
+      /"Structure & Shield", which matches no unit in the base game and the Exiles game, so/
+    );
     // `&` and `-` apply left to right, so this is (Shield - Structure) & AirDefense.
     assert.strictEqual(
       run(legion, ["Shield - Structure & AirDefense"]).warnings.length,
@@ -1482,27 +1488,27 @@ test("a placement rule must match a unit in a game its entry runs in", () => {
     assert.strictEqual(none.warnings.length, 1);
     assert.match(
       none.warnings[0],
-      /rule on "Commander & Air", which matches no unit in the base game, the Legion Expansion game, or the Exiles game - a rule that matches no unit is not applied/
+      /rule on "Commander & Air", which matches no unit in the base game, the Legion Expansion game, and the Exiles game, so the rule is not applied there/
     );
     assert.deepStrictEqual(none.errors, []);
     assert.match(
       run(mla, ["Commander & Air"], "Turret", installs.slice(0, 1)).warnings[0],
-      /no unit in the base game or the Legion Expansion game - /
+      /no unit in the base game and the Legion Expansion game, so/
     );
     // A Legion entry runs only with Legion, and a shared folder's entry only with the
     // faction of the unit it builds.
     assert.match(
       run(legion, ["Tank & Structure"]).warnings[0],
-      /matches no unit in the Legion Expansion game - /
+      /matches no unit in the Legion Expansion game, so/
     );
     assert.match(
       run("fabber_builds/subpersonalities/a.json", ["Tank & Shield"], "Shield")
         .warnings[0],
-      /matches no unit in the Legion Expansion game - /
+      /matches no unit in the Legion Expansion game, so/
     );
     assert.match(
       run(legion, ["Tank & Structure"], "Unmapped").warnings[0],
-      /matches no unit in the Legion Expansion game - /
+      /matches no unit in the Legion Expansion game, so/
     );
     // build-contract.js reports a rule that is missing, not a string, or empty.
     assert.deepStrictEqual(run(mla, [undefined, 5, "", " "]).warnings, []);

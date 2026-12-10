@@ -649,15 +649,15 @@ function* countRuleExpressions(tiers) {
   }
 }
 
-const anyOf = (names) =>
+const allOf = (names) =>
   names.length > 2
-    ? `${names.slice(0, -1).join(", ")}, or ${names.at(-1)}`
-    : names.join(" or ");
+    ? `${names.slice(0, -1).join(", ")}, and ${names.at(-1)}`
+    : names.join(" and ");
 
 // The engine does not apply a placement rule whose expression matches no unit spec:
 // tested for three such expressions, inferred for the rest (docs/ai-engine.md, section
-// 7). A faction's types match only in a game with its mod, so a rule is judged in the
-// games its entry runs in, and passes if it matches a unit in any of them. A game whose
+// 7). The engine judges each game on its own, and a faction's types match only in a
+// game with its mod, so a rule is judged in each game its entry runs in. A game whose
 // unit list cannot be read cannot judge.
 function checkCountRuleMatches(tiers, mediaPath, installs, findings) {
   const games = gamesWithUnits(mediaPath, installs).filter(
@@ -672,14 +672,15 @@ function checkCountRuleMatches(tiers, mediaPath, installs, findings) {
       continue;
     }
     checked++;
-    const matched = runs.some(({ units }) =>
-      units.some((types) => matchesExpression(expression, types))
+    const misses = runs.filter(
+      ({ units }) =>
+        !units.some((types) => matchesExpression(expression, types))
     );
-    if (!matched) {
+    if (misses.length) {
       findings.warn(
         `${tier.name}/${file} ("${entry.name}")`,
         `has a unit_count_rules rule on "${expression}", which matches no unit in ` +
-          `${anyOf(runs.map(gameName))} - a rule that matches no unit is not applied`
+          `${allOf(misses.map(gameName))}, so the rule is not applied there`
       );
     }
   }
