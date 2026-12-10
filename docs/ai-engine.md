@@ -731,11 +731,12 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The stock `target_layers` lists are read from its data. The operator order     |
-|                                | **Tested:** notes of 2026-12-10 for `unit_type_string0`, unit maps and         |
-|                                | templates are from games on it, and the factory item **Tested:** note of       |
-|                                | 2026-12-10 is from games on it.                                                |
-| Steam `labs`, 124751           | The operator order **Tested:** note of 2026-12-10 for `unit_type_string1` and  |
-|                                | placement rules, and the placement **Tested:** note, are from games on it.     |
+|                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                 |
+|                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the     |
+|                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
+| Steam `labs`, 124751           | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
+|                                | placement rules, the other build-condition fields and `buildable_types`, and   |
+|                                | the placement **Tested:** note, are from games on it.                          |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -1041,19 +1042,39 @@ there anywhere legal to put this?" without committing. It is one of the two most
 conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
-**Tested:** on Steam's `labs` build 124751, on 2026-12-10, a `>=` rule in
-`unit_count_rules` stops a build when no site meets it, but not when its expression
-matches no unit type. In AI-only skirmishes on Duelist, Q-Gold fabber entries each had
-one rule that needs allied units within 200. One that needs a `Commander` was built.
-One that needs two Commanders and one that needs a `Titan`, which no unit in the game
-was, were checked 2,611 and 2,444 times up to sim 5:03 and never built. In another game,
-one that needs `Commander & Air`, which no unit type matches, was built by sim 1:10.
+**Tested:** on Steam's `labs` build 124751, on 2026-12-10, a rule in `unit_count_rules`
+stops a build when no site meets it, but a rule on `""` or on `Commander & Air`, two real
+unit types that no unit spec carries together, is not applied. In AI-only skirmishes on
+Duelist, Q-Gold fabber entries for cheap structures each had one rule on `Ally` units
+within 200, with `FromBaseCenter`. Titan specs exist, but no unit in these games was a
+`Titan`. No unit spec carries both `Commander` and `Air`.
 
-**`Inferred (behaviour).`** A rule whose expression matches no unit type is not applied,
-or it counts every unit. These games cannot tell which, and only `>=` with `count` 1 was
-tried. A `>=` rule on `Commander & Air` with a `count` above the AI's unit count, such
-as 1000, would settle it: the entry is built if the rule is not applied, and not built
-if the rule counts every unit.
+| Rule                                                 | Result                                                                       |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `Commander` `>=` 1, `Commander` `>` 0, `Titan` `<` 1 | Placed.                                                                      |
+| `Commander` `>=` 2, `Titan` `>=` 1                   | Not placed: 2,611 and 2,444 checks to sim 5:03.                              |
+| `Titan` `<` 0, `Titan` `>` 0                         | Not placed: 1,171 checks from sim 0:40 to 2:49, and 3,050 from 2:49 to 7:54. |
+| `Commander \| Titan` `>=` 1000                       | Not placed: 2,333 checks from sim 2:27 to 6:28, and 2,890 from 0:40 to 5:28. |
+| `Commander & Air` `>=` 1, in two games               | Placed by sim 1:10 and 1:09.                                                 |
+| `Commander & Air` `>=` 1000                          | Placed by sim 2:46.                                                          |
+| `Commander & Air` `<` 0                              | Placed by sim 1:41.                                                          |
+| `Commander & Air` `>` 0                              | Placed by sim 2:46.                                                          |
+| `""` `>=` 1000                                       | Placed by sim 0:37.                                                          |
+
+"Not placed" means that no such structure was in the AI's army at the last unit count,
+which came after the last check. No count is below 0, and the AI never had 1,000 units,
+so the `Commander & Air` entries with `<` 0 and `>=` 1000 and the `""` entry were placed
+only because their rule was not applied. So a rule on either expression does nothing,
+and nothing reports it. A misspelled or unknown unit type name was not tried. Only
+`Ally` rules on fabber entries were tried.
+
+In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
+`Commander - Commander & Air`, `Commander - Commander - Commander` and
+`Commander - (Air & Commander | Commander | Commander & Air)`. Each matches no unit spec
+in the order that [section 8](#unit-type-expressions) settles, so they agree with this
+result. In turn, each matches the Commander in the other order it was built to test:
+`&` before `-`, `-` grouped from the right, and `|` first. So on their own they show
+nothing.
 
 ---
 
@@ -1120,24 +1141,47 @@ A canonical expression, meaning "raid-capable bots":
 `A & B | C & D` is `(A & B) | (C & D)`, `A | B - C` is `A | (B - C)`, `A - B & C` is
 `(A - B) & C`, and `A - B - C` is `(A - B) - C`. Brackets are needed where `|` is to
 apply first, and where the right side of a `-` is more than one type, as in
-`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for the
-`unit_type_string0` of `UnitCountOnPlanet` and the `unit_type_string1` of
-`UnitRatioOnPlanet`, for the `unit_types` of a unit map and of a platoon template, and
-for a placement rule's `unit_type_string`. The first is also inferred for a spec's
-`buildable_types`. The evidence for each is below. The other uses are the open question
-below.
+`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for each
+build-condition field that holds an expression, except those of
+`UnitCountInCelestialTransit` and `CanProvideAirSupportWithPoolUnits`. They are also
+tested for the `unit_types` of a unit map and of a platoon template, for a placement
+rule's `unit_type_string`, and for a spec's `buildable_types`. The evidence for each is
+below. The two conditions and the networks' `outputToTypes` are the open question below.
 
-**`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
-factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
+The stock `buildable_types` follow this order. The TITANS vehicle factory's, in
+`media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
 `(Land & Mobile & Tank & Basic | Tank & Fabber & Basic & Mobile) & FactoryBuild & Custom58`.
 Read left to right, or with `|` first, the bracket needs `Fabber`, so the factory could
 build only its fabber, but it builds the Ant. The basic bot, vehicle and air fabbers'
 lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the right,
 everything in such a list would need `Land`, but the metal extractor, which every fabber
-builds, does not carry it. This is read from what the stock units build, not tested. A
-test factory whose `buildable_types` is `Tank & Basic | Bot & Basic & Fabber` would
-settle it: its build bar holds both the Ant and the basic bot fabber only if `&` applies
-first.
+builds, does not carry it.
+
+**Tested:** on Steam's `labs` build 124751, on 2026-12-10, `buildable_types` reads
+expressions in this section's order. In three AI-only skirmishes on Duelist, the copy of
+Queller under test shadowed one or more of the TITANS basic factories with a test
+`buildable_types`. 20 seconds after the start, the probe read the factories' build lists
+from the `unit_specs` message that the server sends to the client. Each list below
+differs from the stock factory's, so the test spec was in use, and the naval factory,
+which no game shadowed, kept its stock list. `L` stands for
+`Land & Mobile & Tank & Basic & FactoryBuild & Custom58`.
+
+- **`&` before `|`.** The vehicle factory, with
+  `L | Bot & Fabber & Basic & Mobile & FactoryBuild & Custom58`, listed its seven basic
+  tanks and the basic bot fabber. Left to right it would list only the two fabbers, with
+  `|` first only the vehicle fabber, and grouped from the right no bot fabber.
+- **`-` before `|`.** The vehicle factory, with
+  `(L - Fabber) | (L - Fabber) - (L - Fabber)`, listed its six basic tanks other than
+  the fabber. Left to right, or with `|` first, it would list nothing.
+- **`&` and `-` left to right.** The air factory, with `(X) - ((X) - (X) & Fabber)` where
+  `X` is `Air & Mobile & Basic & FactoryBuild & Custom58 - Bomber`, listed the five basic
+  aircraft other than the bomber, the fabber among them. With `&` first it would list
+  only the fabber.
+- **`-` grouped from the left.** The bot factory, with
+  `Bot & Mobile & Basic & FactoryBuild & Custom58 - Fabber - Fabber`, listed the six
+  basic bots other than the basic bot fabber. The combat fabricator, which has no
+  `Fabber` type, was among them. Grouped from the right it would list the basic bot
+  fabber too.
 
 **Tested:** on Steam's `labs` build 124750, on 2026-12-10, the AI reads its own
 expressions the same way. In an AI-only skirmish on Duelist, a Q-Gold platoon entry with
@@ -1228,16 +1272,18 @@ read expressions in the same order.
   `unit_type_string0`, and the ratio was compared with 1 in ways that show whether it
   matched the Commander, beside controls that give the same result in every order. All
   17 conditions gave the result this section's order predicts at each of 1,441 checks
-  from sim 1:13 to 4:06. Only `UnitRatioOnPlanet` was tried.
+  from sim 1:13 to 4:06. Only `UnitRatioOnPlanet` was tried in these games; `UnitRatio`
+  is tested below.
 - **Placement rules.** Q-Gold fabber entries for cheap structures each had one
   `unit_count_rules` rule that needs at least one allied unit of an expression within
-  200, with `>=`, `Ally` and `FromBaseCenter`. A rule whose expression matches no unit
-  type did not stop a build ([section 7](#7-placement)), so each expression ends in
-  `| Titan`, which matches unit types but no unit in these games. In each pair below,
-  the entry that was built matches the Commander in this section's order and not in the
-  other order named, and the entry that was not built does the reverse. The entries
-  that were built were for a teleporter, a radar and a teleporter, and those that were
-  not for an energy storage, a metal storage and an orbital launcher.
+  200, with `>=`, `Ally` and `FromBaseCenter`. A rule on `Commander & Air`, which
+  matches no unit spec, did not stop a build ([section 7](#7-placement)), so each
+  expression ends in `| Titan`, which matches Titan specs but no unit in these games.
+  In each pair below, the entry that was built matches the Commander in this section's
+  order and not in the other order named, and the entry that was not built does the
+  reverse. The entries that were built were for a teleporter, a radar and a teleporter,
+  and those that were not for an energy storage, a metal storage and an orbital
+  launcher.
 
 | Other order                | Built                                                      | Not built                                                                |
 | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -1250,20 +1296,76 @@ first was checked 219 times from sim 1:18 to 4:56 in one game and 2,544 times fr
 to 5:30 in another, the second 691 times from 1:01 to 2:25, and the third 1,940 times
 from 2:24 to 6:34, and none was built by the last unit count. The probe copy of Q-Gold
 had its own entries for these five structures removed, and a control game without these
-entries built none of them in 5 minutes. The `Commander & Air` entry of section 7 built
-teleporters in the game with the radar entry; both teleporter entries in the table ran
-in games without it.
+entries built none of them in 5 minutes. The section 7 entry on `Commander & Air` with
+`>=` 1, which built teleporters, ran in two games: one with this table's radar entry,
+and one with no entry from this table. Both teleporter entries in this table ran in
+games without it.
+
+**Tested:** in four more games on build 124751, on the same day, the other
+build-condition fields read expressions in the same order. Q-Gold entries held
+conditions with `debug` on, on four expressions that match the Commander only in this
+section's order:
+
+- `Air & Commander | Commander | Commander & Air` needs `&` before `|`.
+- `Commander | Commander - Commander` needs `-` before `|`.
+- `Commander - (Commander - Commander & Air)` needs `&` and `-` left to right.
+- `Commander - (Commander - Commander - Commander)` needs `-` grouped from the left.
+
+Each condition was also held on `Commander`, as a control, and on `Commander & Air`,
+which matches no unit spec. In three team skirmishes on Duelist, Q-Gold and an Idle ally
+against an Idle enemy, the four expressions gave the same result as `Commander` at every
+check, and `Commander & Air` the result for no unit. Only the second and third games
+had the `Commander | Commander - Commander` conditions, and in the second its
+`UnitCountAroundBase` condition asked for the wrong count, so only the third tests that
+one.
+
+- **`UnitCount`, `AlliedUnitCountOnPlanet`, and the `unit_type_string0` of `UnitRatio`
+  and `UnitRatioOnPlanet`**, the two ratios each divided by `Commander`: 3,826 checks
+  each from sim 1:16 to 7:54 in the first game, 3,746 from 1:01 to 7:26 in the second,
+  and 1,990 from 0:58 to 4:27 in the third.
+- **`UnitCountInBase`, `UnitCountAroundBase` and `UnitCountPerPlanetRadius`:** 449
+  checks each from sim 1:06 to 7:53, 90 from 0:32 to 7:26, and 18 from 0:30 to 4:17.
+- **The `unit_type_string1` of `UnitRatio`.** `Mobile - Commander` was divided by each
+  of the three `unit_type_string1` expressions of the `UnitRatioOnPlanet` test above,
+  with the same comparisons, and by two controls, `(Mobile - Commander)` and `Mobile`.
+  All five gave the result this section's order predicts at each of 3,826, 3,746 and
+  1,990 checks.
+- **`UnitPoolCount` and both fields of `UnitPoolRatio`.** The pool holds the mobile
+  units, not the Commander, so these used the four expressions with
+  `(Mobile & Land - Fabber - Commander)` in place of each `Commander`. They gave the
+  same result as that expression at each of 3,826, 3,746 and 1,990 checks. For
+  `unit_type_string1`, the test was that expression divided by each of the four,
+  compared with 1. A divisor that matched no unit could not give 1 while two or more
+  units matched, which was so at 2,543, 3,143 and 1,442 of those checks.
+- **`HaveSeenEnemyUnits`**, with `boolean` left out, so the condition passed while no
+  such unit had been seen. In the team games every expression but `Commander & Air`
+  failed at every check, 449, 90 and 18 checks, and `Commander & Air` passed. In a 1v1
+  game, which did not have `Commander | Commander - Commander`, the other three
+  expressions and `Commander` passed at the checks at sim 0:30, 0:51 and 1:16, and
+  failed at the ten from sim 1:42 to 5:33. `Commander & Air`,
+  `Orbital & Land & Commander` and `Titan` passed at all 13.
 
 The validators read expressions in this order: `matchesExpression` and `requiresType` in
 `scripts/lib/build-contract.js`.
 
-**`Open question.`** The other build-condition fields, such as the `unit_type_string0`
-of `UnitRatioOnPlanet` and the fields of `UnitRatio`, `UnitPoolCount` and
-`UnitPoolRatio`, and the networks' `outputToTypes` are taken to use the same parser, but
-were not tested. `debug` conditions like those above would settle the build conditions;
-for the pool tests, the pool must hold the mobile units. No probe is known for
-`outputToTypes`, as no build entry holds them; the dev team could answer it from the
-source.
+**`Open question.`** The `unit_type_string0` of `UnitCountInCelestialTransit` and of
+`CanProvideAirSupportWithPoolUnits`, and the networks' `outputToTypes`, are taken to use
+the same parser, but were not tested. The two conditions count only units in platoons
+travelling to a planet, and targets around an open air-support request. No shipped
+expression in them depends on the order. On 2026-12-10, every use in the base game,
+Queller, AI-Bugfixes, AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and
+GWO was one of `Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`,
+`Fabber & Orbital`, `Fabber - Orbital`, `Orbital & Recon` and
+`Orbital & (Recon | Scout)`. `debug` conditions like those above, on a game with a
+second planet the AI sends units to, or with air support asked for, would settle them.
+They need a control on the units the game provides, such as `Orbital & Fabber` for an
+orbital fabber in transit or `Mobile | Structure` for enemies near the request, to
+pass while `Commander & Air` fails. Without that, an expression read in another order
+and matching nothing may give the same result.
+The stock networks' `outputToTypes` do depend on it, as in
+`Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
+probe is known for `outputToTypes`, as no build entry holds them; the dev team could
+answer it from the source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
