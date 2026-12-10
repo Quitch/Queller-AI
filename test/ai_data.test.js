@@ -982,8 +982,8 @@ const {
   requiresType,
 } = require("../scripts/lib/build-contract.js");
 
-// requiresType is a guard, so "requires" has to hold under every order of `&` and `-`,
-// which is not tested. `|` applies last.
+// requiresType is a guard, so "requires" has to hold under both orders of `&` and `-`
+// that matchReadings tries. `|` applies last.
 test("requiresType says yes only where every order of & and - agrees", () => {
   const cases = [
     ["Land & Mobile - Fabber - Titan", true],
@@ -1012,7 +1012,7 @@ test("requiresType says yes only where every order of & and - agrees", () => {
 // For a Commander: the expressions of the tested table in docs/ai-engine.md, "Unit-type
 // expressions", then one with `|` in brackets, one that only the `&`-first order
 // matches, and one that both orders read the same.
-test("matchReadings applies | last, and & and - in each untested order", () => {
+test("matchReadings applies | last, and & and - in each order it tries", () => {
   const commander = new Set(["Commander"]);
   const cases = [
     ["Commander | Commander & Air", [true, true]],

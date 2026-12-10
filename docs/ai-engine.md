@@ -1087,12 +1087,14 @@ A canonical expression, meaning "raid-capable bots":
 (Bot & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - SelfDestruct
 ```
 
-**`&` and `-` apply before `|`.** `A & B | C & D` is `(A & B) | (C & D)`, and
-`A | B - C` is `A | (B - C)`. Brackets are needed where `|` is to apply first, and where
-the right side of a `-` is more than one type, as in `A - (B | C)` or `A - (B - C)`.
-This is tested for a build condition's `unit_type_string0` and for the `unit_types` of a
-unit map and of a platoon template, and inferred for a spec's `buildable_types`. The
-evidence for each is below. The other uses are the first open question below.
+**`&` and `-` apply before `|`, and left to right among themselves.**
+`A & B | C & D` is `(A & B) | (C & D)`, `A | B - C` is `A | (B - C)`, `A - B & C` is
+`(A - B) & C`, and `A - B - C` is `(A - B) - C`. Brackets are needed where `|` is to
+apply first, and where the right side of a `-` is more than one type, as in
+`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for a build
+condition's `unit_type_string0` and for the `unit_types` of a unit map and of a platoon
+template. The first is also inferred for a spec's `buildable_types`. The evidence for
+each is below. The other uses are the open question below.
 
 **`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
 factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
@@ -1154,22 +1156,42 @@ as above:
   its `UnitPoolCount` test passed 1,456 times from sim 1:26 until the probe stopped at
   sim 4:46.
 
+**Tested:** in two more games on the same build and day, `&` and `-` apply left to
+right among themselves, and a run of `-` groups from the left. `X - X & Air` matches `X`
+only with `&` first, and `X - X - X` only with `-` grouped from the right. With brackets,
+`X - (X - X & Air)` and `X - (X - X - X)` turn that round: each matches `X` only in the
+order this section gives. Applying `-` before `&` gives the same units as left to right
+for every expression, so no probe can tell those two apart.
+
+- **`unit_type_string0`.** Q-Gold platoon entries held `UnitCountOnPlanet` conditions
+  with `> 0`, as above. `Commander - Commander & Air` and
+  `Commander - Commander - Commander` were `false`, and the controls
+  `Commander - Air & Commander` and `Commander - Air - Air` were `true`, at every check:
+  942 checks each from sim 1:13 to 3:06 in one game, and 2,035 each from sim 1:16 to
+  5:17 in the second.
+- **Unit maps** (second game). Fabber entries keyed on
+  `Commander - (Commander - Commander & Air)`, on
+  `Commander - (Commander - Commander - Commander)` and on `Commander` were checked
+  together, 15 times each. Entries keyed on `Commander - Commander & Air` and on
+  `Commander - Commander - Commander` were never checked.
+- **Platoon templates** (second game). Platoon entries whose templates take one unit of
+  `G - (G - G & Air)`, of `G - (G - G - G)` and of `G` formed at sim 1:26, 1:30 and
+  1:34, and stayed active. Entries of `G - G & Air` and of `G - G - G`, at a higher
+  priority, never formed, though each one's `UnitPoolCount` test passed 1,645 times from
+  sim 1:18 until the probe stopped at sim 5:15.
+
+`matchReadings` in `scripts/lib/build-contract.js` still also tries `&` first, and the
+checks that use it act only where the two orders agree.
+
 **`Open question.`** A build condition's `unit_type_string1`, a placement rule's
 `unit_type_string` and the networks' `outputToTypes` are taken to use the same parser,
 but none was tested. A `debug` condition like those above would settle
 `unit_type_string1`, beside a control that matches in every order. For a placement rule,
-two fabber entries for a cheap structure would settle it: one whose `unit_count_rules` need an allied unit of
-`Air & Commander | Commander | Commander & Air` within range, and a control that needs a
-plain `Commander`. The first is built only if `&` and `-` apply first. No probe is known
-for `outputToTypes`, which no build entry holds; the dev team could answer it from the
-source.
-
-**`Open question.`** The order of `&` and `-` between themselves is not tested:
-`A - B & C` can be `(A - B) & C` or `A - (B & C)`. Nothing above separates the two, so
-`matchReadings` in `scripts/lib/build-contract.js` tries both, and the checks that use it
-act only where they agree. A `debug` condition on `Commander - Commander & Air` would
-settle it: read left to right it matches nothing, and with `&` first it matches the
-Commander.
+two fabber entries for a cheap structure would settle it: one whose `unit_count_rules`
+need an allied unit of `Air & Commander | Commander | Commander & Air` within range, and
+a control that needs a plain `Commander`. The first is built only if `&` and `-` apply
+first. No probe is known for `outputToTypes`, which no build entry holds; the dev team
+could answer it from the source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
