@@ -182,6 +182,19 @@ The Exiles folder works the same way with `Custom6`, except that an Exiles army 
 builds the MLA orbital units and so runs some `mla/` entries.
 [Faction mods](factions.md) explains that, and how a faction's folder is written.
 
+Some units carry types that put them in counts meant for other units. Land mines (the
+base game's, the Exiles Hail's and Cape's, and the Bug Faction's eggs), the units that
+the Exiles and the Bug Faction use to carry an acid or damage-over-time effect, and the
+Bug Faction's Charging Portal are all `Structure`, `Land`, `Naval`, and `Defense`. So the
+naval defence counts and spacing rules (`Structure & Naval & Defense`, with `Advanced` or
+without) leave out `Land`. No torpedo launcher of the base game, Legion, the Exiles, or
+the Bug Faction is `Land`. The sea mines (Jellyfish, Sea Urchin) are not `Land`, so these
+counts still take them in. Both kinds of rule count an ally's units too. The Exiles stun
+units, which some Exiles shells and missiles leave behind for a few seconds, are
+`Naval`, `Sub`, and `Mobile`, and they are the only mobile naval units that are `NoBuild`. So
+the naval army in ratio tests (`(Naval & Mobile) - Fabber - Hover`) leaves out `NoBuild`,
+as the land army does ([Which squad a land unit joins](#which-squad-a-land-unit-joins)).
+
 ## 6. One `ai_path`, many personalities
 
 `new_game.js` registers eighteen personalities. Six are the difficulty tiers, one per
