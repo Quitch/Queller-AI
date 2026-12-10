@@ -604,11 +604,12 @@ without new evidence and a new ruling.
   (`ui/main/game/galactic_war/cards/nem_start_planetary.js` in that repo) turns those
   entries into ordinary placed structures gated by `CanFindPlaceToBuild`, which reads the
   entry's `placement_rules`. So the rules probably apply in Galactic War; this is
-  inferred, not tested in game. Ruled 2026-12-01. The card finds the entries by
-  `to_build` (`BasicMetalExtractor`, `AdvancedMetalExtractor`), `task_type` `AreaBuild`,
-  and the `CanFindMetalSpotToBuildBasic` and `CanFindMetalSpotToBuildAdvanced` tests.
-  Before you change any of those on an extractor entry, grep the whole GW-AI-Overhaul
-  repo for it.
+  inferred, not tested in game. Ruled 2026-12-01. The card selects the entries by
+  `to_build` (`BasicMetalExtractor`, `AdvancedMetalExtractor`). It removes a metal-spot
+  test only where the whole test object matches,
+  `{ "test_type": "CanFindMetalSpotToBuildBasic", "boolean": true }` (or `...Advanced`),
+  and it deletes `task_type` only where it is `AreaBuild`. A change to any of those on an extractor entry
+  changes what the card does, so grep the whole GW-AI-Overhaul repo before you make one.
 - **The README names the tiers without the `Q-` prefix**: Casual, Bronze, Silver, Gold,
   Platinum, and Uber, in the ratings table under RECOMMENDED DIFFICULTY too. The prefix
   is added in the lobby only (`ui/mods/com.pa.quitch.qquellerai/new_game.js`), to tell
