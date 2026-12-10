@@ -2,25 +2,25 @@
 
 ## Unreleased
 
-- No difficulty counts its commanders as combat fabricators, so on a planet with a commander, Casual, Bronze, Silver, and Gold build combat fabricators, and Gold, Platinum, and Uber minesweepers, with 20 to 50 fewer land combat units per commander, depending on difficulty
-- No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army, so each unit it builds in proportion to that army, or once that army is large enough, needs one more land combat unit per commander or Assault Ripper on the planet
 - Every difficulty supports the Bug faction
 - Every difficulty supports the Exiles faction
 - Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
 - In a team game with an Exiles ally, MLA and Legion armies no longer treat the ally's Atropa as a factory when they decide whether and where to build defences and artillery
-- Gold, Platinum, and Uber build minesweepers once they have seen an Exiles Tin, which leaves a mine when it dies
+- Gold, Platinum, and Uber build minesweepers once they have seen an Exiles Tin
 - Gold and Platinum no longer keep building Advanced Air Factories and Advanced Flyer Foundries on a planet they hold alone with fewer than three land factories; on their main base planet held alone, one can be their first advanced factory, as their bot and vehicle factories can
 - Every difficulty counts buildings and units still being built when it checks whether it has one yet where it only wants one
 - Legion units are assigned to squads that better suit their usage
-- Bronze correctly counts whether it can form an land or air scout platoon
+- Bronze correctly counts whether it can form a land or air scout platoon
 - In Galactic War with GW Server Mods 1.6.3 or later, Queller enemies and Sub Commanders build orbital fabbers and orbital units from their orbital factories again
-- Uber builds Storms and Orbweavers against enemy aircraft only where its land units can reach the enemy, as it does Spinners and Patriots; it still builds them when aircraft threaten a base
-- Uber Legion builds Minimen only where its land units can reach the enemy, like its other land units
-- Gold Legion builds Corsairs whenever MLA would build Grenadiers, without its old limit of one fifth of its land army
-- Platinum and Uber Legion build Corsairs only against a strong enemy army, as MLA does Grenadiers, and Uber builds them one at a time; where land units cannot reach the enemy, they no longer build them freely
+- Uber builds Storms and Orbweavers against enemy aircraft outside the base only where its land units can reach the enemy
+- Uber Legion builds Minimen only where its land units can reach the enemy
+- Gold Legion builds more Corsairs
+- Platinum and Uber Legion build Corsairs only against a strong enemy army, and Uber builds them in limited number when there's a land route
 - Uber Legion builds Stokes as MLA builds Drifters: freely where its land units cannot reach the enemy, without waiting to see enemy ships, and one at a time against a strong enemy army where they can
-- Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish, alongside their Orcas and Bowheads, so that their fleets can return fire on amphibious units under water
+- Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish, alongside their Orcas and Bowheads, so that their fleets can return fire on amphibious units
 - Casual and Bronze Legion bot and vehicle factories no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
+- No difficulty counts its commanders as combat fabricators when calculating army composition
+- No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army when calculating army composition
 
 ## v5.27.0 - 2026-12-03
 
