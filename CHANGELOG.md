@@ -32,6 +32,7 @@
 - No difficulty treats land mines (its own or an ally's), Bug faction Charging Portals, or the acid pools and stun fields that Exiles and Bug faction weapons leave behind as torpedo launchers or ships when it decides what to build
 - Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
 - No difficulty treats a Bug faction Hydra research structure as a Unit Cannon when deciding to build Umbrellas, Tolas, or Bug Umbrellas
+- Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
 
 ## v5.27.0 - 2026-12-03
 
