@@ -1054,15 +1054,20 @@ A canonical expression, meaning "raid-capable bots":
 **`&` and `-` apply before `|`.** `A & B | C & D` is `(A & B) | (C & D)`, and
 `A | B - C` is `A | (B - C)`. Brackets are needed where `|` is to apply first, and where
 the right side of a `-` is more than one type, as in `A - (B | C)` or `A - (B - C)`.
+The evidence below covers a spec's `buildable_types` and a build condition's
+`unit_type_string0`. The other uses are an open question.
 
-The stock `buildable_types` show it. The TITANS vehicle factory's, in
-`media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
+**`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
+factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
 `(Land & Mobile & Tank & Basic | Tank & Fabber & Basic & Mobile) & FactoryBuild & Custom58`.
 Read left to right, or with `|` first, the bracket needs `Fabber`, so the factory could
 build only its fabber, but it builds the Ant. The basic bot, vehicle and air fabbers'
 lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the right,
 everything in such a list would need `Land`, but the metal extractor, which every fabber
-builds, does not carry it.
+builds, does not carry it. This is read from what the stock units build, not tested. A
+test factory whose `buildable_types` is `Tank & Basic | Bot & Basic & Fabber` would
+settle it: its build bar holds both the Ant and the basic bot fabber only if `&` applies
+first.
 
 **Tested:** on Steam's `labs` build 124750, on 2026-12-10, the AI reads its own
 expressions the same way. In an AI-only skirmish on Duelist, a Q-Gold platoon entry with
@@ -1079,6 +1084,14 @@ gave the same result at every check from sim minute 1 to sim minute 2:
 
 Only `&` and `-` first fits every row. The last row shows that an expression that
 matches nothing prints `false`, not nothing.
+
+**`Open question.`** Only a build condition's `unit_type_string0` was tested. The unit
+maps' `unit_types`, the platoon templates' `unit_type_string` and the networks'
+`outputToTypes` are taken to use the same parser, but none was tested. A `debug` fabber
+entry whose `builders` key has `unit_types`
+`Air & Commander | Commander | Commander & Air` would settle it for the unit maps: of the
+four orders in the table, only `&` and `-` first lets that key match the Commander, so
+only then is the entry checked for it.
 
 **`Open question.`** The order of `&` and `-` between themselves is not tested:
 `A - B & C` can be `(A - B) & C` or `A - (B & C)`. Nothing above separates the two, and
