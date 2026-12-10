@@ -145,14 +145,17 @@ Two things take the Slammer away from an army:
   Paratrooper Commander loadout gives the Unit Cannon and a set of basic land units, the
   Ant, Dox and Spark among them, but not the Slammer. That loadout also makes the Unit
   Cannon a builder of some of the vehicle and bot entries, among them Silver's Inferno
-  and Drifter at 97 and 96, which are above the entries at 50. So the Unit Cannon builds
-  those while one of them passes, and builds from the entries at 50 when none does.
-  **`Inferred (behaviour).`** The test with a `spec_id` that does not load reproduced
-  this state in a skirmish, not in a Galactic War battle. A battle with Paratrooper
-  Commander and Sub Commander Tactics Tech, before a card unlocks the Slammer, would
-  settle it: the server log has the failed-to-load line for
-  `assault_bot_adv.json.player`, the Sub Commanders' Unit Cannons build no Slammer, and
-  they build Ants, Dox or Sparks while none of the vehicle entries passes.
+  and Drifter at 97 and 96, which are above the entries at 50. So Silver's Unit Cannon
+  builds the Stitch while its ratio test passes, then the Inferno or Drifter while one
+  of them passes, and from the entries at 50 when none does. The Drifter needs only
+  `AloneOnPlanet` false, so the entries at 50 are reached only on a planet that the
+  army has to itself. **`Inferred (behaviour).`** The test with a `spec_id` that does
+  not load reproduced this state in a skirmish, not in a Galactic War battle. A battle
+  in a system of more than one planet, with Paratrooper Commander and Sub Commander
+  Tactics Tech, before a card unlocks the Slammer, would settle it: the server log has
+  the failed-to-load line for `assault_bot_adv.json.player`, the Sub Commanders' Unit
+  Cannons build no Slammer, and a Unit Cannon on a planet with no enemy builds Ants, Dox
+  or Sparks while none of the entries above 50 passes.
 
 Gold and Platinum are not used by Galactic War, so only a unit restriction reaches their
 fallback entries.
