@@ -23,6 +23,7 @@
 - No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army when calculating army composition
 - Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen a Slammer there
 - Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while one of its own or an ally's Slammers is in the base
+- Uber's commander no longer builds its defence tower against bomb bots after seeing an Exiles dead Tin or a Bug faction Boomer Mine research token
 
 ## v5.27.0 - 2026-12-03
 
