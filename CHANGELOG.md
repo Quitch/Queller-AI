@@ -27,6 +27,8 @@
 - Casual to Platinum MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
 - Casual to Platinum Bug armies no longer count the Spire as a land factory when deciding how many Bug Fabs to build
 - A Unit Cannon, Lilu Nest, Hydra research structure, or an ally's Lamya in a base no longer stops Platinum and Uber building a Holkins or Bug Holkins there, or Legion a Gustav
+- MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, Unit Cannons, or planet engines as factories when deciding whether a planet has a factory yet
+- Silver and Platinum MLA, Legion, and Exiles armies no longer let nuke and anti-nuke launchers, Unit Cannons, or planet engines raise their limit on air factories on a planet, and Platinum on orbital launchers
 
 ## v5.27.0 - 2026-12-03
 
