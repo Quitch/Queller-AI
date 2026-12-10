@@ -149,17 +149,18 @@ The `Need for Ranged` radar entries are left out too (maintainer's ruling, 2026-
 the advanced radar's in Gold, Platinum and Uber, and the basic radar's in Platinum and
 Uber. Each waits for an artillery structure in the base. In an Exiles army the only
 artillery structures are the Folga and the Lamya, which Queller does not build (see "What
-Queller does not build"), and the advanced radar's test,
-`Advanced & Structure & Artillery - Factory`, also leaves out the Lamya, which is typed
-`Factory`. So the Exiles twins could pass only for an ally's artillery in the base.
-**Tested:** in two 2v2 sandboxes on Clutch (labs build 124750, economy 10, four Exiles
-armies: Q-Uber and Q-Platinum against Q-Gold and Q-Uber), with a Lamya spawned near each
-Commander, a probe of `Advanced & Structure & Artillery & Custom6` in the base passed in
-4,897 checks. A probe of `Advanced & Structure & Artillery - Factory` failed in 35,531
-checks and passed in 787, all for the second game's first Q-Uber army, whose Q-Platinum
-ally had an MLA Holkins spawned in its base; it first passed at the first check after the
-spawn. Q-Uber's basic radar entry reached its artillery test 63 times and failed it each
-time.
+Queller does not build"), and none of the five tests takes in the Lamya: the advanced
+radar's tests and Platinum's basic radar test remove `Factory`, which the Lamya is typed,
+and Uber's basic radar test asks for `Basic`. So the Exiles twins could pass only for an
+ally's artillery in the base. Uber's Exiles folder now has no basic radar entry, as Uber's
+`mla/` folder builds the basic radar only for artillery. **Tested:** in two 2v2 sandboxes
+on Clutch (labs build 124750, economy 10, Exiles armies only: Q-Uber and Q-Platinum against
+Q-Gold and Q-Uber), with a Lamya spawned near each Commander. In the game with the
+entries, a probe of `Advanced & Structure & Artillery - Factory` in the base never passed,
+while a probe of `Advanced & Structure & Artillery & Custom6` saw the Lamyas, and Q-Uber's
+basic radar entry failed at its artillery test each time it reached it. In the game
+without them, the first probe passed only for one Q-Uber army, from the first check after
+an MLA Holkins was spawned for its Q-Platinum ally in its base.
 
 ### The vehicle fabricators
 
