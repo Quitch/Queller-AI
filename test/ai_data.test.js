@@ -1009,8 +1009,9 @@ test("requiresType says yes only where every order of & and - agrees", () => {
   }
 });
 
-// The expressions of the tested table in docs/ai-engine.md, "Unit-type expressions",
-// for a Commander, and one that the order of `&` and `-` decides.
+// For a Commander: the expressions of the tested table in docs/ai-engine.md, "Unit-type
+// expressions", then one with `|` in brackets, one that only the `&`-first order
+// matches, and one that both orders read the same.
 test("matchReadings applies | last, and & and - in each untested order", () => {
   const commander = new Set(["Commander"]);
   const cases = [
