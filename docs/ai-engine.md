@@ -412,6 +412,32 @@ requires a base or a fabber there, and the code does not say whether that is mea
 team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
 their conditions for a planet where the AI had only three tanks and an energy plant.
 
+### Which item a factory builds
+
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10. A factory builds only from the
+passing items of the highest priority, and goes down to a lower item only when it cannot
+build the unit. In three AI-only skirmishes on Lock, Q-Silver at economy 5 against an
+Idle AI, a Unit Cannon made with `create_unit` for Q-Silver was watched through its
+`build_target` for 100 to 175 seconds. Its items are `Slammer - Unit Cannon` and
+`Stitch - Unit Cannon` at priority 100, and Ant, Dox and Spark at 50. Every condition on
+them passes at all times, except the Stitch's ratio test.
+
+| Game                                                        | What the Unit Cannon built           |
+| ----------------------------------------------------------- | ------------------------------------ |
+| Unchanged                                                   | 14 Slammers and 2 Stitches           |
+| The Slammer disabled in Community Mods' unit restrictions   | 6 Sparks, 5 Dox, 4 Ants and 1 Stitch |
+| `AdvancedAssaultBot` set to a `spec_id` that does not exist | 7 Dox, 5 Ants, 3 Sparks and 1 Stitch |
+
+- **An item whose unit the factory cannot build is still tried first.** Community Mods
+  leaves a disabled unit out of the `unit_list.json` it gives the server, so the Unit
+  Cannon could not build the Slammer. For each build the server logged
+  `FactoryManager: Attempted to order a factory [<factory spec>] to build [<unit spec>], which it is not able to do.`
+  as an `ERROR`, 17 times for 16 builds, and the cannon then built from an item at 50.
+- **An item whose unit's spec does not load is never tried.** With the Slammer's path
+  plus `.player` in the unit map, the server logged
+  `Error opening struct UnitSpec spec "<path>", file failed to load` once, as the map
+  loaded, and logged no order for the Slammer after it.
+
 ### The unit pool
 
 **Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, the
@@ -685,7 +711,8 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The stock `target_layers` lists are read from its data. The operator order     |
-|                                | **Tested:** note of 2026-12-10 is from a game on it.                           |
+|                                | **Tested:** note of 2026-12-10 is from a game on it, and the factory item      |
+|                                | **Tested:** note of 2026-12-10 is from games on it.                            |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
