@@ -616,6 +616,13 @@ without new evidence and a new ruling.
   is added in the lobby only (`ui/mods/com.pa.quitch.qquellerai/new_game.js`), to tell
   the tiers apart from the stock difficulties. **The ratings table has no usage hint, by
   choice.** Do not ask for one. Both ruled on PR #261 (2026-12-03).
+- **The Unit Cannon's Ant, Dox and Spark entries stay at priority 50**, under
+  `Slammer - Unit Cannon` at 100, in Silver to Uber (Uber has no Spark entry). They are
+  never built while the Unit Cannon can build the Slammer, so they look dead. They are a
+  fallback for an army that cannot: one with the Slammer disabled in Community Mods' unit
+  restrictions, or a Galactic War army that does not hold it. Do not remove them or raise
+  them. `docs/architecture.md`, "The Unit Cannon's fallback entries", has the details.
+  Ruled on #332 (2026-12-10).
 
 ## Release process
 
