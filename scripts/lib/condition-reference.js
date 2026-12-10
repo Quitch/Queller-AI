@@ -295,7 +295,21 @@ const TESTED = {
     "`Advanced & Air & Gunship` stayed false after a gunship of the army's own " +
     "was made. So the army's own units are not recorded, although the note says " +
     "the test does not check whose unit it is. The games are described under " +
-    "[what the Atropa waits for](factions.md#what-the-atropa-waits-for).",
+    "[what the Atropa waits for](factions.md#what-the-atropa-waits-for). " +
+    "On Steam's `labs` build, 124750, on 2026-12-10 (PR #369): in a sandbox on " +
+    "Fractured Islands, a Q-Gold MLA army against an Idle army, with Exiles " +
+    "0.8.5.4, Bug Faction 1.40, and Commander-Merger 1.9, units were made for " +
+    "the Idle army with `create_unit`. An Exiles Taser field, `stun_huge`, has " +
+    "no `ignore_sight`. Probes for `Naval - Land` and `Naval & NoBuild - Land`, " +
+    "which both match it, stayed false on all 9 checks while one was alive, 5 " +
+    "of them with one 63 to 88 from the AI's Commander, inside the Commander's " +
+    "sight. An Orca made 101 from the Commander was recorded by the " +
+    "`Naval - Land` probe at the next check. So `stun_huge` was not recorded " +
+    "although it was in plain sight. Why is not known: it differs from the " +
+    "units that were recorded (the Orca, a Charging Portal, and a land mine) in " +
+    "`always_visible`, `usable: false`, and the `NoBuild` type. Not tried: a " +
+    "base game unit with `always_visible`, such as a Catalyst or a Halley, and " +
+    "a `stun_huge` from a real Taser missile.",
   PlanetWithoutPresence: PRESENCE_TESTED,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
