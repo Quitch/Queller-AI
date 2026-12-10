@@ -316,7 +316,7 @@
       "to_build": "Basilisk",
       "instance_count": -1,
       "max_num_assisters": 10,
-      "priority": 198,
+      "priority": 199,
       "builders": ["AdvancedAirHive"],
       "build_conditions": [
         [

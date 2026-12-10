@@ -30,6 +30,7 @@
 - MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, Unit Cannons, or planet engines as factories when deciding whether a planet has a factory yet
 - Silver and Platinum MLA, Legion, and Exiles armies no longer let nuke and anti-nuke launchers, Unit Cannons, or planet engines raise their limit on air factories on a planet, and Platinum on orbital launchers
 - No difficulty treats land mines (its own or an ally's), Bug faction Charging Portals, or the acid pools and stun fields that Exiles and Bug faction weapons leave behind as torpedo launchers or ships when it decides what to build
+- Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
 - No difficulty treats a Bug faction Hydra research structure as a Unit Cannon when deciding to build Umbrellas, Tolas, or Bug Umbrellas
 
 ## v5.27.0 - 2026-12-03
