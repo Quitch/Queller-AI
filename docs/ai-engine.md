@@ -1043,11 +1043,11 @@ conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
 **Tested:** on Steam's `labs` build 124751, on 2026-12-10, a rule in `unit_count_rules`
-stops a build when no site meets it, but a rule whose expression is empty or matches no
-unit spec is not applied. In AI-only skirmishes on Duelist, Q-Gold fabber entries for
-cheap structures each had one rule on `Ally` units within 200, with `FromBaseCenter`.
-Titan specs exist, but no unit in these games was a `Titan`. No unit spec carries both
-`Commander` and `Air`.
+stops a build when no site meets it, but a rule whose expression is empty, or names real
+unit types that together match no unit spec, is not applied. In AI-only skirmishes on
+Duelist, Q-Gold fabber entries for cheap structures each had one rule on `Ally` units
+within 200, with `FromBaseCenter`. Titan specs exist, but no unit in these games was a
+`Titan`. No unit spec carries both `Commander` and `Air`.
 
 | Rule                                                 | Result                                                                       |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -1060,18 +1060,20 @@ Titan specs exist, but no unit in these games was a `Titan`. No unit spec carrie
 | `Commander & Air` `<` 0                              | Placed by sim 1:41.                                                          |
 | `Commander & Air` `>` 0                              | Placed by sim 2:46.                                                          |
 | `""` `>=` 1000                                       | Placed by sim 0:37.                                                          |
-| `Commander - Commander & Air` `>=` 1                 | Placed by sim 1:41.                                                          |
-| `Commander - Commander - Commander` `>=` 1           | Placed by sim 1:41.                                                          |
 
 "Not placed" means that no such structure was in the AI's army at the last unit count,
 which came after the last check. No count is below 0, and the AI never had 1,000 units,
 so the `Commander & Air` entries with `<` 0 and `>=` 1000 and the `""` entry were placed
-only because their rule was not applied. The last two rows match no unit spec in the
-order [section 8](#unit-type-expressions) gives, as did a third rule in the same game,
-`Commander - (Air & Commander | Commander | Commander & Air)`, which was placed by sim
-1:41 too. So a rule whose expression is empty or matches no unit spec does nothing, and
-nothing reports it. A misspelled unit type name was not tried. Only `Ally` rules on
+only because their rule was not applied. So such a rule does nothing, and nothing
+reports it. A misspelled or unknown unit type name was not tried. Only `Ally` rules on
 fabber entries were tried.
+
+In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
+`Commander - Commander & Air`, `Commander - Commander - Commander` and
+`Commander - (Air & Commander | Commander | Commander & Air)`. Each matches no unit spec
+in the order that [section 8](#unit-type-expressions) settles, so they agree with this
+result. In any other order each matches the Commander, so on their own they show
+nothing.
 
 ---
 
@@ -1273,13 +1275,14 @@ read expressions in the same order.
   is tested below.
 - **Placement rules.** Q-Gold fabber entries for cheap structures each had one
   `unit_count_rules` rule that needs at least one allied unit of an expression within
-  200, with `>=`, `Ally` and `FromBaseCenter`. A rule whose expression matches no unit
-  spec did not stop a build ([section 7](#7-placement)), so each expression ends in
-  `| Titan`, which matches Titan specs but no unit in these games. In each pair
-  below, the entry that was built matches the Commander in this section's order and not
-  in the other order named, and the entry that was not built does the reverse. The
-  entries that were built were for a teleporter, a radar and a teleporter, and those
-  that were not for an energy storage, a metal storage and an orbital launcher.
+  200, with `>=`, `Ally` and `FromBaseCenter`. A rule on `Commander & Air`, which
+  matches no unit spec, did not stop a build ([section 7](#7-placement)), so each
+  expression ends in `| Titan`, which matches Titan specs but no unit in these games.
+  In each pair below, the entry that was built matches the Commander in this section's
+  order and not in the other order named, and the entry that was not built does the
+  reverse. The entries that were built were for a teleporter, a radar and a teleporter,
+  and those that were not for an energy storage, a metal storage and an orbital
+  launcher.
 
 | Other order                | Built                                                      | Not built                                                                |
 | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
