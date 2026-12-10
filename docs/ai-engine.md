@@ -422,11 +422,11 @@ watched through its `build_target` for 100 to 175 seconds. Its items are
 `Slammer - Unit Cannon` and `Stitch - Unit Cannon` at priority 100, and Ant, Dox and Spark
 at 50. Every condition on them passes at all times, except the Stitch's ratio test.
 
-| Game                                                        | What the Unit Cannon built           |
-| ----------------------------------------------------------- | ------------------------------------ |
-| Unchanged                                                   | 14 Slammers and 2 Stitches           |
-| The Slammer disabled in Community Mods' unit restrictions   | 6 Sparks, 5 Dox, 4 Ants and 1 Stitch |
-| `AdvancedAssaultBot` set to a `spec_id` that does not exist | 7 Dox, 5 Ants, 3 Sparks and 1 Stitch |
+| Game                                                                                        | What the Unit Cannon built           |
+| ------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Unchanged                                                                                   | 14 Slammers and 2 Stitches           |
+| The Slammer disabled in Community Mods' unit restrictions                                   | 6 Sparks, 5 Dox, 4 Ants and 1 Stitch |
+| The Slammer still disabled, and `AdvancedAssaultBot` set to a `spec_id` that does not exist | 7 Dox, 5 Ants, 3 Sparks and 1 Stitch |
 
 - **An item whose unit the factory cannot build is still tried first.** Community Mods
   leaves a disabled unit out of the `unit_list.json` it gives the server, so the Unit
@@ -434,10 +434,13 @@ at 50. Every condition on them passes at all times, except the Stitch's ratio te
   `FactoryManager: Attempted to order a factory [<factory spec>] to build [<unit spec>], which it is not able to do.`
   as an `ERROR` 17 times across the 16 builds. 15 of the builds came from the items at
   50, and 1 was a Stitch at 100.
-- **An item whose unit's spec does not load is never tried.** With the Slammer's path
-  plus `.player` in the unit map, the server logged
+- **An item whose spec does not load is not built, and no refused order is logged for
+  it.** In the third game the unit map gave the Slammer's path plus `.player`, a file
+  that does not exist, and the Slammer was still disabled. The server logged
   `Error opening struct UnitSpec spec "<path>", file failed to load` once, as the map
-  loaded, and logged no order for the Slammer after it.
+  loaded. The cannon's `build_target` never showed a Slammer, and the log has no refused
+  order for the Slammer under either path. The second game's 17 were all for its plain
+  path.
 
 **`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
 Cannon was watched. The same three games with a vehicle factory and its own entries
