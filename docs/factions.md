@@ -486,12 +486,12 @@ the Slammer would in an army with the same units.
   advanced factory, also excludes `AirDefense` and `PlanetEngine`. The Exiles Atropa
   (advanced anti-air) and the Exiles planet engine are typed `Factory & Advanced`. Without
   this, one Atropa reads as an advanced factory and holds back the first real one.
-- `Factory & Basic & Land` becomes `(Bot | Tank) & Factory & Basic`, because the Exiles
-  orbital launcher is typed `Factory & Basic & Land` and the Exiles basic bot factory
-  has no `Land`.
+- A fabber ratio's `Factory & Basic & Land - Orbital` becomes
+  `(Bot | Tank) & Factory & Basic`, because the Exiles basic bot factory has no `Land`.
 - `(Factory & Land) - Orbital` becomes
   `((Factory & Land) | (Bot & Factory)) - Orbital - AirDefense`, and a fabber ratio's
-  `Factory & Advanced & Land` becomes `(Factory & Advanced & Land) - AirDefense`: the
+  `Factory & Advanced & Land - Nuke - NukeDefense - PlanetEngine` becomes
+  `(Factory & Advanced & Land) - AirDefense - Nuke - NukeDefense - PlanetEngine`: the
   Exiles basic bot factory has no `Land`, and the Atropa is typed `Factory & Land`.
 - `Factory` and `Factory - Orbital`, the counts of all of an army's factories, also
   exclude `AirDefense`, so that an Atropa does not count as a factory. Without this, one
