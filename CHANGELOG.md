@@ -26,6 +26,7 @@
 - Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
 - Every difficulty correctly identifies Unit Cannons
 - Uber's Unit Cannon builds Sparks when it cannot build Slammers
+- Casual and Bronze no longer wait for orbital units that aren't carrying a fabber, such as orbital fabbers, to finish travelling between planets before sending a fabber to a new planet
 
 ## v5.27.0 - 2026-12-03
 
