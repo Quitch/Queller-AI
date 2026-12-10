@@ -79,33 +79,6 @@
             "compare0": ">=",
             "value0": 1
           }
-        ],
-        [
-          {
-            "test_type": "PlanetIsRespawnable",
-            "boolean": true
-          },
-          {
-            "test_type": "CanAffordPotentialDrain",
-            "string0": "SwarmHive"
-          },
-          {
-            "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "((Factory & Construction) & Basic) - Orbital",
-            "compare0": "<",
-            "boolean": true,
-            "value0": 1
-          },
-          {
-            "test_type": "CanFindPlaceToBuild",
-            "string0": "SwarmHive"
-          },
-          {
-            "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Custom2 & Tank & (Factory & Construction) & Basic",
-            "compare0": ">=",
-            "value0": 1
-          }
         ]
       ],
       "placement_rules": {

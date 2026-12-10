@@ -145,6 +145,23 @@ Defense Tower, Pelter, Stingray, Bluehawk and Inferno.
 - **Inferno:** the Hellnew/ball, the Exiles basic armour tank, is built on the Ant's
   entries (maintainer's ruling).
 
+The `Need for Ranged` radar entries are left out too (maintainer's ruling, 2026-12-10):
+the advanced radar's in Gold, Platinum and Uber, and the basic radar's in Platinum and
+Uber. Each waits for an artillery structure in the base. In an Exiles army the only
+artillery structures are the Folga and the Lamya, which Queller does not build (see "What
+Queller does not build"), and none of the five tests takes in the Lamya: the advanced
+radar's tests and Platinum's basic radar test remove `Factory`, which the Lamya is typed,
+and Uber's basic radar test asks for `Basic`. So the Exiles twins could pass only for an
+ally's artillery in the base. Uber's Exiles folder now has no basic radar entry, as Uber's
+`mla/` folder builds the basic radar only for artillery. **Tested:** in two 2v2 sandboxes
+on Clutch (labs build 124750, economy 10, Exiles armies only: Q-Uber and Q-Platinum against
+Q-Gold and Q-Uber), with a Lamya spawned near each Commander. In the game with the
+entries, a probe of `Advanced & Structure & Artillery - Factory` in the base never passed,
+while a probe of `Advanced & Structure & Artillery & Custom6` saw the Lamyas, and Q-Uber's
+basic radar entry failed at its artillery test each time it reached it. In the game
+without them, the first probe passed only for one Q-Uber army, from the first check after
+an MLA Holkins was spawned for its Q-Platinum ally in its base.
+
 ### The vehicle fabricators
 
 The Exiles mod's own unit map gives `ExilesBasicVehicleFabber` and
@@ -495,14 +512,13 @@ the Slammer would in an army with the same units.
   `Factory & Advanced & Land - Nuke - NukeDefense - PlanetEngine` becomes
   `(Factory & Advanced & Land) - AirDefense - Nuke - NukeDefense - PlanetEngine`: the
   Exiles basic bot factory has no `Land`, and the Atropa is typed `Factory & Land`.
-- `Factory` and `Factory - Orbital`, the counts of all of an army's factories, also
-  exclude `AirDefense`, so that an Atropa does not count as a factory. Without this, one
-  Atropa on a planet stops the arrival entries from building a factory there, and each
-  Atropa raises that planet's limit on air factories. The Exiles silos and planet engine
-  still count, as the MLA silos and the Halley do. By the maintainer's ruling, the
-  counts and placement anchors of a structure to build beside or defend also exclude
-  `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`, and
-  the other such counts that take in a factory. Without this, an Atropa is the anchor that
+- The counts of all of an army's factories, `(Factory & Construction) - PlanetEngine`
+  and `(Factory & Construction) - Orbital - PlanetEngine`, are MLA's unchanged. The
+  Atropa has no `Construction`, so they leave it out, as they leave out the Exiles silos
+  and the Lamya; `- PlanetEngine` leaves out the planet engine. By the maintainer's
+  ruling, the counts and placement anchors of a structure to build beside or defend
+  exclude `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`,
+  and the other such counts that take in a factory. Without this, an Atropa is the anchor that
   the next Atropa is placed beside, and it stands in for the factory that a base needs
   before it builds basic defences. In each of these counts, `- AirDefense` leaves out
   the Atropa and no other unit an Exiles army builds. **Tested:** in the second game
@@ -753,7 +769,10 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
 - The Swarm Hive builds no fabber, so its entries wait for a Basic Hive on the planet.
   In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
   Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
-  from then on, and was destroyed at 18 minutes.
+  from then on, and was destroyed at 18 minutes. A group of the MLA entry that builds
+  only while the planet has no basic factory can never pass beside that wait, so the
+  translation leaves it out: in Bronze and Silver, the group for the first factory on a
+  respawnable planet. The Basic Hive entry keeps its twin of that group.
 - A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
   units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
   Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
@@ -993,7 +1012,8 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   structure stood from 4 minutes in and had no build target 16 minutes in, so it was not
   building its token. Its guard then blocks another one for the rest of the game; the
   Bug Faction AI has the same guard. Whether that structure was ever finished was not
-  seen.
+  seen. In another test game, a finished Hydra research structure had no build target
+  for ten sim minutes, while the same army's other research structures had their tokens.
 - **Not carried:** the Cheap Forager and Boomer Mine research, which the Bug Faction AI
   holds at priority 0.
 - Every count of the army's own factories in `bugs/` names `Factory & Construction`,
@@ -1009,6 +1029,20 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   spawned 60 world units from its Commander at 31 seconds and stood to the end. The server
   logs had no new kind of error. The Bugs army built none of these entries' units in
   either game.
+- The Hydra research structure has the Unit Cannon's types `Structure`, `Factory` and
+  `Artillery`, and also `Tank`. So the tests for a Unit Cannon remove `Tank`, in every
+  tier: `HaveSeenEnemyUnits` `Factory & Artillery - Tank` on the Umbrella entries and
+  their twins in every faction folder, and `Structure & Artillery & Factory - Tank` in the
+  `Unit Cannon Platoon` and its `UnitCannon` template. The Bug Faction AI's own Unit Cannon
+  platoon removes `Tank` in the same way. No Unit Cannon, Lamya or Orbital Dropper has
+  `Tank`. **Tested** on Annihilator (labs build 124750, Uber, Bugs economy 10): an enemy
+  Hydra research structure in sight passed the old seen-test and not the new one, and an
+  enemy Unit Cannon then passed the new one. Without `- Tank`, a Bugs army's finished
+  research structure entered the unit pool and passed the old platoon test for about two
+  sim seconds, then left the pool. With it, the structure never entered the pool. In one
+  sampled game each, with and without `- Tank`, the structure began its token as soon as it
+  was finished. In one other game with `- Tank` it never did, which is the open question
+  above.
 - The `bugs/` test for an advanced factory has no `- PlanetEngine`. The Bug Halley is not
   typed `Factory`, so the test never counted it.
 

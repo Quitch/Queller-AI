@@ -226,7 +226,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Naval & Defense",
+            "unit_type_string0": "Structure & Naval & Defense - Land",
             "compare0": "<",
             "value0": 3
           },
@@ -266,7 +266,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Naval & Defense",
+            "unit_type_string0": "Structure & Naval & Defense - Land",
             "compare0": "<",
             "value0": 3
           },
@@ -293,7 +293,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & Naval & Defense",
+            "unit_type_string": "Structure & Naval & Defense - Land",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 100,
@@ -472,7 +472,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory",
+            "unit_type_string0": "(Factory & Construction) - PlanetEngine",
             "compare0": ">",
             "value0": 0
           },
@@ -590,7 +590,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Naval & Defense",
+            "unit_type_string0": "Structure & Naval & Defense - Land",
             "compare0": "<",
             "value0": 3
           },
@@ -631,7 +631,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Naval & Defense",
+            "unit_type_string0": "Structure & Naval & Defense - Land",
             "compare0": "<",
             "value0": 3
           },
@@ -664,7 +664,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & Naval & Defense",
+            "unit_type_string": "Structure & Naval & Defense - Land",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 75,
@@ -870,7 +870,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Advanced & Naval & Defense",
+            "unit_type_string0": "Structure & Advanced & Naval & Defense - Land",
             "compare0": "<",
             "value0": 3
           },
@@ -911,7 +911,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Advanced & Naval & Defense",
+            "unit_type_string0": "Structure & Advanced & Naval & Defense - Land",
             "compare0": "<",
             "value0": 3
           },
@@ -944,7 +944,7 @@
             "count": 1
           },
           {
-            "unit_type_string": "Structure & Naval & Defense",
+            "unit_type_string": "Structure & Naval & Defense - Land",
             "alliance": "Ally",
             "compare_type": "<",
             "range": 75,
@@ -1044,7 +1044,7 @@
           },
           {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "Factory & Artillery",
+            "unit_type_string0": "Factory & Artillery - Tank",
             "boolean": true
           },
           {

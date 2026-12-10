@@ -168,7 +168,7 @@
           },
           {
             "test_type": "UnitCountInBase",
-            "unit_type_string0": "Structure & Artillery & Advanced",
+            "unit_type_string0": "Structure & Artillery & Advanced - Factory - AirDefense",
             "compare0": "<",
             "value0": 1
           },
@@ -271,7 +271,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory - Orbital",
+            "unit_type_string0": "(Factory & Construction) - Orbital - PlanetEngine",
             "compare0": ">=",
             "value0": 1
           },
@@ -317,7 +317,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory - Orbital",
+            "unit_type_string0": "(Factory & Construction) - Orbital - PlanetEngine",
             "compare0": ">=",
             "value0": 1
           },
@@ -374,7 +374,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory - Orbital",
+            "unit_type_string0": "(Factory & Construction) - Orbital - PlanetEngine",
             "compare0": ">=",
             "value0": 1
           },
