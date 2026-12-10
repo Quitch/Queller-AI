@@ -312,8 +312,8 @@ function orChains(expression) {
 }
 
 // Whether every unit an expression matches carries `type`: every side of an `|` has an
-// operand that requires it with only `&` on its left. A `-` on its left gives no, as the
-// order of `&` and `-` is not tested: with `&` first, `A - B & T` is `A - (B & T)`.
+// operand that requires it with only `&` on its left. A `-` on its left gives no, as it
+// does in matchReadings' `&`-first reading: there `A - B & T` is `A - (B & T)`.
 function requiresType(expression, type) {
   const requires = (operand) => {
     const inner = unwrapped(operand);
@@ -329,9 +329,10 @@ function requiresType(expression, type) {
 }
 
 // Whether a unit that carries `types` matches an expression, once for each order of `&`
-// and `-`, which is not tested: index 0 applies them left to right, index 1 applies `&`
-// first. Both apply `|` last, the engine's order, and a run of `-` left to right. The
-// checks that use both act only where they agree.
+// and `-`: index 0 applies them left to right, the engine's order in every field tested
+// (docs/ai-engine.md, "Unit-type expressions"), and index 1 applies `&` first. Both
+// apply `|` last and a run of `-` from the left. The checks that use both act only where
+// they agree.
 function matchReadings(expression, types) {
   return [false, true].map((andFirst) => matches(expression, types, andFirst));
 }
