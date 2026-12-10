@@ -137,7 +137,7 @@ const PLACEMENT_RUN_FIELDS = {
 // (MEMBER below), so a literal that arrives with a patch stops the refresh until it is
 // listed here. A literal that is a name, such as a function name, passes, and only the
 // list of added values shows it. The anchors and the noise are those of Steam's labs
-// build 124750.
+// builds 124750 and 124751.
 const RUNS = {
   test_type: {
     first: "PotentialEnergyEfficiency",
@@ -235,9 +235,9 @@ const ADJACENCY = {
   // the PA dev team reported. `ai_path` next to a *relative* "/neural_networks/" fits a
   // lookup under the ai_path; the absolute default is asserted separately below. If
   // either stops holding, the doc cites layout that is no longer there. The order is
-  // that of the labs builds 124749 and 124750. On 124743, and on each build read
-  // before it, `ai_path` came first. The doc gives the order for each build, so it
-  // changes with this entry.
+  // that of the labs builds 124749, 124750, and 124751. On 124743, and on each build
+  // read before it, `ai_path` came first. The doc gives the order for each build, so
+  // it changes with this entry.
   neural_path_relative: {
     protects: "Where the networks load from",
     sequence: ["/neural_networks/", "ai_path"],

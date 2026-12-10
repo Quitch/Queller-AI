@@ -125,7 +125,7 @@ that is not a name, until `RUNS` lists that string as `noise`. A string that is 
 such as a function name, passes. So the refresh lists, by category, each value from the
 binary that it adds to the snapshot on disk or removes from it. Read that list from the
 first refresh after a patch: the next refresh compares with this one's output and lists
-nothing. The anchors are those of Steam's `labs` build 124750.
+nothing. The anchors are those of Steam's `labs` builds 124750 and 124751.
 
 The same command also writes **`docs/engine-vocabulary.md`** — the human-readable half.
 Every whitelist, the JSON keys it governs, how often the base game's own AI data uses

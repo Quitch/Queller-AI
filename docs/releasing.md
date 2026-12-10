@@ -72,12 +72,12 @@ first step that fails, and it commits nothing. In order, it:
 2. Runs `refresh:vocabulary`, then `refresh:inventory`. This is where
    `docs/engine-vocabulary.md` is brought up to date, because it needs
    `bin_x64/server.exe` and `validate:docs` cannot check it. The refresh's anchors are
-   those of Steam's `labs` build 124750. A build that lays the strings out in another
-   way stops the release here. The public release 124731 has not been read with these
-   anchors. The refresh lists each value from `server.exe` that it adds to the snapshot
-   on disk or removes from it, and does not stop for one. A name the linker put inside a
-   run shows only there. If this is the first refresh on the install's build, read the
-   list before `verify` scrolls it away.
+   those of Steam's `labs` builds 124750 and 124751. A build that lays the strings out
+   in another way stops the release here. The public release 124731 has not been read
+   with these anchors. The refresh lists each value from `server.exe` that it adds to
+   the snapshot on disk or removes from it, and does not stop for one. A name the linker
+   put inside a run shows only there. If this is the first refresh on the install's
+   build, read the list before `verify` scrolls it away.
 3. Stamps `modinfo.json`: `version` from the heading, `date` as today, and `build` from
    `build.txt` beside the media folder.
 4. Runs `npm run verify`, then `git status --short`.

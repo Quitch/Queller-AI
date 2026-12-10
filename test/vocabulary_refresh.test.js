@@ -126,7 +126,8 @@ describe("the committed snapshot's values from the binary", () => {
   }
 });
 
-// The eleven function names that follow `percent` in labs builds 124749 and 124750.
+// The eleven function names that follow `percent` in labs builds 124749, 124750, and
+// 124751.
 const FUNCTION_NAMES = [
   "findPlacesToBuild",
   "findMetalSpotsToBuildOn",
