@@ -979,8 +979,8 @@ test("a parameter of the wrong JSON type is flagged", () => {
 
 const { requiresType } = require("../scripts/lib/build-contract.js");
 
-// The engine's operator precedence is not documented, so "requires" has to hold under
-// every reading of the expression.
+// requiresType is a guard, so "requires" has to hold under every grouping of the
+// operators.
 test("requiresType says yes only where every reading of the expression agrees", () => {
   const cases = [
     ["Land & Mobile - Fabber - Titan", true],

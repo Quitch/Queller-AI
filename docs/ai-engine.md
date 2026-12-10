@@ -684,7 +684,8 @@ What these documents say about the engine comes from more than one build of it.
 |                                | are from games on it.                                                          |
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The stock `target_layers` lists are read from its data.                        |
+|                                | The stock `target_layers` lists are read from its data. The operator order     |
+|                                | **Tested:** note of 2026-12-10 is from a game on it.                           |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -1049,6 +1050,41 @@ A canonical expression, meaning "raid-capable bots":
 ```text
 (Bot & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - SelfDestruct
 ```
+
+**`&` and `-` apply before `|`.** `A & B | C & D` is `(A & B) | (C & D)`, and
+`A | B - C` is `A | (B - C)`. Brackets are needed where `|` is to apply first, and where
+the right side of a `-` is more than one type, as in `A - (B | C)` or `A - (B - C)`.
+
+The stock `buildable_types` show it. The TITANS vehicle factory's, in
+`media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
+`(Land & Mobile & Tank & Basic | Tank & Fabber & Basic & Mobile) & FactoryBuild & Custom58`.
+Read left to right, or with `|` first, the bracket needs `Fabber`, so the factory could
+build only its fabber, but it builds the Ant. The basic bot, vehicle and air fabbers'
+lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the right,
+everything in such a list would need `Land`, but the metal extractor, which every fabber
+builds, does not carry it.
+
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10, the AI reads its own
+expressions the same way. In an AI-only skirmish on Duelist, a Q-Gold platoon entry with
+`debug` on held a `UnitCountOnPlanet` condition with `> 0` for each expression below. Each
+gave the same result at every check from sim minute 1 to sim minute 2:
+
+| Expression                           | Left to right | From the right | `\|` first | `&` and `-` first | Logged  |
+| ------------------------------------ | ------------- | -------------- | ---------- | ----------------- | ------- |
+| `Commander \| Commander & Air`       | nothing       | Commander      | nothing    | Commander         | `true`  |
+| `Commander \| Commander - Commander` | nothing       | Commander      | nothing    | Commander         | `true`  |
+| `Air & Commander \| Commander`       | Commander     | nothing        | nothing    | Commander         | `true`  |
+| `Commander - Air`                    | Commander     | Commander      | Commander  | Commander         | `true`  |
+| `Commander & Air`                    | nothing       | nothing        | nothing    | nothing           | `false` |
+
+Only `&` and `-` first fits every row. The last row shows that an expression that
+matches nothing prints `false`, not nothing.
+
+**`Open question.`** The order of `&` and `-` between themselves is not tested:
+`A - B & C` can be `(A - B) & C` or `A - (B & C)`. Nothing above separates the two, and
+`matchReadings` in `scripts/lib/build-contract.js` reads them left to right. A `debug`
+condition on `Commander - Commander & Air` would settle it: read left to right it
+matches nothing, and with `&` first it matches the Commander.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
