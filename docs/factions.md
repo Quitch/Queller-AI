@@ -499,10 +499,12 @@ the Slammer would in an army with the same units.
 
 ### Expressions changed
 
-- `Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense`, the test for an
-  advanced factory, also excludes `AirDefense` and `PlanetEngine`. The Exiles Atropa
-  (advanced anti-air) and the Exiles planet engine are typed `Factory & Advanced`. Without
-  this, one Atropa reads as an advanced factory and holds back the first real one.
+- `Factory & Advanced - Orbital - Artillery - Nuke - NukeDefense - PlanetEngine`, the
+  test for an advanced factory, also excludes `AirDefense`. The Exiles Atropa (advanced
+  anti-air) is typed `Factory & Advanced`. Without this, one Atropa reads as an advanced
+  factory and holds back the first real one. The MLA, Legion, and Exiles planet engines
+  are typed `Factory & Advanced` too, so the `mla/`, `legion/`, and `exiles/` tests all
+  leave out `PlanetEngine`.
 - A fabber ratio's `Factory & Basic & Land - Orbital` becomes
   `(Bot | Tank) & Factory & Basic`, because the Exiles basic bot factory has no `Land`.
 - `(Factory & Land) - Orbital` becomes
@@ -1041,6 +1043,8 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   sampled game each, with and without `- Tank`, the structure began its token as soon as it
   was finished. In one other game with `- Tank` it never did, which is the open question
   above.
+- The `bugs/` test for an advanced factory has no `- PlanetEngine`. The Bug Halley is not
+  typed `Factory`, so the test never counted it.
 
 ### Faction units with no MLA twin
 
