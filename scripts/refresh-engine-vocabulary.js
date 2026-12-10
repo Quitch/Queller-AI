@@ -656,8 +656,8 @@ function binaryChanges(previous, vocabulary) {
     if (added.length || removed.length) {
       changes.push({
         name,
-        added: added.sort(byText),
-        removed: removed.sort(byText),
+        added: added.toSorted(byText),
+        removed: removed.toSorted(byText),
       });
     }
   }
