@@ -461,6 +461,7 @@ the one that matches the question rather than loading all of it:
 | `docs/engine-vocabulary.md` | Every legal enum value and its meaning.                  | yes       |
 | `docs/factions.md`          | How each faction's folder is written; its unit choices.  | no        |
 | `docs/releasing.md`         | How to cut a release; how `master` is built.             | no        |
+| `docs/testing.md`           | How to watch a condition's result in a running game.     | no        |
 | `docs/tier-inventory.md`    | What is in each tier; **every count**.                   | yes       |
 
 **Counts live only in `docs/tier-inventory.md`.** A number written into this file or any
@@ -583,6 +584,38 @@ Do not "complete the set".
   one bullet per behaviour change in plain language ("Uber avoids over-investing in
   anti-orbital defence"). Update it for anything a player would notice.
 - Licence is CC BY 4.0; the README asks that derivative work credit Quitch's Queller AI.
+
+## Rulings
+
+Decisions already made. Do not raise them as review findings, and do not reverse them
+without new evidence and a new ruling.
+
+- **Never reorder the affordability tests.** `CanAffordBuildDemand` and
+  `CanAffordPotentialDrain` keep their place in each condition group, even where a
+  cheaper test comes after them. A failed `CanAffordPotentialDrain` sets the AI's metal
+  or energy desire flag, and a failed `CanAffordBuildDemand` can (`DesireMetal` in
+  `docs/engine-vocabulary.md`). Those flags start economy builds that the tiers depend
+  on. Moving the tests later is a balance change, not a tidy-up: in same-game A/B
+  comparisons, a reordered Q-Gold set `DesireMetal` less often, had fewer extractors and
+  units, and lost every decided game. Ruled on #206 (2026-12-02); PRs #247 and #250 were
+  closed unmerged.
+- **The `threat` placement rules on the metal extractor entries stay.** The engine never
+  applies a `threat` rule to metal extractors (`docs/ai-engine.md`, section 7), so they
+  look dead. But GW-AI-Overhaul's Planetary Excavation Commander
+  (`ui/main/game/galactic_war/cards/nem_start_planetary.js` in that repo) turns those
+  entries into ordinary placed structures gated by `CanFindPlaceToBuild`, which reads the
+  entry's `placement_rules`. So the rules probably apply in Galactic War; this is
+  inferred, not tested in game. Ruled 2026-12-01. The card selects the entries by
+  `to_build` (`BasicMetalExtractor`, `AdvancedMetalExtractor`). It removes a metal-spot
+  test only where the whole test object matches,
+  `{ "test_type": "CanFindMetalSpotToBuildBasic", "boolean": true }` (or `...Advanced`),
+  and it deletes `task_type` only where it is `AreaBuild`. A change to any of those on an extractor entry
+  changes what the card does, so grep the whole GW-AI-Overhaul repo before you make one.
+- **The README names the tiers without the `Q-` prefix**: Casual, Bronze, Silver, Gold,
+  Platinum, and Uber, in the ratings table under RECOMMENDED DIFFICULTY too. The prefix
+  is added in the lobby only (`ui/mods/com.pa.quitch.qquellerai/new_game.js`), to tell
+  the tiers apart from the stock difficulties. **The ratings table has no usage hint, by
+  choice.** Do not ask for one. Both ruled on PR #261 (2026-12-03).
 
 ## Release process
 
