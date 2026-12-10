@@ -493,14 +493,13 @@ the Slammer would in an army with the same units.
   `Factory & Advanced & Land - Nuke - NukeDefense - PlanetEngine` becomes
   `(Factory & Advanced & Land) - AirDefense - Nuke - NukeDefense - PlanetEngine`: the
   Exiles basic bot factory has no `Land`, and the Atropa is typed `Factory & Land`.
-- `Factory` and `Factory - Orbital`, the counts of all of an army's factories, also
-  exclude `AirDefense`, so that an Atropa does not count as a factory. Without this, one
-  Atropa on a planet stops the arrival entries from building a factory there, and each
-  Atropa raises that planet's limit on air factories. The Exiles silos and planet engine
-  still count, as the MLA silos and the Halley do. By the maintainer's ruling, the
-  counts and placement anchors of a structure to build beside or defend also exclude
-  `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`, and
-  the other such counts that take in a factory. Without this, an Atropa is the anchor that
+- The counts of all of an army's factories, `(Factory & Construction) - PlanetEngine`
+  and `(Factory & Construction) - Orbital - PlanetEngine`, are MLA's unchanged. The
+  Atropa has no `Construction`, so they leave it out, as they leave out the Exiles silos
+  and the Lamya; `- PlanetEngine` leaves out the planet engine. By the maintainer's
+  ruling, the counts and placement anchors of a structure to build beside or defend
+  exclude `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`,
+  and the other such counts that take in a factory. Without this, an Atropa is the anchor that
   the next Atropa is placed beside, and it stands in for the factory that a base needs
   before it builds basic defences. In each of these counts, `- AirDefense` leaves out
   the Atropa and no other unit an Exiles army builds. **Tested:** in the second game

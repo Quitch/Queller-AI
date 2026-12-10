@@ -25,6 +25,7 @@
 - Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while one of its own or an ally's Slammers is in the base
 - Uber's commander no longer builds its defence tower against bomb bots after seeing an Exiles dead Tin or a Bug faction Boomer Mine research token
 - Casual to Platinum MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
+- MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, Unit Cannons, or planet engines as factories when deciding whether a planet has a factory yet, or how many air factories to build there
 
 ## v5.27.0 - 2026-12-03
 
