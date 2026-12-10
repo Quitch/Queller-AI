@@ -21,6 +21,10 @@
 - Casual and Bronze Legion bot and vehicle factories no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
 - No difficulty counts its commanders as combat fabricators when calculating army composition
 - No difficulty counts its commanders, or the Bug faction's Assault Rippers, as part of its land army when calculating army composition
+- Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen a Slammer there
+- Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while one of its own or an ally's Slammers is in the base
+- Uber's commander no longer builds its defence tower against bomb bots after seeing an Exiles dead Tin or a Bug faction Boomer Mine research token
+- Casual to Platinum MLA, Legion, and Exiles armies no longer count nuke and anti-nuke launchers, planet engines, or orbital launchers as land factories when deciding how many land fabricators to build
 - Platinum and Uber build a Holkins or Bug Holkins in a base that has a Unit Cannon, Lilu Nest, or Hydra research structure, and Legion no longer skips a Gustav where another army has put one of those in its base
 
 ## v5.27.0 - 2026-12-03
