@@ -1165,10 +1165,11 @@ for `outputToTypes`, which no build entry holds; the dev team could answer it fr
 source.
 
 **`Open question.`** The order of `&` and `-` between themselves is not tested:
-`A - B & C` can be `(A - B) & C` or `A - (B & C)`. Nothing above separates the two, and
-`matchReadings` in `scripts/lib/build-contract.js` reads them left to right. A `debug`
-condition on `Commander - Commander & Air` would settle it: read left to right it
-matches nothing, and with `&` first it matches the Commander.
+`A - B & C` can be `(A - B) & C` or `A - (B & C)`. Nothing above separates the two, so
+`matchReadings` in `scripts/lib/build-contract.js` tries both, and the checks that use it
+act only where they agree. A `debug` condition on `Commander - Commander & Air` would
+settle it: read left to right it matches nothing, and with `&` first it matches the
+Commander.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
