@@ -158,8 +158,17 @@ describe("binaryChanges", () => {
       "template_unit_key",
       { first: "unit_types", last: "percent", after: "canSupportUnit" }
     );
+    const previous = {
+      template_unit_key: fromBinary([
+        "unit_types",
+        "squad",
+        "max_count",
+        "min_count",
+        "percent",
+      ]),
+    };
     assert.deepEqual(
-      binaryChanges(vocabulary, { template_unit_key: fromBinary(run) }),
+      binaryChanges(previous, { template_unit_key: fromBinary(run) }),
       [
         {
           name: "template_unit_key",
@@ -192,6 +201,13 @@ describe("binaryChanges", () => {
       [{ name: "alliance", added: ["Ally", "Enemy"], removed: [] }]
     );
   });
+
+  it("lists every value of a category the new snapshot lacks", () => {
+    assert.deepEqual(
+      binaryChanges({ alliance: fromBinary(["Ally", "Enemy"]) }, {}),
+      [{ name: "alliance", added: [], removed: ["Ally", "Enemy"] }]
+    );
+  });
 });
 
 describe("describeChanges", () => {
@@ -208,6 +224,32 @@ describe("describeChanges", () => {
         "  values from server.exe added or removed against the snapshot from build 124750:",
         "    squad               added   Support",
         "    squad               removed Basic",
+      ]
+    );
+  });
+
+  it("marks a value the whitelist keeps from another source", () => {
+    assert.deepEqual(
+      describeChanges(
+        {
+          vocabulary: {
+            task_type: {
+              fromBinary: ["Nuke"],
+              values: ["Artillery", "Nuke"],
+            },
+          },
+        },
+        {
+          task_type: {
+            fromBinary: ["Artillery"],
+            values: ["Artillery", "Nuke"],
+          },
+        }
+      ),
+      [
+        "  values from server.exe added or removed against the snapshot on disk:",
+        "    task_type           added   Artillery (already allowed)",
+        "    task_type           removed Nuke (still allowed)",
       ]
     );
   });

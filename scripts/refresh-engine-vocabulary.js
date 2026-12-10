@@ -640,17 +640,25 @@ function readSnapshot(file) {
   }
 }
 
-// For each category, the values from the binary that `vocabulary` has and `previous`
-// lacks, and the reverse. Categories with neither are left out.
+// For each category in either snapshot, the values from the binary that `vocabulary`
+// has and `previous` lacks, and the reverse. Categories with neither are left out.
 function binaryChanges(previous, vocabulary) {
+  const names = new Set([
+    ...Object.keys(vocabulary),
+    ...Object.keys(previous ?? {}),
+  ]);
   const changes = [];
-  for (const [name, entry] of Object.entries(vocabulary)) {
+  for (const name of names) {
     const before = new Set(previous?.[name]?.fromBinary ?? []);
-    const after = new Set(entry.fromBinary);
-    const added = entry.fromBinary.filter((value) => !before.has(value));
+    const after = new Set(vocabulary[name]?.fromBinary ?? []);
+    const added = [...after].filter((value) => !before.has(value));
     const removed = [...before].filter((value) => !after.has(value));
     if (added.length || removed.length) {
-      changes.push({ name, added, removed: removed.sort(byText) });
+      changes.push({
+        name,
+        added: added.sort(byText),
+        removed: removed.sort(byText),
+      });
     }
   }
   return changes;
@@ -675,12 +683,23 @@ function describeChanges(previous, vocabulary) {
   const lines = [
     `  values from server.exe added or removed against ${against}:`,
   ];
+  // The whitelist also takes values from the base data and DOCUMENTED, so a value
+  // the scan gains or loses is not always one the whitelist gains or loses.
+  const allowed = (entry, value) => (entry?.values ?? []).includes(value);
   for (const { name, added, removed } of changes) {
     added.forEach((value) =>
-      lines.push(`    ${name.padEnd(19)} added   ${value}`)
+      lines.push(
+        `    ${name.padEnd(19)} added   ${value}` +
+          (allowed(previous.vocabulary?.[name], value)
+            ? " (already allowed)"
+            : "")
+      )
     );
     removed.forEach((value) =>
-      lines.push(`    ${name.padEnd(19)} removed ${value}`)
+      lines.push(
+        `    ${name.padEnd(19)} removed ${value}` +
+          (allowed(vocabulary[name], value) ? " (still allowed)" : "")
+      )
     );
   }
   return lines;
@@ -783,10 +802,7 @@ async function main() {
   // array element on its own line; Prettier keeps short arrays inline. Writing the
   // stringify form would leave two generated files that fail `npm run format:check`
   // the moment anyone regenerated them.
-  fs.writeFileSync(
-    OUTPUT,
-    await format(JSON.stringify(output), OUTPUT, "json")
-  );
+  const json = await format(JSON.stringify(output), OUTPUT, "json");
 
   // The same whitelists as prose, for people rather than for the validator: what each
   // one governs, how heavily the base game uses each value, and what it means where that
@@ -805,6 +821,9 @@ async function main() {
     MARKDOWN_OUTPUT,
     await format(markdown, MARKDOWN_OUTPUT, "markdown")
   );
+  // The snapshot is written last because the next run compares with it: a run that
+  // fails before this point lists the same changes again.
+  fs.writeFileSync(OUTPUT, json);
 
   console.log(`Wrote ${path.relative(process.cwd(), OUTPUT)}`);
   console.log(`Wrote ${path.relative(process.cwd(), MARKDOWN_OUTPUT)}`);
