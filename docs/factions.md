@@ -503,12 +503,12 @@ the Slammer would in an army with the same units.
   advanced factory, also excludes `AirDefense` and `PlanetEngine`. The Exiles Atropa
   (advanced anti-air) and the Exiles planet engine are typed `Factory & Advanced`. Without
   this, one Atropa reads as an advanced factory and holds back the first real one.
-- `Factory & Basic & Land` becomes `(Bot | Tank) & Factory & Basic`, because the Exiles
-  orbital launcher is typed `Factory & Basic & Land` and the Exiles basic bot factory
-  has no `Land`.
+- A fabber ratio's `Factory & Basic & Land - Orbital` becomes
+  `(Bot | Tank) & Factory & Basic`, because the Exiles basic bot factory has no `Land`.
 - `(Factory & Land) - Orbital` becomes
   `((Factory & Land) | (Bot & Factory)) - Orbital - AirDefense`, and a fabber ratio's
-  `Factory & Advanced & Land` becomes `(Factory & Advanced & Land) - AirDefense`: the
+  `Factory & Advanced & Land - Nuke - NukeDefense - PlanetEngine` becomes
+  `(Factory & Advanced & Land) - AirDefense - Nuke - NukeDefense - PlanetEngine`: the
   Exiles basic bot factory has no `Land`, and the Atropa is typed `Factory & Land`.
 - `Factory` and `Factory - Orbital`, the counts of all of an army's factories, also
   exclude `AirDefense`, so that an Atropa does not count as a factory. Without this, one
@@ -768,7 +768,10 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
 - The Swarm Hive builds no fabber, so its entries wait for a Basic Hive on the planet.
   In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
   Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
-  from then on, and was destroyed at 18 minutes.
+  from then on, and was destroyed at 18 minutes. A group of the MLA entry that builds
+  only while the planet has no basic factory can never pass beside that wait, so the
+  translation leaves it out: in Bronze and Silver, the group for the first factory on a
+  respawnable planet. The Basic Hive entry keeps its twin of that group.
 - A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
   units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
   Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
