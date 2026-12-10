@@ -131,6 +131,12 @@ const PLACEMENT_RUN_FIELDS = {
 // it. `after` is a string that must immediately follow the run - a cheap
 // assertion that the layout has not shifted under a patch. If any anchor stops
 // matching, this script fails loudly rather than emitting a truncated whitelist.
+//
+// `noise`, where a run gives one, lists the strings inside the run that are not members
+// of it: the linker can put another literal of the same function between two members.
+// Each is dropped, and each must be there. Any other string in a run must be a name
+// (MEMBER below), so a literal that arrives with a patch stops the refresh until it is
+// listed here. The anchors and the noise are those of Steam's labs build 124750.
 const RUNS = {
   test_type: {
     first: "PotentialEnergyEfficiency",
@@ -161,10 +167,13 @@ const RUNS = {
     prefix: "WL_",
   },
   alliance: { first: "Ally", last: "Enemy", after: "buffer" },
+  // The two noise strings are the halves of the message for a `target_layers` value
+  // that is not a world layer. They arrived with that key, in the labs build 124750.
   build_spec_key: {
     first: "to_build",
     last: "build_conditions",
     after: "AIBuildSpecList: Invalid format in ",
+    noise: [": unknown target layer ", "AIBuildSpec "],
   },
   condition_key: {
     first: "test_type",
@@ -186,6 +195,9 @@ const RUNS = {
     after: "canSupportUnit",
   },
 };
+
+// What a run member looks like: an enum value or a JSON key.
+const MEMBER = /^\w+$/;
 
 // Layout claims that the documentation states as evidence but that produce no
 // whitelist. They are asserted here, and only here, because this script already reads
@@ -377,7 +389,25 @@ function extractRun(strings, name, spec) {
         `"${strings[to + 1]}" - the run has grown or moved`
     );
   }
-  const values = strings.slice(from, to + 1);
+  const run = strings.slice(from, to + 1);
+  const noise = spec.noise || [];
+  const quote = (list) => list.map((value) => `"${value}"`).join(", ");
+  const absent = noise.filter((value) => !run.includes(value));
+  if (absent.length) {
+    throw new Error(
+      `${name}: RUNS lists ${quote(absent)} as noise inside the run, and the run ` +
+        "no longer holds it - the layout has changed, read the run again"
+    );
+  }
+  const values = run.filter((value) => !noise.includes(value));
+  const strangers = values.filter((value) => !MEMBER.test(value));
+  if (strangers.length) {
+    throw new Error(
+      `${name}: the run holds ${quote(strangers)}, which is not a name - another ` +
+        "string now sits inside the run. List it under `noise` in RUNS if the " +
+        "engine does not read it as a member"
+    );
+  }
   return spec.prefix ? values.map((v) => spec.prefix + v) : values;
 }
 
@@ -739,7 +769,11 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { extractRun };
