@@ -1158,7 +1158,8 @@ as above:
 
 **Tested:** in two more games on the same build and day, `&` and `-` apply left to
 right among themselves, and a run of `-` groups from the left. `X - X & Air` matches `X`
-only with `&` first, and `X - X - X` only with `-` grouped from the right. With brackets,
+only with `&` first, or grouped from the right, which the `&` probes above rule out.
+`X - X - X` matches `X` only with `-` grouped from the right. With brackets,
 `X - (X - X & Air)` and `X - (X - X - X)` turn that round: each matches `X` only in the
 order this section gives. Applying `-` before `&` gives the same units as left to right
 for every expression, so no probe can tell those two apart.
@@ -1167,7 +1168,7 @@ for every expression, so no probe can tell those two apart.
   with `> 0`, as above. `Commander - Commander & Air` and
   `Commander - Commander - Commander` were `false`, and the controls
   `Commander - Air & Commander` and `Commander - Air - Air` were `true`, at every check:
-  942 checks each from sim 1:13 to 3:06 in one game, and 2,035 each from sim 1:16 to
+  942 checks each from sim 1:13 to 3:06 in one game, and 2,164 each from sim 1:16 to
   5:17 in the second.
 - **Unit maps** (second game). Fabber entries keyed on
   `Commander - (Commander - Commander & Air)`, on
@@ -1177,8 +1178,8 @@ for every expression, so no probe can tell those two apart.
 - **Platoon templates** (second game). Platoon entries whose templates take one unit of
   `G - (G - G & Air)`, of `G - (G - G - G)` and of `G` formed at sim 1:26, 1:30 and
   1:34, and stayed active. Entries of `G - G & Air` and of `G - G - G`, at a higher
-  priority, never formed, though each one's `UnitPoolCount` test passed 1,645 times from
-  sim 1:18 until the probe stopped at sim 5:15.
+  priority, never formed, though each one's `UnitPoolCount` test passed 1,758 times from
+  sim 1:18 until the probe stopped at sim 5:17.
 
 `matchReadings` in `scripts/lib/build-contract.js` still also tries `&` first, and the
 checks that use it act only where the two orders agree.
@@ -1190,7 +1191,9 @@ but none was tested. A `debug` condition like those above would settle
 two fabber entries for a cheap structure would settle it: one whose `unit_count_rules`
 need an allied unit of `Air & Commander | Commander | Commander & Air` within range, and
 a control that needs a plain `Commander`. The first is built only if `&` and `-` apply
-first. No probe is known for `outputToTypes`, which no build entry holds; the dev team
+first. Entries that need `Commander - (Commander - Commander & Air)` and
+`Commander - (Commander - Commander - Commander)` would settle the second rule the same
+way. No probe is known for `outputToTypes`, which no build entry holds; the dev team
 could answer it from the source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
