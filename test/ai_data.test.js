@@ -978,13 +978,12 @@ test("a parameter of the wrong JSON type is flagged", () => {
 });
 
 const {
-  matchReadings,
+  matchesExpression,
   requiresType,
 } = require("../scripts/lib/build-contract.js");
 
-// requiresType is a guard, so "requires" has to hold under both orders of `&` and `-`
-// that matchReadings tries. `|` applies last.
-test("requiresType says yes only where every order of & and - agrees", () => {
+// `|` applies last, and `&` and `-` left to right.
+test("requiresType says yes only where every unit matched carries the type", () => {
   const cases = [
     ["Land & Mobile - Fabber - Titan", true],
     ["(Land & Mobile)", true],
@@ -995,7 +994,9 @@ test("requiresType says yes only where every order of & and - agrees", () => {
     ["Mobile & Bot | Tank - Mobile", false],
     ["Mobile | Structure", false],
     ["Land - (Air | Mobile)", false],
-    ["Land - Fabber & Mobile", false],
+    ["Land - Fabber & Mobile", true],
+    ["Land - Mobile & Fabber", false],
+    ["Land - (Fabber & Mobile)", false],
     ["Land | Air & Mobile", false],
     ["Land - Mobile", false],
     ["", false],
@@ -1009,24 +1010,27 @@ test("requiresType says yes only where every order of & and - agrees", () => {
   }
 });
 
-// For a Commander: the expressions of the tested table in docs/ai-engine.md, "Unit-type
-// expressions", then one with `|` in brackets, one that only the `&`-first order
-// matches, and one that both orders read the same.
-test("matchReadings applies | last, and & and - in each order it tries", () => {
+// For a Commander, the probe expressions in docs/ai-engine.md, "Unit-type expressions",
+// and one with `|` in brackets.
+test("matchesExpression applies | last, and & and - left to right", () => {
   const commander = new Set(["Commander"]);
   const cases = [
-    ["Commander | Commander & Air", [true, true]],
-    ["Commander | Commander - Commander", [true, true]],
-    ["Air & Commander | Commander", [true, true]],
-    ["Commander - Air", [true, true]],
-    ["Commander & Air", [false, false]],
-    ["(Commander | Air) & Air", [false, false]],
-    ["Commander - Air & Land", [false, true]],
-    ["Commander & Land - Air", [false, false]],
+    ["Commander | Commander & Air", true],
+    ["Commander | Commander - Commander", true],
+    ["Air & Commander | Commander", true],
+    ["Commander - Air", true],
+    ["Commander & Air", false],
+    ["Commander - Commander & Air", false],
+    ["Commander - (Commander - Commander & Air)", true],
+    ["Commander - Commander - Commander", false],
+    ["Commander - (Commander - Commander - Commander)", true],
+    ["Commander - Air & Commander", true],
+    ["Commander - Air - Air", true],
+    ["(Commander | Air) & Air", false],
   ];
   for (const [expression, expected] of cases) {
-    assert.deepStrictEqual(
-      matchReadings(expression, commander),
+    assert.strictEqual(
+      matchesExpression(expression, commander),
       expected,
       expression
     );
@@ -1458,9 +1462,16 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
       errors("BotFactory", count("Factory | Scout & Air")).length,
       1
     );
+    // `&` and `-` apply left to right: this is (Factory - Air) & Scout.
+    const leftToRight = count("Factory - Air & Scout");
+    assert.deepStrictEqual(errors("BotFactory", leftToRight), []);
+    assert.match(
+      errors("BotFactory", { ...leftToRight, boolean: true })[0],
+      /does not count the unit this entry builds/
+    );
     // Not checked: a count that is not for none, a test that counts allies, a
-    // platoon build, a unit not found, a count the two orders of `&` and `-` decide
-    // differently, and one that covers only some of the units a key matches.
+    // platoon build, a unit not found, and one that covers only some of the units a
+    // key matches.
     assert.deepStrictEqual(errors("BotFactory", { ...own, value0: 2 }), []);
     assert.deepStrictEqual(
       errors("BotFactory", { ...own, test_type: "AlliedUnitCountOnPlanet" }),
@@ -1472,12 +1483,6 @@ test("a zero count sets boolean true only where it counts its entry's unit", () 
     );
     assert.deepStrictEqual(errors("LegionUnit", own), []);
     assert.deepStrictEqual(errors("Unmapped", own), []);
-    const undecided = count("Factory - Air & Scout");
-    assert.deepStrictEqual(errors("BotFactory", undecided), []);
-    assert.deepStrictEqual(
-      errors("BotFactory", { ...undecided, boolean: true }),
-      []
-    );
     assert.deepStrictEqual(errors("AnyBasicFactory", count("Air")), []);
     assert.deepStrictEqual(
       errors("AnyBasicFactory", count("Air", { boolean: true })),

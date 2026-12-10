@@ -312,8 +312,8 @@ function orChains(expression) {
 }
 
 // Whether every unit an expression matches carries `type`: every side of an `|` has an
-// operand that requires it with only `&` on its left. A `-` on its left gives no, as it
-// does in matchReadings' `&`-first reading: there `A - B & T` is `A - (B & T)`.
+// operand that requires it and is the side's first operand or joined by `&`. An operand
+// after a `-` is taken away, so it requires nothing.
 function requiresType(expression, type) {
   const requires = (operand) => {
     const inner = unwrapped(operand);
@@ -322,47 +322,27 @@ function requiresType(expression, type) {
   return orChains(expression).every(({ operands, operators }) =>
     operands.some(
       (operand, index) =>
-        requires(operand) &&
-        operators.slice(0, index).every((operator) => operator === "&")
+        requires(operand) && (index === 0 || operators[index - 1] === "&")
     )
   );
 }
 
-// Whether a unit that carries `types` matches an expression, once for each order of `&`
-// and `-`: index 0 applies them left to right, the engine's order in every field tested
-// (docs/ai-engine.md, "Unit-type expressions"), and index 1 applies `&` first. Both
-// apply `|` last and a run of `-` from the left. The checks that use both act only where
-// they agree.
-function matchReadings(expression, types) {
-  return [false, true].map((andFirst) => matches(expression, types, andFirst));
-}
-
-function matches(expression, types, andFirst) {
+// Whether a unit that carries `types` matches an expression: `|` last, and `&` and `-`
+// left to right, the engine's order in every field tested (docs/ai-engine.md,
+// "Unit-type expressions").
+function matchesExpression(expression, types) {
   const value = (operand) => {
     const inner = unwrapped(operand);
     return inner === null
       ? types.has(operand)
-      : matches(inner, types, andFirst);
+      : matchesExpression(inner, types);
   };
-  return orChains(expression).some(({ operands, operators }) => {
-    const values = operands.map(value);
-    if (!andFirst) {
-      return operators.reduce(
-        (left, operator, index) =>
-          left && (operator === "&" ? values[index + 1] : !values[index + 1]),
-        values[0]
-      );
-    }
-    const terms = [[values[0]]];
-    operators.forEach((operator, index) => {
-      if (operator === "-") {
-        terms.push([]);
-      }
-      terms.at(-1).push(values[index + 1]);
-    });
-    const [kept, ...taken] = terms.map((term) => term.every(Boolean));
-    return kept && !taken.some(Boolean);
-  });
+  return orChains(expression).some(({ operands, operators }) =>
+    operators.reduce((left, operator, index) => {
+      const right = value(operands[index + 1]);
+      return left && (operator === "&" ? right : !right);
+    }, value(operands[0]))
+  );
 }
 
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
@@ -570,7 +550,7 @@ module.exports = {
   checkSeparatedConditions,
   ignoredParameters,
   kindOf,
-  matchReadings,
+  matchesExpression,
   requiresType,
   selectsMovers,
 };
