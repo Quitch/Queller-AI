@@ -269,8 +269,10 @@ const TESTED = {
     "where the entry passed, before the Astraeus had picked the fabber up, and " +
     "ended about 8 seconds of game time after an in-page sampler of the units' " +
     "planets showed the pair on the other planet. " +
-    "`Commander & Air` never passed. Each expression probed had one operator, so " +
-    "the order of `&`, `-` and `|` in this test was not tested.",
+    "`Commander & Air` never passed. `Orbital - Fabber` passed and failed " +
+    "exactly as `Fabber - Orbital` did, so the game does not show which operand " +
+    "`-` removes. Each expression probed had one operator, so the order of `&`, " +
+    "`-` and `|` in this test was not tested.",
   FactoryHasOpenSlot:
     LABS_BUILD +
     "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +

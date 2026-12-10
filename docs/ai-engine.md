@@ -1421,10 +1421,13 @@ and matching nothing may give the same result.
 For `UnitCountInCelestialTransit`, one game on 2026-12-10 showed that a single `&` or
 `-` works there. With an orbital fabber in transit, `Orbital & Fabber` counted it and
 `Fabber - Orbital` did not. With an Astraeus carrying a fabber in transit,
-`Fabber - Orbital` counted the fabber and `Orbital & Fabber` counted nothing. Together
-these rule out reading either operator as another one or as matching nothing. Its
-**Tested:** note in [engine vocabulary](engine-vocabulary.md#build-condition-types) has
-the game. No expression with two operators was probed, so the order is still open
+`Fabber - Orbital` passed and `Orbital & Fabber` did not. Together these rule out
+reading either operator as another one or as matching nothing. They do not show which
+operand `-` removes. Read one way, `Fabber - Orbital` keeps the carried fabber; read
+the other, it keeps the Astraeus. Either way it passes on a transport trip and fails
+for an orbital fabber, and `Orbital - Fabber` gave the same results as it throughout.
+Its **Tested:** note in [engine vocabulary](engine-vocabulary.md#build-condition-types)
+has the game. No expression with two operators was probed, so the order is still open
 there.
 The stock networks' `outputToTypes` do depend on it, as in
 `Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
