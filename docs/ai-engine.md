@@ -1194,10 +1194,11 @@ errors for orders to the vehicle factory to build the vehicle fabber,
 `which it is not able to do`, though the stock factory builds that fabber. Every reading
 of that expression leaves the fabber out, so this shows only that the server used the
 test spec, not how it read it. The logs hold nothing more. The server logs only the
-orders it refuses, and the AI logs only its `debug` entries, none of which ordered a
-tank, so no log shows whether the AI ordered one. This game's unit count covered only
-the probe structures and the Commanders, so it does not show whether a tank was built
-either. The other two games stopped 22 seconds into play with no refusal.
+orders it refuses. Besides its `debug` entries, none of which ordered a tank, the AI
+logs only the bases it creates and a list of map areas with their threat, so no log
+shows whether the AI ordered one. This game's unit count covered only the probe
+structures and the Commanders, so it does not show whether a tank was built either. The
+other two games stopped 22 seconds into play with no refusal.
 
 **`Inferred (behaviour).`** For `-` before `|` and for the order among `&` and `-`, the
 server reads `buildable_types` in this order too. The evidence is that it reads the
