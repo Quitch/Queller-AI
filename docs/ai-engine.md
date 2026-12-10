@@ -1120,10 +1120,10 @@ A canonical expression, meaning "raid-capable bots":
 `A & B | C & D` is `(A & B) | (C & D)`, `A | B - C` is `A | (B - C)`, `A - B & C` is
 `(A - B) & C`, and `A - B - C` is `(A - B) - C`. Brackets are needed where `|` is to
 apply first, and where the right side of a `-` is more than one type, as in
-`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for a build
-condition's `unit_type_string0`, for the `unit_type_string1` of `UnitRatioOnPlanet`, for
-the `unit_types` of a unit map and of a platoon template, and for a placement rule's
-`unit_type_string`. The first is also inferred for a spec's `buildable_types`. The
+`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for the
+`unit_type_string0` of `UnitCountOnPlanet` and the `unit_type_string1` of
+`UnitRatioOnPlanet`, for the `unit_types` of a unit map and of a platoon template, and
+for a placement rule's `unit_type_string`. The first is also inferred for a spec's `buildable_types`. The
 evidence for each is below. The other uses are the open question below.
 
 **`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
@@ -1247,19 +1247,21 @@ read expressions in the same order.
 The three that were built were in place by sim 1:11. Of the three that were not, the
 first was checked 219 times from sim 1:18 to 4:56 in one game and 2,544 times from 1:01
 to 5:30 in another, the second 691 times from 1:01 to 2:25, and the third 1,940 times
-from 2:24 to 6:34, and none was built by the last unit count. No other entry built
-these five structures: the probe copy of Q-Gold had its own entries for them removed,
-and a control game without these entries built none of them in 5 minutes.
+from 2:24 to 6:34, and none was built by the last unit count. The probe copy of Q-Gold
+had its own entries for these five structures removed, and a control game without these
+entries built none of them in 5 minutes. The `Commander & Air` entry of section 7 built
+teleporters in the game with the radar entry; both teleporter entries in the table ran
+in games without it.
 
 The validators read expressions in this order: `matchesExpression` and `requiresType` in
 `scripts/lib/build-contract.js`.
 
-**`Open question.`** The `unit_type_string1` of `UnitRatio` and of `UnitPoolRatio`, and
-the networks' `outputToTypes`, are taken to use the same parser, but were not tested.
-`debug` conditions like the `UnitRatioOnPlanet` ones above would settle the first two;
-for `UnitPoolRatio`, the pool must hold the mobile units. No probe is known for
-`outputToTypes`, as no build entry holds them; the dev team could answer it from the
-source.
+**`Open question.`** The `unit_type_string0` and `unit_type_string1` of the other build
+conditions, such as `UnitRatio`, `UnitPoolCount` and `UnitPoolRatio`, and the networks'
+`outputToTypes` are taken to use the same parser, but were not tested. `debug`
+conditions like those above would settle the build conditions; for the pool tests, the
+pool must hold the mobile units. No probe is known for `outputToTypes`, as no build entry
+holds them; the dev team could answer it from the source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
