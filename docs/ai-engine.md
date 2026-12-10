@@ -664,11 +664,11 @@ What these documents say about the engine comes from more than one build of it.
 | Public release, 124731         | What a player on Steam's default branch runs. The `target_layers`              |
 |                                | **Tested:** note of 2026-12-07 is from games on it.                            |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
-| Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
+| Steam `labs`, 124743           | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
-| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data.                        |
+| Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The stock `target_layers` lists are read from its data.                        |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
