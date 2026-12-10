@@ -373,7 +373,7 @@ test("CanFindPlaceToBuild is an error in a factory build", () => {
   assert.deepStrictEqual(contractErrors(condition, "fabber_builds"), []);
 });
 
-test("a test only the labs build has sets boolean and nothing else", () => {
+test("labs-only tests set only boolean, and need a builder", () => {
   assert.deepStrictEqual(
     contractErrors({ test_type: "CanFindEnergySpotToBuild", boolean: true }),
     []

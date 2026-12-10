@@ -1430,10 +1430,10 @@ for (const name of Object.keys(TESTED)) {
 // Tests only the labs build has, so the whitelist holds them only when the vocabulary
 // was last extracted from that build: the energy-spot counterparts of the metal-spot tests,
 // each reading only `boolean`, from a map-making feature that has not been released. The
-// reference names them and gives no timing or scope, so they carry no entry, and
-// build-contract.js checks only that a condition sets `boolean` and nothing else. The
-// validation follows the labs build, so the data may use them. On any other build a
-// condition that uses one is an unknown test, which never passes.
+// reference names them and gives no timing or scope, so they carry no entry; LABS_ONLY,
+// below, holds what build-contract.js checks for them instead. The validation follows
+// the labs build, so the data may use them. On any other build a condition that uses
+// one is an unknown test, which never passes.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
   "BaseHasEmptyEnergySpot",

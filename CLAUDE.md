@@ -96,7 +96,9 @@ conditions are evaluated").
 
 The validation follows the Steam `labs` build that the install is on, not the default
 branch. So the data may use the energy-spot tests, which only the labs build has; the
-reference says only that each reads `boolean`, and that is all the contract checks. On
+reference says only that each reads `boolean`, so the contract checks that, and refuses
+`CanFindEnergySpotToBuild` in a platoon build on the assumption that it reads the builder
+like its metal-spot twins (`LABS_ONLY` in `scripts/lib/condition-reference.js`). On
 the default branch such a condition is an unknown test and never passes, so the condition
 group that holds it never passes there (`docs/ai-engine.md`, "Which build a claim
 describes").
