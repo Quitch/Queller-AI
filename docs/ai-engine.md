@@ -1425,7 +1425,11 @@ For `UnitCountInCelestialTransit`, one game on 2026-12-10 showed that a single `
 reading either operator as another one or as matching nothing. They do not show which
 operand `-` removes. Read one way, `Fabber - Orbital` keeps the carried fabber; read
 the other, it keeps the Astraeus. Either way it passes on a transport trip and fails
-for an orbital fabber, and `Orbital - Fabber` gave the same results as it throughout.
+for an orbital fabber, and `Orbital - Fabber` passed and failed exactly as
+`Fabber - Orbital` did, on both kinds of trip. The shipped `Fabber - Orbital` transit
+tests of Bronze, Casual and Silver depend on that direction: read the other way, an
+orbital unit that is not a fabber, such as an orbital fighter flying to another
+planet, would hold them. A game with such a unit in transit would settle it.
 Its **Tested:** note in [engine vocabulary](engine-vocabulary.md#build-condition-types)
 has the game. No expression with two operators was probed, so the order is still open
 there.
