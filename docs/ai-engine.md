@@ -292,6 +292,18 @@ carried no list, `["WL_Orbital"]` or `["WL_AnySurface"]`, with `debug` on. The l
 platoons formed about as often and lasted about as long with each list. A list the engine
 applied would have left the `["WL_Orbital"]` platoons with no target.
 
+Steam's `labs` build 124750, of 2026-12-10, ships the stock data. The base game's
+`platoon_land_builds.json` gives `["WL_AnySurface"]` to Land Raid and Land Attack Platoon
+Small to Max, and not to Land Attack Titan. Every stock Queller tier gives it to the Land
+Attack items in `land.json`, Huge included, and to the Uber subpersonalities' Land Attack
+items; its `titans.json` files are unchanged, so Land Attack Titan has no list there
+either.
+
+**Open question.** Whether the 124750 engine applies the list. Its data carries the
+list, and its `server.exe` changed with it, but no game has been run on it. Rerun the
+2026-12-07 `["WL_Orbital"]` game on that build: if the land platoons then disband at
+once, the engine applies the list.
+
 ### Which base an item is measured against
 
 Per the palobby wiki's AI Build Specs page, `base_sort` belongs to fabber build specs
@@ -656,6 +668,7 @@ What these documents say about the engine comes from more than one build of it.
 |                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
+| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data.                        |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
