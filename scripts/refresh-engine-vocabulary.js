@@ -192,7 +192,7 @@ const RUNS = {
   template_unit_key: {
     first: "unit_types",
     last: "percent",
-    after: "canSupportUnit",
+    after: "findPlacesToBuild",
   },
 };
 
@@ -231,13 +231,14 @@ const ADJACENCY = {
     ],
   },
   // docs/ai-engine.md "Where the networks load from" - the layout that agrees with what
-  // the PA dev team reported. `ai_path` immediately followed by a *relative*
-  // "/neural_networks/" fits a lookup under the ai_path; the absolute default is
-  // asserted separately below. If either stops holding, the doc cites layout that is
-  // no longer there.
+  // the PA dev team reported. `ai_path` next to a *relative* "/neural_networks/" fits a
+  // lookup under the ai_path; the absolute default is asserted separately below. If
+  // either stops holding, the doc cites layout that is no longer there. The order is
+  // that of the labs builds 124749 and 124750. Up to 124743 `ai_path` came first, and
+  // the doc gives the order for each build, so it changes with this entry.
   neural_path_relative: {
     protects: "Where the networks load from",
-    sequence: ["ai_path", "/neural_networks/"],
+    sequence: ["/neural_networks/", "ai_path"],
   },
   neural_path_default: {
     protects: "Where the networks load from",

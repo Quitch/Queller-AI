@@ -1155,9 +1155,12 @@ the bomber or fighter equivalent) under `--ai-log`; that AI uses the random netw
 the rest of the match, in the build conditions too. A file whose weight counts do not
 match its node counts is worse: it loads as a random network at once, with an error.
 
-The binary's layout agrees: the literal `ai_path` sits immediately before a relative
+The binary's layout agrees: the literal `ai_path` sits next to a relative
 `/neural_networks/`, a separate absolute `/pa/ai/neural_networks/` exists, and the
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
+The order of the pair depends on the build. Up to Steam's `labs` build 124743, `ai_path`
+came immediately before `/neural_networks/`. On the labs builds 124749 and 124750 it
+comes immediately after, and that is the order the refresh asserts.
 
 ### How they are produced
 
