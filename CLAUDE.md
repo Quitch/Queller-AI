@@ -591,25 +591,29 @@ without new evidence and a new ruling.
 
 - **Never reorder the affordability tests.** `CanAffordBuildDemand` and
   `CanAffordPotentialDrain` keep their place in each condition group, even where a
-  cheaper test comes after them. A failed one sets the AI's metal or energy desire flag
-  (`DesireMetal` in `docs/engine-vocabulary.md`), and those flags start economy builds
-  that the tiers depend on. Moving them later is a balance change, not a tidy-up: in
-  same-game A/B comparisons, a reordered Q-Gold set `DesireMetal` less often, had fewer
-  extractors and units, and lost every decided game. Ruled on #206 (2026-12-02); PRs #247
-  and #250 were closed unmerged.
+  cheaper test comes after them. A failed `CanAffordPotentialDrain` sets the AI's metal
+  or energy desire flag, and a failed `CanAffordBuildDemand` can (`DesireMetal` in
+  `docs/engine-vocabulary.md`). Those flags start economy builds that the tiers depend
+  on. Moving the tests later is a balance change, not a tidy-up: in same-game A/B
+  comparisons, a reordered Q-Gold set `DesireMetal` less often, had fewer extractors and
+  units, and lost every decided game. Ruled on #206 (2026-12-02); PRs #247 and #250 were
+  closed unmerged.
 - **The `threat` placement rules on the metal extractor entries stay.** The engine never
   applies a `threat` rule to metal extractors (`docs/ai-engine.md`, section 7), so they
   look dead. But GW-AI-Overhaul's Planetary Excavation Commander
-  (`cards/nem_start_planetary.js`) turns those entries into ordinary placed structures
-  gated by `CanFindPlaceToBuild`, which reads the entry's `placement_rules`. So the rules
-  probably apply in Galactic War; this is inferred, not tested in game. Ruled 2026-12-01.
-  Before you remove or rename any key on an extractor entry, grep GW-AI-Overhaul's
-  `cards/` and `shared/ai.js` for its `to_build`.
+  (`ui/main/game/galactic_war/cards/nem_start_planetary.js` in that repo) turns those
+  entries into ordinary placed structures gated by `CanFindPlaceToBuild`, which reads the
+  entry's `placement_rules`. So the rules probably apply in Galactic War; this is
+  inferred, not tested in game. Ruled 2026-12-01. The card finds the entries by
+  `to_build` (`BasicMetalExtractor`, `AdvancedMetalExtractor`), `task_type` `AreaBuild`,
+  and the `CanFindMetalSpotToBuildBasic` and `CanFindMetalSpotToBuildAdvanced` tests.
+  Before you change any of those on an extractor entry, grep the whole GW-AI-Overhaul
+  repo for it.
 - **The README names the tiers without the `Q-` prefix**: Casual, Bronze, Silver, Gold,
-  Platinum, and Uber, in the ratings table under RECOMMENDED DIFFICULTY too. The prefix is added in the
-  lobby only (`ui/mods/com.pa.quitch.qquellerai/new_game.js`), to tell the tiers apart
-  from the stock difficulties. The ratings table gets no hint on how to use it. Ruled on
-  PR #261 (2026-12-03).
+  Platinum, and Uber, in the ratings table under RECOMMENDED DIFFICULTY too. The prefix
+  is added in the lobby only (`ui/mods/com.pa.quitch.qquellerai/new_game.js`), to tell
+  the tiers apart from the stock difficulties. **The ratings table has no usage hint, by
+  choice.** Do not ask for one. Both ruled on PR #261 (2026-12-03).
 
 ## Release process
 
