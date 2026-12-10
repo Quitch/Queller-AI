@@ -1141,9 +1141,10 @@ template game and the second unit-map game, one that matches nothing.
   probe stopped at sim 5:50.
 
 **Tested:** in a later game on the same build and day, the unit maps and the platoon
-templates read `-` before `|` as well. `X | X - X` matches `X` only if `-` applies first;
-read left to right, or with `|` first, it matches nothing. The probe had the same three
-kinds of entry as above:
+templates read `-` before `|` as well. `X | X - X` matches `X` with `-` first, and also
+grouped from the right, which the `&` probes above rule out in these fields. Read left to
+right, or with `|` first, it matches nothing. The probe had the same three kinds of entry
+as above:
 
 - **Unit maps.** Fabber entries keyed on `Commander | Commander - Commander` and on
   `Commander` were checked together, 18 times each. One keyed on
