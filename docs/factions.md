@@ -85,9 +85,8 @@ orbital structures, including the MLA orbital factory. So an Exiles army runs th
 but for one edit for its sake: MLA's "Anchor - Base" entries leave out the Atropa (see
 "Expressions changed"):
 
-- An entry whose builders are only `OrbitalFabber`, `OrbitalFactory`,
-  `AnyMLAOrbitalFactory` or `AnyAdvancedFactory` has no Exiles twin. The `mla/` entry is
-  the one that runs.
+- An entry whose builders are only `OrbitalFabber`, `OrbitalFactory` or
+  `AnyMLAOrbitalFactory` has no Exiles twin. The `mla/` entry is the one that runs.
 - An `AnyMLAOrbitalFactory` entry that builds a unit the launcher can build also gets an
   Exiles twin with `ExilesOrbitalLauncher` as its builder:
   `factory_builds/exiles/orbital.json` holds only these. The Exiles mod's own AI builds
@@ -404,16 +403,16 @@ A unit that is the twin of an MLA unit is built only in the tiers whose `mla/` f
 builds that MLA unit. A pick can narrow that further: every tier builds the Spark, but
 only Q-Uber Bot builds the Tin (see "Picks").
 
-| Exiles unit                                  | Key                                                           | Why                                                                                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lamya                                        | `ExilesLongRangeArtillery`                                    | Its weapon is secondary fire only, which the AI cannot use (maintainer's ruling; see "The Lamya").                                                        |
-| Folga                                        | `ExilesBasicArtillery`                                        | It fires only forward and must be turned by hand when placed. The AI does not handle a static unit whose aim depends on its facing (maintainer's ruling). |
-| Fabrication Complex                          | `ExilesFabberTower`                                           | The AI does not handle a fabber that does not move (maintainer's ruling).                                                                                 |
-| Wall                                         | `ExilesWall`                                                  | Not used (maintainer's ruling). No MLA entry builds walls.                                                                                                |
-| NI-1 missile                                 | `ExilesNukeMissileN1`                                         | Left out (maintainer's ruling). The Exiles mod's AI holds it at priority 0. The NI-2 and NI-3 are built.                                                  |
-| Tweaked and Improved Metal Extractor         | `ExilesTweakedMetalExtractor`, `ExilesImprovedMetalExtractor` | Typed `NoBuild`, and the Exiles mod's AI never builds them.                                                                                               |
-| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which no tier's `mla/` folder builds.                                                                                  |
-| every basic or every advanced Exiles factory | `AnyExilesBasicFactory`, `AnyExilesAdvancedFactory`           | Not used as builders: they also take in the planet engine, the Atropa, the Lamya, the silos and the orbital launcher.                                     |
+| Exiles unit                                  | Key                                                           | Why                                                                                                                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lamya                                        | `ExilesLongRangeArtillery`                                    | Its weapon is secondary fire only, which the AI cannot use (maintainer's ruling; see "The Lamya").                                                                                                     |
+| Folga                                        | `ExilesBasicArtillery`                                        | It fires only forward and must be turned by hand when placed. The AI does not handle a static unit whose aim depends on its facing (maintainer's ruling).                                              |
+| Fabrication Complex                          | `ExilesFabberTower`                                           | The AI does not handle a fabber that does not move (maintainer's ruling).                                                                                                                              |
+| Wall                                         | `ExilesWall`                                                  | Not used (maintainer's ruling). No MLA entry builds walls.                                                                                                                                             |
+| NI-1 missile                                 | `ExilesNukeMissileN1`                                         | Left out (maintainer's ruling). The Exiles mod's AI holds it at priority 0. The NI-2 and NI-3 are built.                                                                                               |
+| Tweaked and Improved Metal Extractor         | `ExilesTweakedMetalExtractor`, `ExilesImprovedMetalExtractor` | Typed `NoBuild`, and the Exiles mod's AI never builds them.                                                                                                                                            |
+| Cape                                         | `ExilesRadarJammerBot`                                        | Modelled on the radar jammer tank, which no tier's `mla/` folder builds.                                                                                                                               |
+| every basic or every advanced Exiles factory | `AnyExilesBasicFactory`, `AnyExilesAdvancedFactory`           | Not used as builders. The basic key also takes in the orbital launcher. The advanced key takes in only the advanced factories of a planet, but no `mla/` entry uses its MLA twin `AnyAdvancedFactory`. |
 
 ### Counts of an entry's own unit
 
