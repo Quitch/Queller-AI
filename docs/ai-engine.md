@@ -736,7 +736,8 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124751           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
 |                                | placement rules, the other build-condition fields and `buildable_types`, and   |
-|                                | the placement **Tested:** note, are from games on it.                          |
+|                                | the placement and `UnitCountInCelestialTransit` **Tested:** notes, are from    |
+|                                | games on it.                                                                   |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -1417,6 +1418,11 @@ They need a control on the units the game provides, such as `Orbital & Fabber` f
 orbital fabber in transit or `Mobile | Structure` for enemies near the request, to
 pass while `Commander & Air` fails. Without that, an expression read in another order
 and matching nothing may give the same result.
+For `UnitCountInCelestialTransit`, one game on 2026-12-10 showed that a single `&` or
+`-` works there: with an orbital fabber in transit, `Orbital & Fabber` counted it and
+`Fabber - Orbital` did not. Its **Tested:** note in
+[engine vocabulary](engine-vocabulary.md#build-condition-types) has the game. No
+expression with two operators was probed, so the order is still open there.
 The stock networks' `outputToTypes` do depend on it, as in
 `Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
 probe is known for `outputToTypes`, as no build entry holds them; the dev team could
