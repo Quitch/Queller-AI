@@ -197,14 +197,16 @@ the naval army in ratio tests (`(Naval & Mobile) - Fabber - Hover`) leaves out `
 as the land army does ([Which squad a land unit joins](#which-squad-a-land-unit-joins)).
 
 Two base tests leave the same units out from the other side. The test that a base holds
-no land structure before a torpedo launcher is built there (`Structure & Land` below 1)
-leaves out `Naval`. Uber's test that a base holds nothing naval before it builds a
-Pelter, Theodor, Bug Pelter, or Lilu Nest there (`Naval` at 0) leaves out `Land` and
-`NoBuild`. The only other unit these leave out is the Bug Faction's research structure
-for its cheap combat fabricator, which is `Structure`, `Land`, and `Naval`, and which
-Queller does not build. The land test does not also leave out `NoBuild`: that would drop
-real land structures, such as Legion's deployed scout radar, the Exiles Ambush Turret,
-and the Bug Faction's large turret. The base counts of `Structure` alone and the counts
+no structure typed `Land` before a torpedo launcher is built there (`Structure & Land`
+below 1) leaves out `Naval`. Energy plants, metal extractors, and air factories are not
+`Land`, so this test looks for land factories, turrets, radars, and the like. Uber's test
+that a base holds nothing naval before it builds a Pelter, Theodor, Bug Pelter, or Lilu
+Nest there (`Naval` at 0) leaves out `Land` and `NoBuild`. The only other unit these
+leave out is the Bug Faction's research structure for its cheap combat fabricator, which
+is `Structure`, `Land`, and `Naval`, and which Queller does not build. The first test does
+not also leave out `NoBuild`: that would drop structures typed `Land` that a base can
+hold, such as Legion's deployed scout radar, the Exiles Ambush Turret, and the Bug
+Faction's large turret. The base counts of `Structure` alone and the counts
 of enemy structures around a base for artillery still take these units in, by choice: a
 base almost always holds other structures, and an enemy's mine near a base is a fair
 artillery target (ruled on #357).
