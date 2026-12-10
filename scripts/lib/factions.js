@@ -47,7 +47,6 @@ const MOD_FACTIONS = [
       "OrbitalFabber",
       "OrbitalFactory",
       "AnyMLAOrbitalFactory",
-      "AnyAdvancedFactory",
     ],
   },
   {
