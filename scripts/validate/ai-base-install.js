@@ -487,8 +487,8 @@ function ownUnitsByGame(file, found, games) {
     .filter(({ own }) => own);
 }
 
-// The units a unit map key builds, as a list for each reading of the operators, or
-// null where the key cannot be resolved.
+// The units a unit map key builds, as a list for each order of `&` and `-` that
+// matchReadings tries, or null where the key cannot be resolved.
 function ownUnits(found, units, resolve) {
   const { spec_id: specId, unit_types: expression } = found.entry;
   if (specId) {
@@ -508,7 +508,7 @@ function ownUnits(found, units, resolve) {
 
 // Whether a zero count counts the unit its entry builds: true or false, "partial" where
 // it counts only some of the units a key matches, since the unit the entry builds then
-// decides, or "undecided" where the readings of the operators disagree.
+// decides, or "undecided" where the orders of `&` and `-` disagree.
 function countsOwnUnit(condition, own) {
   const readings = own.map((list, reading) => {
     const covered = list.filter(
@@ -641,7 +641,7 @@ function checkZeroCountBoolean(tiers, mediaPath, installs, findings) {
       `the unit their entry builds; ${tally.unresolved} skipped, their unit not ` +
       "found" +
       missing(installs) +
-      `; ${tally.undecided} skipped, the readings of the operators disagree; ` +
+      `; ${tally.undecided} skipped, the orders of & and - disagree; ` +
       `${tally.partial} skipped, they count only some of the units their key matches`
   );
 }

@@ -292,63 +292,76 @@ const unwrapped = (operand) =>
     ? operand.slice(1, -1)
     : null;
 
-// Whether every unit an expression matches carries `type`. As a guard, this answers yes
-// only where every grouping of the operators agrees: the type is `&`-joined to
-// everything on its left, or every side of an `|` requires it. An expression that mixes
-// `|` with the other operators at one level gets no.
-function requiresType(expression, type) {
+// An expression split at its outermost `|`: one list of operands and operators for each
+// side. `|` applies after `&` and `-` (docs/ai-engine.md, "Unit-type expressions"): tested
+// for `unit_type_string0` and the `unit_types` of unit maps and templates, and taken to
+// hold for `unit_type_string1`.
+function orChains(expression) {
   const { operands, operators } = topLevel(expression);
+  const chains = [{ operands: [operands[0]], operators: [] }];
+  operators.forEach((operator, index) => {
+    const operand = operands[index + 1];
+    if (operator === "|") {
+      chains.push({ operands: [operand], operators: [] });
+    } else {
+      chains.at(-1).operands.push(operand);
+      chains.at(-1).operators.push(operator);
+    }
+  });
+  return chains;
+}
+
+// Whether every unit an expression matches carries `type`: every side of an `|` has an
+// operand that requires it with only `&` on its left. A `-` on its left gives no, as the
+// order of `&` and `-` is not tested: with `&` first, `A - B & T` is `A - (B & T)`.
+function requiresType(expression, type) {
   const requires = (operand) => {
     const inner = unwrapped(operand);
     return inner === null ? operand === type : requiresType(inner, type);
   };
-  if (operators.length && operators.every((operator) => operator === "|")) {
-    return operands.every(requires);
-  }
-  if (operators.includes("|")) {
-    return false;
-  }
-  return operands.some(
-    (operand, index) =>
-      requires(operand) &&
-      operators.slice(0, index).every((operator) => operator === "&")
+  return orChains(expression).every(({ operands, operators }) =>
+    operands.some(
+      (operand, index) =>
+        requires(operand) &&
+        operators.slice(0, index).every((operator) => operator === "&")
+    )
   );
 }
 
-// Whether a unit that carries `types` matches an expression, once for each reading of
-// the operators: index 0 applies them left to right, index 1 applies `|` last. Index 1
-// is the engine's order for `|` (docs/ai-engine.md, "Unit-type expressions"): use it
-// alone to check a spec's `buildable_types`, where index 0 has stock factories and
-// fabbers unable to build units they build. Both apply `&` and `-` left to right, an
-// order that is not tested. Index 0 stays as a guard, so the checks that use both act
-// only where they agree.
+// Whether a unit that carries `types` matches an expression, once for each order of `&`
+// and `-`, which is not tested: index 0 applies them left to right, index 1 applies `&`
+// first. Both apply `|` last, the engine's order, and a run of `-` left to right. The
+// checks that use both act only where they agree.
 function matchReadings(expression, types) {
-  return [false, true].map((orLast) => matches(expression, types, orLast));
+  return [false, true].map((andFirst) => matches(expression, types, andFirst));
 }
 
-function matches(expression, types, orLast) {
-  const { operands, operators } = topLevel(expression);
-  const values = operands.map((operand) => {
+function matches(expression, types, andFirst) {
+  const value = (operand) => {
     const inner = unwrapped(operand);
-    return inner === null ? types.has(operand) : matches(inner, types, orLast);
-  });
-  const apply = (left, operator, right) => {
-    if (operator === "&") {
-      return left && right;
-    }
-    return operator === "-" ? left && !right : left || right;
+    return inner === null
+      ? types.has(operand)
+      : matches(inner, types, andFirst);
   };
-  let passed = false;
-  let current = values[0];
-  operators.forEach((operator, index) => {
-    if (orLast && operator === "|") {
-      passed = passed || current;
-      current = values[index + 1];
-    } else {
-      current = apply(current, operator, values[index + 1]);
+  return orChains(expression).some(({ operands, operators }) => {
+    const values = operands.map(value);
+    if (!andFirst) {
+      return operators.reduce(
+        (left, operator, index) =>
+          left && (operator === "&" ? values[index + 1] : !values[index + 1]),
+        values[0]
+      );
     }
+    const terms = [[values[0]]];
+    operators.forEach((operator, index) => {
+      if (operator === "-") {
+        terms.push([]);
+      }
+      terms.at(-1).push(values[index + 1]);
+    });
+    const [kept, ...taken] = terms.map((term) => term.every(Boolean));
+    return kept && !taken.some(Boolean);
   });
-  return passed || current;
 }
 
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
