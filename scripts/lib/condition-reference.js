@@ -254,6 +254,23 @@ const TESTED = {
     RELEASE_BUILD +
     "2026-12-05: `UnitCountOnPlanet` and `UnitCount` with `boolean` true counted " +
     "units still being built: see the note on `UnitCountOnPlanet`.",
+  UnitCountInCelestialTransit:
+    "On Steam's `labs` build, 124751, on 2026-12-10: in a sandbox on Ka-Boom " +
+    "Battle (issue #382), a Q-Bronze MLA army at economy 3 played against an Idle " +
+    "army, and probe entries held this test with `>= 1`. The AI's own " +
+    "`OrbitalFabberMoveToPlanet` entry sent two orbital fabbers to other planets, " +
+    "one at a time. While each flew, `Fabber`, `Orbital` and `Orbital & Fabber` " +
+    "passed, and `Fabber - Orbital` and `Orbital & Transport` did not. Its " +
+    "`TransportToPlanet` entry then sent an Astraeus from the unit pool with a " +
+    "fabber four times, three bot fabbers and one vehicle fabber. On each trip " +
+    "`Fabber - Orbital` and `Orbital & Transport` passed, " +
+    "`Mobile | Structure >= 2` passed, and `Orbital & Fabber` did not: the " +
+    "carried fabber and the transport both count. The count began in the check " +
+    "where the entry passed, before the Astraeus had picked the fabber up, and " +
+    "ended about 8 seconds of game time after an in-page sampler of the units' " +
+    "planets showed the pair on the other planet. " +
+    "`Commander & Air` never passed. Each expression probed had one operator, so " +
+    "the order of `&`, `-` and `|` in this test was not tested.",
   FactoryHasOpenSlot:
     LABS_BUILD +
     "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +
