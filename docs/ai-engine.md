@@ -1098,10 +1098,9 @@ the 399-check game was not run again. The 318-check game and its rerun are the s
 and third games of section 8's test of the server's factory orders. `Enemy` rules were
 not tried.
 
-**`Inferred (behaviour).`** An `Ally` rule on a fabber entry is skipped for the same
-reason whenever its expression of real type names matches no loaded unit spec, unless
-no spec could ever match it, as for `Commander - Commander`. The evidence is the
-`Commander & Air` `>=` 1000 pair above. Confidence is high for an expression that joins
+**`Inferred (behaviour).`** An `Ally` rule on a fabber entry whose expression of real
+type names matches no loaded unit spec, though some spec could match it, is skipped for
+the same reason. The evidence is the `Commander & Air` `>=` 1000 pair above. Confidence is high for an expression that joins
 names with `&` alone, as the tested one does, and medium for one that uses `-` or `|`.
 `Commander - Land` and `Commander & Air | Commander - Land` match no stock spec, as
 every stock Commander spec carries `Land`, so a pair of games for each would settle its
