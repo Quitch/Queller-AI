@@ -731,8 +731,11 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The stock `target_layers` lists are read from its data. The operator order     |
-|                                | **Tested:** notes of 2026-12-10 are from games on it, and the factory item     |
-|                                | **Tested:** note of 2026-12-10 is from games on it.                            |
+|                                | **Tested:** notes of 2026-12-10 for `unit_type_string0`, unit maps and         |
+|                                | templates are from games on it, and the factory item **Tested:** note of       |
+|                                | 2026-12-10 is from games on it.                                                |
+| Steam `labs`, 124751           | The operator order **Tested:** note of 2026-12-10 for `unit_type_string1` and  |
+|                                | placement rules, and the placement **Tested:** note, are from games on it.     |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -1038,6 +1041,20 @@ there anywhere legal to put this?" without committing. It is one of the two most
 conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
+**Tested:** on Steam's `labs` build 124751, on 2026-12-10, a `>=` rule in
+`unit_count_rules` stops a build when no site meets it, but not when its expression
+matches no unit type. In AI-only skirmishes on Duelist, Q-Gold fabber entries each had
+one rule that needs allied units within 200. One that needs a `Commander` was built.
+One that needs two Commanders and one that needs a `Titan`, which no unit in the game
+was, were checked 2,611 and 2,444 times up to sim 5:03 and never built. In another game,
+one that needs `Commander & Air`, which no unit type matches, was built by sim 1:10.
+
+**`Inferred (behaviour).`** A rule whose expression matches no unit type is not applied,
+or it counts every unit. These games cannot tell which, and only `>=` with `count` 1 was
+tried. A `>=` rule on `Commander & Air` with a `count` above the AI's unit count, such
+as 1000, would settle it: the entry is built if the rule is not applied, and not built
+if the rule counts every unit.
+
 ---
 
 ## 8. Unit maps
@@ -1103,10 +1120,12 @@ A canonical expression, meaning "raid-capable bots":
 `A & B | C & D` is `(A & B) | (C & D)`, `A | B - C` is `A | (B - C)`, `A - B & C` is
 `(A - B) & C`, and `A - B - C` is `(A - B) - C`. Brackets are needed where `|` is to
 apply first, and where the right side of a `-` is more than one type, as in
-`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for a build
-condition's `unit_type_string0` and for the `unit_types` of a unit map and of a platoon
-template. The first is also inferred for a spec's `buildable_types`. The evidence for
-each is below. The other uses are the open question below.
+`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for the
+`unit_type_string0` of `UnitCountOnPlanet` and the `unit_type_string1` of
+`UnitRatioOnPlanet`, for the `unit_types` of a unit map and of a platoon template, and
+for a placement rule's `unit_type_string`. The first is also inferred for a spec's
+`buildable_types`. The evidence for each is below. The other uses are the open question
+below.
 
 **`Inferred (behaviour).`** The stock `buildable_types` follow it. The TITANS vehicle
 factory's, in `media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
@@ -1193,20 +1212,58 @@ for every expression, so no probe can tell those two apart.
   priority, never formed, though each one's `UnitPoolCount` test passed 1,758 times from
   sim 1:18 until the probe stopped at sim 5:17.
 
+**Tested:** in five more games on the same day, on Steam's `labs` build 124751, the
+`unit_type_string1` of `UnitRatioOnPlanet` and a placement rule's `unit_type_string`
+read expressions in the same order.
+
+- **`unit_type_string1`.** Q-Gold platoon entries held `UnitRatioOnPlanet` conditions,
+  whose value is the count of `unit_type_string0` divided by the count of
+  `unit_type_string1`.
+  In `unit_type_string1`, `Mobile - Commander & (Mobile - Commander)` and
+  `Mobile - Commander - Commander` matched every mobile unit but the Commander, and
+  `Mobile - Commander | Mobile & Commander` matched every mobile unit. The first would
+  also match the Commander with `&` first, and the second with `-` grouped from the
+  right. The third would not match every mobile unit with `|` first, read left to right,
+  or grouped from the right. Each divided `Mobile` or `Mobile - Commander` in
+  `unit_type_string0`, and the ratio was compared with 1 in ways that show whether it
+  matched the Commander, beside controls that give the same result in every order. All
+  17 conditions gave the result this section's order predicts at each of 1,441 checks
+  from sim 1:13 to 4:06. Only `UnitRatioOnPlanet` was tried.
+- **Placement rules.** Q-Gold fabber entries for cheap structures each had one
+  `unit_count_rules` rule that needs at least one allied unit of an expression within
+  200, with `>=`, `Ally` and `FromBaseCenter`. A rule whose expression matches no unit
+  type did not stop a build ([section 7](#7-placement)), so each expression ends in
+  `| Titan`, which matches unit types but no unit in these games. In each pair below,
+  the entry that was built matches the Commander in this section's order and not in the
+  other order named, and the entry that was not built does the reverse. The entries
+  that were built were for a teleporter, a radar and a teleporter, and those that were
+  not for an energy storage, a metal storage and an orbital launcher.
+
+| Other order                | Built                                                      | Not built                                                                |
+| -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `\|` first                 | `Commander \| Titan - Commander`                           | `Commander - (Air & Commander \| Commander \| Commander & Air) \| Titan` |
+| `&` before `-`             | `Commander - (Commander - Commander & Air) \| Titan`       | `Commander - Commander & Air \| Titan`                                   |
+| `-` grouped from the right | `Commander - (Commander - Commander - Commander) \| Titan` | `Commander - Commander - Commander \| Titan`                             |
+
+The three that were built were in place by sim 1:11. Of the three that were not, the
+first was checked 219 times from sim 1:18 to 4:56 in one game and 2,544 times from 1:01
+to 5:30 in another, the second 691 times from 1:01 to 2:25, and the third 1,940 times
+from 2:24 to 6:34, and none was built by the last unit count. The probe copy of Q-Gold
+had its own entries for these five structures removed, and a control game without these
+entries built none of them in 5 minutes. The `Commander & Air` entry of section 7 built
+teleporters in the game with the radar entry; both teleporter entries in the table ran
+in games without it.
+
 The validators read expressions in this order: `matchesExpression` and `requiresType` in
 `scripts/lib/build-contract.js`.
 
-**`Open question.`** A build condition's `unit_type_string1`, a placement rule's
-`unit_type_string` and the networks' `outputToTypes` are taken to use the same parser,
-but none was tested. A `debug` condition like those above would settle
-`unit_type_string1`, beside a control that matches in every order. For a placement rule,
-two fabber entries for a cheap structure would settle it: one whose `unit_count_rules`
-need an allied unit of `Air & Commander | Commander | Commander & Air` within range, and
-a control that needs a plain `Commander`. The first is built only if `&` and `-` apply
-first. Entries that need `Commander - (Commander - Commander & Air)` and
-`Commander - (Commander - Commander - Commander)` would settle whether `&` and `-` apply
-left to right among themselves there. No probe is known for `outputToTypes`, which no build entry holds; the dev team
-could answer it from the source.
+**`Open question.`** The other build-condition fields, such as the `unit_type_string0`
+of `UnitRatioOnPlanet` and the fields of `UnitRatio`, `UnitPoolCount` and
+`UnitPoolRatio`, and the networks' `outputToTypes` are taken to use the same parser, but
+were not tested. `debug` conditions like those above would settle the build conditions;
+for the pool tests, the pool must hold the mobile units. No probe is known for
+`outputToTypes`, as no build entry holds them; the dev team could answer it from the
+source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit

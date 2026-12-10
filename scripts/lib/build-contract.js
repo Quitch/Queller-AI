@@ -293,9 +293,7 @@ const unwrapped = (operand) =>
     : null;
 
 // An expression split at its outermost `|`: one list of operands and operators for each
-// side. `|` applies after `&` and `-` (docs/ai-engine.md, "Unit-type expressions"): tested
-// for `unit_type_string0` and the `unit_types` of unit maps and templates, and taken to
-// hold for `unit_type_string1`.
+// side. `|` applies after `&` and `-` (docs/ai-engine.md, "Unit-type expressions").
 function orChains(expression) {
   const { operands, operators } = topLevel(expression);
   const chains = [{ operands: [operands[0]], operators: [] }];
