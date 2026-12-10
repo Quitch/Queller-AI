@@ -121,8 +121,11 @@ each with its reason, under `DOCUMENTED` in the generator; `base_sort` and
 which the refresh checks against the run and the base game's data.
 Re-run it after a PA patch; the extraction asserts its own anchors and fails loudly
 rather than emitting a truncated whitelist. It also fails when a table holds a string
-that is not a name, until `RUNS` lists that string as `noise`. The anchors are those of
-Steam's `labs` build 124750.
+that is not a name, until `RUNS` lists that string as `noise`. A string that is a name,
+such as a function name, passes. So the refresh lists, by category, each value from the
+binary that it adds to the snapshot on disk or removes from it. Read that list from the
+first refresh after a patch: the next refresh compares with this one's output and lists
+nothing. The anchors are those of Steam's `labs` build 124750.
 
 The same command also writes **`docs/engine-vocabulary.md`** — the human-readable half.
 Every whitelist, the JSON keys it governs, how often the base game's own AI data uses
