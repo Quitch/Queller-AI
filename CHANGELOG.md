@@ -34,6 +34,7 @@
 - No difficulty treats a Bug faction Hydra research structure as a Unit Cannon when deciding to build Umbrellas, Tolas, or Bug Umbrellas
 - Uber's commander also builds its defence tower against bomb bots once it has seen a Bug faction Alpha Boomer
 - Legion armies no longer count Starcannons as orbital factories when deciding whether to build a Starship Projector or Starship Foundry, or how many Fabrication Starships to build, and Gold when deciding whether to send an orbital fabber from its main base to another planet
+- Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
 
 ## v5.27.0 - 2026-12-03
 
