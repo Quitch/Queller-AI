@@ -36,7 +36,7 @@
 - Legion armies no longer count Starcannons as orbital factories when deciding whether to build a Starship Projector or Starship Foundry, or how many Fabrication Starships to build, and Gold when deciding whether to send an orbital fabber from its main base to another planet
 - Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
 - MLA and Legion armies no longer treat a Halley or Diplomat as an advanced factory, which could stop them building their first advanced factory on its planet
-- Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen an enemy mine or a Bug faction Charging Portal there
+- Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen an enemy's or an ally's mine, Bug faction Charging Portal, or Bug faction Cheap Combat Fab Unlock there
 
 ## v5.27.0 - 2026-12-03
 
