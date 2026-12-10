@@ -145,6 +145,23 @@ Defense Tower, Pelter, Stingray, Bluehawk and Inferno.
 - **Inferno:** the Hellnew/ball, the Exiles basic armour tank, is built on the Ant's
   entries (maintainer's ruling).
 
+The `Need for Ranged` radar entries are left out too (maintainer's ruling, 2026-12-10):
+the advanced radar's in Gold, Platinum and Uber, and the basic radar's in Platinum and
+Uber. Each waits for an artillery structure in the base. In an Exiles army the only
+artillery structures are the Folga and the Lamya, which Queller does not build (see "What
+Queller does not build"), and none of the five tests takes in the Lamya: the advanced
+radar's tests and Platinum's basic radar test remove `Factory`, which the Lamya is typed,
+and Uber's basic radar test asks for `Basic`. So the Exiles twins could pass only for an
+ally's artillery in the base. Uber's Exiles folder now has no basic radar entry, as Uber's
+`mla/` folder builds the basic radar only for artillery. **Tested:** in two 2v2 sandboxes
+on Clutch (labs build 124750, economy 10, Exiles armies only: Q-Uber and Q-Platinum against
+Q-Gold and Q-Uber), with a Lamya spawned near each Commander. In the game with the
+entries, a probe of `Advanced & Structure & Artillery - Factory` in the base never passed,
+while a probe of `Advanced & Structure & Artillery & Custom6` saw the Lamyas, and Q-Uber's
+basic radar entry failed at its artillery test each time it reached it. In the game
+without them, the first probe passed only for one Q-Uber army, from the first check after
+an MLA Holkins was spawned for its Q-Platinum ally in its base.
+
 ### The vehicle fabricators
 
 The Exiles mod's own unit map gives `ExilesBasicVehicleFabber` and
@@ -486,21 +503,20 @@ the Slammer would in an army with the same units.
   advanced factory, also excludes `AirDefense` and `PlanetEngine`. The Exiles Atropa
   (advanced anti-air) and the Exiles planet engine are typed `Factory & Advanced`. Without
   this, one Atropa reads as an advanced factory and holds back the first real one.
-- `Factory & Basic & Land` becomes `(Bot | Tank) & Factory & Basic`, because the Exiles
-  orbital launcher is typed `Factory & Basic & Land` and the Exiles basic bot factory
-  has no `Land`.
+- A fabber ratio's `Factory & Basic & Land - Orbital` becomes
+  `(Bot | Tank) & Factory & Basic`, because the Exiles basic bot factory has no `Land`.
 - `(Factory & Land) - Orbital` becomes
   `((Factory & Land) | (Bot & Factory)) - Orbital - AirDefense`, and a fabber ratio's
-  `Factory & Advanced & Land` becomes `(Factory & Advanced & Land) - AirDefense`: the
+  `Factory & Advanced & Land - Nuke - NukeDefense - PlanetEngine` becomes
+  `(Factory & Advanced & Land) - AirDefense - Nuke - NukeDefense - PlanetEngine`: the
   Exiles basic bot factory has no `Land`, and the Atropa is typed `Factory & Land`.
-- `Factory` and `Factory - Orbital`, the counts of all of an army's factories, also
-  exclude `AirDefense`, so that an Atropa does not count as a factory. Without this, one
-  Atropa on a planet stops the arrival entries from building a factory there, and each
-  Atropa raises that planet's limit on air factories. The Exiles silos and planet engine
-  still count, as the MLA silos and the Halley do. By the maintainer's ruling, the
-  counts and placement anchors of a structure to build beside or defend also exclude
-  `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`, and
-  the other such counts that take in a factory. Without this, an Atropa is the anchor that
+- The counts of all of an army's factories, `(Factory & Construction) - PlanetEngine`
+  and `(Factory & Construction) - Orbital - PlanetEngine`, are MLA's unchanged. The
+  Atropa has no `Construction`, so they leave it out, as they leave out the Exiles silos
+  and the Lamya; `- PlanetEngine` leaves out the planet engine. By the maintainer's
+  ruling, the counts and placement anchors of a structure to build beside or defend
+  exclude `AirDefense`: `Structure & (EnergyProduction | Factory)`, `Structure & Factory`,
+  and the other such counts that take in a factory. Without this, an Atropa is the anchor that
   the next Atropa is placed beside, and it stands in for the factory that a base needs
   before it builds basic defences. In each of these counts, `- AirDefense` leaves out
   the Atropa and no other unit an Exiles army builds. **Tested:** in the second game
@@ -751,7 +767,10 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
 - The Swarm Hive builds no fabber, so its entries wait for a Basic Hive on the planet.
   In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
   Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
-  from then on, and was destroyed at 18 minutes.
+  from then on, and was destroyed at 18 minutes. A group of the MLA entry that builds
+  only while the planet has no basic factory can never pass beside that wait, so the
+  translation leaves it out: in Bronze and Silver, the group for the first factory on a
+  respawnable planet. The Basic Hive entry keeps its twin of that group.
 - A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
   units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
   Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
@@ -1053,6 +1072,7 @@ MLA count is in some tiers only, the table names them.
 | Lilu Nest                | `Structure & Artillery & Basic`, in any order, in the counts and the placement rules | `Structure & Artillery & AirDefense`                                       |
 | Belcher                  | `Bot & Mobile & Heavy` (Bronze, Silver to Platinum)                                  | `Tank & Basic & Custom2 & Mobile - FactoryBuild`                           |
 | Behemoth                 | `Orbital & Fighter & Heavy` (Silver to Platinum)                                     | `Orbital & Heavy & Mobile`                                                 |
+| Chomper                  | `Orbital & Fighter & Advanced - Heavy` (Q-Uber)                                      | `Orbital & Fighter & Advanced & Mobile - Heavy`                            |
 | Hydra                    | `Tank & Artillery & Advanced` (Q-Uber)                                               | `Tank & Artillery & Advanced & Mobile & Custom2 - TacticalDefense - Titan` |
 
 The base entries of the Advanced Laser Defense Tower and the Catapult share one limit:
