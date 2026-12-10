@@ -195,6 +195,19 @@ units, which some Exiles shells and missiles leave behind for a few seconds, are
 the naval army in ratio tests (`(Naval & Mobile) - Fabber - Hover`) leaves out `NoBuild`,
 as the land army does ([Which squad a land unit joins](#which-squad-a-land-unit-joins)).
 
+Two base tests leave the same units out from the other side. The test that a base holds
+no land structure before a torpedo launcher is built there (`Structure & Land` below 1)
+leaves out `Naval`. Uber's test that a base holds nothing naval before it builds a
+Pelter, Theodor, Bug Pelter, or Lilu Nest there (`Naval` at 0) leaves out `Land` and
+`NoBuild`. The only other unit these leave out is the Bug Faction's research structure
+for its cheap combat fabricator, which is `Structure`, `Land`, and `Naval`, and which
+Queller does not build. The land test does not also leave out `NoBuild`: that would drop
+real land structures, such as Legion's deployed scout radar, the Exiles Ambush Turret,
+and the Bug Faction's large turret. The base counts of `Structure` alone and the counts
+of enemy structures around a base for artillery still take these units in, by choice: a
+base almost always holds other structures, and an enemy's mine near a base is a fair
+artillery target (ruled on #357).
+
 ## 6. One `ai_path`, many personalities
 
 `new_game.js` registers eighteen personalities. Six are the difficulty tiers, one per
