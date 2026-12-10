@@ -1137,8 +1137,8 @@ template game and the second unit-map game, one that matches nothing.
   `Mobile & Land & Air - Fabber - Commander`, where `G` is
   `(Mobile & Land - Fabber - Commander)`. The `Air & G | G | G & Air` platoon formed at
   sim 2:31 and the `G` platoon at sim 2:51, and both stayed active. The third never
-  formed, though its `UnitPoolCount` test passed at every check from sim 3:01 until the
-  probe stopped at sim 5:00.
+  formed, though its `UnitPoolCount` test passed 1,379 times from sim 3:01 until the
+  probe stopped at sim 5:50.
 
 **Tested:** in a later game on the same build and day, the unit maps and the platoon
 templates read `-` before `|` as well. `X | X - X` matches `X` only if `-` applies first;
@@ -1150,8 +1150,8 @@ kinds of entry as above:
   `Commander - Commander` was never checked.
 - **Platoon templates.** Platoon entries whose templates take one unit of `G | G - G` and
   of `G` both formed at sim 1:22 and stayed active. One of `G - G` never formed, though
-  its `UnitPoolCount` test passed at every check from sim 1:26 until the probe stopped
-  at sim 4:46.
+  its `UnitPoolCount` test passed 1,456 times from sim 1:26 until the probe stopped at
+  sim 4:46.
 
 **`Open question.`** A build condition's `unit_type_string1`, a placement rule's
 `unit_type_string` and the networks' `outputToTypes` are taken to use the same parser,
