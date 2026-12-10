@@ -1053,6 +1053,7 @@ MLA count is in some tiers only, the table names them.
 | Lilu Nest                | `Structure & Artillery & Basic`, in any order, in the counts and the placement rules | `Structure & Artillery & AirDefense`                                       |
 | Belcher                  | `Bot & Mobile & Heavy` (Bronze, Silver to Platinum)                                  | `Tank & Basic & Custom2 & Mobile - FactoryBuild`                           |
 | Behemoth                 | `Orbital & Fighter & Heavy` (Silver to Platinum)                                     | `Orbital & Heavy & Mobile`                                                 |
+| Chomper                  | `Orbital & Fighter & Advanced - Heavy` (Q-Uber)                                      | `Orbital & Fighter & Advanced & Mobile - Heavy`                            |
 | Hydra                    | `Tank & Artillery & Advanced` (Q-Uber)                                               | `Tank & Artillery & Advanced & Mobile & Custom2 - TacticalDefense - Titan` |
 
 The base entries of the Advanced Laser Defense Tower and the Catapult share one limit:
