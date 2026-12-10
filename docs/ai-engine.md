@@ -1158,9 +1158,10 @@ match its node counts is worse: it loads as a random network at once, with an er
 The binary's layout agrees: the literal `ai_path` sits next to a relative
 `/neural_networks/`, a separate absolute `/pa/ai/neural_networks/` exists, and the
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
-The order of the pair depends on the build. Up to Steam's `labs` build 124743, `ai_path`
-came immediately before `/neural_networks/`. On the labs builds 124749 and 124750 it
-comes immediately after, and that is the order the refresh asserts.
+The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
+build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
+On the labs builds 124749 and 124750 it comes immediately after, and that is the order
+the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 

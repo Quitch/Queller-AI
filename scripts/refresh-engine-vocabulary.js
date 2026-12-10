@@ -771,4 +771,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { extractRun };
+module.exports = { extractRun, MEMBER };

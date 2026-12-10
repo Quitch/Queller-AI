@@ -4,7 +4,10 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { extractRun } = require("../scripts/refresh-engine-vocabulary.js");
+const {
+  extractRun,
+  MEMBER,
+} = require("../scripts/refresh-engine-vocabulary.js");
 const { vocabulary } = require("../scripts/lib/engine-vocabulary.json");
 
 const KEYS = { first: "to_build", last: "builders", after: "Invalid format" };
@@ -104,7 +107,7 @@ describe("the committed snapshot's values from the binary", () => {
   for (const [name, entry] of Object.entries(vocabulary)) {
     it(`are all names in ${name}`, () => {
       assert.deepEqual(
-        entry.fromBinary.filter((value) => !/^\w+$/.test(value)),
+        entry.fromBinary.filter((value) => !MEMBER.test(value)),
         []
       );
     });
