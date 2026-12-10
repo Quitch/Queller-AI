@@ -450,6 +450,22 @@ Three ways a unit ends up in no pool and no platoon, for the rest of the game:
   exactly one unit, or a unit-cannon platoon whose unit has no factory, ends at once
   with its units stuck. Stock templates avoid both.
 
+**Template rows without `& Mobile`.** The pool takes a structure that matches a
+template (above). Stock's `Orbital & Fighter` rows have no `& Mobile`. No stock unit is
+an immobile `Orbital & Fighter`, but Bug Faction's orbital research stations and unlock
+units are. In a game on 2026-08-30 the stock AI built and stationed Bug Faction's
+Chomper fighters, and they never engaged. Bug Faction fixed it by adding `& Mobile` to
+the rows. **`Inferred (behaviour).`** Such a row can draft a matching structure: the
+stations were drafted into the fighters' platoons, and a platoon moves no faster than
+its slowest member, which here cannot move. A game in which one template drafts a
+structure and a mobile unit, with the platoon's position sampled, would settle it. Add
+`& Mobile` to every row that should take only units that move.
+
+`Mobile` does not mean "can teleport". The Titans' land specs (`titan_bot`,
+`titan_vehicle`) are `Mobile` and set `teleportable` to `null`, where their bases
+(`base_bot`, `base_vehicle`) set it to `{}`. So a teleport-to-planet template that must
+not draft a Titan needs `- Titan` as well.
+
 ### `to_build` spans two namespaces
 
 For a task that forms a platoon, `to_build` names a **platoon template**. For
@@ -1312,6 +1328,30 @@ TITANS' delta to the base unit map is also instructive - beyond adding units, it
 the `Custom58` faction guard to every set-valued entry, turning `Factory & Basic` into
 `Factory & Basic & Custom58`. That change is what makes a second faction possible at all.
 
+**The tutorial templates reuse stock template names.**
+`pa_ex1/ai/platoon_templates/tutorial/platoon_tutorial_templates.json` defines templates
+under the same names as `platoon_templates.json`, and some of the definitions differ. Its
+`BomberGunship_Attack_*` templates take any `Air & (Bomber | Gunship | Titan)`, so
+Hornets, Wyrms and the Zeus; its `Bot_Scout` lacks `- OrbitalDefense - Tactical`; and its
+`Orbital_Laser_Attack` takes the Helios and has no fighter row. The `Tutorial` tag gates
+build entries, not templates, so both definitions load for every AI that reads the tree.
+Which one a platoon gets has varied. The test was whether Hornets left with the
+Bumblebees, which only the tutorial definition allows:
+
+- 2026-11-27, a skirmish with `--nomods` on build 124739, `/pa/ai/`: the
+  `platoon_templates.json` definition. The Hornets stayed at base.
+- 2026-11-30, a Galactic War battle under GW-AI-Overhaul on labs build 124743,
+  `/pa/ai/`: the `platoon_templates.json` definition. The Hornets stayed at base.
+- 2026-12-03, the same mod's `/pa/ai_penchant/` tree: the tutorial definition. The
+  Hornets stayed home once the tutorial file there held no duplicate name.
+- 2026-12-08, a skirmish on labs build 124749 with another server mod mounted,
+  `/pa/ai/`: the tutorial definition.
+
+**`Open question.`** What decides the winner; what is mounted, or the build, may
+matter. On labs build 124749, the same Hornet and Bumblebee test with no mods, then
+with one server mod that ships no AI files, would separate the two. Until then, give a
+template a name that no other file in the tree uses.
+
 For per-value usage counts across the stock tree, see the "Base AI" column in
 [engine vocabulary](engine-vocabulary.md).
 
@@ -1379,6 +1419,28 @@ revisiting when it is fixed.
 | Neural network | The unit cannon reads the land network without checking that it loaded.                                | no          |
 | Neural network | A file with mismatched weight counts loads as a random network that counts as trained.                 | no          |
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                              | no          |
+
+**Reported (dev team), 2026-12-04**, from a server dump of a frozen game: the AI works
+out how many nuke missiles it needs to kill a Commander as the Commander's health
+divided by the missile's direct `damage`, and with `damage` 0 the result is 0. The dev
+team did not say how a division by 0 comes out as 0. The nuke task then waits for ever
+with a loaded launcher and a target, and the sim waits on the AI. The sim stops,
+`server.exe` keeps about one core busy, and the server log goes silent.
+This is PA bug 1854.
+
+`damage` 1 is enough to avoid it: in a game on 2026-12-04, two stock Absurd AIs loaded
+and fired faction missiles changed to `damage` 1, and the sim ran on.
+**`Open question.`** Why the AI fires at all when health divided by 1 asks for
+thousands of missiles: the count may be capped, or the task may fire whatever is
+loaded. No log line shows the count. A game with several loaded launchers and a missile
+whose `damage` is half a Commander's health would show whether the AI fires two or all
+of them.
+
+In the same 2026-12-04 game, Bug Faction's launcher loaded itself with its missile entry
+at priority 0. Its spec (`bug_nuke.json`) sets `initial_build_spec` to the missile and
+`default_build_stance` to `Continuous`, so it needs no AI order, and a priority-0 entry
+does not stop it. [Faction mods](factions.md) gives the missiles that Queller holds back
+for this.
 
 ---
 

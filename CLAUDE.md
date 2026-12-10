@@ -461,6 +461,7 @@ the one that matches the question rather than loading all of it:
 | `docs/engine-vocabulary.md` | Every legal enum value and its meaning.                  | yes       |
 | `docs/factions.md`          | How each faction's folder is written; its unit choices.  | no        |
 | `docs/releasing.md`         | How to cut a release; how `master` is built.             | no        |
+| `docs/testing.md`           | How to watch a condition's result in a running game.     | no        |
 | `docs/tier-inventory.md`    | What is in each tier; **every count**.                   | yes       |
 
 **Counts live only in `docs/tier-inventory.md`.** A number written into this file or any
