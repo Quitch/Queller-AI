@@ -751,7 +751,10 @@ fabber, and the Basic and Advanced Hive lines build the same two units.
 - The Swarm Hive builds no fabber, so its entries wait for a Basic Hive on the planet.
   In a test game without that, the Q-Uber army opened with Swarm Hives, built no Basic
   Hive until 13 minutes in and no land fabber at all, had the fewest units of the six
-  from then on, and was destroyed at 18 minutes.
+  from then on, and was destroyed at 18 minutes. A group of the MLA entry that builds
+  only while the planet has no basic factory can never pass beside that wait, so the
+  translation leaves it out: in Bronze and Silver, the group for the first factory on a
+  respawnable planet. The Basic Hive entry keeps its twin of that group.
 - A unit entry gets the hive that can build its unit. The Swarm Hive builds basic land
   units that are not `FactoryBuild`: the Ripper, Runner, Belcher and Boomer. The Basic
   Hive builds the basic `FactoryBuild` ones, including the Bug Fab and Bombardier. The
