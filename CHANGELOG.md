@@ -37,6 +37,8 @@
 - Uber's Unit Cannon builds Sparks, as well as Ants and Dox, when it cannot build Slammers, as Silver, Gold, and Platinum do
 - MLA and Legion armies no longer treat a Halley or Diplomat as an advanced factory, which could stop them building their first advanced factory on its planet
 - Gold, Platinum, and Uber no longer build their first naval factory on a planet just because they have seen an enemy's or an ally's mine, Bug faction Charging Portal, or Bug faction Cheap Combat Fab Unlock there
+- A land mine (its own or an ally's), a Bug faction Charging Portal, or an acid pool left by an Exiles or Bug faction weapon in a base no longer stops any difficulty building torpedo launchers there
+- Uber no longer holds off building Pelters, Theodors, Bug Pelters, and Lilu Nests while a land mine, a Bug faction Charging Portal, or an acid pool or stun field left by an Exiles or Bug faction weapon is in the base
 
 ## v5.27.0 - 2026-12-03
 
