@@ -1010,7 +1010,8 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   structure stood from 4 minutes in and had no build target 16 minutes in, so it was not
   building its token. Its guard then blocks another one for the rest of the game; the
   Bug Faction AI has the same guard. Whether that structure was ever finished was not
-  seen.
+  seen. In another test game, a finished Hydra research structure had no build target
+  for ten sim minutes, while the same army's other research structures had their tokens.
 - **Not carried:** the Cheap Forager and Boomer Mine research, which the Bug Faction AI
   holds at priority 0.
 - Every count of the army's own factories in `bugs/` names `Factory & Construction`,
@@ -1026,6 +1027,20 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   spawned 60 world units from its Commander at 31 seconds and stood to the end. The server
   logs had no new kind of error. The Bugs army built none of these entries' units in
   either game.
+- The Hydra research structure has the Unit Cannon's types `Structure`, `Factory` and
+  `Artillery`, and also `Tank`. So the tests for a Unit Cannon remove `Tank`, in every
+  tier: `HaveSeenEnemyUnits` `Factory & Artillery - Tank` on the Umbrella entries and
+  their twins in every faction folder, and `Structure & Artillery & Factory - Tank` in the
+  `Unit Cannon Platoon` and its `UnitCannon` template. The Bug Faction AI's own Unit Cannon
+  platoon removes `Tank` in the same way. No Unit Cannon, Lamya or Orbital Dropper has
+  `Tank`. **Tested** on Annihilator (labs build 124750, Uber, Bugs economy 10): an enemy
+  Hydra research structure in sight passed the old seen-test and not the new one, and an
+  enemy Unit Cannon then passed the new one. Without `- Tank`, a Bugs army's finished
+  research structure entered the unit pool and passed the old platoon test for about two
+  sim seconds, then left the pool. With it, the structure never entered the pool. In one
+  sampled game each, with and without `- Tank`, the structure began its token as soon as it
+  was finished. In one other game with `- Tank` it never did, which is the open question
+  above.
 
 ### Faction units with no MLA twin
 
