@@ -1010,9 +1010,7 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   logs had no new kind of error. The Bugs army built none of these entries' units in
   either game.
 - The `bugs/` test for an advanced factory has no `- PlanetEngine`. The Bug Halley is not
-  typed `Factory`, so no count of the army's own factories takes it in, and a Bugs army
-  builds its first Advanced Hive on a planet with a Bug Halley, as the other factions do
-  beside their planet engines.
+  typed `Factory`, so the test never counted it.
 
 ### Faction units with no MLA twin
 
