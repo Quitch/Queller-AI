@@ -237,11 +237,11 @@ The reference does not describe `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot`, 
 
 Present in the engine but not filed under any heading on the wiki.
 
-| Value                      | Source | Base AI | Reads | Evaluated | Notes |
-| -------------------------- | ------ | ------- | ----- | --------- | ----- |
-| `AllEnergySpotsFull`       | binary | -       | -     | -         | -     |
-| `BaseHasEmptyEnergySpot`   | binary | -       | -     | -         | -     |
-| `CanFindEnergySpotToBuild` | binary | 2       | -     | -         | -     |
+| Value                      | Source | Base AI | Reads     | Evaluated | Notes |
+| -------------------------- | ------ | ------- | --------- | --------- | ----- |
+| `AllEnergySpotsFull`       | binary | -       | `boolean` | -         | -     |
+| `BaseHasEmptyEnergySpot`   | binary | -       | `boolean` | -         | -     |
+| `CanFindEnergySpotToBuild` | binary | 2       | `boolean` | -         | -     |
 
 <sub>Meanings: palobby wiki, AI Build Conditions (oldid 3483); the `CanAttackWithPoolUnits` layer per the PA dev team after testing: "The layer is only a target filter" and "WL_Orbital waits for a known enemy orbital unit of any kind" ([first statement](https://discord.com/channels/467998465004273674/1493674807902994463/1575582393476059207); [follow-up](https://discord.com/channels/467998465004273674/1493674807902994463/1575620930254676122)); `BaseThreat`, `UnitCountInBase` and `PlanetIsMainEcoBase` per the PA dev team, reading the engine source (2026-12-01); the `respawn` flag per `ui/main/game/system_editor/system_editor.js` and the maps in `ui/main/shared/systems`; the Reads and Evaluated columns and every **Reference:** note per the PA dev team's build-condition reference, read from the engine's main branch (2026-12-01), except the notes on `PlanetHasUseablePlanetWeapon`, `PlanetCanBeUsedAsKineticWeapon`, `HaveThrustToMovePlanet` and `NoWhereToRun` and the last sentence on `UnableToExpand`, which are worded from the dev team's answers of the same day to further questions; the last sentence on `PlanetCanBeUsedAsKineticWeapon`, on a destroyed body, is from the reference.</sub>
 

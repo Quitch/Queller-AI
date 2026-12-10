@@ -24,6 +24,7 @@
 // types or squads.
 
 const {
+  LABS_ONLY,
   NOT_IN_REFERENCE,
   TEST_TYPE_REFERENCE,
 } = require("./condition-reference.js");
@@ -645,7 +646,7 @@ function provenance(entry, value) {
 // The reference's two columns, and its note, for one build condition type. A test the
 // reference does not list gets a dash, not a guess.
 function readsCell(value) {
-  const reference = TEST_TYPE_REFERENCE[value];
+  const reference = TEST_TYPE_REFERENCE[value] || LABS_ONLY[value];
   if (!reference) {
     return "-";
   }

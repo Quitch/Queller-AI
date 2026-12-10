@@ -13,7 +13,7 @@ const { byName } = require("./ai-data.js");
 const { byFolder, factionOf } = require("./factions.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
-  NOT_IN_REFERENCE,
+  LABS_ONLY,
   ON_TASK_TYPE_ONLY,
   TEST_TYPE_REFERENCE,
 } = require("./condition-reference.js");
@@ -75,13 +75,8 @@ const LAYER_KEYS = {
 const own = (table, key) =>
   Object.hasOwn(table, key) ? table[key] : undefined;
 
-// The tests that only the labs build has read only `boolean`. The reference gives them
-// no timing or scope, so condition-reference.js has no entry for them.
-const LABS_ONLY = { reads: [], boolean: "expected", separators: [] };
-
 const referenceFor = (test) =>
-  own(TEST_TYPE_REFERENCE, test) ||
-  (NOT_IN_REFERENCE.includes(test) ? LABS_ONLY : undefined);
+  own(TEST_TYPE_REFERENCE, test) || own(LABS_ONLY, test);
 
 // "AIPlacementSpec: Unit count rule range above max of: " is in the binary; the number
 // is the dev team's.

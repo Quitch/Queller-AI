@@ -97,8 +97,9 @@ conditions are evaluated").
 The validation follows the Steam `labs` build that the install is on, not the default
 branch. So the data may use the energy-spot tests, which only the labs build has; the
 reference says only that each reads `boolean`, and that is all the contract checks. On
-the default branch such a condition is an unknown test and never passes, so its entry
-does nothing there (`docs/ai-engine.md`, "Which build a claim describes").
+the default branch such a condition is an unknown test and never passes, so the condition
+group that holds it never passes there (`docs/ai-engine.md`, "Which build a claim
+describes").
 
 The validator is **stricter than the engine on purpose**, so that each name has one
 spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.

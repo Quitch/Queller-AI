@@ -388,6 +388,13 @@ test("a test only the labs build has sets boolean and nothing else", () => {
   });
   assert.strictEqual(extra.length, 1);
   assert.match(extra[0], /sets string0, which the test does not read/);
+  assert.match(
+    contractErrors(
+      { test_type: "CanFindEnergySpotToBuild", boolean: true },
+      "platoon_builds"
+    )[0],
+    /a platoon build has none/
+  );
 });
 
 test("debug is a known key that may not ship switched on", () => {
