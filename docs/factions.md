@@ -145,6 +145,22 @@ Defense Tower, Pelter, Stingray, Bluehawk and Inferno.
 - **Inferno:** the Hellnew/ball, the Exiles basic armour tank, is built on the Ant's
   entries (maintainer's ruling).
 
+The `Need for Ranged` radar entries are left out too (maintainer's ruling, 2026-12-10):
+the advanced radar's in Gold, Platinum and Uber, and the basic radar's in Platinum and
+Uber. Each waits for an artillery structure in the base. In an Exiles army the only
+artillery structures are the Folga and the Lamya, which Queller does not build (see "What
+Queller does not build"), and the advanced radar's test,
+`Advanced & Structure & Artillery - Factory`, also leaves out the Lamya, which is typed
+`Factory`. So the Exiles twins could pass only for an ally's artillery in the base.
+**Tested:** in two 2v2 sandboxes on Clutch (labs build 124750, economy 10, four Exiles
+armies: Q-Uber and Q-Platinum against Q-Gold and Q-Uber), with a Lamya spawned near each
+Commander, a probe of `Advanced & Structure & Artillery & Custom6` in the base passed in
+4,897 checks. A probe of `Advanced & Structure & Artillery - Factory` failed in 35,531
+checks and passed in 787, all for the second game's first Q-Uber army, whose Q-Platinum
+ally had an MLA Holkins spawned in its base; it first passed at the first check after the
+spawn. Q-Uber's basic radar entry reached its artillery test 63 times and failed it each
+time.
+
 ### The vehicle fabricators
 
 The Exiles mod's own unit map gives `ExilesBasicVehicleFabber` and
