@@ -731,9 +731,9 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
 | Steam `labs`, 124750           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The stock `target_layers` lists are read from its data. The operator order     |
-|                                | **Tested:** notes of 2026-12-10 for `unit_type_string0`, unit maps and         |
-|                                | templates are from games on it, and the factory item **Tested:** note of       |
-|                                | 2026-12-10 is from games on it.                                                |
+|                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                 |
+|                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the     |
+|                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
 | Steam `labs`, 124751           | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
 |                                | placement rules, the other build-condition fields and `buildable_types`, and   |
 |                                | the placement **Tested:** note, are from games on it.                          |
@@ -1048,21 +1048,25 @@ unit type is not applied. In AI-only skirmishes on Duelist, Q-Gold fabber entrie
 cheap structures each had one rule on `Ally` units within 200, with `FromBaseCenter`.
 No unit in these games was a `Titan`, and no unit type matches `Commander & Air`.
 
-| Rule                                                             | Result                                                                       |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `Commander` `>=` 1, `Commander` `>` 0, `Titan` `<` 1             | Placed.                                                                      |
-| `Commander` `>=` 2, `Titan` `>=` 1                               | Not placed: 2,611 and 2,444 checks to sim 5:03.                              |
-| `Titan` `<` 0, `Titan` `>` 0                                     | Not placed: 1,171 checks from sim 0:40 to 2:49, and 3,050 from 2:49 to 7:54. |
-| `Commander \| Titan` `>=` 1000                                   | Not placed: 2,333 checks from sim 2:27 to 6:28, and 2,890 from 0:40 to 5:28. |
-| `Commander & Air` `>=` 1 (two games), `>=` 1000, `<` 0 and `>` 0 | Placed by sim 1:10, 2:46, 1:41 and 2:46.                                     |
-| `""` `>=` 1000                                                   | Placed by sim 0:37.                                                          |
+| Rule                                                 | Result                                                                       |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `Commander` `>=` 1, `Commander` `>` 0, `Titan` `<` 1 | Placed.                                                                      |
+| `Commander` `>=` 2, `Titan` `>=` 1                   | Not placed: 2,611 and 2,444 checks to sim 5:03.                              |
+| `Titan` `<` 0, `Titan` `>` 0                         | Not placed: 1,171 checks from sim 0:40 to 2:49, and 3,050 from 2:49 to 7:54. |
+| `Commander \| Titan` `>=` 1000                       | Not placed: 2,333 checks from sim 2:27 to 6:28, and 2,890 from 0:40 to 5:28. |
+| `Commander & Air` `>=` 1, in two games               | Placed by sim 1:10 and 1:09.                                                 |
+| `Commander & Air` `>=` 1000                          | Placed by sim 2:46.                                                          |
+| `Commander & Air` `<` 0                              | Placed by sim 1:41.                                                          |
+| `Commander & Air` `>` 0                              | Placed by sim 2:46.                                                          |
+| `""` `>=` 1000                                       | Placed by sim 0:37.                                                          |
 
 "Not placed" means that no such structure was in the AI's army at the last unit count,
 which came after the last check. No count is below 0, and the AI never had 1,000 units,
 so the `Commander & Air` entries with `<` 0 and `>=` 1000 and the `""` entry were placed
-only because their rule was not applied. So a rule whose expression has a typo that
-leaves it matching no unit type does nothing, and nothing reports it. Only `Ally` rules
-on fabber entries were tried.
+only because their rule was not applied. So a rule whose expression is empty, or names
+real unit types that no unit type combines, does nothing, and nothing reports it. A
+misspelled unit type name was not tried. Only `Ally` rules on fabber entries were
+tried.
 
 ---
 
@@ -1167,7 +1171,9 @@ which no game shadowed, kept its stock list. `L` stands for
   only the fabber.
 - **`-` grouped from the left.** The bot factory, with
   `Bot & Mobile & Basic & FactoryBuild & Custom58 - Fabber - Fabber`, listed the six
-  basic bots other than the fabber. Grouped from the right it would list the fabber too.
+  basic bots other than the basic bot fabber. The combat fabricator, which has no
+  `Fabber` type, was among them. Grouped from the right it would list the basic bot
+  fabber too.
 
 **Tested:** on Steam's `labs` build 124750, on 2026-12-10, the AI reads its own
 expressions the same way. In an AI-only skirmish on Duelist, a Q-Gold platoon entry with
@@ -1258,7 +1264,8 @@ read expressions in the same order.
   `unit_type_string0`, and the ratio was compared with 1 in ways that show whether it
   matched the Commander, beside controls that give the same result in every order. All
   17 conditions gave the result this section's order predicts at each of 1,441 checks
-  from sim 1:13 to 4:06. Only `UnitRatioOnPlanet` was tried.
+  from sim 1:13 to 4:06. Only `UnitRatioOnPlanet` was tried in these games; `UnitRatio`
+  is tested below.
 - **Placement rules.** Q-Gold fabber entries for cheap structures each had one
   `unit_count_rules` rule that needs at least one allied unit of an expression within
   200, with `>=`, `Ally` and `FromBaseCenter`. A rule whose expression matches no unit
@@ -1280,9 +1287,9 @@ first was checked 219 times from sim 1:18 to 4:56 in one game and 2,544 times fr
 to 5:30 in another, the second 691 times from 1:01 to 2:25, and the third 1,940 times
 from 2:24 to 6:34, and none was built by the last unit count. The probe copy of Q-Gold
 had its own entries for these five structures removed, and a control game without these
-entries built none of them in 5 minutes. The `Commander & Air` entry of section 7 built
-teleporters in the game with the radar entry; both teleporter entries in the table ran
-in games without it.
+entries built none of them in 5 minutes. The section 7 entry on `Commander & Air` with
+`>=` 1, which built teleporters, ran in the game with this table's radar entry; both
+teleporter entries in this table ran in games without it.
 
 **Tested:** in four more games on build 124751, on the same day, the other
 build-condition fields read expressions in the same order. Q-Gold entries held
@@ -1303,13 +1310,16 @@ had the `Commander | Commander - Commander` conditions, and in the second its
 one.
 
 - **`UnitCount`, `AlliedUnitCountOnPlanet`, and the `unit_type_string0` of `UnitRatio`
-  and `UnitRatioOnPlanet`**, over `Commander` in `unit_type_string1`: 3,826 checks each
-  from sim 1:16 to 7:54 in the first game, 3,746 from 1:01 to 7:26 in the second, and
-  1,990 from 0:58 to 4:27 in the third.
+  and `UnitRatioOnPlanet`**, the two ratios each divided by `Commander`: 3,826 checks
+  each from sim 1:16 to 7:54 in the first game, 3,746 from 1:01 to 7:26 in the second,
+  and 1,990 from 0:58 to 4:27 in the third.
 - **`UnitCountInBase`, `UnitCountAroundBase` and `UnitCountPerPlanetRadius`:** 449
   checks each from sim 1:06 to 7:53, 90 from 0:32 to 7:26, and 18 from 0:30 to 4:17.
-- **The `unit_type_string1` of `UnitRatio`**, with the expressions and comparisons of the
-  `UnitRatioOnPlanet` test above: 3,826, 3,746 and 1,990 checks.
+- **The `unit_type_string1` of `UnitRatio`.** `Mobile - Commander` was divided by each
+  of the three `unit_type_string1` expressions of the `UnitRatioOnPlanet` test above,
+  with the same comparisons, and by two controls, `(Mobile - Commander)` and `Mobile`.
+  All five gave the result this section's order predicts at each of 3,826, 3,746 and
+  1,990 checks.
 - **`UnitPoolCount` and both fields of `UnitPoolRatio`.** The pool holds the mobile
   units, not the Commander, so these used the four expressions with
   `(Mobile & Land - Fabber - Commander)` in place of each `Commander`. They gave the
@@ -1330,14 +1340,16 @@ The validators read expressions in this order: `matchesExpression` and `requires
 
 **`Open question.`** The `unit_type_string0` of `UnitCountInCelestialTransit` and of
 `CanProvideAirSupportWithPoolUnits`, and the networks' `outputToTypes`, are taken to use
-the same parser, but were not tested. The two conditions count only units in a platoon
-on its way to another planet, or targets around an open air-support request. No shipped
+the same parser, but were not tested. The two conditions count only units in platoons
+travelling to a planet, and targets around an open air-support request. No shipped
 expression in them depends on the order. On 2026-12-10, every use in the base game,
 Queller, AI-Bugfixes, AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and
 GWO was one of `Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`,
 `Fabber & Orbital`, `Fabber - Orbital`, `Orbital & Recon` and
 `Orbital & (Recon | Scout)`. `debug` conditions like those above, on a game with a
-second planet the AI sends units to, or with air support asked for, would settle them.
+second planet the AI sends units to, or with air support asked for, would settle them,
+if a `Commander & Air` control fails while the matching control passes. Without that,
+an expression read in another order and matching nothing may give the same result.
 The stock networks' `outputToTypes` do depend on it, as in
 `Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
 probe is known for `outputToTypes`, as no build entry holds them; the dev team could
