@@ -297,12 +297,13 @@ which items are assisted and by how many fabbers, but not the priority bonus.
 **`Open question.`** Whether fabbers assist an item that sets a `max_num_assisters`
 above `0` and no `min_num_assisters`, and what sends them. The assist search does not
 skip such an item, but the report says that only items with a minimum above `0` count
-when an idle fabber checks for assist work. Three sandbox games would test the report
+when an idle fabber checks for assist work. Four sandbox games would test the report
 and this question, one item in each, so that one item's minimum cannot send fabbers to
 another: idle fabbers beside a fabber that builds the item, with its assisters counted.
-The items: one with no assister keys, one with only a `min_num_assisters` of `2` or
-more, and one with only a `max_num_assisters`. Each game needs more idle fabbers than
-that minimum.
+The items: one with no assister keys, one with only a `max_num_assisters` of `-1`, one
+with only a `min_num_assisters` of `2`, and one with only a `max_num_assisters` of `2`.
+Each game needs more than two idle fabbers, so that a count of two can be told apart
+from no limit.
 
 ### `target_layers`
 
