@@ -504,9 +504,9 @@ the Bug Faction's Assault Ripper. A ratio or count test that measures the land a
 where its expression would take in a commander, leaves out `NoBuild` too, so it counts
 neither the commanders nor the Assault Ripper: neither ever joins a platoon.
 
-The land attack pool counts subtract `AirDefense` and `OrbitalDefense`, as the base
-game's do. Those units join a platoon in its `Defense` squad, so they do not count
-towards its size.
+The land and amphibious attack pool counts subtract `AirDefense` and `OrbitalDefense`,
+as the base game's do. Those units join a platoon in its `Defense` squad, so they do not
+count towards its size.
 
 A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
 explosion, so where rules 2, 4, and 5 split units that share their types, the rows
