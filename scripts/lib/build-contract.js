@@ -13,7 +13,7 @@ const { byName } = require("./ai-data.js");
 const { byFolder, factionOf } = require("./factions.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
-  NOT_IN_REFERENCE,
+  LABS_ONLY,
   ON_TASK_TYPE_ONLY,
   TEST_TYPE_REFERENCE,
 } = require("./condition-reference.js");
@@ -74,6 +74,9 @@ const LAYER_KEYS = {
 // inherits, such as "constructor".
 const own = (table, key) =>
   Object.hasOwn(table, key) ? table[key] : undefined;
+
+const referenceFor = (test) =>
+  own(TEST_TYPE_REFERENCE, test) || own(LABS_ONLY, test);
 
 // "AIPlacementSpec: Unit count rule range above max of: " is in the binary; the number
 // is the dev team's.
@@ -208,14 +211,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
         "shipping"
     );
   }
-  if (NOT_IN_REFERENCE.includes(test)) {
-    report(
-      "uses a test that only Steam's labs build has, so it is switched off for " +
-        "every player on the default branch"
-    );
-    return;
-  }
-  const reference = own(TEST_TYPE_REFERENCE, test);
+  const reference = referenceFor(test);
   if (!reference) {
     return;
   }
@@ -246,7 +242,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
 // two entries do not share one stored result (issue #205). checkSeparatedConditions
 // checks that it does that.
 function ignoredParameters(condition) {
-  const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
+  const reference = referenceFor(condition.test_type);
   if (!reference) {
     return [];
   }

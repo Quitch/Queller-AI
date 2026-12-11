@@ -1436,9 +1436,10 @@ for (const name of Object.keys(TESTED)) {
 // Tests only the labs build has, so the whitelist holds them only when the vocabulary
 // was last extracted from that build: the energy-spot counterparts of the metal-spot tests,
 // each reading only `boolean`, from a map-making feature that has not been released. The
-// reference names them and gives no timing or scope, so they carry no entry. They stay
-// whitelisted, because the whitelist follows the binary. Data that used one would work
-// on labs only, so build-contract.js makes using one an error.
+// reference names them and gives no timing or scope, so they carry no entry; LABS_ONLY,
+// below, holds what build-contract.js checks for them instead. The validation follows
+// the labs build, so the data may use them. On any other build a condition that uses
+// one is an unknown test, which never passes.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
   "BaseHasEmptyEnergySpot",
@@ -1451,4 +1452,26 @@ const NOT_IN_REFERENCE = [
 // that whitelist.
 const ON_TASK_TYPE_ONLY = ["Commander"];
 
-module.exports = { NOT_IN_REFERENCE, ON_TASK_TYPE_ONLY, TEST_TYPE_REFERENCE };
+// What the build contract checks for the tests in NOT_IN_REFERENCE, in the shape of a
+// TEST_TYPE_REFERENCE entry without timing or scope. CanFindEnergySpotToBuild is the
+// counterpart of the metal-spot tests that read the builder, so it is taken to read the
+// builder too, which no source states: the check that follows from it, an error in a
+// platoon build, is the stricter one.
+const LABS_ONLY = Object.fromEntries(
+  NOT_IN_REFERENCE.map((name) => [
+    name,
+    {
+      reads: [],
+      boolean: "expected",
+      separators: [],
+      usesBuilder: name === "CanFindEnergySpotToBuild",
+    },
+  ])
+);
+
+module.exports = {
+  LABS_ONLY,
+  NOT_IN_REFERENCE,
+  ON_TASK_TYPE_ONLY,
+  TEST_TYPE_REFERENCE,
+};

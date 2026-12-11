@@ -23,7 +23,7 @@ The question a single build condition asks. Conditions within a group are AND'd 
 
 Evaluation cadence, per the wiki: every 2 seconds for every base by default. Some conditions are real time (every tick), some planet wide (once per planet) and some system fixed (evaluated once at start). The Evaluated column gives the PA dev team's per-test reading, which has two kinds and no evaluated-once kind: recomputed every tick, or reused for two seconds of game time - see [how conditions are evaluated](ai-engine.md#how-conditions-are-evaluated). Per the same reference, names are matched case-insensitively and no test has an alias.
 
-The reference does not describe `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot`, `CanFindEnergySpotToBuild`, which sit under Ungrouped. They are the energy-spot counterparts of the metal-spot tests, each reading only `boolean`, and exist only in Steam's `labs` build. Data that used one would work on labs only.
+The reference does not describe `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot`, `CanFindEnergySpotToBuild`, which sit under Ungrouped. They are the energy-spot counterparts of the metal-spot tests, each reading only `boolean`, and exist only in Steam's `labs` build. On any other build a condition that uses one never passes.
 
 ### Personality
 
@@ -237,11 +237,11 @@ The reference does not describe `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot`, 
 
 Present in the engine but not filed under any heading on the wiki.
 
-| Value                      | Source | Base AI | Reads | Evaluated | Notes |
-| -------------------------- | ------ | ------- | ----- | --------- | ----- |
-| `AllEnergySpotsFull`       | binary | -       | -     | -         | -     |
-| `BaseHasEmptyEnergySpot`   | binary | -       | -     | -         | -     |
-| `CanFindEnergySpotToBuild` | binary | 2       | -     | -         | -     |
+| Value                      | Source | Base AI | Reads     | Evaluated | Notes |
+| -------------------------- | ------ | ------- | --------- | --------- | ----- |
+| `AllEnergySpotsFull`       | binary | -       | `boolean` | -         | -     |
+| `BaseHasEmptyEnergySpot`   | binary | -       | `boolean` | -         | -     |
+| `CanFindEnergySpotToBuild` | binary | 2       | `boolean` | -         | -     |
 
 <sub>Meanings: palobby wiki, AI Build Conditions (oldid 3483); the `CanAttackWithPoolUnits` layer per the PA dev team after testing: "The layer is only a target filter" and "WL_Orbital waits for a known enemy orbital unit of any kind" ([first statement](https://discord.com/channels/467998465004273674/1493674807902994463/1575582393476059207); [follow-up](https://discord.com/channels/467998465004273674/1493674807902994463/1575620930254676122)); `BaseThreat`, `UnitCountInBase` and `PlanetIsMainEcoBase` per the PA dev team, reading the engine source (2026-12-01); the `respawn` flag per `ui/main/game/system_editor/system_editor.js` and the maps in `ui/main/shared/systems`; the Reads and Evaluated columns and every **Reference:** note per the PA dev team's build-condition reference, read from the engine's main branch (2026-12-01), except the notes on `PlanetHasUseablePlanetWeapon`, `PlanetCanBeUsedAsKineticWeapon`, `HaveThrustToMovePlanet` and `NoWhereToRun` and the last sentence on `UnableToExpand`, which are worded from the dev team's answers of the same day to further questions; the last sentence on `PlanetCanBeUsedAsKineticWeapon`, on a destroyed body, is from the reference.</sub>
 
