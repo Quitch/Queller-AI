@@ -351,6 +351,13 @@ const NOTES = {
     debug:
       "Switches on the printing of the entry's conditions that set `debug` " +
       "themselves. `validate:schema` rejects a shipped `true`.",
+    max_num_assisters:
+      "The most fabbers that may assist the item. `0` or less, or omitted: the " +
+      "item is never assisted. See [assisters](ai-engine.md#assisters).",
+    min_num_assisters:
+      "While the item has fewer assisters than this, `1000` is added to its " +
+      "priority. `0` or omitted: no bonus. A lower `max_num_assisters` is raised " +
+      "to it. See [assisters](ai-engine.md#assisters).",
     target_layers:
       "World layers a platoon's weapons may target; it narrows what the weapons " +
       "can hit and never widens it. Without it, one unit that can hit the seabed " +
@@ -450,7 +457,8 @@ const CATEGORIES = [
       "dev team's build-condition reference (2026-12-01), and seen working on the " +
       "labs build 124743 the same day; `target_layers` per the PA dev team's change " +
       "#1952 (2026-12-07), and seen ignored on the public release 124731 and the labs " +
-      "build 124749 the same day",
+      "build 124749 the same day; `max_num_assisters` and `min_num_assisters` per " +
+      "the PA dev team's reading of `main` (2026-12-11), not tested",
   },
   {
     key: "task_type",
