@@ -1100,19 +1100,40 @@ the 399-check game was not run again. The 318-check game and its rerun are the s
 and third games of section 8's test of the server's factory orders. `Enemy` rules were
 not tried.
 
-**`Inferred (behaviour).`** An `Ally` rule on a fabber entry whose expression of real
-type names matches no loaded unit spec, though some spec could match it, is skipped for
-the same reason. The evidence is the `Commander & Air` `>=` 1000 pair above. Confidence
-is high for a single name or for names joined with `&` alone, as in the tested rule,
-and medium for an expression that uses `-` or `|`. A pair of games for each rule would
-settle the untested forms: on stock specs a `>=` 1000 entry with the rule is placed,
-and with a test spec in the unit list that the rule matches, it is not. For a single
-name, the rule can be `Custom1`, a type that a faction mod supplies and no stock spec
-carries, with a test spec that carries `Custom1`. For `-` and `|`, the rules can be
-`Commander - Land` and `Commander & Air | Commander - Land`, with a test spec that
-carries `Commander` and not `Land`: neither matches a stock spec, as every stock
-Commander spec carries `Land`. For `Commander - Commander`, for `""`, and for a name
-that is not a type, the cause was not tested: only the result above is known.
+**Tested:** on the same build and day, the same holds for a single name, for `-`, and
+for `|`. Three more pairs of games each ran one game with a test spec in the unit list
+and a game set up the same way without it. Each game had section 8's test factories,
+though none is one of its games, a `""` `>=` 1000 entry for a metal storage, placed by
+sim 0:37 in every game, and an entry for a teleporter with the rule below at `>=` 1000,
+which the Commander tried once a storage existed. The checks counted below are those
+after the storage existed. Each test spec is a copy of the air scout, built by nothing, that carries only
+the type given below. The threat table shows it loaded in each game with it, and in no
+game without it. No game logged a `readToken` error, so the engine knows `Custom1` as a
+type.
+
+| Rule                                  | Test spec carries | With the test spec                           | Without it         |
+| ------------------------------------- | ----------------- | -------------------------------------------- | ------------------ |
+| `Custom1`                             | `Custom1`         | Not placed: 415 checks from sim 0:46 to 7:40 | Placed by sim 1:09 |
+| `Commander - Land`                    | `Commander`       | Not placed: 413 checks from sim 0:47 to 7:39 | Placed by sim 1:09 |
+| `Commander & Air \| Commander - Land` | `Commander`       | Not placed: 414 checks from sim 0:46 to 7:39 | Placed by sim 1:09 |
+
+On stock specs none of the three rules matches a spec: no stock spec carries `Custom1`,
+which a faction mod supplies, and every stock Commander spec carries `Land`. The test
+spec that carries `Commander` matches the third rule only through `Commander - Land`.
+The game picks the AI's commander at random from `commander_list.json`, and it differed
+within the second and third pairs. Every commander in that list carries `Land` and has
+the same build arm and `buildable_types`, so that does not change which rules match or
+what the Commander can build.
+
+**`Inferred (behaviour).`** Any other `Ally` rule on a fabber entry whose expression of
+real type names matches no loaded unit spec, though some spec could match it, is
+skipped for the same reason, whatever operators it combines. The evidence is the four
+pairs above: one for a single name and one for each operator. Confidence is high. A
+pair of games of the same design would settle a given expression: on stock specs an
+entry with the rule at `>=` 1000 is placed, and with a test spec that the rule matches,
+it is not, in a game whose log shows the entry checked and where the `""` entry was
+placed. For `Commander - Commander`, for `""`, and for a name that is not a type,
+the cause was not tested: only the result above is known.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and

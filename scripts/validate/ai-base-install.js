@@ -655,8 +655,8 @@ const allOf = (names) =>
     : names.join(" and ");
 
 // The engine does not apply a placement rule whose expression matches no unit spec:
-// tested on `Ally` rules for four such expressions, and inferred for other expressions
-// of real type names that some spec could match (docs/ai-engine.md, section 7). The
+// tested on `Ally` rules for the expressions section 7 of docs/ai-engine.md lists, and
+// inferred for other expressions of real type names that some spec could match. The
 // engine judges each game on its own, and a faction's types match only in a game with
 // its mod, so a rule is judged in each game its entry runs in. A game whose unit list
 // cannot be read cannot judge, and the note names it.
