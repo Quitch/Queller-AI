@@ -280,8 +280,8 @@ Traps in that table:
 
 **Reported (dev team).** The PA dev team's reading of the AI code on `main`,
 2026-12-11. It was not run in a game, and not compared with the public release. Both
-keys are `0` when omitted. The sandbox games under the open question below would test
-which items are assisted and by how many fabbers, but not the priority bonus.
+keys are `0` when omitted. The sandbox games after the list would test which items are
+assisted and by how many fabbers, but not the priority bonus.
 
 - **A `max_num_assisters` of `0` or less, or none, means the item is never assisted,
   unless `min_num_assisters` is above `0`** (see the last point). The assist search
@@ -294,16 +294,22 @@ which items are assisted and by how many fabbers, but not the priority bonus.
 - **A maximum below the minimum is raised to the minimum.** So an item that sets only
   `min_num_assisters` is assisted up to that number.
 
-**`Open question.`** Whether fabbers assist an item that sets a `max_num_assisters`
-above `0` and no `min_num_assisters`, and what sends them. The assist search does not
-skip such an item, but the report says that only items with a minimum above `0` count
-when an idle fabber checks for assist work. Four sandbox games would test the report
-and this question, one item in each, so that one item's minimum cannot send fabbers to
-another: idle fabbers beside a fabber that builds the item, with its assisters counted.
-The items: one with no assister keys, one with only a `max_num_assisters` of `-1`, one
-with only a `min_num_assisters` of `2`, and one with only a `max_num_assisters` of `2`.
-Each game needs more than two idle fabbers, so that a count of two can be told apart
-from no limit.
+Four sandbox games would test the report, one item in each, so that one item's minimum
+cannot send fabbers to another: idle fabbers beside a fabber that builds the item, with
+its assisters counted. The items: one with no assister keys, one with only a
+`max_num_assisters` of `-1`, one with only a `min_num_assisters` of `2`, and one with
+only a `max_num_assisters` of `2`. Each game needs more than two idle fabbers, so that a
+count of two can be told apart from no limit.
+
+**`Inferred (behaviour).`** Fabbers assist an item that sets a `max_num_assisters` above
+`0` and no `min_num_assisters`. Queller's maintainer has seen it in play, as of
+2026-12-11. So a minimum adds the bonus, but an item needs only a maximum above `0` to be
+assisted. The last of the four games above would confirm it.
+
+**`Open question.`** What sends fabbers to such an item. The assist search does not skip
+it, but the report says that only items with a minimum above `0` count when an idle
+fabber checks whether there is assist work worth doing. The dev team could answer it
+from the engine source.
 
 ### `target_layers`
 
