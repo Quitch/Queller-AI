@@ -457,6 +457,7 @@
       "instance_count": 1,
       "min_num_assisters": 1,
       "max_num_assisters": 3,
+      "shared_instance_count": "Geothermal",
       "priority": 511,
       "builders": ["AnyBasicFabber", "AnyAdvancedFabber", "OrbitalFabber"],
       "build_conditions": [

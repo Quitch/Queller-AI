@@ -27,6 +27,7 @@
 - Every difficulty correctly identifies Unit Cannons
 - Uber's Unit Cannon builds Sparks when it cannot build Slammers
 - Once a Planetary Annihilation update adds them, every difficulty builds Geothermal Plants on energy spots
+- Every difficulty's MLA commander builds Geothermal Plants when it cannot build a metal extractor or energy generator
 
 ## v5.27.0 - 2026-12-03
 
