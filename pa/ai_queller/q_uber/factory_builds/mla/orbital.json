@@ -216,7 +216,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Orbital & Transport",
+            "unit_type_string0": "Orbital & Transport & Interplanetary",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -243,7 +243,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Orbital & Transport",
+            "unit_type_string0": "Orbital & Transport & Interplanetary",
             "compare0": "<",
             "boolean": true,
             "value0": 1
