@@ -302,16 +302,17 @@ only a `max_num_assisters` of `2`. Each game needs more than two idle fabbers, s
 count of two can be told apart from no limit.
 
 **`Inferred (behaviour).`** Fabbers assist an item that sets a `max_num_assisters` above
-`0` and no `min_num_assisters`. Queller's maintainer has seen it in play, as of
-2026-12-11, with Queller's tiers, in each of which other fabber items set a minimum. The
-game with only a `max_num_assisters` of `2` would confirm it with no other item in play.
+`0` and no `min_num_assisters`, at least while other fabber items set a minimum. Queller's
+maintainer has seen it in play, as of 2026-12-11, with Queller's tiers, in each of which
+other fabber items set a minimum. The game with only a `max_num_assisters` of `2` would
+show whether it also holds with no other item in play.
 
 **`Open question.`** What sends fabbers to such an item, and whether it needs another
 item with a minimum above `0`. The assist search does not skip it, but the report says
 that only items with a minimum above `0` count when an idle fabber checks whether there
 is assist work worth doing, so another item's minimum may be what starts the check. The
-game with only a `max_num_assisters` of `2` would show whether it is, and the dev team
-could name what sends them.
+game with only a `max_num_assisters` of `2` would show whether another item's minimum is
+needed, and the dev team could name what sends the fabbers.
 
 ### `target_layers`
 
