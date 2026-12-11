@@ -854,7 +854,8 @@ were read again on the labs build 124749, in the table below:
 
 - **`Land`, `Air`, `Naval`, `Sub` and `Orbital` are health.** A unit scores its
   `max_health` on the type for the layer it lives on. Factories, economy structures,
-  radar and the strategic launchers score 0 on all of them.
+  radar and the strategic launchers score 0 on all of them, unless they are in orbit:
+  the Orbital Factory scores 9000 on `Orbital` and the Jig (`mining_platform`) 3000.
 - **`AntiSurface`, `AntiAir`, `AntiSub` and `AntiOrbital` are damage per second** against
   that kind of target. For a simple weapon the value is its rate of fire times its
   damage.
@@ -870,9 +871,11 @@ were read again on the labs build 124749, in the table below:
 - **Reach is the longest weapon range**, also when that weapon deals no damage, such as a
   self-destruct timer. A unit with no weapon gets a small fixed reach, and the nuke and
   anti-nuke units, the mobile Ward included, get a reach of 1.
-- **Resource producers, `Scout` units, and `Recon` units get a fixed reach of 5.** Their
-  weapon ranges are not read, and their health and damage values stay. So the Icarus
-  (`solar_drone`) scores its 60 `AntiAir` with a reach of 5, where its weapon reaches 105.
+- **Resource producers other than Commanders, `Scout` units, and `Recon` units get a
+  fixed reach of 5.** Their weapon ranges are not read. The rule changes only the reach:
+  a unit's other values are scored as they are without it. So the Icarus (`solar_drone`)
+  scores its `AntiAir` with a reach of 5, where its weapon reaches 105. A Commander has
+  `production` and keeps its weapon reach of 160.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
@@ -920,8 +923,10 @@ reach of 5, with `Land` 1500 and `AntiSurface` 225 as before. Production also ad
 `Economy` and `EconomyProduction` (2.26 and 0.01 for 1 energy), and `Scout` and `Recon`
 added `Economy` 5. These logged 5000 still: `production` of 0 energy, the `Economy`,
 `EnergyProduction`, `Radar`, and `SelfDestruct` unit types, a radar observer, and
-`storage`. Not tested: why transports, the teleporter, the control module, and the titan
-structure also log a reach of 5.
+`storage`. Not tested: why transports, the teleporter, the Halley (`delta_v_engine`), the
+control module, and the titan structure also log a reach of 5, and which property gives
+a factory, an economy structure, or a radar on the ground its 0 health. On the turret
+copy, `production`, `Scout`, and `Recon` did not.
 
 **Inferred (behaviour).** A remembered enemy Holkins or Unit Cannon adds nothing to
 `AntiSurface`, so on its own it cannot make a base not Active, and the `AntiSurface`
