@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Once a Planetary Annihilation update adds them, every difficulty builds Geothermal Plants on energy spots
 - Every difficulty supports the Bug faction
 - Every difficulty supports the Exiles faction
 - Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
@@ -28,6 +27,7 @@
 - Every difficulty correctly identifies Unit Cannons
 - Uber's Unit Cannon builds Sparks when it cannot build Slammers
 - Casual and Bronze no longer wait for orbital units that aren't carrying a fabber, such as orbital fabbers, to finish travelling between planets before sending a fabber to a new planet
+- Once a Planetary Annihilation update adds them, every difficulty builds Geothermal Plants on energy spots
 
 ## v5.27.0 - 2026-12-03
 
