@@ -12,8 +12,8 @@
 // SOURCING RULE, and the reason this file is worth trusting: nothing here is inferred
 // from a value's name. A note exists only where a cited source says it, and the source
 // is named per category in `sources`. A value with no documented meaning gets no note
-// rather than a plausible guess - the tables still carry its observed parameters and
-// usage counts, which are facts derived from the data.
+// rather than a plausible guess - the tables still carry its usage count in the base
+// game's AI, which is a fact derived from the data.
 //
 // Primary source is the palobby wiki, archived 2021-09-05:
 //   https://wiki.palobby.com/wiki/Planetary_Annihilation_AI_Build_Conditions (oldid 3483)
@@ -24,6 +24,7 @@
 // types or squads.
 
 const {
+  LABS_ONLY,
   NOT_IN_REFERENCE,
   TEST_TYPE_REFERENCE,
 } = require("./condition-reference.js");
@@ -195,7 +196,8 @@ const NEURAL_ATTACK_NOTE =
 // "What the influence types score".
 const HEALTH_NOTE =
   "The unit's `max_health`, on the type for the layer the unit lives on. Factories, " +
-  "economy structures, radar and the strategic launchers score 0.";
+  "economy structures, radar and the strategic launchers score 0, unless they are in orbit. " +
+  "The Unit Cannon scores its health on `Orbital`.";
 const DAMAGE_NOTE =
   "Damage per second against that kind of target: rate of fire times damage for a " +
   "simple weapon.";
@@ -285,11 +287,18 @@ const NOTES = {
     Naval: HEALTH_NOTE,
     Sub: HEALTH_NOTE,
     Orbital: HEALTH_NOTE,
-    AntiSurface: DAMAGE_NOTE + " A fabber scores 1.",
+    AntiSurface:
+      DAMAGE_NOTE +
+      " A fabber scores 1. An advanced Artillery structure adds nothing here, only " +
+      "its `Artillery` mark. A basic Artillery structure and a Tactical structure add " +
+      "their damage too.",
     AntiAir: DAMAGE_NOTE,
     AntiSub: DAMAGE_NOTE,
     AntiOrbital: DAMAGE_NOTE,
-    Artillery: COUNT_NOTE,
+    Artillery:
+      "1 for each Artillery or Tactical structure, and 0 for every mobile unit, " +
+      "mobile artillery included: a count, not a strength. The engine never reads " +
+      "this type itself. Only AI files that name it use it.",
     Nuke: COUNT_NOTE,
     AntiNuke: COUNT_NOTE,
     AntiPlanet: COUNT_NOTE,
@@ -343,6 +352,21 @@ const NOTES = {
     debug:
       "Switches on the printing of the entry's conditions that set `debug` " +
       "themselves. `validate:schema` rejects a shipped `true`.",
+    max_num_assisters:
+      "The most fabbers that may assist the item. `0` or less, or omitted: the " +
+      "item is never assisted, unless `min_num_assisters` is above `0`, which " +
+      "raises it. See [assisters](ai-engine.md#assisters).",
+    min_num_assisters:
+      "While the item has fewer assisters than this, `1000` is added to its " +
+      "priority. `0` or omitted: no bonus. A lower `max_num_assisters` is raised " +
+      "to it. See [assisters](ai-engine.md#assisters).",
+    target_layers:
+      "World layers a platoon's weapons may target; it narrows what the weapons " +
+      "can hit and never widens it. Without it, one unit that can hit the seabed " +
+      "makes its whole land platoon look for seabed targets. The public release " +
+      "124731 and the labs build 124749 ignore it. The labs builds 124750 and " +
+      "124751 have the key in their binaries and in their stock data, and neither " +
+      "is tested.",
   },
   alliance: {
     Ally: "Also accepted as `Allied`.",
@@ -393,7 +417,7 @@ const CATEGORIES = [
         present.map((name) => "`" + name + "`").join(", ") +
         ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
         "metal-spot tests, each reading only `boolean`, and exist only in Steam's " +
-        "`labs` build. Data that used one would work on labs only."
+        "`labs` build. On any other build a condition that uses one never passes."
       );
     },
     source:
@@ -420,7 +444,7 @@ const CATEGORIES = [
     fields: ["`build_list[].build_conditions[][].*`"],
     summary:
       "Every key the engine reads from a condition object. Which of them a given " +
-      "condition uses depends on its `test_type` - see the parameter columns above.",
+      "condition uses depends on its `test_type` - see the Reads column above.",
     source:
       "engine string table; `debug` per the PA dev team's build-condition reference " +
       "(2026-12-01), and seen working on the labs build 124743 the same day",
@@ -433,7 +457,10 @@ const CATEGORIES = [
     source:
       "engine string table, plus the base game's own AI data; `debug` per the PA " +
       "dev team's build-condition reference (2026-12-01), and seen working on the " +
-      "labs build 124743 the same day",
+      "labs build 124743 the same day; `target_layers` per the PA dev team's change " +
+      "#1952 (2026-12-07), and seen ignored on the public release 124731 and the labs " +
+      "build 124749 the same day; `max_num_assisters` and `min_num_assisters` per " +
+      "the PA dev team's reading of `main` (2026-12-11), not tested",
   },
   {
     key: "task_type",
@@ -524,7 +551,10 @@ const CATEGORIES = [
     source:
       "engine string table, plus the base game's own AI data; what `Economy` and " +
       "`EconomyProduction` score per the PA dev team, reading the engine source " +
-      "(2026-12-01); the other types from the per-unit values the server logs under " +
+      "(2026-12-01); which units carry the `Artillery` mark and what artillery adds to " +
+      "`AntiSurface` per the PA dev team, reading the engine source on `main` " +
+      "(2026-12-09), and matching the values logged on the labs build 124749 " +
+      "(2026-12-08); the other types from the per-unit values the server logs under " +
       "`--ai-debug`, read on the labs build 124743 (2026-12-01)",
   },
   {
@@ -626,7 +656,7 @@ function provenance(entry, value) {
 // The reference's two columns, and its note, for one build condition type. A test the
 // reference does not list gets a dash, not a guess.
 function readsCell(value) {
-  const reference = TEST_TYPE_REFERENCE[value];
+  const reference = TEST_TYPE_REFERENCE[value] || LABS_ONLY[value];
   if (!reference) {
     return "-";
   }
@@ -675,27 +705,18 @@ function noteCell(category, notes, value) {
   return parts.length ? parts.join(" ") : "-";
 }
 
-function renderRows(category, entry, usage, parameters, notes, values) {
+function renderRows(category, entry, baseCounts, notes, values) {
   const rows = [];
-  const withParameters = category.key === "test_type";
+  const withReference = category.key === "test_type";
   for (const value of values) {
-    const used = usage.here[value] || 0;
-    const base = usage.base[value] || 0;
+    const base = baseCounts[value] || 0;
     const cells = [
       code(value),
       provenance(entry, value),
-      used ? String(used) : "-",
       base ? String(base) : "-",
     ];
-    if (withParameters) {
-      const observed = parameters[value];
-      cells.push(
-        observed && observed.length
-          ? observed.map((p) => code(p)).join(", ")
-          : "-",
-        readsCell(value),
-        evaluatedCell(value)
-      );
+    if (withReference) {
+      cells.push(readsCell(value), evaluatedCell(value));
     }
     cells.push(escape(noteCell(category, notes, value)));
     rows.push(`| ${cells.join(" | ")} |`);
@@ -703,15 +724,15 @@ function renderRows(category, entry, usage, parameters, notes, values) {
   return rows;
 }
 
-function renderCategory(category, entry, usage, parameters) {
+function renderCategory(category, entry, baseCounts) {
   const notes = NOTES[category.key] || {};
-  const withParameters = category.key === "test_type";
-  const header = withParameters
-    ? "| Value | Source | Used here | Base AI | Parameters used here | Reads | Evaluated | Notes |"
-    : "| Value | Source | Used here | Base AI | Notes |";
-  const divider = withParameters
-    ? "| --- | --- | --- | --- | --- | --- | --- | --- |"
-    : "| --- | --- | --- | --- | --- |";
+  const withReference = category.key === "test_type";
+  const header = withReference
+    ? "| Value | Source | Base AI | Reads | Evaluated | Notes |"
+    : "| Value | Source | Base AI | Notes |";
+  const divider = withReference
+    ? "| --- | --- | --- | --- | --- | --- |"
+    : "| --- | --- | --- | --- |";
 
   const out = [
     `## ${category.title}`,
@@ -733,7 +754,7 @@ function renderCategory(category, entry, usage, parameters) {
   }
 
   const rowFor = (values) =>
-    renderRows(category, entry, usage, parameters, notes, values);
+    renderRows(category, entry, baseCounts, notes, values);
 
   if (category.grouped) {
     const grouped = new Set();
@@ -789,7 +810,7 @@ function sourceLine(generatedFrom) {
         "the PA build was not recorded).";
 }
 
-function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
+function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
   const lines = [
     "# Engine vocabulary",
     "",
@@ -813,9 +834,11 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "case: they are too short for the scan to tell from noise. " +
       "`documented` means neither source yields it and the generator trusts it for a " +
       "stated reason.",
-    "- **Used here** - occurrences in `pa/ai_queller/**`. A `-` means this mod does not " +
-      "use the value; it is still legal.",
-    "- **Base AI** - occurrences in the base game's own `pa/ai` and `pa_ex1/ai`.",
+    "- **Base AI** - occurrences in the base game's own `pa/ai` and `pa_ex1/ai`. A `-` " +
+      "means neither uses the value; it is still legal. Queller is not counted, neither " +
+      "the base game's copy in `pa_ex1/ai_queller` nor `pa/ai_queller/**` here: this " +
+      "repo's count would change with every edit to its data, and this document is " +
+      "only regenerated after a PA patch.",
     "- **Notes** - only present where a cited source says something. A `-` means no " +
       "documented meaning was found, not that the value does nothing. Nothing in this " +
       "column is inferred from the value's name.",
@@ -824,7 +847,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
       "for two seconds of game time; cached per base, or planet-wide, which means " +
       "evaluated against the planet's main base and shared by every base on the " +
       "planet. `none` means the test " +
-      "reads no parameter. Parameters used here never holds a key that is missing " +
+      "reads no parameter. This mod's data never sets a key that is missing " +
       "from Reads: the engine would ignore it, and `validate:schema` rejects it. " +
       "The one exception is `string0` on `FactoryHasOpenSlot` and " +
       "`FactorySlotsEmpty`: the missile entries set it so that two kinds of silo do " +
@@ -874,9 +897,7 @@ function renderMarkdown({ vocabulary, usage, parameters, generatedFrom }) {
     if (!entry) {
       continue;
     }
-    lines.push(
-      ...renderCategory(category, entry, usage[category.key], parameters)
-    );
+    lines.push(...renderCategory(category, entry, baseCounts[category.key]));
   }
   return lines.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
 }

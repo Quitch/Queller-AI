@@ -43,11 +43,11 @@ npm run lint:js               # eslint .
 npm run format:check          # prettier --check .
 npm run format:write          # prettier --write .
 npm run validate              # all five validate:* checks below, in sequence
-npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads
+npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads, empty placement rules
 npm run validate:refs         # cross-references: to_build/builders/condition targets, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
-npm run validate:base-install # spec_ids, unit types, map features, Commander builders, shadow coverage - needs the base game, skips without it
+npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, placement rules that match no unit, shadow coverage - needs the base game, skips without it
 npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits and the threat table)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
@@ -75,9 +75,15 @@ tell you about: every `to_build`, `builders` and unit-map-naming condition resol
 within its own tier; every `test_type`, `task_type`, `squad`, `base_sort`,
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
-every fabber and factory build entry has a list of builders; no build entry sits at
-`priority` 0; every `HasPersonalityTag` string is declared in
-`new_game.js`; and the `unit_maps/` files stay identical across tiers.
+every fabber and factory build entry has a list of builders; every placement rule in
+`unit_count_rules` has a `unit_type_string` that is not empty, since the engine does not
+apply a rule on an empty one; no build entry sits at
+`priority` 0 unless `SWITCHED_OFF` in `scripts/validate/ai-schema.js` names it; every
+platoon template squad and every `UnitPoolCount` or `UnitPoolRatio` in a platoon build
+requires `Mobile`, unless it selects `Structure` and no platoon build other than an
+`Artillery`, `Nuke` or `UnitCannon` one uses it, which includes a template that no build
+forms (issue #268); every `HasPersonalityTag` string is declared in `new_game.js`; and the
+`unit_maps/` files stay identical across tiers.
 
 It also checks each build entry against the PA dev team's build-condition reference
 (`scripts/lib/build-contract.js`, from `scripts/lib/condition-reference.js`): a condition
@@ -87,6 +93,15 @@ of the engine source, not a test. One exception: the missile entries set an unre
 `string0` on `FactoryHasOpenSlot` and `FactorySlotsEmpty`, so that a nuke silo and an
 anti-nuke silo in one base do not share a stored result (`docs/ai-engine.md`, "How
 conditions are evaluated").
+
+The validation follows the Steam `labs` build that the install is on, not the default
+branch. So the data may use the energy-spot tests, which only the labs build has; the
+reference says only that each reads `boolean`, so the contract checks that, and refuses
+`CanFindEnergySpotToBuild` in a platoon build on the assumption that it reads the builder
+like its metal-spot twins (`LABS_ONLY` in `scripts/lib/condition-reference.js`). On
+the default branch such a condition is an unknown test and never passes, so the condition
+group that holds it never passes there (`docs/ai-engine.md`, "Which build a claim
+describes").
 
 The validator is **stricter than the engine on purpose**, so that each name has one
 spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.
@@ -99,7 +114,8 @@ does not.
 off at runtime. In a shipped file it is dead data: either the number is wrong or the
 entry should go. `Walker Foundry - Fabbers` sat at 0 in Gold and Platinum until
 `f5a55850`, and the base install's frozen snapshot still ships it that way, so a stock
-install is running that dead build today.
+install is running that dead build today. An entry kept at 0 on purpose goes in
+`SWITCHED_OFF`, with its reason.
 
 The enum whitelists are not hand-written. `scripts/lib/engine-vocabulary.json` is
 extracted from `bin_x64/server.exe` by `npm run refresh:vocabulary`, which walks the
@@ -113,14 +129,19 @@ each with its reason, under `DOCUMENTED` in the generator; `base_sort` and
 `placement_type` share one string run in the binary and are split by a table there,
 which the refresh checks against the run and the base game's data.
 Re-run it after a PA patch; the extraction asserts its own anchors and fails loudly
-rather than emitting a truncated whitelist.
+rather than emitting a truncated whitelist. It also fails when a table holds a string
+that is not a name, until `RUNS` lists that string as `noise`. A string that is a name,
+such as a function name, passes. So the refresh lists, by category, each value from the
+binary that it adds to the snapshot on disk or removes from it. Read that list from the
+first refresh after a patch: the next refresh compares with this one's output and lists
+nothing. The anchors are those of Steam's `labs` builds 124750 and 124751.
 
 The same command also writes **`docs/engine-vocabulary.md`** — the human-readable half.
-Every whitelist, the JSON keys it governs, how often each value is used here versus in
-the base game's own AI data, the parameters each build condition is actually written
-with, and what the value means where a cited source says so. Read it when you need to
-know whether the engine has a condition for something before writing one; the "Used
-here" column doubles as a map of which engine features Queller has never reached for.
+Every whitelist, the JSON keys it governs, how often the base game's own AI data uses
+each value, and what the value means where a cited source says so. Read it when you need
+to know whether the engine has a condition for something before writing one. It has no
+counts for `pa/ai_queller/**`: those change with every data edit, and the document is
+only regenerated after a PA patch, so they drifted. Grep the tree for those.
 
 Both generated files are written through Prettier by the generator, so regenerating
 never breaks `format:check`. Meanings live in `scripts/lib/vocabulary-reference.js`,
@@ -137,10 +158,21 @@ applied to one copy of a branch and not the other, so any it reports are worth r
 rather than clearing.
 
 `validate:base-install` needs a PA install and skips without one, saying so in its
-output. Point it somewhere specific with an argument or `$PA_MEDIA_PATH`. A path in the
+output. Point it somewhere specific with an argument or `$PA_MEDIA_PATH`. A faction
+mod's specs are read from the mod: its folder in `server_mods/`, else its zip in
+`download/`, or the folder that its variable in `scripts/lib/factions.js` names (such as
+`$LEGION_SERVER_PATH`). A checkout outside `server_mods/` finds the mods in Windows'
+default PA data folder; on another system it needs the variables. A mod that is not
+found is skipped and named in the output, and so is a mod whose zip cannot be read or
+holds no unit specs, with a warning that names the zip. A spec that only a mod's map
+names and that neither the base install nor the installed mod has is an error. A spec
+that a base-game map also names is checked against the base install alone. A path in the
 base install's snapshot that this repo no longer ships is a **warning**, not an error:
 it is the normal state after a file is removed here, until the base game takes the next
-copy of this repo. Read each one; see "Relationship to the base install".
+copy of this repo. Read each one; see "Relationship to the base install". A placement
+rule whose expression matches no unit in a game its entry runs in is a **warning** too:
+the engine does not apply it in that game (`docs/ai-engine.md`, section 7), but a
+faction's types match only when that mod is found, so the result depends on the machine.
 
 `validate:docs` regenerates `docs/tier-inventory.md` in memory and fails if the committed
 copy differs, then checks that every relative link and heading anchor in `docs/`,
@@ -318,14 +350,17 @@ of the source, so test a change to it in game.
 Nothing in a build list names a `.json` unit spec directly — `to_build` and `builders`
 name **unit map keys**, resolved by each tier's `unit_maps/` to a `spec_id` or a
 `unit_types` expression. That indirection is what makes the faction split work, and the
-four maps are identical across tiers (`validate:refs` asserts it).
+maps are identical across tiers (`validate:refs` asserts it).
 
 The consequence to hold on to: `UNITTYPE_Custom58` is the MLA/base-game faction tag and
 `UNITTYPE_Custom1` is Legion's, so with Legion absent its `spec_id`s do not resolve, its
 `Custom1` aggregates match nothing, and the whole `legion/` half of every tree is inert.
 That is why `fabber_builds/legion/` and `fabber_builds/mla/` sit side by side under one
 `ai_path` with **no gating condition between them** — do not add one. Legion expressions
-also reference a `Shield` unit type only Legion defines; expected, not a typo.
+also reference a `Shield` unit type only Legion defines; expected, not a typo. Exiles
+(`Custom6`) works the same way, with one exception: an Exiles army also builds the MLA
+orbital units, so it runs some `mla/` entries. `docs/factions.md` has the rules for
+writing a faction's folder.
 
 ### Build specs
 
@@ -360,8 +395,9 @@ then bypasses — it drives factory and fabber mix with explicit `UnitRatioOnPla
 and `min_advanced_fabbers` _are_ live, via `MetMinBasicFabberCount` and
 `MetMinAdvancedFabberCount`.
 
-Per-value usage counts, for this repo and for the base game's own AI data, are in
-`docs/engine-vocabulary.md`.
+Per-value usage counts for the base game's own AI data are in
+`docs/engine-vocabulary.md`. For this repo, `docs/tier-inventory.md` counts task types,
+squad roles and personality tags per tier; grep `pa/ai_queller` for anything else.
 
 ### Platoon templates
 
@@ -440,7 +476,9 @@ the one that matches the question rather than loading all of it:
 | `docs/ai-engine.md`         | How PA's AI engine works, independent of this mod.       | no        |
 | `docs/architecture.md`      | How this mod is built; two end-to-end worked examples.   | no        |
 | `docs/engine-vocabulary.md` | Every legal enum value and its meaning.                  | yes       |
+| `docs/factions.md`          | How each faction's folder is written; its unit choices.  | no        |
 | `docs/releasing.md`         | How to cut a release; how `master` is built.             | no        |
+| `docs/testing.md`           | How to watch a condition's result in a running game.     | no        |
 | `docs/tier-inventory.md`    | What is in each tier; **every count**.                   | yes       |
 
 **Counts live only in `docs/tier-inventory.md`.** A number written into this file or any
@@ -496,7 +534,8 @@ shipped — checked against both this repo and the whole base install:
   copy; see "How the engine consumes a tier".
 
 Conversely, `cross_planet_shared_count` is used both here and in the base game's AI data
-(counts in `docs/engine-vocabulary.md`) but appears in no published documentation.
+(the base game's count is in `docs/engine-vocabulary.md`) but appears in no published
+documentation.
 
 The wiki's unit-type list is also incomplete. Base TITANS specs additionally use
 `UNITTYPE_Amphibious`, `Interplanetary`, `Radar`, `RadarJammer`, `TacticalDefense`,
@@ -563,6 +602,63 @@ Do not "complete the set".
   anti-orbital defence"). Update it for anything a player would notice.
 - Licence is CC BY 4.0; the README asks that derivative work credit Quitch's Queller AI.
 
+## Rulings
+
+Decisions already made. Do not raise them as review findings, and do not reverse them
+without new evidence and a new ruling.
+
+- **Never reorder the affordability tests.** `CanAffordBuildDemand` and
+  `CanAffordPotentialDrain` keep their place in each condition group, even where a
+  cheaper test comes after them. A failed `CanAffordPotentialDrain` sets the AI's metal
+  or energy desire flag, and a failed `CanAffordBuildDemand` can (`DesireMetal` in
+  `docs/engine-vocabulary.md`). Those flags start economy builds that the tiers depend
+  on. Moving the tests later is a balance change, not a tidy-up: in same-game A/B
+  comparisons, a reordered Q-Gold set `DesireMetal` less often, had fewer extractors and
+  units, and lost every decided game. Ruled on #206 (2026-12-02); PRs #247 and #250 were
+  closed unmerged.
+- **The `threat` placement rules on the metal extractor entries stay.** The engine never
+  applies a `threat` rule to metal extractors (`docs/ai-engine.md`, section 7), so they
+  look dead. But GW-AI-Overhaul's Planetary Excavation Commander
+  (`ui/main/game/galactic_war/cards/nem_start_planetary.js` in that repo) turns those
+  entries into ordinary placed structures gated by `CanFindPlaceToBuild`, which reads the
+  entry's `placement_rules`. So the rules probably apply in Galactic War; this is
+  inferred, not tested in game. Ruled 2026-12-01. The card selects the entries by
+  `to_build` (`BasicMetalExtractor`, `AdvancedMetalExtractor`). It removes a metal-spot
+  test only where the whole test object matches,
+  `{ "test_type": "CanFindMetalSpotToBuildBasic", "boolean": true }` (or `...Advanced`),
+  and it deletes `task_type` only where it is `AreaBuild`. A change to any of those on an extractor entry
+  changes what the card does, so grep the whole GW-AI-Overhaul repo before you make one.
+- **Bronze's and Casual's fabber transit waits are wide on purpose.** Their "Move Fabber
+  To Planet" entries hold while any `Fabber` (Bronze) or any `Orbital` unit (Casual) is
+  in celestial transit, not only the fabbers they send (`Fabber - Orbital`, as Silver
+  has). The wider wait slows the lower tiers' expansion to other planets. Ruled on #382
+  (2026-12-11), whose fix #388 was reverted by #397.
+- **The README names the tiers without the `Q-` prefix**: Casual, Bronze, Silver, Gold,
+  Platinum, and Uber, in the ratings table under RECOMMENDED DIFFICULTY too. The prefix
+  is added in the lobby only (`ui/mods/com.pa.quitch.qquellerai/new_game.js`), to tell
+  the tiers apart from the stock difficulties. **The ratings table has no usage hint, by
+  choice.** Do not ask for one. Both ruled on PR #261 (2026-12-03).
+- **The Unit Cannon's Ant, Dox and Spark entries stay at priority 50**, under
+  `Slammer - Unit Cannon` at 100, in Silver to Uber. They are never built while the Unit
+  Cannon can build the Slammer, so they look dead. They are a fallback for an army that
+  cannot: one with the Slammer disabled in Community Mods' unit restrictions, or a
+  Galactic War army that does not hold it. Do not remove them or raise them.
+  `docs/architecture.md`, "The Unit Cannon's fallback entries", has the details.
+  Ruled on #332 (2026-12-10).
+- **The entries in `docs/architecture.md`, "The advanced factories' fallback entries",
+  keep their advanced factory builder and their priority of 97.** They are basic-unit
+  entries in the Legion lists of Casual, Bronze, Platinum and Uber and in Platinum's
+  Exiles bot list. For the advanced factory, an entry at 198 or 199 passes whenever each
+  of them does, so it builds them only when it cannot build the higher units. Like the
+  Unit Cannon's entries at 50, they are a fallback, for a game whose unit restrictions
+  disable the higher units. Do not remove the advanced builder key or raise the
+  priority. #331's move of Gold's Kestrel, Basilisk and Gargoyle to 199 is not a
+  precedent for them. Ruled on #401 (2026-12-11).
+- **Legion has fewer advanced defences at metal extractors than MLA, by choice.** MLA's
+  `Advanced Laser Defense Tower - Mex` (Bronze, Silver, and Uber) and `Catapult - Mex`
+  (Bronze and Uber) have no Legion twin. Do not add one. The advanced torpedo launcher is
+  the exception: Bronze and Uber Legion have `Tsunami - Mex`. Ruled on #404 (2026-12-11).
+
 ## Release process
 
 `docs/releasing.md` has the steps. Work happens on `develop`; `master` is the published
@@ -608,3 +704,9 @@ the server. Consequences worth knowing before editing:
 - GWO's `ops` table (`append`, `prepend`, `replace`, `remove`, `new`, `squad`) matches
   build entries by `name` and by unit map key, so renaming a build entry in those three
   tiers is a cross-repo change.
+- **An MLA army's unit map in a GW battle is `q_uber`'s `ai_unit_map.json` and
+  `ai_unit_map_x1.json`, and nothing else.** GWO builds it from those two files for
+  every Queller army, whatever its tier. With GW Server Mods 1.6.3 or later, the battle
+  gets this mod's copies of them in place of GWO's. So an MLA key that Queller adds goes
+  in `ai_unit_map.json` (`docs/factions.md`, "The factions"), never in a file of its
+  own: `validate:schema` rejects one.

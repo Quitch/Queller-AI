@@ -9,6 +9,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { UnreadableZip, extractUnitSpecs } = require("./zip.js");
 
 const CANDIDATES = [
   process.env.PA_MEDIA_PATH,
@@ -79,30 +80,95 @@ function resolveSpecPath(mediaPath, specId) {
   return null;
 }
 
-// Legion Expansion's server mod, for the checks that read a Legion unit spec. It is not
-// in the base install: $LEGION_SERVER_PATH names it, or it sits beside this repo when
-// both are installed in PA's `server_mods` folder. Null when neither holds.
-const LEGION_FOLDERS = [
-  "com.pa.legion-expansion-server-dev",
-  "com.pa.legion-expansion-server",
-];
+// PA's user data folders, where `server_mods/` and `download/` sit: the one this repo is
+// installed in, as `server_mods/Queller-AI`, then Windows' default one, so that a
+// checkout elsewhere on Windows finds the same mods. On another system such a checkout
+// needs each faction's variable.
+function dataFolders() {
+  const folders = [path.resolve(__dirname, "..", "..", "..", "..")];
+  if (process.env.LOCALAPPDATA) {
+    folders.push(
+      path.join(
+        process.env.LOCALAPPDATA,
+        "Uber Entertainment",
+        "Planetary Annihilation"
+      )
+    );
+  }
+  return [...new Set(folders)];
+}
 
-function findLegionInstall(beside) {
-  const candidates = [
-    process.env.LEGION_SERVER_PATH,
-    ...LEGION_FOLDERS.map((folder) => path.join(beside, folder)),
-  ];
-  for (const candidate of candidates) {
-    if (candidate && fs.existsSync(path.join(candidate, "pa", "units"))) {
-      return candidate;
+const hasUnits = (folder) =>
+  !!folder && fs.existsSync(path.join(folder, "pa", "units"));
+
+const skippedZips = new Set();
+
+// A zip's specs in a temp folder. A zip that cannot be read, such as one still
+// downloading, or that holds no unit specs, is passed to `warn` once and read as no
+// install.
+function readZip(zip, warn) {
+  if (skippedZips.has(zip)) {
+    return null;
+  }
+  let folder;
+  try {
+    folder = extractUnitSpecs(zip);
+  } catch (error) {
+    if (!(error instanceof UnreadableZip)) {
+      throw error;
+    }
+    skippedZips.add(zip);
+    warn(`${zip} cannot be read (${error.message}), so it is skipped`);
+    return null;
+  }
+  if (!hasUnits(folder)) {
+    skippedZips.add(zip);
+    warn(`${zip} holds no pa/units specs, so it is skipped`);
+    return null;
+  }
+  return folder;
+}
+
+// A mod's specs: its `-dev` folder or its folder in `server_mods/`, else the zip that
+// Community Mods keeps in `download/`. Null when none exists.
+function findMod(identifier, folders, warn) {
+  for (const data of folders) {
+    for (const name of [`${identifier}-dev`, identifier]) {
+      const folder = path.join(data, "server_mods", name);
+      if (hasUnits(folder)) {
+        return folder;
+      }
+    }
+    const zip = path.join(data, "download", `${identifier}.zip`);
+    const folder = fs.existsSync(zip) && readZip(zip, warn);
+    if (folder) {
+      return folder;
     }
   }
   return null;
 }
 
+// A faction mod's install, for the checks that read its unit specs: `{ faction, roots }`,
+// where `roots` holds the mod's own folder and then any companion mod found. The
+// faction's variable names its folder and wins over the search. Null when the mod
+// itself is not found.
+function findFactionInstall(faction, folders = dataFolders(), warn = () => {}) {
+  const named = process.env[faction.env];
+  const own = hasUnits(named)
+    ? named
+    : faction.mods.map((id) => findMod(id, folders, warn)).find(Boolean);
+  if (!own) {
+    return null;
+  }
+  const companions = faction.companions
+    .map((id) => findMod(id, folders, warn))
+    .filter(Boolean);
+  return { faction, roots: [own, ...companions] };
+}
+
 module.exports = {
   findBaseInstall,
-  findLegionInstall,
+  findFactionInstall,
   readBuild,
   walk,
   resolveSpecPath,

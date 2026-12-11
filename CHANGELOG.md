@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## v5.28.0 - 2026-12-11
+
+- Every difficulty supports the Bug faction
+- Every difficulty supports the Exiles faction
+- Once a Planetary Annihilation update supports it, land attack platoons stop heading for targets on the seabed just because one of their units can hit them
+- MLA, Legion, Exiles, and Bug armies correctly count factories
+- Gold, Platinum, and Uber build minesweepers once they have seen an Exiles Tin
+- Gold and Platinum no longer keep building advanced air factories on a planet they hold alone with fewer than three land factories; on their main base planet held alone, one can be their first advanced factory
+- Every difficulty correctly counts buildings and units still being built
+- Legion units are assigned to squads that better suit their usage
+- Bronze correctly counts whether it can form a land or air scout platoon
+- In Galactic War with GW Server Mods 1.6.3 or later, Queller enemies and Sub Commanders build orbital fabbers and orbital units from their orbital factories again
+- Uber builds Storms and Orbweavers against enemy aircraft outside the base only where its land units can reach the enemy
+- Uber Legion builds Minimen only where its land units can reach the enemy
+- Gold Legion builds more Corsairs
+- Platinum and Uber Legion build Corsairs only against a strong enemy army, and Uber builds them in limited number when there's a land route
+- Uber Legion builds Stokes freely where its land units cannot reach the enemy, without waiting to see enemy ships, and one at a time against a strong enemy army where they can
+- Uber's MLA and Bug navies build Narwhals, and its Legion navies Catfish
+- Casual and Bronze Legion no longer build Lancers where land units cannot reach the enemy, or Lancers and Corsairs on a planet held alone unless another planet needs land units
+- Every difficulty correctly calculates its army composition
+- Every difficulty correctly identifies naval units
+- Uber's commander correctly identifies bomb bots
+- Platinum and Uber correctly count advanced artillery
+- Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
+- Every difficulty correctly identifies Unit Cannons
+- Uber's Unit Cannon builds Sparks when it cannot build Slammers
+- Once a Planetary Annihilation update adds them, every difficulty builds Geothermal Plants on energy spots
+- Bronze Legion builds Tsunamis at outlying metal extractors once enemy submarines are on the planet
+- Casual and Bronze Legion build torpedo launchers only once enemy submarines are on the planet, and Silver Legion builds them at metal extractors only once enemy ships or submarines are on the planet
+
 ## v5.27.0 - 2026-12-03
 
 - No difficulty counts enemy structures in orbit as targets when deciding to build Pelters, Holkins, Theodors, or Gustavs

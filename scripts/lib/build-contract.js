@@ -10,9 +10,10 @@
 // in-game checks behind individual rules are named where they exist.
 
 const { byName } = require("./ai-data.js");
+const { byFolder, factionOf } = require("./factions.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
-  NOT_IN_REFERENCE,
+  LABS_ONLY,
   ON_TASK_TYPE_ONLY,
   TEST_TYPE_REFERENCE,
 } = require("./condition-reference.js");
@@ -74,11 +75,26 @@ const LAYER_KEYS = {
 const own = (table, key) =>
   Object.hasOwn(table, key) ? table[key] : undefined;
 
+const referenceFor = (test) =>
+  own(TEST_TYPE_REFERENCE, test) || own(LABS_ONLY, test);
+
 // "AIPlacementSpec: Unit count rule range above max of: " is in the binary; the number
 // is the dev team's.
 const MAX_UNIT_COUNT_RANGE = 200;
 
-const TELEPORT_TASKS = new Set(["TeleportLandToPlanet"]);
+// Issue #268. A platoon moves no faster than its slowest unit, so a unit that cannot move
+// must not join one or count towards one. Only these platoons take buildings, on purpose.
+const STRUCTURE_TASKS = new Set(["Artillery", "Nuke", "UnitCannon"]);
+const POOL_COUNT_TESTS = new Set(["UnitPoolCount", "UnitPoolRatio"]);
+const MOVER_RULE =
+  "must require Mobile, or Structure for an Artillery, Nuke or UnitCannon platoon";
+
+// Whether an expression takes only units that a platoon of each of `tasks` can use. A
+// template that no platoon build forms has no task, and may select Structure.
+const selectsMovers = (expression, tasks) =>
+  requiresType(expression, "Mobile") ||
+  ([...tasks].every((task) => STRUCTURE_TASKS.has(task)) &&
+    requiresType(expression, "Structure"));
 
 // fabber_builds, factory_builds or platoon_builds.
 const kindOf = (file) => file.split("/")[0];
@@ -195,14 +211,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
         "shipping"
     );
   }
-  if (NOT_IN_REFERENCE.includes(test)) {
-    report(
-      "uses a test that only Steam's labs build has, so it is switched off for " +
-        "every player on the default branch"
-    );
-    return;
-  }
-  const reference = own(TEST_TYPE_REFERENCE, test);
+  const reference = referenceFor(test);
   if (!reference) {
     return;
   }
@@ -233,7 +242,7 @@ function checkConditionContract(at, name, condition, kind, findings) {
 // two entries do not share one stored result (issue #205). checkSeparatedConditions
 // checks that it does that.
 function ignoredParameters(condition) {
-  const reference = own(TEST_TYPE_REFERENCE, condition.test_type);
+  const reference = referenceFor(condition.test_type);
   if (!reference) {
     return [];
   }
@@ -279,71 +288,140 @@ const unwrapped = (operand) =>
     ? operand.slice(1, -1)
     : null;
 
-// Whether every unit an expression matches carries `type`. The engine's operator
-// precedence is not documented, so this answers yes only where every reading agrees:
-// the type is `&`-joined to everything on its left, or every side of an `|` requires it.
-// An expression that mixes `|` with the other operators at one level gets no.
-function requiresType(expression, type) {
+// An expression split at its outermost `|`: one list of operands and operators for each
+// side. `|` applies after `&` and `-` (docs/ai-engine.md, "Unit-type expressions").
+function orChains(expression) {
   const { operands, operators } = topLevel(expression);
+  const chains = [{ operands: [operands[0]], operators: [] }];
+  operators.forEach((operator, index) => {
+    const operand = operands[index + 1];
+    if (operator === "|") {
+      chains.push({ operands: [operand], operators: [] });
+    } else {
+      chains.at(-1).operands.push(operand);
+      chains.at(-1).operators.push(operator);
+    }
+  });
+  return chains;
+}
+
+// Whether every unit an expression matches carries `type`: every side of an `|` has an
+// operand that requires it and is the side's first operand or joined by `&`. An operand
+// after a `-` is taken away, so it requires nothing.
+function requiresType(expression, type) {
   const requires = (operand) => {
     const inner = unwrapped(operand);
     return inner === null ? operand === type : requiresType(inner, type);
   };
-  if (operators.length && operators.every((operator) => operator === "|")) {
-    return operands.every(requires);
-  }
-  if (operators.includes("|")) {
-    return false;
-  }
-  return operands.some(
-    (operand, index) =>
-      requires(operand) &&
-      operators.slice(0, index).every((operator) => operator === "&")
+  return orChains(expression).every(({ operands, operators }) =>
+    operands.some(
+      (operand, index) =>
+        requires(operand) && (index === 0 || operators[index - 1] === "&")
+    )
+  );
+}
+
+// Whether a unit that carries `types` matches an expression: `|` last, and `&` and `-`
+// left to right, the engine's order in every field tested (docs/ai-engine.md,
+// "Unit-type expressions").
+function matchesExpression(expression, types) {
+  const value = (operand) => {
+    const inner = unwrapped(operand);
+    return inner === null
+      ? types.has(operand)
+      : matchesExpression(inner, types);
+  };
+  return orChains(expression).some(({ operands, operators }) =>
+    operators.reduce((left, operator, index) => {
+      const right = value(operands[index + 1]);
+      return left && (operator === "&" ? right : !right);
+    }, value(operands[0]))
   );
 }
 
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
-// platoon uses one structure; a teleport platoon uses only what can walk through.
+// platoon uses one structure. A teleport platoon uses only what can walk through, which
+// ai-schema.js checks with every other platoon's squads (issue #268).
 function checkTemplateShape(report, tier, entry) {
   const template = tier.templates.get(entry.to_build);
   const squads = template && template.definition.units;
   if (!Array.isArray(squads)) {
     return;
   }
-  if (entry.task_type === "Artillery") {
-    if (squads.length !== 1 || squads[0].max_count !== 1) {
-      report(
-        `forms "${entry.to_build}" for an Artillery task, which uses one unit - ` +
-          "the template must be one squad with max_count 1"
-      );
+  if (
+    entry.task_type === "Artillery" &&
+    (squads.length !== 1 || squads[0].max_count !== 1)
+  ) {
+    report(
+      `forms "${entry.to_build}" for an Artillery task, which uses one unit - ` +
+        "the template must be one squad with max_count 1"
+    );
+  }
+}
+
+function checkPoolMovers(report, entry) {
+  const groups = Array.isArray(entry.build_conditions)
+    ? entry.build_conditions
+    : [];
+  for (const condition of groups.flat()) {
+    if (!condition || !POOL_COUNT_TESTS.has(condition.test_type)) {
+      continue;
     }
-  } else if (TELEPORT_TASKS.has(entry.task_type)) {
-    if (!squads.every((squad) => requiresType(squad.unit_types, "Mobile"))) {
-      report(
-        `forms "${entry.to_build}" for a teleport task - every squad must ` +
-          "require Mobile"
-      );
+    for (const key of UNIT_TYPE_KEYS) {
+      const expression = condition[key];
+      if (
+        typeof expression === "string" &&
+        !selectsMovers(expression, [entry.task_type])
+      ) {
+        report(
+          `counts "${expression}" in ${key} of ${condition.test_type}, which ` +
+            MOVER_RULE
+        );
+      }
     }
   }
 }
 
-function checkPlacementRange(report, entry) {
+// The engine does not apply a rule on an empty expression, and says nothing
+// (docs/ai-engine.md, section 7).
+function checkRuleExpression(report, rule) {
+  const expression = rule.unit_type_string;
+  if (expression === undefined) {
+    report("has a unit_count_rules rule that does not set unit_type_string");
+  } else if (typeof expression !== "string") {
+    report(
+      `has a unit_count_rules unit_type_string of type ${typeName(expression)}, ` +
+        "expected string"
+    );
+  } else if (expression.trim() === "") {
+    report(
+      "has an empty unit_count_rules unit_type_string, which matches no unit, so " +
+        "the rule is not applied"
+    );
+  }
+}
+
+function checkRuleRange(report, rule) {
+  if (rule.range !== undefined && typeof rule.range !== "number") {
+    report(
+      `has a unit_count_rules range of type ${typeName(rule.range)}, ` +
+        "expected number"
+    );
+  } else if (rule.range > MAX_UNIT_COUNT_RANGE) {
+    report(
+      `has a unit_count_rules range of ${rule.range}, above the engine's ` +
+        `maximum of ${MAX_UNIT_COUNT_RANGE}`
+    );
+  }
+}
+
+function checkCountRules(report, entry) {
   const rules = entry.placement_rules && entry.placement_rules.unit_count_rules;
   for (const rule of Array.isArray(rules) ? rules : []) {
     // ai-schema.js reports a rule that is not an object.
-    if (!rule || typeof rule !== "object") {
-      continue;
-    }
-    if (rule.range !== undefined && typeof rule.range !== "number") {
-      report(
-        `has a unit_count_rules range of type ${typeName(rule.range)}, ` +
-          "expected number"
-      );
-    } else if (rule.range > MAX_UNIT_COUNT_RANGE) {
-      report(
-        `has a unit_count_rules range of ${rule.range}, above the engine's ` +
-          `maximum of ${MAX_UNIT_COUNT_RANGE}`
-      );
+    if (rule && typeof rule === "object") {
+      checkRuleExpression(report, rule);
+      checkRuleRange(report, rule);
     }
   }
 }
@@ -363,9 +441,10 @@ function checkEntryContract(tier, build, findings) {
   if (entry.base_sort !== undefined && kind !== "fabber_builds") {
     report("sets base_sort, which only a fabber build reads");
   }
-  checkPlacementRange(report, entry);
+  checkCountRules(report, entry);
   if (kind === "platoon_builds") {
     checkTemplateShape(report, tier, entry);
+    checkPoolMovers(report, entry);
   }
 }
 
@@ -388,15 +467,15 @@ function conditionIdentity(condition) {
 // it. This is what the separator is for, and nothing else checks that it is used.
 //
 // The engine reads a tier as one flat list, so every entry is compared with every other.
-// The one pair that may share is an entry under `mla/` and one under `legion/`: an army
-// has the units of one faction, so one base never holds the builders of both. A folder
-// such as `subpersonalities/` holds both factions, and its entries get no such pass.
+// The pairs that may share are entries in two faction folders (scripts/lib/factions.js):
+// an army has the units of one faction, so one base never holds the builders of both.
+// The exception is a faction whose army also builds some MLA units, such as Exiles with
+// the MLA orbital fabber: an `mla/` entry with one of those builders gets no pass against
+// that faction's entries. A folder such as `subpersonalities/` holds every faction, and
+// its entries get no pass either.
 //
 // Not checked: one entry that lists several builders. An entry builds one unit, so its
 // builders are silos of one kind, and those share by the ruling on the issue.
-const FACTION_FOLDERS = ["mla", "legion"];
-const factionOf = (file) =>
-  file.split("/").find((part) => FACTION_FOLDERS.includes(part)) || null;
 
 // An entry of another shape is skipped: this check compares builder names, and it is
 // not the place to report a wrong type. Nothing here turns a value into a string,
@@ -422,9 +501,18 @@ function separatedConditions(entry) {
   return found;
 }
 
+// Whether the army of `other`'s faction also owns a builder of this `mla/` entry.
+const builtByArmyOf = (mla, other) =>
+  mla.faction === "mla" &&
+  mla.builderList.some((builder) =>
+    byFolder(other.faction).ownsMlaBuilders.includes(builder)
+  );
+
 const mayShare = (one, two) =>
   one.builders === two.builders ||
-  Boolean(one.faction && two.faction && one.faction !== two.faction);
+  (Boolean(one.faction && two.faction && one.faction !== two.faction) &&
+    !builtByArmyOf(one, two) &&
+    !builtByArmyOf(two, one));
 
 function reportShared(tier, group, findings) {
   for (const user of group) {
@@ -448,13 +536,15 @@ function checkSeparatedConditions(tier, findings) {
     if (!hasComparableShape(entry)) {
       continue;
     }
+    const builderList = [...new Set(entry.builders)].sort(byName);
     const user = {
       file,
       name:
         typeof entry.name === "string" && entry.name
           ? entry.name
           : `#${build.index}`,
-      builders: [...new Set(entry.builders)].sort(byName).join(", "),
+      builders: builderList.join(", "),
+      builderList,
       faction: factionOf(file),
     };
     for (const [identity, test] of separatedConditions(entry)) {
@@ -471,10 +561,13 @@ function checkSeparatedConditions(tier, findings) {
 
 module.exports = {
   MAX_UNIT_COUNT_RANGE,
+  MOVER_RULE,
   checkConditionContract,
   checkEntryContract,
   checkSeparatedConditions,
   ignoredParameters,
   kindOf,
+  matchesExpression,
   requiresType,
+  selectsMovers,
 };

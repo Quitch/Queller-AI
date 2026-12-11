@@ -15,6 +15,7 @@ const {
 } = require("../scripts/lib/ai-data.js");
 const {
   changelogSection,
+  compareVersions,
   isMinifiedOnMaster,
   localDate,
   minifyJson,
@@ -44,8 +45,46 @@ describe("releaseHeading", () => {
     );
   });
 
+  it("refuses a version part with a leading zero", () => {
+    assert.throws(
+      () => releaseHeading("# CHANGELOG\n\n## v5.28.00 - 2026-12-06\n"),
+      /"## v5\.28\.00 - 2026-12-06", not ## v<version> - <date> with no leading zeros in the version;/
+    );
+  });
+
   it("refuses a changelog with no heading", () => {
     assert.throws(() => releaseHeading("# CHANGELOG\n"), /no ## heading/);
+  });
+});
+
+describe("compareVersions", () => {
+  it("orders by major, then minor, then patch, as numbers", () => {
+    assert.equal(compareVersions("5.27.0", "5.27.0"), 0);
+    assert.ok(compareVersions("5.28.0", "5.27.0") > 0);
+    assert.ok(compareVersions("5.27.1", "5.27.0") > 0);
+    assert.ok(compareVersions("5.26.1", "5.27.0") < 0);
+    assert.ok(compareVersions("4.99.99", "5.0.0") < 0);
+    assert.ok(compareVersions("5.10.0", "5.9.0") > 0);
+    assert.ok(compareVersions("6.0.0", "5.99.99") > 0);
+  });
+
+  it("refuses a master version with a leading zero or not in three parts", () => {
+    for (const bad of [
+      "5.27",
+      "5.27.00",
+      "05.27.0",
+      "5.27.0-beta",
+      undefined,
+    ]) {
+      assert.throws(
+        () => compareVersions("5.28.0", bad),
+        (error) =>
+          error.message ===
+          "master's version " +
+            JSON.stringify(bad) +
+            " is not <major>.<minor>.<patch> with no leading zeros"
+      );
+    }
   });
 });
 

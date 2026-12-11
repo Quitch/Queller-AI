@@ -6,7 +6,9 @@ The generated documents are marked; the rest are written by hand.
 | ----------------------------------------- | ------------------------------------------------------------ |
 | [The AI engine](ai-engine.md)             | How PA runs an AI army, from lobby pick to target selection. |
 | [Queller architecture](architecture.md)   | How this mod is built, and how to change it.                 |
+| [Faction mods](factions.md)               | How Queller builds for each faction mod, and why.            |
 | [Releasing](releasing.md)                 | How to cut a release, and how `master` is built.             |
+| [Testing in game](testing.md)             | How to watch a build condition's result in a running game.   |
 | [Engine vocabulary](engine-vocabulary.md) | Every legal enum value and what it means. _Generated._       |
 | [Tier inventory](tier-inventory.md)       | What is in each tier and how the tiers differ. _Generated._  |
 
@@ -29,6 +31,7 @@ One home per fact, so nothing is maintained twice.
 | **Any count** of files, entries, templates or tags | `tier-inventory.md`    |
 | A hazard that changes what an editor should do     | `CLAUDE.md`            |
 | How a release is cut; how `master` differs         | `releasing.md`         |
+| How to probe a condition in a running game         | `testing.md`           |
 | Player-visible behaviour                           | `README.md`            |
 | What changed and when                              | `CHANGELOG.md`         |
 

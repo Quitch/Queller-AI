@@ -49,9 +49,10 @@ tested against). The game and the Community Mods manager read it.
 The repo has immutable releases. Once a tag has been released, its name can never be
 used again, even after the release is deleted, so fix a bad release with a new version.
 The scripts cannot see a name that a deleted release used, because deleting the release
-also deletes its tag; `release:master` catches it only while `master` is still at that
-version. Push `master` before you create the release, so the release is never made at
-the old `master`.
+also deletes its tag. `release:master` still refuses it, because it refuses any version
+that is not higher than `master`'s, provided the release was made after its version
+reached `master`. Push `master` before you create the release, so the release is never
+made at the old `master`.
 
 Publishing the release runs `.github/workflows/release.yml`. It runs `npm run verify` at
 the tag, and checks that the tag matches `modinfo.json`'s version, that the identifier
@@ -66,10 +67,17 @@ argument, so the build it stamps comes from the install it checks. It stops at t
 first step that fails, and it commits nothing. In order, it:
 
 1. Reads the version from the first `##` heading in `CHANGELOG.md`. It stops if that
-   heading is not `## v<version> - <date>`, or if the version is already tagged.
+   heading is not `## v<version> - <date>`, if a part of the version has a leading
+   zero, or if the version is already tagged.
 2. Runs `refresh:vocabulary`, then `refresh:inventory`. This is where
    `docs/engine-vocabulary.md` is brought up to date, because it needs
-   `bin_x64/server.exe` and `validate:docs` cannot check it.
+   `bin_x64/server.exe` and `validate:docs` cannot check it. The refresh's anchors are
+   those of Steam's `labs` builds 124750 and 124751. A build that lays the strings out
+   in another way stops the release here. The public release 124731 has not been read
+   with these anchors. The refresh lists each value from `server.exe` that it adds to
+   the snapshot on disk or removes from it, and does not stop for one. A name the linker
+   put inside a run shows only there. If this is the first refresh on the install's
+   build, read the list before `verify` scrolls it away.
 3. Stamps `modinfo.json`: `version` from the heading, `date` as today, and `build` from
    `build.txt` beside the media folder.
 4. Runs `npm run verify`, then `git status --short`.
@@ -84,8 +92,10 @@ moves `master` only when every check passes. In order, it:
 
 1. Fetches `origin`. It stops unless local `develop` is `origin/develop`, local
    `master` (if there is one) is `origin/master`, `develop`'s `modinfo.json` version
-   matches its `CHANGELOG.md` heading, `master` is not already at that version, and no
-   tag has that name.
+   matches its `CHANGELOG.md` heading, that version is higher than `master`'s, and no
+   tag has that name. It compares the major, minor, and patch parts as numbers, and
+   stops if either version is not `<major>.<minor>.<patch>` or has a part with a
+   leading zero.
 2. Stops if `master` has commits that `develop` lacks
    ([below](#when-master-has-commits-develop-lacks)).
 3. Builds the new tree from `develop`'s in a temporary index: every `pa/**/*.json`

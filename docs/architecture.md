@@ -78,20 +78,19 @@ An `ai_path` points at a tier directory. The engine reads it recursively and fla
 subdirectories away, so the layout below is organisation for humans, not structure the
 engine sees.
 
-| Path                            | Contents                                                    |
-| ------------------------------- | ----------------------------------------------------------- |
-| `ai_config.json`                | the unit cap; read per `ai_path` with no fallback           |
-| `unit_maps/ai_unit_map.json`    | base-game units, friendly name to spec                      |
-| `unit_maps/ai_unit_map_x1.json` | TITANS units, following the base game's additive convention |
-| `unit_maps/mla.json`            | MLA faction aggregates, gated `& Custom58`                  |
-| `unit_maps/legion.json`         | Legion faction aggregates, gated `& Custom1`                |
-| `fabber_builds/mla/`            | what fabbers and the Commander construct, MLA               |
-| `fabber_builds/legion/`         | the same for Legion                                         |
-| `factory_builds/mla/`           | what factories produce, MLA                                 |
-| `factory_builds/legion/`        | the same for Legion                                         |
-| `platoon_builds/`               | which platoons form and what task each takes                |
-| `platoon_templates/`            | what those platoons are made of                             |
-| `*/subpersonalities/`           | `q_uber` only - builds gated on a subpersonality tag        |
+| Path                            | Contents                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `ai_config.json`                | the unit cap; read per `ai_path` with no fallback                                           |
+| `unit_maps/ai_unit_map.json`    | base-game units, friendly name to spec, then the MLA faction aggregates, gated `& Custom58` |
+| `unit_maps/ai_unit_map_x1.json` | TITANS units, following the base game's additive convention                                 |
+| `unit_maps/legion.json`         | Legion faction aggregates, gated `& Custom1`                                                |
+| `fabber_builds/mla/`            | what fabbers and the Commander construct, MLA                                               |
+| `fabber_builds/legion/`         | the same for Legion                                                                         |
+| `factory_builds/mla/`           | what factories produce, MLA                                                                 |
+| `factory_builds/legion/`        | the same for Legion                                                                         |
+| `platoon_builds/`               | which platoons form and what task each takes                                                |
+| `platoon_templates/`            | what those platoons are made of                                                             |
+| `*/subpersonalities/`           | `q_uber` only - builds gated on a subpersonality tag                                        |
 
 Within `fabber_builds/` and `factory_builds/` the filenames are by subject - `economy`,
 `intel`, `offense`, `orbital`, `titans`, and so on. `platoon_builds/` and
@@ -115,10 +114,94 @@ ways and separate `bot.json` from `vehicle.json`, and only `q_uber` has
 [the tier inventory](tier-inventory.md#where-the-tiers-diverge); check it before
 assuming the file you are editing exists elsewhere.
 
-Some files _are_ identical across every tier, notably the four `unit_maps/` files.
+Some files _are_ identical across every tier, notably the `unit_maps/` files.
 `validate:refs` asserts that for the unit maps specifically; for the rest it is only
 convention, and [the inventory](tier-inventory.md#files-identical-across-every-tier)
 lists what currently holds.
+
+### The Unit Cannon's fallback entries
+
+In Silver, Gold, Platinum and Uber, `factory_builds/mla/unitcannon.json` has
+`Slammer - Unit Cannon` at priority 100, and the Ant, Dox and Spark entries at 50. Their
+conditions pass at all times. The Unit Cannon builds from its highest passing entry, and
+goes down to a lower one when it cannot build that entry's unit
+([which item a factory builds](ai-engine.md#which-item-a-factory-builds)). So while the
+Unit Cannon can build the Slammer it builds Slammers, and Silver's and Gold's Stitch when
+its ratio test passes. The entries at 50 are a fallback for an army whose Unit Cannon
+cannot build the Slammer. They were added in `df69c1c4` (2022) for GW-AI-Overhaul,
+except Uber's Spark entry, which was added for #362. Casual and Bronze have every entry
+at 100, so they build a mix.
+
+Two things take the Slammer away from an army:
+
+- **Community Mods unit restrictions.** A player can disable units for a game. The
+  disabled units are not in the `unit_list.json` that the server gets, so a disabled
+  Slammer sends every tier that has the entries at 50 to them. The tests behind the
+  link above include this case.
+- **Galactic War.** GW-AI-Overhaul makes the specs of the player's side from the units
+  that the side holds, and appends the army's tag to every `spec_id` in its unit map.
+  So a unit that the side does not hold has a `spec_id` that does not load. The player's
+  Sub Commanders and the star's ally use `q_silver` with Sub Commander Tactics Tech
+  (`q_bronze` without it), and the co-op AI players use `q_uber`. For example, the
+  Paratrooper Commander loadout gives the Unit Cannon and a set of basic land units, the
+  Ant, Dox and Spark among them, but not the Slammer. That loadout also makes the Unit
+  Cannon a builder of some of the vehicle and bot entries, among them Silver's Inferno
+  and Drifter at 97 and 96, which are above the entries at 50. So Silver's Unit Cannon
+  builds the Stitch while its ratio test passes, then the Inferno or Drifter while one
+  of them passes, and from the entries at 50 when none does. The Drifter needs only
+  `AloneOnPlanet` false, so the entries at 50 are reached only on a planet that the
+  army has to itself. **`Inferred (behaviour).`** The test with a `spec_id` that does
+  not load reproduced this state in a skirmish, not in a Galactic War battle. A battle
+  in a system of more than one planet, with Paratrooper Commander and Sub Commander
+  Tactics Tech, before a card unlocks the Slammer, would settle it: the server log has
+  the failed-to-load line for `assault_bot_adv.json.player`, the Sub Commanders' Unit
+  Cannons build no Slammer, and a Unit Cannon on a planet with no enemy builds Ants, Dox
+  or Sparks while none of the entries above 50 passes.
+
+Gold and Platinum are not used by Galactic War, so only a unit restriction reaches their
+fallback entries.
+
+### The advanced factories' fallback entries
+
+The entries in the table below are factory entries for basic units at priority 97 that
+name both the basic and the advanced factory in `builders`, and that have a higher entry
+for the advanced factory which passes whenever they do. The higher entry is in the same
+file, at 198 or 199, with `instance_count` -1 and no shared count, and each condition
+group of the entry at 97 holds every test of one of its groups. So the advanced factory
+builds the higher unit, and goes down to the entry at 97 only when it cannot build any
+passing entry above it
+([which item a factory builds](ai-engine.md#which-item-a-factory-builds)). The basic
+factory builds these units as usual. Other entries at 97 name both factories and have no
+such higher entry, such as the Dauntless in Silver and Gold. An advanced factory builds
+those whenever no entry above them passes, and this section does not cover them.
+
+| Tier           | File (`factory_builds/`) | Entries at 97                                         | Advanced builder               | Higher entries that pass whenever they do |
+| -------------- | ------------------------ | ----------------------------------------------------- | ------------------------------ | ----------------------------------------- |
+| Casual, Bronze | `legion/air.json`        | `Dauntless`                                           | `LegionFactoryAdvancedAir`     | `Firebird`, `Salamander` (199)            |
+| Platinum       | `legion/air.json`        | `Dauntless`                                           | `LegionFactoryAdvancedAir`     | `Salamander` (198)                        |
+| Platinum       | `exiles/bot.json`        | `Exiles - Hyena - Minesweeper`                        | `ExilesAdvancedBotFactory`     | `Exiles - Rhino`, `Exiles - Torch` (199)  |
+| Uber           | `legion/air.json`        | `Scythe`                                              | `LegionFactoryAdvancedAir`     | `Firebird` (198)                          |
+| Uber           | `legion/naval.json`      | `Catfish - Amphibious Protection`, `Bowhead`, `Akula` | `LegionFactoryAdvancedNaval`   | `Jaeger` (198)                            |
+| Uber           | `legion/vehicle.json`    | `Guardian - Minesweeper`                              | `LegionFactoryAdvancedVehicle` | `Scorpion`, `Panzer` (199)                |
+| Uber           | `legion/vehicle.json`    | `Shank`, `Maul`, `Stoke - Not Hover`                  | `LegionFactoryAdvancedVehicle` | `Scorpion` (199)                          |
+| Uber           | `legion/vehicle.json`    | `Stoke - Hover`                                       | `LegionFactoryAdvancedVehicle` | `Panzer` (199)                            |
+
+Each advanced factory can build its basic units: its `buildable_types` takes them in
+(Legion Expansion 1.34.4, Exiles `main`). So the entries are not refused orders. They
+are a fallback for an army whose advanced factory cannot build the higher units: a
+Community Mods unit restriction that disables those units sends the advanced factory to
+the entry at 97 whenever no other entry above it passes. Casual and Platinum are not
+used by Galactic War, so only a unit restriction reaches their entries. Bronze and Uber
+are; whether a Galactic War army can hold one of these advanced factories without the
+higher units was not checked.
+
+**`Inferred (behaviour).`** That an advanced factory goes down to these entries. Only the
+Unit Cannon was watched going down to a lower entry. A skirmish with the Scorpion and the
+Panzer disabled in the unit restrictions, and an advanced vehicle factory given to a
+Q-Uber Legion army, would settle it for the vehicle rows: the server log has the refused
+orders for the disabled units, and the factory builds Guardians, Shanks, Mauls or Stokes
+whenever none of its other entries above 97 passes. The Deathmark, Earthshaker and Havoc
+entries pass at times.
 
 ## 5. The faction split
 
@@ -137,6 +220,38 @@ detect Legion or switch on it.
 
 Legion's unit-type expressions also reference a `Shield` unit type that only Legion
 defines. That is expected, not a typo, and `validate:base-install` whitelists it.
+
+The Exiles folder works the same way with `Custom6`, except that an Exiles army also
+builds the MLA orbital units and so runs some `mla/` entries.
+[Faction mods](factions.md) explains that, and how a faction's folder is written.
+
+Some units carry types that put them in counts meant for other units. Land mines (the
+base game's, the Exiles Hail's and Cape's, and the Bug Faction's eggs), the units that
+the Exiles and the Bug Faction use to carry an acid or damage-over-time effect, and the
+Bug Faction's Charging Portal are all `Structure`, `Land`, `Naval`, and `Defense`. So the
+naval defence counts and spacing rules (`Structure & Naval & Defense`, with `Advanced` or
+without) leave out `Land`. No torpedo launcher of the base game, Legion, the Exiles, or
+the Bug Faction is `Land`. The sea mines (Jellyfish, Sea Urchin) are not `Land`, so these
+counts still take them in. Both kinds of rule count an ally's units too. The Exiles stun
+units, which some Exiles shells and missiles leave behind for a few seconds, are
+`Naval`, `Sub`, and `Mobile`, and they are the only mobile naval units that are `NoBuild`. So
+the naval army in ratio tests (`(Naval & Mobile) - Fabber - Hover`) leaves out `NoBuild`,
+as the land army does ([Which squad a land unit joins](#which-squad-a-land-unit-joins)).
+
+Two base tests leave the same units out from the other side. The test that a base holds
+no structure typed `Land` before a torpedo launcher is built there (`Structure & Land`
+below 1) leaves out `Naval`. Energy plants, metal extractors, and air factories are not
+`Land`, so this test looks for land factories, turrets, radars, and the like. Uber's test
+that a base holds nothing naval before it builds a Pelter, Theodor, Bug Pelter, or Lilu
+Nest there (`Naval` at 0) leaves out `Land` and `NoBuild`. The only other unit these
+leave out is the Bug Faction's research structure for its cheap combat fabricator, which
+is `Structure`, `Land`, and `Naval`, and which Queller does not build. The first test does
+not also leave out `NoBuild`: that would drop structures typed `Land` that a base can
+hold, such as Legion's deployed scout radar, the Exiles Ambush Turret, and the Bug
+Faction's large turret. The base counts of `Structure` alone and the counts
+of enemy structures around a base for artillery still take these units in, by choice: a
+base almost always holds other structures, and an enemy's mine near a base is a fair
+artillery target (ruled on #357).
 
 ## 6. One `ai_path`, many personalities
 
@@ -293,7 +408,7 @@ The combat path, from `pa/ai_queller/q_gold/platoon_builds/land.json`:
       },
       {
         "test_type": "UnitPoolCount",
-        "unit_type_string0": "Bot & SelfDestruct",
+        "unit_type_string0": "Bot & SelfDestruct & Mobile",
         "compare0": ">=",
         "value0": 4
       },
@@ -324,7 +439,7 @@ the given world layers. It is a build condition that runs inference.
 "Boom_Attack_Medium_Queller": {
   "units": [
     {
-      "unit_types": "Bot & SelfDestruct",
+      "unit_types": "Bot & SelfDestruct & Mobile",
       "min_count": 0,
       "max_count": 10,
       "squad": "Suicide"
@@ -337,12 +452,120 @@ the given world layers. It is a build condition that runs inference.
 the template can hold, so a passing gate always has something to fill the platoon with. When
 the two drift apart, the gate can pass on units the platoon cannot take. The slot is
 optional (`min_count: 0`), so the platoon forms with whatever matches, up to `max_count`.
+`Mobile` keeps out units that cannot move: a platoon moves at the speed of its slowest
+unit, and the Bug Faction's Boomer Mine research token and the Exiles' dead Tin are both
+`Bot & SelfDestruct` without it. `validate:schema` fails a template squad or a platoon
+build's pool count that does not require `Mobile`, unless it selects `Structure` and no
+platoon build other than an `Artillery`, `Nuke` or `UnitCannon` one uses it. A template
+that no platoon build forms may therefore select `Structure` (issue #268).
 
 `PlatoonManager` pulls matching units from the unassigned pool, assigns each slot's
 `squad` role, and hands the platoon its `LandAttack` task. From there the `land_attack`
 network chooses targeting policy. The personality's `neural_data_mod` scales how strong
 the AI believes its own side is when the network decides - see
 [the engine doc](ai-engine.md#neural_data_mod).
+
+### Which squad a land unit joins
+
+A unit's squad sets how it fights. **`Inferred (behaviour).`** As the maintainer has seen
+in play, `Fast` units weave from side to side to dodge fire, `General` units turn round
+and drive straight away from the enemy, and `Close` units hold still and fire. Which
+squad a unit is in cannot be seen from outside the engine; a game that records one
+unit's path through a fight would settle it.
+
+Each unit that Queller builds for a land attack goes to the squad these rules give it,
+from its spec. The first rule that matches wins:
+
+1. **Artillery:** `Artillery` or `Tactical`.
+2. **Suicide:** `SelfDestruct`, or a death explosion that does damage and reaches at
+   least as far as the unit fights from: its main weapon's `max_range` times its
+   `attack_range_frac`.
+3. **Defense:** `AirDefense`, `OrbitalDefense`, `Radar`, `Recon`, `Scout`, or
+   `Construction`.
+4. **Fast:** not a `Tank`, stops within one sim tick (100 ms: a `brake` of -1, or at
+   least ten times its `move_speed`), and turns at 360 degrees a second or more, so
+   that it can reverse before a shell fired from full range lands. A unit that cannot
+   dodge does not go here.
+5. **Close:** `Heavy`. In Uber, also a unit whose main weapon cannot fire for more than
+   3 seconds while the unit turns round, because its turret turns more slowly than its
+   body or cannot face backwards. The Drifter (General) and the Leveler (Close) sit on
+   either side of that line.
+6. **General:** everything else.
+
+The land, amphibious, hover, and land titan templates have rows only for the squads
+that the units Queller builds need. Suicide units go to the boom templates (only
+silver and gold build them), and `Deconstruction` bots to the swarm raid templates. No
+hover unit of the base game or Legion needs `Close` or `Defense`, so the hover templates
+have no such row, except Uber's `Close` row for the Exiles Crocodile. A unit that Queller does not build, such as the Ward, can match a row
+that these rules would not give it. The land rows and pool counts that name no chassis
+type (`Bot`, `Tank`, `Hover`, or `Amphibious`) leave out `NoBuild`, apart from the land
+titan counts. They do not take a unit that an army gets without building it, such as
+the Bug Faction's Assault Ripper. A ratio or count test that measures the land army,
+where its expression would take in a commander, leaves out `NoBuild` too, so it counts
+neither the commanders nor the Assault Ripper: neither ever joins a platoon.
+
+The land and amphibious attack pool counts subtract `AirDefense` and `OrbitalDefense`,
+as the base game's do. Those units join a platoon in its `Defense` squad, so they do not
+count towards its size.
+
+A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
+explosion, so where rules 2, 4, and 5 split units that share their types, the rows
+use the unit types and faction tags that pick out the same units:
+
+- The `Fast` row leaves out `Heavy` bots other than the base game's (the Spark passes
+  rule 4) and Legion's advanced bots (the Enforcer fails it, and goes to `General`).
+- In Uber, the base game's advanced tanks are the ones that go to `Close` by rule 5
+  (the Leveler; `Heavy` tanks have a row of their own), and every other advanced tank
+  goes to `General`.
+- In `Land_Titan_Attack_Queller`, the titans of Legion, the Exiles and the Bug Faction
+  have rows of their own (`Custom1`, `Custom6`, `Custom2`), and the other rows are
+  written for the base game's titans.
+- The rows that pick out an Exiles or a Bug Faction unit (`Custom6`, `Custom2`) are
+  listed in [Faction mods](factions.md), under each faction's "Platoon squads".
+
+When a faction adds a unit, or changes one, work out its squad from these rules and check
+which row takes it. If a unit lacks the unit type of its role, such as an artillery unit
+without `Artillery`, ask its faction for the type rather than writing a row for that one
+unit.
+
+### Which land units wait for a land route
+
+`CanDeployLandFromBase` is true when land units can drive from the base to the enemy
+([engine vocabulary](engine-vocabulary.md#bases)). The bot and vehicle factory entries
+at priority 97 and 199, which build the army, use it by how the unit moves: the
+`navigation.type` of its spec, not its unit types. Fabber entries are outside this rule,
+except that a hover or amphibious fabber does not test it, at any priority: the Exiles
+Hover Fabricator and Advanced Hover Fabricator.
+No validator checks it, so keep it by hand when you copy an entry from its MLA twin.
+
+- A unit that moves only on land needs `CanDeployLandFromBase` true in each group that
+  builds it to fight on its own planet. A group for a planet held alone, for another
+  planet (`OtherPlanetCanReceiveLandUnitAssistance`), or for a base under threat
+  (`BaseThreatRatio`, or `BaseThreatened` true) does not: the unit fights at home or
+  goes through a teleporter.
+- A hover or amphibious unit does not test it, because it can cross water. The Exiles
+  Lice and Meerkat move as amphibious units without the `Amphibious` unit type, and
+  follow this rule. So does the hover Legion Corsair, although its MLA twin, the
+  Grenadier, tests it.
+- Uber's "Intel/Minesweeper" entries (priority 98, and 99 for Legion) follow the same
+  rule in the group that clears mines: the Meerkat and Investigator do not test it, and
+  the land-only Skitter and Runner do. The Lice has no such group, because it gives no
+  mine vision: see [Faction mods](factions.md), under Exiles' "Counts of an entry's own
+  unit".
+- The exceptions test it on purpose:
+  - A hover or amphibious unit built two ways, as the Drifter is in Uber: "Drifter - Not
+    Hover" builds one at a time while land units can reach the enemy and an enemy
+    army's `AntiSurface` threat is above 2800, and "Drifter - Hover" builds them without
+    a limit when land units cannot reach the enemy. The Exiles Crocodile has the same
+    pair, and so does the amphibious Legion Stoke.
+  - A group that tests it false, to build the unit where land units cannot reach the
+    enemy: the Legion Stoke in Silver, Gold, and Platinum. The Drifter needs no such
+    test there: at priority 96 it builds only when no 97 entry passes, which on MLA is
+    mostly where land units cannot reach the enemy. The Stoke stays at 97, because the
+    Corsair shares its factory at 97 and passes there too (in Platinum, once the enemy
+    army's `AntiSurface` threat reaches 840), so a Stoke at 96 would not be built.
+    Platinum also builds the Stoke before it has seen an enemy tank, in a second group
+    that does not test it.
 
 ---
 
@@ -356,13 +579,13 @@ error and no visible symptom beyond a build never firing. A `test_type` that dif
 only in case is not a miss - the engine matches it - but the validator rejects it, so
 that each name has one spelling.
 
-| Check                   | Catches                                                                                                                                                                                                                                               |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, and what each build condition reads                                                                                                                                        |
-| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                                                                                                                                                             |
-| `validate:conditions`   | condition groups that cannot affect the outcome                                                                                                                                                                                                       |
-| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                                                                                                                                                             |
-| `validate:base-install` | unresolvable `spec_id`s, unknown unit types, a `CanFindPlaceToBuild` that names a unit needing a map feature, a fabber build that waits for a threatened base with no builder that can be a Commander; warns on shadow-coverage gaps (needs the game) |
+| Check                   | Catches                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, what each build condition reads, a placement rule whose `unit_type_string` is empty, missing, or not a string, a unit-map key in two map files, and a build entry name used in two faction folders                                                                                                                                                                                                                                                                                                                                                                                          |
+| `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `validate:conditions`   | condition groups that cannot affect the outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `validate:docs`         | a generated document gone stale, a broken cross-reference                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `validate:base-install` | unresolvable `spec_id`s, unknown unit types, a `CanFindPlaceToBuild` that names a unit needing a map feature, a fabber build that waits for a threatened base with no builder that can be a Commander, a `UnitCount` or `UnitCountOnPlanet` test for none of a type whose `boolean` does not match whether it counts the unit its entry builds (true only if it does, or for a Bug Faction research token test, by ruling), in each game the entry runs in; warns on shadow-coverage gaps, on a zero count that a game with a faction mod and one without judge differently, and on a placement rule that matches no unit in a game its entry runs in (needs the game) |
 
 A July 2026 sweep found seven such slips, six of them breaks, all years old and all still present in the
 base game's snapshot. That sweep is now these checks. `CLAUDE.md` has the detail.

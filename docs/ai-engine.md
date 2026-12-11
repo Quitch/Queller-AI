@@ -245,32 +245,105 @@ keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_confi
 
 ### Item fields
 
-| Field                       | Type     | Meaning                                                                                                                   |
-| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `name`                      | string   | Label, and what `--ai-log` prints. **Not an identifier** - duplicates are legal.                                          |
-| `to_build`                  | string   | A unit-map key, or a platoon template name. Optional - an item without one is a pure task.                                |
-| `instance_count`            | int      | Maximum simultaneous live-plus-queued instances of _this item_. `-1` is unlimited.                                        |
-| `shared_instance_count`     | string   | A **named counter**, not a number. Every item declaring the same string competes for one budget.                          |
-| `cross_planet_shared_count` | bool     | Count the shared counter across all planets rather than per planet.                                                       |
-| `priority`                  | int      | Higher wins. Only ever compared within the same consumer, so the scales differ between fabber, factory and platoon lists. |
-| `builders`                  | string[] | Unit-map keys naming which units may execute this item. Fabber and factory lists only.                                    |
-| `min_num_assisters`         | int      | Lower bound on extra fabbers pulled onto the build.                                                                       |
-| `max_num_assisters`         | int      | Upper bound.                                                                                                              |
-| `base_sort`                 | enum     | The order in which a fabber build takes the planet's bases. Fabber lists only.                                            |
-| `task_type`                 | enum     | What the resulting platoon does, or what kind of construction task this is.                                               |
-| `placement_rules`           | object   | Where the thing may go. See [section 7](#7-placement).                                                                    |
-| `build_conditions`          | array    | When the item may fire. See below.                                                                                        |
-| `enabled`                   | bool     | Parsed by the engine and used by no stock data - a free on/off switch.                                                    |
+| Field                       | Type     | Meaning                                                                                                                                     |
+| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                      | string   | Label, and what `--ai-log` prints. **Not an identifier** - duplicates are legal.                                                            |
+| `to_build`                  | string   | A unit-map key, or a platoon template name. Optional - an item without one is a pure task.                                                  |
+| `instance_count`            | int      | Maximum simultaneous live-plus-queued instances of _this item_. `-1` is unlimited.                                                          |
+| `shared_instance_count`     | string   | A **named counter**, not a number. Every item declaring the same string competes for one budget.                                            |
+| `cross_planet_shared_count` | bool     | Count the shared counter across all planets rather than per planet.                                                                         |
+| `priority`                  | int      | Higher wins. Only ever compared within the same consumer, so the scales differ between fabber, factory and platoon lists.                   |
+| `builders`                  | string[] | Unit-map keys naming which units may execute this item. Fabber and factory lists only.                                                      |
+| `min_num_assisters`         | int      | Below this many assisters, the item's priority is 1000 higher. `0` or omitted: no bonus, per the dev team: see [assisters](#assisters).     |
+| `max_num_assisters`         | int      | The most fabbers that may assist, raised to a higher minimum. `0` or less, or omitted: none, per the dev team: see [assisters](#assisters). |
+| `base_sort`                 | enum     | The order in which a fabber build takes the planet's bases. Fabber lists only.                                                              |
+| `task_type`                 | enum     | What the resulting platoon does, or what kind of construction task this is.                                                                 |
+| `placement_rules`           | object   | Where the thing may go. See [section 7](#7-placement).                                                                                      |
+| `build_conditions`          | array    | When the item may fire. See below.                                                                                                          |
+| `enabled`                   | bool     | Parsed by the engine and used by no stock data - a free on/off switch.                                                                      |
+| `target_layers`             | string[] | World layers a platoon's weapons may target. Platoon lists only, and public build 124731 ignores it: see [`target_layers`](#target_layers). |
 
 For the legal values of `base_sort` and `task_type`, see
 [engine vocabulary](engine-vocabulary.md).
 
-Two traps in that table:
+Traps in that table:
 
 - **`shared_instance_count` is a group name.** Writing a number there does not cap
   anything; it creates a counter group named `"3"`.
 - **`priority: 0` means the item is never selected.** It is not "lowest priority". A
   shipped entry at 0 is dead data.
+- **An omitted `max_num_assisters` is `0`, not unlimited**, per the dev team: unless
+  `min_num_assisters` is above `0`, no fabber assists the item. See
+  [assisters](#assisters).
+
+### Assisters
+
+**Reported (dev team).** The PA dev team's reading of the AI code on `main`,
+2026-12-11. It was not run in a game, and not compared with the public release. Both
+keys are `0` when omitted. The sandbox games after the list would test which items are
+assisted and by how many fabbers, but not the priority bonus.
+
+- **A `max_num_assisters` of `0` or less, or none, means the item is never assisted,
+  unless `min_num_assisters` is above `0`** (see the last point). The assist search
+  skips any item whose maximum is `0` or less. So `0` means no assisters, not no
+  limit, and `-1` is not unlimited as it is in `instance_count`.
+- **A `min_num_assisters` of `0`, or none, gives no priority bonus.** Only a minimum
+  above `0` adds the "needs fabbers" bonus: `1000` is added to the item's priority while
+  it has fewer assisters than the minimum. And only such items count when an idle fabber
+  checks whether there is assist work worth doing.
+- **A maximum below the minimum is raised to the minimum.** So an item that sets only
+  `min_num_assisters` is assisted up to that number.
+
+Four sandbox games would test the report, one item in each, so that one item's minimum
+cannot send fabbers to another: idle fabbers beside a fabber that builds the item, with
+its assisters counted. The items: one with no assister keys, one with only a
+`max_num_assisters` of `-1`, one with only a `min_num_assisters` of `2`, and one with
+only a `max_num_assisters` of `2`. Each game needs more than two idle fabbers, so that a
+count of two can be told apart from no limit.
+
+**`Inferred (behaviour).`** Fabbers assist an item that sets a `max_num_assisters` above
+`0` and no `min_num_assisters`, at least while other fabber items set a minimum. Queller's
+maintainer has seen it in play, as of 2026-12-11, with Queller's tiers, in each of which
+other fabber items set a minimum. The game with only a `max_num_assisters` of `2` would
+show whether it also holds with no other item in play.
+
+**`Open question.`** What sends fabbers to such an item, and whether it needs another
+item with a minimum above `0`. The assist search does not skip it, but the report says
+that only items with a minimum above `0` count when an idle fabber checks whether there
+is assist work worth doing, so another item's minimum may be what starts the check. The
+game with only a `max_num_assisters` of `2` would show whether another item's minimum is
+needed, and the dev team could name what sends the fabbers.
+
+### `target_layers`
+
+**Reported (dev team).** The PA dev team's change #1952, 2026-12-07, which the public
+release lacks. A platoon build item may list world layers in `target_layers`. The list
+only narrows what the platoon's weapons can hit; an item without one is unchanged.
+Without one, a single unit whose weapon can hit the seabed (Slammer, Recluse, Colonel,
+Grenadier, Sheller or Skitter) makes its whole land platoon look for seabed targets. In
+the same change the stock AI's Land Raid and Land Attack builds get `["WL_AnySurface"]`,
+and Amphibious Raid gets none. Platoons with the same task merge without going through
+the pool, and Amphibious Raid, Land Raid and Land Attack all use `LandAttack`, so an
+amphibious platoon that a land platoon absorbs follows the land platoon's list.
+
+**Tested:** on the public release, build 124731, and on Steam's `labs` build, 124749, on
+2026-12-07, the engine parses the key and ignores it. In three AI-only games on each
+build, stock Absurd against Absurd on Crag, the stock Land Raid and Land Attack items
+carried no list, `["WL_Orbital"]` or `["WL_AnySurface"]`, with `debug` on. The land
+platoons formed about as often and lasted about as long with each list. A list the engine
+applied would have left the `["WL_Orbital"]` platoons with no target.
+
+Steam's `labs` build 124750, of 2026-12-10, ships the stock data. The base game's
+`platoon_land_builds.json` gives `["WL_AnySurface"]` to Land Raid and Land Attack Platoon
+Small to Max, and not to Land Attack Titan. Every stock Queller tier gives it to the Land
+Attack items in `land.json`, Huge included, and to the Uber subpersonalities' Land Attack
+items; its `titans.json` files are unchanged, so Land Attack Titan has no list there
+either.
+
+**Open question.** Whether the 124750 engine applies the list. Its data carries the
+list, and its `server.exe` changed with it, but no game has been run on it. Rerun the
+2026-12-07 `["WL_Orbital"]` game on that build: if the land platoons then disband at
+once, the engine applies the list.
 
 ### Which base an item is measured against
 
@@ -380,6 +453,54 @@ requires a base or a fabber there, and the code does not say whether that is mea
 team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
 their conditions for a planet where the AI had only three tanks and an energy plant.
 
+### Which item a factory builds
+
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10, with one Unit Cannon. It built
+only from the passing items of the highest priority, and went down to a lower item only
+when it could not build the unit. In three AI-only skirmishes on Lock, Q-Silver at
+economy 5 against an Idle AI, a Unit Cannon made with `create_unit` for Q-Silver was
+watched through its `build_target` for 100 to 175 seconds. Its items are
+`Slammer - Unit Cannon` and `Stitch - Unit Cannon` at priority 100, and Ant, Dox and Spark
+at 50. Every condition on them passes at all times, except the Stitch's ratio test.
+
+| Game                                                                                        | What the Unit Cannon built           |
+| ------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Unchanged                                                                                   | 14 Slammers and 2 Stitches           |
+| The Slammer disabled in Community Mods' unit restrictions                                   | 6 Sparks, 5 Dox, 4 Ants and 1 Stitch |
+| The Slammer still disabled, and `AdvancedAssaultBot` set to a `spec_id` that does not exist | 7 Dox, 5 Ants, 3 Sparks and 1 Stitch |
+
+- **An item whose unit the factory cannot build is still tried first.** Community Mods
+  leaves a disabled unit out of the `unit_list.json` it gives the server, so the Unit
+  Cannon could not build the Slammer. The server logged
+  `FactoryManager: Attempted to order a factory [<factory spec>] to build [<unit spec>], which it is not able to do.`
+  as an `ERROR` 17 times across the 16 builds. 15 of the builds came from the items at
+  50, and 1 was a Stitch at 100.
+- **An item whose spec does not load is not built, and no refused order is logged for
+  it.** In the third game the unit map gave the Slammer's path plus `.player`, a file
+  that does not exist, and the Slammer was still disabled. The server logged
+  `Error opening struct UnitSpec spec "<path>", file failed to load` once, as the map
+  loaded. The cannon's `build_target` never showed a Slammer, and the log has no refused
+  order for the Slammer under either path. The second game's 17 were all for its plain
+  path.
+- **A `builders` key offers the item to every unit it matches.** That includes a unit
+  that cannot build the item, and one that builds nothing at all: each such unit gets
+  the refused order above. Seen on the labs build 124750 on 2026-12-10,
+  issue #373, in AI-only skirmishes on Piratical at economy 5. Probe items at priority
+  1000 named `AnyAdvancedFactory`, `AnyLegionFactoryAdvanced` or
+  `AnyExilesAdvancedFactory` as their only builder, before those keys left out
+  everything but the advanced factories of a planet. Refused orders were logged for the
+  Halley, the Diplomat, the Exiles Halley, the Atropa, the Lamya, the Strategic Missile
+  Launcher, and the nuke and anti-nuke launchers. An Orbital Factory and a Unit Cannon
+  made with `create_unit` built nothing but probe items: 47 Hermes and 36 Skitters.
+  With the keys narrowed, refused orders named only advanced air, bot, and naval
+  factories, so the log lists a key's members.
+
+**`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
+Cannon was watched going down to a lower item. In the games of PR #358, Gold's advanced
+air factories built no Kestrel, Basilisk or Gargoyle at 198 under entries at 199 that
+passed whenever they did (for the Basilisk, while no Basilisk existed). The same three games with a vehicle factory and its own
+entries would settle it.
+
 ### The unit pool
 
 **Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, the
@@ -417,6 +538,22 @@ Three ways a unit ends up in no pool and no platoon, for the rest of the game:
 - **A task that ends without disbanding.** An artillery platoon holding anything but
   exactly one unit, or a unit-cannon platoon whose unit has no factory, ends at once
   with its units stuck. Stock templates avoid both.
+
+**Template rows without `& Mobile`.** The pool takes a structure that matches a
+template (above). Stock's `Orbital & Fighter` rows have no `& Mobile`. No stock unit is
+an immobile `Orbital & Fighter`, but Bug Faction's orbital research stations and unlock
+units are. In a game on 2026-08-30 the stock AI built and stationed Bug Faction's
+Chomper fighters, and they never engaged. Bug Faction fixed it by adding `& Mobile` to
+the rows. **`Inferred (behaviour).`** Such a row can draft a matching structure: the
+stations were drafted into the fighters' platoons, and a platoon moves no faster than
+its slowest member, which here cannot move. A game in which one template drafts a
+structure and a mobile unit, with the platoon's position sampled, would settle it. Add
+`& Mobile` to every row that should take only units that move.
+
+`Mobile` does not mean "can teleport". The Titans' land specs (`titan_bot`,
+`titan_vehicle`) are `Mobile` and set `teleportable` to `null`, where their bases
+(`base_bot`, `base_vehicle`) set it to `{}`. So a teleport-to-planet template that must
+not draft a Titan needs `- Titan` as well.
 
 ### `to_build` spans two namespaces
 
@@ -482,15 +619,15 @@ comparison operators exist, is under
 [defaults and switched-off conditions](#defaults-and-switched-off-conditions).
 
 **The complete list of condition types, what each one means, and how heavily the stock
-AI and this repo use each, is in [engine vocabulary](engine-vocabulary.md#build-condition-types).**
+AI uses each, is in [engine vocabulary](engine-vocabulary.md#build-condition-types).**
 That document is generated from the engine's own enum table, so it is the authority; this
 one deliberately does not duplicate it.
 
 Two things about it worth knowing up front:
 
-- The engine supports condition types that no shipped data uses. The "Base AI" and
-  "Used here" columns in that table are a map of which engine features have never been
-  reached for.
+- The engine supports condition types that no shipped data uses. A `-` in the "Base AI"
+  column of that table marks one that the base game's `pa/ai` and `pa_ex1/ai` never use;
+  grep `pa/ai_queller` to see whether Queller does.
 - An unrecognised `test_type` is not a load error. The engine logs
   `BuildCondition: Unknown condition type: %s` under `--ai-log` and the condition simply
   never passes, which is indistinguishable from a condition that is merely unmet. This
@@ -539,8 +676,11 @@ bullet on a field the test does not read: its sources are answers of 2026-12-02 
   on the labs build, issue #205). The missile entries therefore set `string0` to `nuke`
   or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
   it on these two tests only. It also reports two entries with different builders that
-  carry the same condition of these tests, unless one is under `mla/` and the other
-  under `legion/`. Two silos of the same kind in one base still share, because they are
+  carry the same condition of these tests, unless they sit in two faction folders such
+  as `mla/` and `legion/`. An `mla/` entry gets no such pass against a faction whose army
+  can also own its builders: an Exiles army builds the MLA orbital fabber, and with it
+  the MLA orbital factory. `scripts/lib/factions.js` lists those builders. Two silos of
+  the same kind in one base still share, because they are
   builders of the same entry. With two full Nuclear Missile Launchers in one base, the
   one that had filled second fired and got no missile order until the other fired too
   (two of two games). When the one that had filled first fired, it got its order at
@@ -626,11 +766,22 @@ What these documents say about the engine comes from more than one build of it.
 
 | Build                          | What comes from it, or how it differs                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| Public release, 124731         | What a player on Steam's default branch runs. Nothing here is read from it.    |
+| Public release, 124731         | What a player on Steam's default branch runs. The `target_layers`              |
+|                                | **Tested:** note of 2026-12-07 is from games on it.                            |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
-| Steam `labs`, 124743           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
+| Steam `labs`, 124743           | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
+| Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
+| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data. The operator order     |
+|                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                 |
+|                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the     |
+|                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
+| Steam `labs`, 124751           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
+|                                | placement rules, the other build-condition fields and `buildable_types`, the   |
+|                                | placement and `UnitCountInCelestialTransit` **Tested:** notes, and the         |
+|                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, are from       |
+|                                | games on it.                                                                   |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -647,7 +798,8 @@ release. For build conditions, the builds differ in these ways:
 - **Energy spots, on labs only.** The labs build has energy-spot tests that no other
   build has: `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot` and
   `CanFindEnergySpotToBuild`. They belong to a map-making feature that has not been
-  released.
+  released. On any other build a condition that uses one is an unrecognised test, so it
+  never passes.
 
 Two more differences on `main` change what the AI gets to see, not how a condition works.
 An allied radar jammer now hides a unit from enemy radar, where the release honours only
@@ -663,7 +815,8 @@ answers, threat memory, base selection, the unit pool, `micro_type`, `neural_dat
 network loading, and the planet weapon and planet launch were each confirmed the same in
 the release; the first answers, on
 the area `BaseThreat` covers, `PlanetIsMainEcoBase` and what `Economy` and
-`EconomyProduction` score, were read from `main` and not compared. And the labs binary is the source of
+`EconomyProduction` score, were read from `main` and not compared, as was the answer of
+2026-12-11 on [assisters](#assisters). And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
 branch, so a whitelist can hold a value that a player on the default branch does not
 have: the energy-spot tests are the known case.
@@ -696,23 +849,93 @@ faction's content is gated for correctness.
 
 With `--ai-debug`, the server logs one line for every unit spec when the first AI brain
 starts: the spec path, the unit's reach, and its value on each influence type. Read on
-the labs build, 124743, and compared with the unit specs:
+the labs build, 124743, and compared with the unit specs. The `Artillery` and reach rules
+were read again on the labs build 124749, in the table below:
 
 - **`Land`, `Air`, `Naval`, `Sub` and `Orbital` are health.** A unit scores its
   `max_health` on the type for the layer it lives on. Factories, economy structures,
-  radar and the strategic launchers score 0 on all of them.
+  radar and the strategic launchers score 0 on all of them, unless they are in orbit:
+  the Orbital Factory scores 9000 on `Orbital` and the Jig (`mining_platform`) 3000.
+  The Unit Cannon stands on the ground and scores its 18000 on `Orbital`.
 - **`AntiSurface`, `AntiAir`, `AntiSub` and `AntiOrbital` are damage per second** against
   that kind of target. For a simple weapon the value is its rate of fire times its
   damage.
 - **`Artillery`, `Nuke`, `AntiNuke` and `AntiPlanet` are counts.** A unit with the ability
-  scores 1.
+  scores 1. For `Artillery` that is each Artillery or Tactical structure. A mobile unit,
+  mobile artillery included, scores 0 on `Artillery`.
+- **Advanced `UNITTYPE_Artillery` structures add no `AntiSurface`.** One such as the
+  Holkins or the Unit Cannon gets its `Artillery` mark and no damage value. A basic
+  Artillery structure, such as the Pelter, also adds its damage to `AntiSurface`. So
+  does a Tactical
+  structure: the Catapult is advanced, but it is `UNITTYPE_Tactical`, not
+  `UNITTYPE_Artillery`, and it adds its damage.
 - **`Commander` is a fixed 100000** for each Commander.
-- **Reach is the longest weapon range.** A unit with no weapon gets a small fixed reach.
+- **Reach is the longest weapon range**, also when that weapon deals no damage, such as a
+  self-destruct timer. A unit with no weapon gets a small fixed reach, and the nuke and
+  anti-nuke units, the mobile Ward included, get a reach of 1.
+- **Resource producers other than Commanders, `Scout` units, and `Recon` units get a
+  fixed reach of 5.** Their weapon ranges are not read. The rule changes only the reach:
+  a unit's other values are scored as they are without it. So the Icarus (`solar_drone`)
+  scores its `AntiAir` with a reach of 5, where its weapon reaches 105. A Commander has
+  `production` and keeps its weapon reach: 160 for the playable Commanders.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
 has. `Economy` and `EconomyProduction` are covered in
 [engine vocabulary](engine-vocabulary.md#influence-types).
+
+**Reported (dev team), 2026-12-09.** The PA dev team's reading of the engine source on
+`main`: which units get the `Artillery` mark, which artillery adds to `AntiSurface`, and
+that the engine never reads the `Artillery` map back. Only AI files that name
+`Artillery` use it, so what it does is up to their rules. In Queller that is the
+`PlanetThreat` `Artillery` `> 0` test on the Umbrella entries and their faction twins,
+beside `HaveSeenEnemyUnits` `Factory & Artillery - Tank`, which in the base game only the
+Unit Cannon matches. The answer also says a mobile unit, mobile artillery included, gets
+no mark and adds only its damage, naming `AntiSurface` and `AntiAir`. It was given about
+`Artillery` and nuke threat, so those two are not a full list: the logged values below
+show mobile units on `AntiSub` and `AntiOrbital` too.
+
+Tested 2026-12-08 on the labs build 124749, from the `--ai-debug` values with Exiles
+loaded:
+
+| Unit                                       | Kind                         | Reach | `Artillery` | `AntiSurface` |
+| ------------------------------------------ | ---------------------------- | ----- | ----------- | ------------- |
+| Pelter (`artillery_short`)                 | basic Artillery structure    | 240   | 1           | 61.2          |
+| Holkins (`artillery_long`)                 | advanced Artillery structure | 600   | 1           | 0             |
+| Unit Cannon                                | advanced Artillery structure | 5000  | 1           | 0             |
+| Catapult                                   | advanced Tactical structure  | 280   | 1           | 250           |
+| Sheller (`tank_heavy_mortar`)              | mobile artillery             | 260   | 0           | 101           |
+| Grenadier (`bot_grenadier`)                | mobile artillery             | 140   | 0           | 60            |
+| Exiles Ambush Turret (deployed)            | structure                    | 5000  | 0           | 225           |
+| Nuclear Missile Launcher (`nuke_launcher`) | nuke structure               | 1     | 0           | 0             |
+| Anti-Nuke Launcher (`anti_nuke_launcher`)  | anti-nuke structure          | 1     | 0           | 0             |
+| Ward (`tank_anti_nuke`)                    | mobile anti-nuke             | 1     | 0           | 0             |
+
+The Ambush Turret's reach is its zero-damage self-destruct recover tool's `max_range`.
+The nuke launcher scores 1 on `Nuke`. The anti-nuke launcher and the Ward score 1 on
+`AntiNuke`. Mobile units also score on `AntiSub` and `AntiOrbital`: the Sheller 101 and
+the Bumblebee (`bomber`) 429.25 on `AntiSub`, the Avenger (`orbital_fighter`) 40 on
+`AntiOrbital`.
+
+Tested 2026-12-11 on the labs build 124751, with Exiles 0.8.5.4: copies of the deployed
+Ambush Turret in the unit list, one unchanged and the others with one change each. The
+unchanged copy logged a reach of 5000. `production` of 1, 0.01, or 0.001 energy,
+`production` of 1 metal, the `Scout` unit type, and the `Recon` unit type each logged a
+reach of 5, with `Land` 1500 and `AntiSurface` 225 as before. Production also added
+`Economy` and `EconomyProduction` (2.26 and 0.01 for 1 energy), and `Scout` and `Recon`
+added `Economy` 5. These logged 5000 still: `production` of 0 energy, the `Economy`,
+`EnergyProduction`, `Radar`, and `SelfDestruct` unit types, a radar observer, and
+`storage`. Not tested: why transports, the teleporter, the Halley (`delta_v_engine`), the
+control module, and the titan structure also log a reach of 5, and which property gives
+a factory, an economy structure, or a radar on the ground its 0 health. On the turret
+copy, `production`, `Scout`, and `Recon` did not.
+
+**Inferred (behaviour).** A remembered enemy Holkins or Unit Cannon adds nothing to
+`AntiSurface`, so on its own it cannot make a base not Active, and the `AntiSurface`
+threat tests and ratios do not count it. This follows from the values above and the
+base status rules, and was not tested in a game. A sandbox game settles it: place an
+enemy Holkins in range of an AI base with no other enemy unit near, and watch a `debug`
+probe on `BaseThreatened` there.
 
 #### Getting the numbers for a threshold
 
@@ -887,6 +1110,124 @@ there anywhere legal to put this?" without committing. It is one of the two most
 conditions in all of PA's AI data, and it is the reason a build with impossible
 placement rules fails silently rather than looping.
 
+**Tested:** on Steam's `labs` build 124751, on 2026-12-10, a rule in `unit_count_rules`
+stops a build when no site meets it, but each rule in the table below whose expression
+matched no unit spec in its game was not applied. In AI-only skirmishes on Duelist,
+Q-Gold fabber entries for cheap structures each had one rule on `Ally` units within
+200, with `FromBaseCenter`. Titan specs exist, but no unit in these games was a
+`Titan`. `Commander - Commander` matches nothing, and `Comander` is not a type name. No
+stock unit spec carries both `Commander` and `Air`. Two games in the table also ran with
+the test factories of [section 8](#unit-type-expressions), as the first and third games
+of its test of the server's factory orders: the `Comander` game, which also loaded the
+test spec below, and the second `Commander & Air` `>=` 1000 game. Every other game in
+the table used the stock specs.
+
+| Rule                                                 | Result                                                                       |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `Commander` `>=` 1, `Commander` `>` 0, `Titan` `<` 1 | Placed.                                                                      |
+| `Commander` `>=` 2, `Titan` `>=` 1                   | Not placed: 2,611 and 2,444 checks to sim 5:03.                              |
+| `Titan` `<` 0, `Titan` `>` 0                         | Not placed: 1,171 checks from sim 0:40 to 2:49, and 3,050 from 2:49 to 7:54. |
+| `Commander \| Titan` `>=` 1000                       | Not placed: 2,333 checks from sim 2:27 to 6:28, and 2,890 from 0:40 to 5:28. |
+| `Commander & Air` `>=` 1, in two games               | Placed by sim 1:10 and 1:09.                                                 |
+| `Commander & Air` `>=` 1000, in two games            | Placed by sim 2:46 in each.                                                  |
+| `Commander & Air` `<` 0                              | Placed by sim 1:41.                                                          |
+| `Commander & Air` `>` 0                              | Placed by sim 2:46.                                                          |
+| `""` `>=` 1000                                       | Placed by sim 0:37.                                                          |
+| `Commander - Commander` `>=` 1000                    | Placed by sim 1:40.                                                          |
+| `Comander` `>=` 1000                                 | Placed by sim 2:14.                                                          |
+
+"Not placed" means that no such structure was in the AI's army at the last unit count,
+which came after the last check. No count is below 0, and the AI never had 1,000 units,
+so the `Commander & Air` entries with `<` 0 and `>=` 1000, the `""` entry, the
+`Commander - Commander` entry, and the `Comander` entry were placed only because their
+rule was not applied. So a rule on `""`, on `Commander - Commander`, or on `Comander`
+does nothing, and so does a `Commander & Air` rule while no loaded spec carries both
+types. At run time nothing reports it, except that the server log has one
+`ERROR readToken: Unknown unit type: Comander` line, with the same timestamp as the one
+check in which the `Comander` entry's only build condition, a `UnitCountOnPlanet`,
+passed. The table's rules are `Ally` rules on fabber entries; `Enemy` rules are below.
+This repo's validators check Queller's own data, not other mods' files.
+`validate:schema` reports a rule whose `unit_type_string` is empty, missing, or not a
+string. `validate:base-install` reports a name that no base-game spec carries and no
+faction mod in `scripts/lib/factions.js` supplies, such as `Comander`. It also warns on
+a rule that matches no unit in a game its entry runs in: the base game, or a game with
+one of the faction mods that it finds.
+
+**Tested:** on the same build and day, the `Commander & Air` `>=` 1000 rule is skipped
+because its expression matches no unit spec. In two more games, the copy of Queller
+under test added to the unit list a test spec that carries only `Commander` and `Air`,
+copied from the air scout and built by nothing; the AI's threat table in the server log
+shows it loaded. A `Commander & Air` `>=` 1000 entry for a teleporter was then never
+placed: 318 checks from sim 1:39 to 7:12 in one game, where a `""` `>=` 1000 entry was
+placed by sim 1:42, and 399 checks from sim 0:31 to 7:09 in the other, which also had
+section 8's test factories but is not one of its games, and where the Commander built an
+air factory and then kept trying that entry and built nothing else. The 318-check game,
+run again without the test spec, placed the teleporter by sim 2:46: that is the second
+`Commander & Air` `>=` 1000 game in the table. The cause rests on that pair of games;
+the 399-check game was not run again. The 318-check game and its rerun are the second
+and third games of section 8's test of the server's factory orders. The same rule with
+`Enemy` is in the `Enemy` pairs below.
+
+**Tested:** on the same build and day, the same holds for a single name, for `-`, and
+for `|`. Three more pairs of games each ran one game with a test spec in the unit list
+and a game set up the same way without it. Each game had section 8's test factories,
+though none is one of its games, a `""` `>=` 1000 entry for a metal storage, placed by
+sim 0:37 in every game, and an entry for a teleporter with the rule below at `>=` 1000,
+which the Commander tried once a storage existed. The checks counted below are those
+after the storage existed. Each test spec is a copy of the air scout, built by nothing, that carries only
+the type given below. The threat table shows it loaded in each game with it, and in no
+game without it. No game logged a `readToken` error, so the engine knows `Custom1` as a
+type.
+
+| Rule                                  | Test spec carries | With the test spec                           | Without it         |
+| ------------------------------------- | ----------------- | -------------------------------------------- | ------------------ |
+| `Custom1`                             | `Custom1`         | Not placed: 415 checks from sim 0:46 to 7:40 | Placed by sim 1:09 |
+| `Commander - Land`                    | `Commander`       | Not placed: 413 checks from sim 0:47 to 7:39 | Placed by sim 1:09 |
+| `Commander & Air \| Commander - Land` | `Commander`       | Not placed: 414 checks from sim 0:46 to 7:39 | Placed by sim 1:09 |
+
+On stock specs none of the three rules matches a spec: no stock spec carries `Custom1`,
+which a faction mod supplies, and every stock Commander spec carries `Land`. The test
+spec that carries `Commander` matches the third rule only through `Commander - Land`.
+The game picks the AI's commander at random from `commander_list.json`, and it differed
+within the second and third pairs. Every commander in that list carries `Land` and has
+the same build arm and `buildable_types`, so that does not change which rules match or
+what the Commander can build.
+
+**Tested:** on build 124751, on 2026-12-11, `Enemy` rules are applied, and skipped on
+the same terms. In two games set up as above, the teleporter entry with a `Commander`
+`>=` 1 rule was placed by sim 1:41 with `Ally`, and never placed with `Enemy`: 287
+checks from sim 0:30 to 5:32. So an `Enemy` rule does not count the AI's own Commander.
+In four more pairs of games, set up the same way, the teleporter entry's rule was the
+one below at `>=` 1000 with `Enemy`, and the `""` storage entry kept its `Ally` rule.
+The AI never saw 1,000 enemy units, so with the test spec each rule held its entry, and
+without it the rule was skipped. The threat table shows the test spec loaded in each
+game with it, and in no game without it, and no game logged a `readToken` error.
+
+| Rule                                  | Test spec carries     | With the test spec                           | Without it         |
+| ------------------------------------- | --------------------- | -------------------------------------------- | ------------------ |
+| `Commander & Air`                     | `Commander` and `Air` | Not placed: 417 checks from sim 0:30 to 7:41 | Placed by sim 1:08 |
+| `Custom1`                             | `Custom1`             | Not placed: 313 checks from sim 2:17 to 7:44 | Placed by sim 1:09 |
+| `Commander - Land`                    | `Commander`           | Not placed: 419 checks from sim 0:30 to 7:44 | Placed by sim 1:09 |
+| `Commander & Air \| Commander - Land` | `Commander`           | Not placed: 421 checks from sim 0:30 to 7:46 | Placed by sim 1:10 |
+
+**`Inferred (behaviour).`** Any other `Ally` or `Enemy` rule on a fabber entry whose
+expression of real type names matches no loaded unit spec, though some spec could match
+it, is skipped for the same reason, whatever operators it combines. The evidence is the
+eight pairs above: for each alliance, one for a single name and one for each operator.
+Confidence is high. A pair of games of the same design would settle a given expression:
+on stock specs an entry with the rule at `>=` 1000 is placed, and with a test spec that
+the rule matches, it is not, in a game whose log shows the entry checked and where the
+`""` entry was placed. For `Commander - Commander`, for `""`, and for a name that is not
+a type, the cause was not tested: only the result above is known.
+
+In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
+`Commander - Commander & Air`, `Commander - Commander - Commander` and
+`Commander - (Air & Commander | Commander | Commander & Air)`. Each matches no unit spec
+in the order that [section 8](#unit-type-expressions) settles, so they agree with this
+result. In turn, each matches the Commander in the other order it was built to test:
+`&` before `-`, `-` grouped from the right, and `|` first. So on their own they show
+nothing.
+
 ---
 
 ## 8. Unit maps
@@ -926,8 +1267,9 @@ logs `One or both metal extractor names did not resolved to a spec. This is bad!
 
 ### Unit-type expressions
 
-Used by `unit_types`, `unit_type_string0/1`, `unit_type_string`, and the networks'
-`outputToTypes`.
+Used by `unit_types` in unit maps and platoon templates, a build condition's
+`unit_type_string0` and `unit_type_string1`, the `unit_type_string` of a placement
+rule's `unit_count_rules`, and the networks' `outputToTypes`.
 
 | Operator | Meaning              |
 | -------- | -------------------- |
@@ -946,6 +1288,319 @@ A canonical expression, meaning "raid-capable bots":
 ```text
 (Bot & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - SelfDestruct
 ```
+
+**`&` and `-` apply before `|`, and left to right among themselves.**
+`A & B | C & D` is `(A & B) | (C & D)`, `A | B - C` is `A | (B - C)`, `A - B & C` is
+`(A - B) & C`, and `A - B - C` is `(A - B) - C`. Brackets are needed where `|` is to
+apply first, and where the right side of a `-` is more than one type, as in
+`A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for each
+build-condition field that holds an expression, except that of
+`CanProvideAirSupportWithPoolUnits`. They are also tested for the `unit_types` of a unit
+map and of a platoon template, for a placement rule's `unit_type_string`, and for a
+spec's `buildable_types`, both in the factory build lists that the UI shows and in the
+orders that the server lets a factory carry out. For the server, `&` before `|` rests on
+the stock lists. The evidence for each is below. That condition and the networks'
+`outputToTypes` are the open question below. Two spaces around an operator in
+`UnitCountOnPlanet` change nothing; see below.
+
+The stock `buildable_types` follow this order, and normal play shows that the server
+applies their `&` before `|`. The TITANS vehicle factory's, in
+`media/pa_ex1/units/land/vehicle_factory/vehicle_factory.json`, is
+`(Land & Mobile & Tank & Basic | Tank & Fabber & Basic & Mobile) & FactoryBuild & Custom58`.
+Read left to right, or with `|` first, the bracket needs `Fabber`, so the factory could
+build only its fabber, but the server lets it build the Ant. The basic bot, vehicle and
+air fabbers' lists start `Land & Structure & Basic | Factory & Basic`. Grouped from the
+right, everything in such a list would need `Land`, but the server lets every fabber
+build the metal extractor, which does not carry it.
+
+**Tested:** on Steam's `labs` build 124751, on 2026-12-10, the factories' build lists
+read `buildable_types` in this section's order. In three AI-only skirmishes on Duelist,
+the copy of
+Queller under test shadowed one or more of the TITANS basic factories with a test
+`buildable_types`. 20 seconds after the start, the probe read the factories' build lists
+from `model.unitSpecs` in `live_game`, which the UI fills from the engine's `unit_specs`
+reply to its `request_spec_data` call (`ui/main/game/live_game/live_game.js`). These
+games do not show which process builds that reply, so the lists may be the client's
+reading of the expression and not the server's. Each list below differs from the stock
+factory's, so the client was using the test spec, and the naval factory, which no game
+shadowed, kept its stock list. `L` stands for
+`Land & Mobile & Tank & Basic & FactoryBuild & Custom58`.
+
+- **`&` before `|`.** The vehicle factory, with
+  `L | Bot & Fabber & Basic & Mobile & FactoryBuild & Custom58`, listed its seven basic
+  tanks and the basic bot fabber. Left to right it would list only the two fabbers, with
+  `|` first only the vehicle fabber, and grouped from the right no bot fabber.
+- **`-` before `|`.** The vehicle factory, with
+  `(L - Fabber) | (L - Fabber) - (L - Fabber)`, listed its six basic tanks other than
+  the fabber. Left to right, or with `|` first, it would list nothing.
+- **`&` and `-` left to right.** The air factory, with `(X) - ((X) - (X) & Fabber)` where
+  `X` is `Air & Mobile & Basic & FactoryBuild & Custom58 - Bomber`, listed the five basic
+  aircraft other than the bomber, the fabber among them. With `&` first it would list
+  only the fabber.
+- **`-` grouped from the left.** The bot factory, with
+  `Bot & Mobile & Basic & FactoryBuild & Custom58 - Fabber - Fabber`, listed the six
+  basic bots other than the basic bot fabber. The combat fabricator, which has no
+  `Fabber` type, was among them. Grouped from the right it would list the basic bot
+  fabber too.
+
+**Tested:** on the same build and day, the server reads `buildable_types` with `-`
+before `|` and with `&` and `-` left to right; the stock lists above show its `&` before
+`|`. In three more AI-only skirmishes on Duelist, the copy of Queller under test
+shadowed the vehicle, bot, and air factories with the expressions above, emptied every
+other factory-build list that names them, and gave each factory one factory-build entry,
+capped at three units. A unit count every 30 seconds showed what each factory built, and
+the server logs a `FactoryManager` error, `which it is not able to do`, for each order
+it refuses. In the second and third games, once the caps were met, a second entry
+ordered the vehicle fabber from the vehicle factory and the bomber from the air factory.
+The server refused the vehicle fabber 3,611 and 6,606 times and the bomber 3,032 and
+3,004 times. Every reading of the test expressions leaves both out, and the stock
+factories build them, so the server was using the test specs. The first game had no such
+entry. The stock factories also build the Ant and the fighter, so only the second and
+third games' Ant and fighter results count. The first game's bot fabber refusals show
+that its bot factory used the test spec.
+
+- **Vehicle factory,** `(L - Fabber) | (L - Fabber) - (L - Fabber)`: three Ants built
+  in each of the second and third games, with no refusal. Read left to right, or with
+  `|` first, the Ant is left out.
+- **Air factory,** `(X) - ((X) - (X) & Fabber)`: three fighters built in each of the
+  second and third games, with no refusal. With `&` first, or grouped from the right,
+  only the fabber is left.
+- **Bot factory,** `Bot & Mobile & Basic & FactoryBuild & Custom58 - Fabber - Fabber`:
+  the basic bot fabber was refused 3,825, 7,175, and 3,808 times and never built.
+  Grouped from the right, it is in.
+
+Of the readings these expressions separate, only this section's order fits all three.
+
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10, the AI reads its own
+expressions the same way. In an AI-only skirmish on Duelist, a Q-Gold platoon entry with
+`debug` on held a `UnitCountOnPlanet` condition with `> 0` for each expression below. Each
+gave the same result at every check from sim minute 1 to sim minute 2:
+
+| Expression                           | Left to right | From the right | `\|` first | `&` and `-` first | Logged  |
+| ------------------------------------ | ------------- | -------------- | ---------- | ----------------- | ------- |
+| `Commander \| Commander & Air`       | nothing       | Commander      | nothing    | Commander         | `true`  |
+| `Commander \| Commander - Commander` | nothing       | Commander      | nothing    | Commander         | `true`  |
+| `Air & Commander \| Commander`       | Commander     | nothing        | nothing    | Commander         | `true`  |
+| `Commander - Air`                    | Commander     | Commander      | Commander  | Commander         | `true`  |
+| `Commander & Air`                    | nothing       | nothing        | nothing    | nothing           | `false` |
+
+Only `&` and `-` first fits every row. The last row shows that an expression that
+matches nothing prints `false`, not nothing.
+
+**Tested:** on the same build and day, the unit maps and the platoon templates read `&`
+before `|` too. Each probe had Q-Gold entries with `debug` on: one whose expression
+matches only with `&` and `-` first, a control that matches in every order, and, in the
+template game and the second unit-map game, one that matches nothing.
+
+- **Unit maps.** Fabber entries whose `builders` keys had `unit_types`
+  `Air & Commander | Commander | Commander & Air`, `Commander` and `Commander & Air`.
+  The first two were checked together every time: 10 times in one game, and 13 times in
+  a second game that added the third entry. The third was never checked, so an entry is
+  checked only for a builder that its key matches.
+- **Platoon templates.** Platoon entries with `instance_count` 1, whose templates take
+  one unit of `Air & G | G | G & Air`, of `G`, and of
+  `Mobile & Land & Air - Fabber - Commander`, where `G` is
+  `(Mobile & Land - Fabber - Commander)`. The `Air & G | G | G & Air` platoon formed at
+  sim 2:31 and the `G` platoon at sim 2:51, and both stayed active. The third never
+  formed, though its `UnitPoolCount` test passed 1,379 times from sim 3:01 until the
+  probe stopped at sim 5:50.
+
+**Tested:** in a later game on the same build and day, the unit maps and the platoon
+templates read `-` before `|` as well. `X | X - X` matches `X` with `-` first, and also
+grouped from the right, which the `&` probes above rule out in these fields. Read left to
+right, or with `|` first, it matches nothing. The probe had the same three kinds of entry
+as above:
+
+- **Unit maps.** Fabber entries keyed on `Commander | Commander - Commander` and on
+  `Commander` were checked together, 18 times each. One keyed on
+  `Commander - Commander` was never checked.
+- **Platoon templates.** Platoon entries whose templates take one unit of `G | G - G` and
+  of `G` both formed at sim 1:22 and stayed active. One of `G - G` never formed, though
+  its `UnitPoolCount` test passed 1,456 times from sim 1:26 until the probe stopped at
+  sim 4:46.
+
+**Tested:** in two more games on the same build and day, `&` and `-` apply left to
+right among themselves, and a run of `-` groups from the left. `X - X & Air` matches `X`
+only with `&` first or with `&` and `-` grouped from the right, and `X - X - X` only
+with `-` grouped from the right. With brackets,
+`X - (X - X & Air)` and `X - (X - X - X)` turn that round: each matches `X` only in the
+order this section gives. Applying `-` before `&` gives the same units as left to right
+for every expression, so no probe can tell those two apart.
+
+- **`unit_type_string0`.** Q-Gold platoon entries held `UnitCountOnPlanet` conditions
+  with `> 0`, as above. `Commander - Commander & Air` and
+  `Commander - Commander - Commander` were `false`, and the controls
+  `Commander - Air & Commander` and `Commander - Air - Air` were `true`, at every check:
+  942 checks each from sim 1:13 to 3:06 in one game, and 2,164 each from sim 1:16 to
+  5:17 in the second.
+- **Unit maps** (second game). Fabber entries keyed on
+  `Commander - (Commander - Commander & Air)`, on
+  `Commander - (Commander - Commander - Commander)` and on `Commander` were checked
+  together, 15 times each. Entries keyed on `Commander - Commander & Air` and on
+  `Commander - Commander - Commander` were never checked.
+- **Platoon templates** (second game). Platoon entries whose templates take one unit of
+  `G - (G - G & Air)`, of `G - (G - G - G)` and of `G` formed at sim 1:26, 1:30 and
+  1:34, and stayed active. Entries of `G - G & Air` and of `G - G - G`, at a higher
+  priority, never formed, though each one's `UnitPoolCount` test passed 1,758 times from
+  sim 1:18 until the probe stopped at sim 5:17.
+
+**Tested:** in five more games on the same day, on Steam's `labs` build 124751, the
+`unit_type_string1` of `UnitRatioOnPlanet` and a placement rule's `unit_type_string`
+read expressions in the same order.
+
+- **`unit_type_string1`.** Q-Gold platoon entries held `UnitRatioOnPlanet` conditions,
+  whose value is the count of `unit_type_string0` divided by the count of
+  `unit_type_string1`.
+  In `unit_type_string1`, `Mobile - Commander & (Mobile - Commander)` and
+  `Mobile - Commander - Commander` matched every mobile unit but the Commander, and
+  `Mobile - Commander | Mobile & Commander` matched every mobile unit. The first would
+  also match the Commander with `&` first, and the second with `-` grouped from the
+  right. The third would not match every mobile unit with `|` first, read left to right,
+  or grouped from the right. Each divided `Mobile` or `Mobile - Commander` in
+  `unit_type_string0`, and the ratio was compared with 1 in ways that show whether it
+  matched the Commander, beside controls that give the same result in every order. All
+  17 conditions gave the result this section's order predicts at each of 1,441 checks
+  from sim 1:13 to 4:06. Only `UnitRatioOnPlanet` was tried in these games; `UnitRatio`
+  is tested below.
+- **Placement rules.** Q-Gold fabber entries for cheap structures each had one
+  `unit_count_rules` rule that needs at least one allied unit of an expression within
+  200, with `>=`, `Ally` and `FromBaseCenter`. A rule on `Commander & Air`, which
+  matches no unit spec, did not stop a build ([section 7](#7-placement)), so each
+  expression ends in `| Titan`, which matches Titan specs but no unit in these games.
+  In each pair below, the entry that was built matches the Commander in this section's
+  order and not in the other order named, and the entry that was not built does the
+  reverse. The entries that were built were for a teleporter, a radar and a teleporter,
+  and those that were not for an energy storage, a metal storage and an orbital
+  launcher.
+
+| Other order                | Built                                                      | Not built                                                                |
+| -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `\|` first                 | `Commander \| Titan - Commander`                           | `Commander - (Air & Commander \| Commander \| Commander & Air) \| Titan` |
+| `&` before `-`             | `Commander - (Commander - Commander & Air) \| Titan`       | `Commander - Commander & Air \| Titan`                                   |
+| `-` grouped from the right | `Commander - (Commander - Commander - Commander) \| Titan` | `Commander - Commander - Commander \| Titan`                             |
+
+The three that were built were in place by sim 1:11. Of the three that were not, the
+first was checked 219 times from sim 1:18 to 4:56 in one game and 2,544 times from 1:01
+to 5:30 in another, the second 691 times from 1:01 to 2:25, and the third 1,940 times
+from 2:24 to 6:34, and none was built by the last unit count. The probe copy of Q-Gold
+had its own entries for these five structures removed, and a control game without these
+entries built none of them in 5 minutes. The section 7 entry on `Commander & Air` with
+`>=` 1, which built teleporters, ran in two games: one with this table's radar entry,
+and one with no entry from this table. Both teleporter entries in this table ran in
+games without it.
+
+**Tested:** in four more games on build 124751, on the same day, the other
+build-condition fields read expressions in the same order. Q-Gold entries held
+conditions with `debug` on, on four expressions that match the Commander only in this
+section's order:
+
+- `Air & Commander | Commander | Commander & Air` needs `&` before `|`.
+- `Commander | Commander - Commander` needs `-` before `|`.
+- `Commander - (Commander - Commander & Air)` needs `&` and `-` left to right.
+- `Commander - (Commander - Commander - Commander)` needs `-` grouped from the left.
+
+Each condition was also held on `Commander`, as a control, and on `Commander & Air`,
+which matches no unit spec. In three team skirmishes on Duelist, Q-Gold and an Idle ally
+against an Idle enemy, the four expressions gave the same result as `Commander` at every
+check, and `Commander & Air` the result for no unit. Only the second and third games
+had the `Commander | Commander - Commander` conditions, and in the second its
+`UnitCountAroundBase` condition asked for the wrong count, so only the third tests that
+one.
+
+- **`UnitCount`, `AlliedUnitCountOnPlanet`, and the `unit_type_string0` of `UnitRatio`
+  and `UnitRatioOnPlanet`**, the two ratios each divided by `Commander`: 3,826 checks
+  each from sim 1:16 to 7:54 in the first game, 3,746 from 1:01 to 7:26 in the second,
+  and 1,990 from 0:58 to 4:27 in the third.
+- **`UnitCountInBase`, `UnitCountAroundBase` and `UnitCountPerPlanetRadius`:** 449
+  checks each from sim 1:06 to 7:53, 90 from 0:32 to 7:26, and 18 from 0:30 to 4:17.
+- **The `unit_type_string1` of `UnitRatio`.** `Mobile - Commander` was divided by each
+  of the three `unit_type_string1` expressions of the `UnitRatioOnPlanet` test above,
+  with the same comparisons, and by two controls, `(Mobile - Commander)` and `Mobile`.
+  All five gave the result this section's order predicts at each of 3,826, 3,746 and
+  1,990 checks.
+- **`UnitPoolCount` and both fields of `UnitPoolRatio`.** The pool holds the mobile
+  units, not the Commander, so these used the four expressions with
+  `(Mobile & Land - Fabber - Commander)` in place of each `Commander`. They gave the
+  same result as that expression at each of 3,826, 3,746 and 1,990 checks. For
+  `unit_type_string1`, the test was that expression divided by each of the four,
+  compared with 1. A divisor that matched no unit could not give 1 while two or more
+  units matched, which was so at 2,543, 3,143 and 1,442 of those checks.
+- **`HaveSeenEnemyUnits`**, with `boolean` left out, so the condition passed while no
+  such unit had been seen. In the team games every expression but `Commander & Air`
+  failed at every check, 449, 90 and 18 checks, and `Commander & Air` passed. In a 1v1
+  game, which did not have `Commander | Commander - Commander`, the other three
+  expressions and `Commander` passed at the checks at sim 0:30, 0:51 and 1:16, and
+  failed at the ten from sim 1:42 to 5:33. `Commander & Air`,
+  `Orbital & Land & Commander` and `Titan` passed at all 13.
+
+**Tested:** on build 124751, on 2026-12-11, `UnitCountAroundBase` reads its expression
+in the same order with `string0` `Enemy`. In a 1v1 on Duelist, Q-Gold against an Idle
+army that had only its Commander, Q-Gold entries held it with `value0` 100000 and `>=` 1
+on the four expressions above, `Commander`, `Commander & Air`, and `Factory`, once with
+`Enemy` and once with `Ally`. With `Enemy`, the four expressions and `Commander` passed
+at 2 of 22 checks, at sim 4:06 and 4:16, and failed at the rest; `Commander & Air` and
+`Factory` failed at all 22. The AI's bombers destroyed the Idle Commander by sim 4:57,
+which ended the game. With `Ally`, all but `Commander & Air` passed at all 22 checks.
+Two passing checks are few, but at each the four expressions agreed with `Commander` and
+differed from `Commander & Air`.
+
+**Tested:** in the same game, extra spaces around an operator changed nothing.
+`UnitCountOnPlanet` `>=` 1 conditions held `Commander & Land` and `Commander - Air` with
+two spaces on one side of the operator, and again with two on both sides,
+`Commander - Commander` with two on both sides, and `Commander & Air` with two after the
+`&`. Each gave the same result as the expression with single spaces at all 22 checks:
+the first four passed and the last two failed. Only the last two show that the name
+after the extra spaces was read, since it is what makes them fail.
+
+The validators read expressions in this order: `matchesExpression` and `requiresType` in
+`scripts/lib/build-contract.js`.
+
+**`Open question.`** The `unit_type_string0` of `CanProvideAirSupportWithPoolUnits` and
+the networks' `outputToTypes` are taken to use the same parser, but were not tested. The
+condition counts only targets around an open air-support request. On 2026-12-10, every
+use of it or of `UnitCountInCelestialTransit` in the base game, Queller, AI-Bugfixes,
+AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and GWO was one of
+`Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`, `Fabber & Orbital`,
+`Fabber - Orbital`, `Orbital & Recon` and `Orbital & (Recon | Scout)`, and none depends
+on the order. A `debug` condition like those above would settle it, with a control such
+as `Mobile | Structure` for enemies near the request that passes while `Commander & Air`
+fails. Without that, an expression read in another order and matching nothing may give
+the same result. One attempt, on build 124751 on 2026-12-11, had no such check. In a 1v1
+on Duelist, Q-Gold against Q-Gold at economy 5, entries with the fields of Q-Gold's
+fighter platoons, `fighter_attack`, `WL_Air` for both layers and
+`Fighter_Attack_Queller` as `to_build`, held the condition on `Mobile | Structure`,
+`Commander & Air`, `(Air & Mobile)`, and the four expressions above with
+`(Air & Mobile)` in place of each `Commander` and `Commander` in place of each `Air`.
+Each failed at every check, 3,423 and 3,627 for the two armies, from sim 0:56 to 7:27,
+though each army had bombers by sim 2:46 and fighters by 3:18, and one army was
+destroyed at about sim 7:00. Why the control never passed is not known: no air-support
+request may have been open, the pool may not have filled the template, or the network
+may have declined. These documents do not say what opens a request.
+
+**Tested:** on build 124751, on 2026-12-11, `UnitCountInCelestialTransit` reads its
+expression in the same order, and `A - B` keeps the units of A that are not B. In a
+sandbox on Ka-Boom Battle (issue #337), a Q-Bronze MLA army at economy 3 against an Idle
+army, three orbital fabbers were made with `create_unit`, and the AI's own
+`OrbitalFabberMoveToPlanet` entry sent two of them to other planets, one at a time.
+Probe entries held the test with `>=` 1 and `debug` on the four expressions above with
+`(Orbital & Fabber)` in place of each `Commander`. Each passed and failed exactly as
+`(Orbital & Fabber)` did, at all 5,654 checks: it passed while an orbital fabber flew,
+from about sim 1:40 to 2:31 and 2:40 to 3:38. No orbital fabber carries `Air`, and
+`Commander & Air` never passed. `Fabber - Orbital` passed only from about sim 5:58 to
+6:08, while a vehicle fabber went to another planet through a teleporter, and
+`Orbital - Fabber` only from about sim 3:28 to 3:34, with `Orbital & Recon`, just after
+three radar satellites were made with `create_unit`. Neither counted an orbital fabber:
+both failed while one flew, except that the satellites' window fell inside the second
+flight. Read the other way, each would have passed in the other's window. Why the
+satellites counted, though they did not leave their planet, is not known. So Silver's
+shipped `Fabber - Orbital` transit test counts only fabbers that are not orbital. The
+single-operator game of 2026-12-10 is in its **Tested:** note in
+[engine vocabulary](engine-vocabulary.md#build-condition-types).
+
+The stock networks' `outputToTypes` do depend on it, as in
+`Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
+probe is known for `outputToTypes`, as no build entry holds them; the dev team could
+answer it from the source.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
@@ -1068,9 +1723,13 @@ the bomber or fighter equivalent) under `--ai-log`; that AI uses the random netw
 the rest of the match, in the build conditions too. A file whose weight counts do not
 match its node counts is worse: it loads as a random network at once, with an error.
 
-The binary's layout agrees: the literal `ai_path` sits immediately before a relative
+The binary's layout agrees: the literal `ai_path` sits next to a relative
 `/neural_networks/`, a separate absolute `/pa/ai/neural_networks/` exists, and the
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
+The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
+build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
+On the labs builds 124749, 124750, and 124751 it comes immediately after, and that is
+the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 
@@ -1221,6 +1880,30 @@ TITANS' delta to the base unit map is also instructive - beyond adding units, it
 the `Custom58` faction guard to every set-valued entry, turning `Factory & Basic` into
 `Factory & Basic & Custom58`. That change is what makes a second faction possible at all.
 
+**The tutorial templates reuse stock template names.**
+`pa_ex1/ai/platoon_templates/tutorial/platoon_tutorial_templates.json` defines templates
+under the same names as `platoon_templates.json`, and some of the definitions differ. Its
+`BomberGunship_Attack_*` templates take any `Air & (Bomber | Gunship | Titan)`, so
+Hornets, Wyrms and the Zeus; its `Bot_Scout` lacks `- OrbitalDefense - Tactical`; and its
+`Orbital_Laser_Attack` takes the Helios and has no fighter row. The `Tutorial` tag gates
+build entries, not templates, so both definitions load for every AI that reads the tree.
+Which one a platoon gets has varied. The test was whether Hornets left with the
+Bumblebees, which only the tutorial definition allows:
+
+- 2026-11-27, a skirmish with `--nomods` on build 124739, `/pa/ai/`: the
+  `platoon_templates.json` definition. The Hornets stayed at base.
+- 2026-11-30, a Galactic War battle under GW-AI-Overhaul on labs build 124743,
+  `/pa/ai/`: the `platoon_templates.json` definition. The Hornets stayed at base.
+- 2026-12-03, the same mod's `/pa/ai_penchant/` tree: the tutorial definition. The
+  Hornets stayed home once the tutorial file there held no duplicate name.
+- 2026-12-08, a skirmish on labs build 124749 with another server mod mounted,
+  `/pa/ai/`: the tutorial definition.
+
+**`Open question.`** What decides the winner; what is mounted, or the build, may
+matter. On labs build 124749, the same Hornet and Bumblebee test with no mods, then
+with one server mod that ships no AI files, would separate the two. Until then, give a
+template a name that no other file in the tree uses.
+
 For per-value usage counts across the stock tree, see the "Base AI" column in
 [engine vocabulary](engine-vocabulary.md).
 
@@ -1288,6 +1971,28 @@ revisiting when it is fixed.
 | Neural network | The unit cannon reads the land network without checking that it loaded.                                | no          |
 | Neural network | A file with mismatched weight counts loads as a random network that counts as trained.                 | no          |
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                              | no          |
+
+**Reported (dev team), 2026-12-04**, from a server dump of a frozen game: the AI works
+out how many nuke missiles it needs to kill a Commander as the Commander's health
+divided by the missile's direct `damage`, and with `damage` 0 the result is 0. The dev
+team did not say how a division by 0 comes out as 0. The nuke task then waits for ever
+with a loaded launcher and a target, and the sim waits on the AI. The sim stops,
+`server.exe` keeps about one core busy, and the server log goes silent.
+This is PA bug 1854.
+
+`damage` 1 is enough to avoid it: in a game on 2026-12-04, two stock Absurd AIs loaded
+and fired faction missiles changed to `damage` 1, and the sim ran on.
+**`Open question.`** Why the AI fires at all when health divided by 1 asks for
+thousands of missiles: the count may be capped, or the task may fire whatever is
+loaded. No log line shows the count. A game with several loaded launchers and a missile
+whose `damage` is half a Commander's health would show whether the AI fires two or all
+of them.
+
+In the same 2026-12-04 game, Bug Faction's launcher loaded itself with its missile entry
+at priority 0. Its spec (`bug_nuke.json`) sets `initial_build_spec` to the missile and
+`default_build_stance` to `Continuous`, so it needs no AI order, and a priority-0 entry
+does not stop it. [Faction mods](factions.md) gives the missiles that Queller holds back
+for this.
 
 ---
 

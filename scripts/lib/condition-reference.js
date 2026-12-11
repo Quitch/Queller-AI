@@ -162,6 +162,15 @@ const LAND_FACTORY_NEED_POINTER =
   "2026-12-03: the bot and vehicle factory tests passed for an army that cannot " +
   "build the MLA factories: see the note on `NeedBasicBotFactory`.";
 
+// Seen with probe entries in games run for PR #271.
+const RELEASE_BUILD = "On the public release, build 124731, on ";
+const UNIT_COUNT_BOOLEAN_SETUP =
+  RELEASE_BUILD +
+  "2026-12-05: in two AI-only games (PR #271), Q-Uber MLA against Q-Uber Legion " +
+  "on Duelist and on Pax, a platoon build made for the test held entries that " +
+  "could never be built, with `debug` on. They came in pairs that counted one " +
+  "unit type with `< 0.99`, one with `boolean` true and one without.";
+
 const TESTED = {
   NeedBasicVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedAdvancedVehicleFactory: LAND_FACTORY_NEED_TESTED,
@@ -215,6 +224,61 @@ const TESTED = {
     LABS +
     "`UnitCountInBase`, which searches the same way, counted structures in orbit " +
     "at a gas giant: see its note.",
+  UnitCountOnPlanet:
+    UNIT_COUNT_BOOLEAN_SETUP +
+    " In all 18 cases where a unit was built on the planet and both conditions " +
+    "of a pair went from true to false, the one with `boolean` true went " +
+    "first, 16 to 142 seconds of game time " +
+    "before the other. The units were Fighters (4), a basic fabber (1) and " +
+    "advanced fabbers (4) still in their factory, and basic (4) and advanced (5) " +
+    "factories under construction, in both armies. For fabbers, both went " +
+    "false in the same tick three times, which fits a finished fabber " +
+    "arriving from another planet, and four more times within one gap in the " +
+    "log. Twice, a " +
+    "basic factory begun on the enemy's planet was destroyed before it was " +
+    "finished: the condition with `boolean` true was false while it stood and " +
+    "true again when it was gone, and the other never went false. So `boolean` " +
+    "true counts units still being built, as the note says. The same day, in a " +
+    "sandbox, an Advanced Vehicle Factory left at 84% with no builder decayed " +
+    "to nothing in about 52 seconds of game time. Only `< 0.99` was probed: " +
+    "no other comparison, and no count above one.",
+  UnitCount:
+    UNIT_COUNT_BOOLEAN_SETUP +
+    " For `Factory & Orbital`, the condition with `boolean` true went false 32 " +
+    "and 37 seconds of game time before the other, once in each army, while " +
+    "its first Orbital Factory was under construction. So `boolean` true " +
+    "counts units still being built, as the note says. Only this type was " +
+    "probed, with `< 0.99`.",
+  AlliedUnitCountOnPlanet:
+    "Not tested itself. " +
+    RELEASE_BUILD +
+    "2026-12-05: `UnitCountOnPlanet` and `UnitCount` with `boolean` true counted " +
+    "units still being built: see the note on `UnitCountOnPlanet`.",
+  UnitCountInCelestialTransit:
+    "On Steam's `labs` build, 124751, on 2026-12-10: in a sandbox on Ka-Boom " +
+    "Battle (issue #382), a Q-Bronze MLA army at economy 3 played against an Idle " +
+    "army, and probe entries held this test with `>= 1`. The AI's own " +
+    "`OrbitalFabberMoveToPlanet` entry sent two orbital fabbers to other planets, " +
+    "one at a time. While each flew, `Fabber`, `Orbital` and `Orbital & Fabber` " +
+    "passed, and `Fabber - Orbital` and `Orbital & Transport` did not. Its " +
+    "`TransportToPlanet` entry then sent an Astraeus from the unit pool with a " +
+    "fabber four times, three bot fabbers and one vehicle fabber. On each trip " +
+    "`Fabber - Orbital` and `Orbital & Transport` passed, " +
+    "`Mobile | Structure >= 2` passed, and `Orbital & Fabber` did not: the " +
+    "carried fabber and the transport both count. The count began in the check " +
+    "where the entry passed, before the Astraeus had picked the fabber up, and " +
+    "ended about 8 seconds of game time after an in-page sampler of the units' " +
+    "planets showed the pair on the other planet. " +
+    "`Commander & Air` never passed. `Orbital - Fabber` passed and failed " +
+    "exactly as `Fabber - Orbital` did, so that game does not show which operand " +
+    "`-` removes. On the same build, on 2026-12-11, a game of the same design " +
+    "(issue #337) settled it: `Fabber - Orbital` passed only while a vehicle " +
+    "fabber went to another planet through a teleporter, and `Orbital - Fabber` " +
+    "only, with `Orbital & Recon`, for radar satellites just made that did not " +
+    "leave their planet, so `A - B` keeps the units of A that are not B. Why the " +
+    "satellites counted is not known. In that game, expressions with two or more " +
+    "operators read `&` and `-` before `|`, left to right: see " +
+    "[unit-type expressions](ai-engine.md#unit-type-expressions).",
   FactoryHasOpenSlot:
     LABS_BUILD +
     "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +
@@ -235,6 +299,42 @@ const TESTED = {
     "2026-12-02, before the entries had a " +
     "`string0`, an Anti-Nuke Launcher with three empty sockets beside a full " +
     "Nuclear Missile Launcher was refused in 5,129 of 5,129 checks.",
+  HaveSeenEnemyUnits:
+    "On Steam's `labs` build, 124749, on 2026-12-07: in a team skirmish on " +
+    "Duelist with armies that do not share control, a Normal AI and an Idle ally " +
+    "played against an Idle enemy, and a probe entry held only this test, for " +
+    "`Titan`. It was false " +
+    "on all 260 checks until an Ares was made with `create_unit` about 30 from " +
+    "the Normal AI's Commander, for the ally, and true from 1.5 seconds later on " +
+    "all 1,243 checks to the end of the log. A control probe for `Air & Scout` " +
+    "passed only after an enemy Firefly was made there. The armies in the log " +
+    "give each army's name and number: the probe ran for the Normal AI, and the " +
+    "Ares was made for the Idle ally's number. The two were allied with a shared " +
+    "economy. So an ally's units are recorded, as the note expects. This game had " +
+    "no Queller personality, no ally that does not share its economy, and no " +
+    "army that shares control with its ally. " +
+    RELEASE_BUILD +
+    "2026-12-06: in sandbox games on Duelist, a Q-Gold AI with an Exiles " +
+    "Commander against an Idle MLA army, a probe for `Custom6`, which only Exiles " +
+    "units carry, stayed false all game, and a probe for " +
+    "`Advanced & Air & Gunship` stayed false after a gunship of the army's own " +
+    "was made. So the army's own units are not recorded, although the note says " +
+    "the test does not check whose unit it is. The games are described under " +
+    "[what the Atropa waits for](factions.md#what-the-atropa-waits-for). " +
+    "On Steam's `labs` build, 124750, on 2026-12-10 (PR #369): in a sandbox on " +
+    "Fractured Islands, a Q-Gold MLA army against an Idle army, with Exiles " +
+    "0.8.5.4, Bug Faction 1.40, and Commander-Merger 1.9, units were made for " +
+    "the Idle army with `create_unit`. An Exiles Taser field, `stun_huge`, has " +
+    "no `ignore_sight`. Probes for `Naval - Land` and `Naval & NoBuild - Land`, " +
+    "which both match it, stayed false on all 9 checks while one was alive, 5 " +
+    "of them with one 63 to 88 from the AI's Commander, inside the Commander's " +
+    "sight. An Orca made 101 from the Commander was recorded by the " +
+    "`Naval - Land` probe at the next check. So `stun_huge` was not recorded " +
+    "although it was in plain sight. Why is not known: it differs from the " +
+    "units that were recorded (the Orca, a Charging Portal, and a land mine) in " +
+    "`always_visible`, `usable: false`, and the `NoBuild` type. Not tried: a " +
+    "base game unit with `always_visible`, such as a Catalyst or a Halley, and " +
+    "a `stun_huge` from a real Taser missile.",
   PlanetWithoutPresence: PRESENCE_TESTED,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
@@ -1336,9 +1436,10 @@ for (const name of Object.keys(TESTED)) {
 // Tests only the labs build has, so the whitelist holds them only when the vocabulary
 // was last extracted from that build: the energy-spot counterparts of the metal-spot tests,
 // each reading only `boolean`, from a map-making feature that has not been released. The
-// reference names them and gives no timing or scope, so they carry no entry. They stay
-// whitelisted, because the whitelist follows the binary. Data that used one would work
-// on labs only, so build-contract.js makes using one an error.
+// reference names them and gives no timing or scope, so they carry no entry; LABS_ONLY,
+// below, holds what build-contract.js checks for them instead. The validation follows
+// the labs build, so the data may use them. On any other build a condition that uses
+// one is an unknown test, which never passes.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
   "BaseHasEmptyEnergySpot",
@@ -1351,4 +1452,26 @@ const NOT_IN_REFERENCE = [
 // that whitelist.
 const ON_TASK_TYPE_ONLY = ["Commander"];
 
-module.exports = { NOT_IN_REFERENCE, ON_TASK_TYPE_ONLY, TEST_TYPE_REFERENCE };
+// What the build contract checks for the tests in NOT_IN_REFERENCE, in the shape of a
+// TEST_TYPE_REFERENCE entry without timing or scope. CanFindEnergySpotToBuild is the
+// counterpart of the metal-spot tests that read the builder, so it is taken to read the
+// builder too, which no source states: the check that follows from it, an error in a
+// platoon build, is the stricter one.
+const LABS_ONLY = Object.fromEntries(
+  NOT_IN_REFERENCE.map((name) => [
+    name,
+    {
+      reads: [],
+      boolean: "expected",
+      separators: [],
+      usesBuilder: name === "CanFindEnergySpotToBuild",
+    },
+  ])
+);
+
+module.exports = {
+  LABS_ONLY,
+  NOT_IN_REFERENCE,
+  ON_TASK_TYPE_ONLY,
+  TEST_TYPE_REFERENCE,
+};

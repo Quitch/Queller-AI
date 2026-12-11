@@ -32,6 +32,11 @@
 //
 // The output records which values came from where, and the PA build they were read
 // from, so a reviewer can audit the whitelist without re-running the extraction.
+//
+// Each run also prints, by category, each value from the binary that it adds to the
+// snapshot on disk or removes from it. A name the linker puts inside a run passes every
+// check, so that list is the only place it shows. The next run compares with this run's
+// output, so read the list from the first refresh after a patch.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -44,7 +49,6 @@ const {
 } = require("./lib/vocabulary-reference.js");
 
 const REPO_ROOT = path.join(__dirname, "..");
-const AI_ROOT = path.join(REPO_ROOT, "pa", "ai_queller");
 const OUTPUT = path.join(__dirname, "lib", "engine-vocabulary.json");
 const MARKDOWN_OUTPUT = path.join(REPO_ROOT, "docs", "engine-vocabulary.md");
 
@@ -126,6 +130,14 @@ const PLACEMENT_RUN_FIELDS = {
 // it. `after` is a string that must immediately follow the run - a cheap
 // assertion that the layout has not shifted under a patch. If any anchor stops
 // matching, this script fails loudly rather than emitting a truncated whitelist.
+//
+// `noise`, where a run gives one, lists the strings inside the run that are not members
+// of it: the linker can put another literal of the same function between two members.
+// Each is dropped, and each must be there. Any other string in a run must be a name
+// (MEMBER below), so a literal that arrives with a patch stops the refresh until it is
+// listed here. A literal that is a name, such as a function name, passes, and only the
+// list of added values shows it. The anchors and the noise are those of Steam's labs
+// builds 124750 and 124751.
 const RUNS = {
   test_type: {
     first: "PotentialEnergyEfficiency",
@@ -156,10 +168,13 @@ const RUNS = {
     prefix: "WL_",
   },
   alliance: { first: "Ally", last: "Enemy", after: "buffer" },
+  // The two noise strings are the halves of the message for a `target_layers` value
+  // that is not a world layer. They arrived with that key, in the labs build 124750.
   build_spec_key: {
     first: "to_build",
     last: "build_conditions",
     after: "AIBuildSpecList: Invalid format in ",
+    noise: [": unknown target layer ", "AIBuildSpec "],
   },
   condition_key: {
     first: "test_type",
@@ -178,9 +193,12 @@ const RUNS = {
   template_unit_key: {
     first: "unit_types",
     last: "percent",
-    after: "canSupportUnit",
+    after: "findPlacesToBuild",
   },
 };
+
+// What a run member looks like: an enum value or a JSON key.
+const MEMBER = /^\w+$/;
 
 // Layout claims that the documentation states as evidence but that produce no
 // whitelist. They are asserted here, and only here, because this script already reads
@@ -214,13 +232,15 @@ const ADJACENCY = {
     ],
   },
   // docs/ai-engine.md "Where the networks load from" - the layout that agrees with what
-  // the PA dev team reported. `ai_path` immediately followed by a *relative*
-  // "/neural_networks/" fits a lookup under the ai_path; the absolute default is
-  // asserted separately below. If either stops holding, the doc cites layout that is
-  // no longer there.
+  // the PA dev team reported. `ai_path` next to a *relative* "/neural_networks/" fits a
+  // lookup under the ai_path; the absolute default is asserted separately below. If
+  // either stops holding, the doc cites layout that is no longer there. The order is
+  // that of the labs builds 124749, 124750, and 124751. On 124743, and on each build
+  // read before it, `ai_path` came first. The doc gives the order for each build, so
+  // it changes with this entry.
   neural_path_relative: {
     protects: "Where the networks load from",
-    sequence: ["ai_path", "/neural_networks/"],
+    sequence: ["/neural_networks/", "ai_path"],
   },
   neural_path_default: {
     protects: "Where the networks load from",
@@ -372,7 +392,25 @@ function extractRun(strings, name, spec) {
         `"${strings[to + 1]}" - the run has grown or moved`
     );
   }
-  const values = strings.slice(from, to + 1);
+  const run = strings.slice(from, to + 1);
+  const noise = spec.noise || [];
+  const quote = (list) => list.map((value) => `"${value}"`).join(", ");
+  const absent = noise.filter((value) => !run.includes(value));
+  if (absent.length) {
+    throw new Error(
+      `${name}: RUNS lists ${quote(absent)} as noise inside the run, and the run ` +
+        "no longer holds it - the layout has changed, read the run again"
+    );
+  }
+  const values = run.filter((value) => !noise.includes(value));
+  const strangers = values.filter((value) => !MEMBER.test(value));
+  if (strangers.length) {
+    throw new Error(
+      `${name}: the run holds ${quote(strangers)}, which is not a name - another ` +
+        "string now sits inside the run. List it under `noise` in RUNS if the " +
+        "engine does not read it as a member"
+    );
+  }
   return spec.prefix ? values.map((v) => spec.prefix + v) : values;
 }
 
@@ -431,19 +469,18 @@ const CATEGORY_KEYS = [
   "template_unit_key",
 ];
 
-// Tallies every vocabulary value an AI tree uses, and - for build conditions - which
-// parameter keys each test_type is actually written with.
+// Tallies every vocabulary value an AI tree uses.
 //
 // Run over the base game's data it serves two purposes: the value set recovers enum
 // members the binary scan missed (everything the shipped game does is valid by
-// construction), and the counts go into the reference document. Run over this repo it
-// is purely descriptive: which of the engine's vocabulary Queller actually reaches for.
+// construction), and the counts go into the reference document. It is not run over this
+// repo: those counts would change with every data edit, and the document is only
+// regenerated after a PA patch.
 function tallyTree(roots) {
   const counts = {};
   CATEGORY_KEYS.forEach((key) => {
     counts[key] = new Map();
   });
-  const parameters = new Map();
 
   const bump = (map, value) => map.set(value, (map.get(value) || 0) + 1);
   const add = (category, value) => {
@@ -503,20 +540,6 @@ function tallyTree(roots) {
     if (THREAT_RATIO_TESTS.has(condition.test_type)) {
       addInfluence(condition.string1);
     }
-    // Which parameters this test_type is written with in practice. The engine's key
-    // table says what a condition object *may* contain; this says what each condition
-    // type actually does contain, which is the more useful thing to document.
-    if (condition.test_type) {
-      if (!parameters.has(condition.test_type)) {
-        parameters.set(condition.test_type, new Set());
-      }
-      const seen = parameters.get(condition.test_type);
-      Object.keys(condition).forEach((k) => {
-        if (k !== "test_type") {
-          seen.add(k);
-        }
-      });
-    }
   };
 
   const observeBuild = (entry) => {
@@ -553,7 +576,7 @@ function tallyTree(roots) {
       Object.values(json.platoon_templates || {}).forEach(observeTemplate);
     }
   }
-  return { counts, parameters };
+  return { counts };
 }
 
 // Applies the repo's own Prettier settings to generated output, so a regenerated file
@@ -604,6 +627,84 @@ function merge(binaryValues, observedSet, documented) {
   };
 }
 
+// The snapshot on disk that this refresh replaces, or why it cannot be read.
+function readSnapshot(file) {
+  try {
+    const snapshot = JSON.parse(fs.readFileSync(file, "utf8"));
+    return {
+      vocabulary: snapshot.vocabulary,
+      build: snapshot.generatedFrom?.build,
+    };
+  } catch (error) {
+    return { error: error.message };
+  }
+}
+
+// For each category in either snapshot, the values from the binary that `vocabulary`
+// has and `previous` lacks, and the reverse. Categories with neither are left out.
+function binaryChanges(previous, vocabulary) {
+  const names = new Set([
+    ...Object.keys(vocabulary),
+    ...Object.keys(previous ?? {}),
+  ]);
+  const changes = [];
+  for (const name of names) {
+    const before = new Set(previous?.[name]?.fromBinary ?? []);
+    const after = new Set(vocabulary[name]?.fromBinary ?? []);
+    const added = [...after].filter((value) => !before.has(value));
+    const removed = [...before].filter((value) => !after.has(value));
+    if (added.length || removed.length) {
+      changes.push({
+        name,
+        added: added.toSorted(byText),
+        removed: removed.toSorted(byText),
+      });
+    }
+  }
+  return changes;
+}
+
+function describeChanges(previous, vocabulary) {
+  if (previous.error) {
+    return [
+      "  values from server.exe not compared: the snapshot on disk could not be " +
+        `read (${previous.error})`,
+    ];
+  }
+  const against = previous.build
+    ? `the snapshot from build ${previous.build}`
+    : "the snapshot on disk";
+  const changes = binaryChanges(previous.vocabulary, vocabulary);
+  if (!changes.length) {
+    return [
+      `  values from server.exe: none added or removed against ${against}`,
+    ];
+  }
+  const lines = [
+    `  values from server.exe added or removed against ${against}:`,
+  ];
+  // The whitelist also takes values from the base data and DOCUMENTED, so a value
+  // the scan gains or loses is not always one the whitelist gains or loses.
+  const allowed = (entry, value) => (entry?.values ?? []).includes(value);
+  for (const { name, added, removed } of changes) {
+    added.forEach((value) =>
+      lines.push(
+        `    ${name.padEnd(19)} added   ${value}` +
+          (allowed(previous.vocabulary?.[name], value)
+            ? " (already allowed)"
+            : "")
+      )
+    );
+    removed.forEach((value) =>
+      lines.push(
+        `    ${name.padEnd(19)} removed ${value}` +
+          (allowed(vocabulary[name], value) ? " (still allowed)" : "")
+      )
+    );
+  }
+  return lines;
+}
+
 async function main() {
   const mediaPath = findBaseInstall(process.argv[2]);
   if (!mediaPath) {
@@ -634,7 +735,6 @@ async function main() {
     path.join(mediaPath, "pa", "ai"),
     path.join(mediaPath, "pa_ex1", "ai"),
   ]);
-  const modTally = tallyTree([AI_ROOT]);
   const observed = valueSets(baseTally);
   const placementRun = splitPlacementRun(runs.placement_and_sort, observed);
 
@@ -696,35 +796,24 @@ async function main() {
     vocabulary,
   };
 
+  const previous = readSnapshot(OUTPUT);
+
   // Both outputs go through Prettier before being written. JSON.stringify puts every
   // array element on its own line; Prettier keeps short arrays inline. Writing the
   // stringify form would leave two generated files that fail `npm run format:check`
   // the moment anyone regenerated them.
-  fs.writeFileSync(
-    OUTPUT,
-    await format(JSON.stringify(output), OUTPUT, "json")
-  );
+  const json = await format(JSON.stringify(output), OUTPUT, "json");
 
   // The same whitelists as prose, for people rather than for the validator: what each
-  // one governs, how heavily this repo uses each value, and what it means where that is
-  // documented. See scripts/lib/vocabulary-reference.js for the curated half.
-  const usage = {};
+  // one governs, how heavily the base game uses each value, and what it means where that
+  // is documented. See scripts/lib/vocabulary-reference.js for the curated half.
+  const baseCounts = {};
   for (const key of CATEGORY_KEYS) {
-    usage[key] = {
-      here: Object.fromEntries(modTally.counts[key]),
-      base: Object.fromEntries(baseTally.counts[key]),
-    };
+    baseCounts[key] = Object.fromEntries(baseTally.counts[key]);
   }
-  const parameters = Object.fromEntries(
-    [...modTally.parameters].map(([test, keys]) => [
-      test,
-      [...keys].sort(byText),
-    ])
-  );
   const markdown = renderMarkdown({
     vocabulary,
-    usage,
-    parameters,
+    baseCounts,
     generatedFrom: output.generatedFrom,
   });
   fs.mkdirSync(path.dirname(MARKDOWN_OUTPUT), { recursive: true });
@@ -732,6 +821,9 @@ async function main() {
     MARKDOWN_OUTPUT,
     await format(markdown, MARKDOWN_OUTPUT, "markdown")
   );
+  // The snapshot is written last because the next run compares with it: a run that
+  // fails before this point lists the same changes again.
+  fs.writeFileSync(OUTPUT, json);
 
   console.log(`Wrote ${path.relative(process.cwd(), OUTPUT)}`);
   console.log(`Wrote ${path.relative(process.cwd(), MARKDOWN_OUTPUT)}`);
@@ -758,9 +850,20 @@ async function main() {
         (extras.length ? `  (${extras.join(", ")})` : "")
     );
   }
+  describeChanges(previous, vocabulary).forEach((line) => console.log(line));
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  binaryChanges,
+  describeChanges,
+  extractRun,
+  MEMBER,
+  readSnapshot,
+};

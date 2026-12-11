@@ -25,6 +25,7 @@ const {
 } = require("./lib/commands.js");
 const {
   changelogSection,
+  compareVersions,
   isMinifiedOnMaster,
   minifyJson,
   releaseHeading,
@@ -121,8 +122,18 @@ function preflight(argv) {
     );
   }
   const masterModinfo = show(originMaster, "modinfo.json");
-  if (JSON.parse(masterModinfo).version === heading.version) {
+  const masterVersion = JSON.parse(masterModinfo).version;
+  const order = compareVersions(heading.version, masterVersion);
+  if (order === 0) {
     throw new Error("master is already at " + tag);
+  }
+  if (order < 0) {
+    throw new Error(
+      tag +
+        " is lower than master's version " +
+        masterVersion +
+        "; pick a higher version"
+    );
   }
   const tagged = tagExists(tag);
   if (tagged) {
