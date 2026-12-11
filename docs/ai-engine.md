@@ -254,8 +254,8 @@ keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_confi
 | `cross_planet_shared_count` | bool     | Count the shared counter across all planets rather than per planet.                                                                         |
 | `priority`                  | int      | Higher wins. Only ever compared within the same consumer, so the scales differ between fabber, factory and platoon lists.                   |
 | `builders`                  | string[] | Unit-map keys naming which units may execute this item. Fabber and factory lists only.                                                      |
-| `min_num_assisters`         | int      | Lower bound on extra fabbers pulled onto the build.                                                                                         |
-| `max_num_assisters`         | int      | Upper bound.                                                                                                                                |
+| `min_num_assisters`         | int      | Below this many assisters, the item's priority is 1000 higher. `0` or omitted: no bonus, per the dev team: see [assisters](#assisters).     |
+| `max_num_assisters`         | int      | The most fabbers that may assist, raised to a higher minimum. `0` or less, or omitted: none, per the dev team: see [assisters](#assisters). |
 | `base_sort`                 | enum     | The order in which a fabber build takes the planet's bases. Fabber lists only.                                                              |
 | `task_type`                 | enum     | What the resulting platoon does, or what kind of construction task this is.                                                                 |
 | `placement_rules`           | object   | Where the thing may go. See [section 7](#7-placement).                                                                                      |
@@ -266,12 +266,44 @@ keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_confi
 For the legal values of `base_sort` and `task_type`, see
 [engine vocabulary](engine-vocabulary.md).
 
-Two traps in that table:
+Traps in that table:
 
 - **`shared_instance_count` is a group name.** Writing a number there does not cap
   anything; it creates a counter group named `"3"`.
 - **`priority: 0` means the item is never selected.** It is not "lowest priority". A
   shipped entry at 0 is dead data.
+- **An omitted `max_num_assisters` is `0`, not unlimited**, per the dev team: unless
+  `min_num_assisters` is above `0`, no fabber assists the item. See
+  [assisters](#assisters).
+
+### Assisters
+
+**Reported (dev team).** The PA dev team's reading of the AI code on `main`,
+2026-12-11. It was not run in a game, and not compared with the public release. Both
+keys are `0` when omitted. The sandbox games under the open question below would test
+which items are assisted and by how many fabbers, but not the priority bonus.
+
+- **A `max_num_assisters` of `0` or less, or none, means the item is never assisted,
+  unless `min_num_assisters` is above `0`** (see the last point). The assist search
+  skips any item whose maximum is `0` or less. So `0` means no assisters, not no
+  limit, and `-1` is not unlimited as it is in `instance_count`.
+- **A `min_num_assisters` of `0`, or none, gives no priority bonus.** Only a minimum
+  above `0` adds the "needs fabbers" bonus: `1000` is added to the item's priority while
+  it has fewer assisters than the minimum. And only such items count when an idle fabber
+  checks whether there is assist work worth doing.
+- **A maximum below the minimum is raised to the minimum.** So an item that sets only
+  `min_num_assisters` is assisted up to that number.
+
+**`Open question.`** Whether fabbers assist an item that sets a `max_num_assisters`
+above `0` and no `min_num_assisters`, and what sends them. The assist search does not
+skip such an item, but the report says that only items with a minimum above `0` count
+when an idle fabber checks for assist work. Four sandbox games would test the report
+and this question, one item in each, so that one item's minimum cannot send fabbers to
+another: idle fabbers beside a fabber that builds the item, with its assisters counted.
+The items: one with no assister keys, one with only a `max_num_assisters` of `-1`, one
+with only a `min_num_assisters` of `2`, and one with only a `max_num_assisters` of `2`.
+Each game needs more than two idle fabbers, so that a count of two can be told apart
+from no limit.
 
 ### `target_layers`
 
@@ -774,7 +806,8 @@ answers, threat memory, base selection, the unit pool, `micro_type`, `neural_dat
 network loading, and the planet weapon and planet launch were each confirmed the same in
 the release; the first answers, on
 the area `BaseThreat` covers, `PlanetIsMainEcoBase` and what `Economy` and
-`EconomyProduction` score, were read from `main` and not compared. And the labs binary is the source of
+`EconomyProduction` score, were read from `main` and not compared, as was the answer of
+2026-12-11 on [assisters](#assisters). And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
 branch, so a whitelist can hold a value that a player on the default branch does not
 have: the energy-spot tests are the known case.
