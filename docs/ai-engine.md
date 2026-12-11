@@ -875,7 +875,7 @@ were read again on the labs build 124749, in the table below:
   fixed reach of 5.** Their weapon ranges are not read. The rule changes only the reach:
   a unit's other values are scored as they are without it. So the Icarus (`solar_drone`)
   scores its `AntiAir` with a reach of 5, where its weapon reaches 105. A Commander has
-  `production` and keeps its weapon reach of 160.
+  `production` and keeps its weapon reach: 160 for the playable Commanders.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
