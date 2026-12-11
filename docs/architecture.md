@@ -163,14 +163,17 @@ fallback entries.
 
 ### The advanced factories' fallback entries
 
-Thirteen factory entries for basic units have priority 97 and name both the basic and the
-advanced factory in `builders`. For the advanced factory, the same file has an entry at
-198 or 199, with `instance_count` -1 and no shared count, that passes whenever the entry
-at 97 does: each condition group of the entry at 97 holds every test of a group of the
-higher entry. So the advanced factory builds the higher unit, and goes down to the entry
-at 97 only when it cannot build any passing entry above it
+The entries in the table below are factory entries for basic units at priority 97 that
+name both the basic and the advanced factory in `builders`, and that have a higher entry
+for the advanced factory which passes whenever they do. The higher entry is in the same
+file, at 198 or 199, with `instance_count` -1 and no shared count, and each condition
+group of the entry at 97 holds every test of one of its groups. So the advanced factory
+builds the higher unit, and goes down to the entry at 97 only when it cannot build any
+passing entry above it
 ([which item a factory builds](ai-engine.md#which-item-a-factory-builds)). The basic
-factory builds these units as usual.
+factory builds these units as usual. Other entries at 97 name both factories and have no
+such higher entry, such as the Dauntless in Silver and Gold. An advanced factory builds
+those whenever no entry above them passes, and this section does not cover them.
 
 | Tier           | File (`factory_builds/`) | Entries at 97                                         | Advanced builder               | Higher entries that pass whenever they do |
 | -------------- | ------------------------ | ----------------------------------------------------- | ------------------------------ | ----------------------------------------- |
@@ -196,8 +199,9 @@ higher units was not checked.
 Unit Cannon was watched going down to a lower entry. A skirmish with the Scorpion and the
 Panzer disabled in the unit restrictions, and an advanced vehicle factory given to a
 Q-Uber Legion army, would settle it for the vehicle rows: the server log has the refused
-orders for the two disabled units, and the factory builds Guardians, Shanks, Mauls or
-Stokes.
+orders for the disabled units, and the factory builds Guardians, Shanks, Mauls or Stokes
+whenever none of its other entries above 97 passes. The Deathmark, Earthshaker and Havoc
+entries pass at times.
 
 ## 5. The faction split
 

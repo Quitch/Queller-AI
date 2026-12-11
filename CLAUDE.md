@@ -645,15 +645,15 @@ without new evidence and a new ruling.
   Galactic War army that does not hold it. Do not remove them or raise them.
   `docs/architecture.md`, "The Unit Cannon's fallback entries", has the details.
   Ruled on #332 (2026-12-10).
-- **Thirteen basic-unit entries at priority 97 keep their advanced factory builder**, in
-  the Legion lists of Casual, Bronze, Platinum and Uber and in Platinum's Exiles bot
-  list. For the advanced factory, an entry at 198 or 199 passes whenever each of them
-  does, so it builds them only when it cannot build the higher units. Like the Unit
-  Cannon's entries at 50, they are a fallback, for a game whose unit restrictions
+- **The entries in `docs/architecture.md`, "The advanced factories' fallback entries",
+  keep their advanced factory builder and their priority of 97.** They are basic-unit
+  entries in the Legion lists of Casual, Bronze, Platinum and Uber and in Platinum's
+  Exiles bot list. For the advanced factory, an entry at 198 or 199 passes whenever each
+  of them does, so it builds them only when it cannot build the higher units. Like the
+  Unit Cannon's entries at 50, they are a fallback, for a game whose unit restrictions
   disable the higher units. Do not remove the advanced builder key or raise the
   priority. #331's move of Gold's Kestrel, Basilisk and Gargoyle to 199 is not a
-  precedent for them. `docs/architecture.md`, "The advanced factories' fallback
-  entries", lists them. Ruled on #401 (2026-12-11).
+  precedent for them. Ruled on #401 (2026-12-11).
 
 ## Release process
 
