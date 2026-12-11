@@ -872,8 +872,7 @@ were read again on the labs build 124749, in the table below:
   anti-nuke units, the mobile Ward included, get a reach of 1.
 - **Resource producers, `Scout` units, and `Recon` units get a fixed reach of 5.** Their
   weapon ranges are not read, and their health and damage values stay. So the Icarus
-  (`solar_drone`) scores its 60 `AntiAir` with a reach of 5, where its weapon reaches
-  105.
+  (`solar_drone`) scores its 60 `AntiAir` with a reach of 5, where its weapon reaches 105.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
