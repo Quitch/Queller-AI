@@ -619,6 +619,11 @@ without new evidence and a new ruling.
   `{ "test_type": "CanFindMetalSpotToBuildBasic", "boolean": true }` (or `...Advanced`),
   and it deletes `task_type` only where it is `AreaBuild`. A change to any of those on an extractor entry
   changes what the card does, so grep the whole GW-AI-Overhaul repo before you make one.
+- **Bronze's and Casual's fabber transit waits are wide on purpose.** Their "Move Fabber
+  To Planet" entries hold while any `Fabber` (Bronze) or any `Orbital` unit (Casual) is
+  in celestial transit, not only the fabbers they send (`Fabber - Orbital`, as Silver
+  has). The wider wait slows the lower tiers' expansion to other planets. Ruled on #382
+  (2026-12-11), whose fix #388 was reverted by #397.
 - **The README names the tiers without the `Q-` prefix**: Casual, Bronze, Silver, Gold,
   Platinum, and Uber, in the ratings table under RECOMMENDED DIFFICULTY too. The prefix
   is added in the lobby only (`ui/mods/com.pa.quitch.qquellerai/new_game.js`), to tell

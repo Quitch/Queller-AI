@@ -1527,7 +1527,8 @@ three radar satellites were made with `create_unit`. Neither counted an orbital 
 both failed while one flew, except that the satellites' window fell inside the second
 flight. Read the other way, each would have passed in the other's window. Why the
 satellites counted, though they did not leave their planet, is not known. So Silver's
-shipped `Fabber - Orbital` transit test counts only fabbers that are not orbital. The single-operator game of 2026-12-10 is in its **Tested:** note in
+shipped `Fabber - Orbital` transit test counts only fabbers that are not orbital. The
+single-operator game of 2026-12-10 is in its **Tested:** note in
 [engine vocabulary](engine-vocabulary.md#build-condition-types).
 
 The stock networks' `outputToTypes` do depend on it, as in
