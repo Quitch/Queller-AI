@@ -270,9 +270,15 @@ const TESTED = {
     "ended about 8 seconds of game time after an in-page sampler of the units' " +
     "planets showed the pair on the other planet. " +
     "`Commander & Air` never passed. `Orbital - Fabber` passed and failed " +
-    "exactly as `Fabber - Orbital` did, so the game does not show which operand " +
-    "`-` removes. Each expression probed had one operator, so the order of `&`, " +
-    "`-` and `|` in this test was not tested.",
+    "exactly as `Fabber - Orbital` did, so that game does not show which operand " +
+    "`-` removes. On the same build, on 2026-12-11, a game of the same design " +
+    "(issue #337) settled it: `Fabber - Orbital` passed only while a vehicle " +
+    "fabber went to another planet through a teleporter, and `Orbital - Fabber` " +
+    "only, with `Orbital & Recon`, for radar satellites just made that did not " +
+    "leave their planet, so `A - B` keeps the units of A that are not B. Why the " +
+    "satellites counted is not known. In that game, expressions with two or more " +
+    "operators read `&` and `-` before `|`, left to right: see " +
+    "[unit-type expressions](ai-engine.md#unit-type-expressions).",
   FactoryHasOpenSlot:
     LABS_BUILD +
     "2026-12-03: in a sandbox on Pax (issue #205), two Nuclear Missile Launchers 20 " +
