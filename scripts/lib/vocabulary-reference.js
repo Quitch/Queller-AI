@@ -196,7 +196,8 @@ const NEURAL_ATTACK_NOTE =
 // "What the influence types score".
 const HEALTH_NOTE =
   "The unit's `max_health`, on the type for the layer the unit lives on. Factories, " +
-  "economy structures, radar and the strategic launchers score 0, unless they are in orbit.";
+  "economy structures, radar and the strategic launchers score 0, unless they are in orbit. " +
+  "The Unit Cannon scores its health on `Orbital`.";
 const DAMAGE_NOTE =
   "Damage per second against that kind of target: rate of fire times damage for a " +
   "simple weapon.";

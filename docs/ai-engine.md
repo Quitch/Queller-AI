@@ -856,6 +856,7 @@ were read again on the labs build 124749, in the table below:
   `max_health` on the type for the layer it lives on. Factories, economy structures,
   radar and the strategic launchers score 0 on all of them, unless they are in orbit:
   the Orbital Factory scores 9000 on `Orbital` and the Jig (`mining_platform`) 3000.
+  The Unit Cannon stands on the ground and scores its 18000 on `Orbital`.
 - **`AntiSurface`, `AntiAir`, `AntiSub` and `AntiOrbital` are damage per second** against
   that kind of target. For a simple weapon the value is its rate of fire times its
   damage.
@@ -863,8 +864,9 @@ were read again on the labs build 124749, in the table below:
   scores 1. For `Artillery` that is each Artillery or Tactical structure. A mobile unit,
   mobile artillery included, scores 0 on `Artillery`.
 - **Advanced `UNITTYPE_Artillery` structures add no `AntiSurface`.** One such as the
-  Holkins or the Unit Cannon gets only its `Artillery` mark. A basic Artillery structure,
-  such as the Pelter, also adds its damage to `AntiSurface`. So does a Tactical
+  Holkins or the Unit Cannon gets its `Artillery` mark and no damage value. A basic
+  Artillery structure, such as the Pelter, also adds its damage to `AntiSurface`. So
+  does a Tactical
   structure: the Catapult is advanced, but it is `UNITTYPE_Tactical`, not
   `UNITTYPE_Artillery`, and it adds its damage.
 - **`Commander` is a fixed 100000** for each Commander.
