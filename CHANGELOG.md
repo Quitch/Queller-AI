@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v5.28.0 - 2026-12-11
 
 - Every difficulty supports the Bug faction
 - Every difficulty supports the Exiles faction
