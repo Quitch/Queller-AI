@@ -854,7 +854,9 @@ were read again on the labs build 124749, in the table below:
 
 - **`Land`, `Air`, `Naval`, `Sub` and `Orbital` are health.** A unit scores its
   `max_health` on the type for the layer it lives on. Factories, economy structures,
-  radar and the strategic launchers score 0 on all of them.
+  radar and the strategic launchers score 0 on all of them, unless they are in orbit:
+  the Orbital Factory scores 9000 on `Orbital` and the Jig (`mining_platform`) 3000.
+  The Unit Cannon stands on the ground and scores its 18000 on `Orbital`.
 - **`AntiSurface`, `AntiAir`, `AntiSub` and `AntiOrbital` are damage per second** against
   that kind of target. For a simple weapon the value is its rate of fire times its
   damage.
@@ -862,14 +864,20 @@ were read again on the labs build 124749, in the table below:
   scores 1. For `Artillery` that is each Artillery or Tactical structure. A mobile unit,
   mobile artillery included, scores 0 on `Artillery`.
 - **Advanced `UNITTYPE_Artillery` structures add no `AntiSurface`.** One such as the
-  Holkins or the Unit Cannon gets only its `Artillery` mark. A basic Artillery structure,
-  such as the Pelter, also adds its damage to `AntiSurface`. So does a Tactical
+  Holkins or the Unit Cannon gets its `Artillery` mark and no damage value. A basic
+  Artillery structure, such as the Pelter, also adds its damage to `AntiSurface`. So
+  does a Tactical
   structure: the Catapult is advanced, but it is `UNITTYPE_Tactical`, not
   `UNITTYPE_Artillery`, and it adds its damage.
 - **`Commander` is a fixed 100000** for each Commander.
 - **Reach is the longest weapon range**, also when that weapon deals no damage, such as a
   self-destruct timer. A unit with no weapon gets a small fixed reach, and the nuke and
   anti-nuke units, the mobile Ward included, get a reach of 1.
+- **Resource producers other than Commanders, `Scout` units, and `Recon` units get a
+  fixed reach of 5.** Their weapon ranges are not read. The rule changes only the reach:
+  a unit's other values are scored as they are without it. So the Icarus (`solar_drone`)
+  scores its `AntiAir` with a reach of 5, where its weapon reaches 105. A Commander has
+  `production` and keeps its weapon reach: 160 for the playable Commanders.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
@@ -908,6 +916,19 @@ The nuke launcher scores 1 on `Nuke`. The anti-nuke launcher and the Ward score 
 `AntiNuke`. Mobile units also score on `AntiSub` and `AntiOrbital`: the Sheller 101 and
 the Bumblebee (`bomber`) 429.25 on `AntiSub`, the Avenger (`orbital_fighter`) 40 on
 `AntiOrbital`.
+
+Tested 2026-12-11 on the labs build 124751, with Exiles 0.8.5.4: copies of the deployed
+Ambush Turret in the unit list, one unchanged and the others with one change each. The
+unchanged copy logged a reach of 5000. `production` of 1, 0.01, or 0.001 energy,
+`production` of 1 metal, the `Scout` unit type, and the `Recon` unit type each logged a
+reach of 5, with `Land` 1500 and `AntiSurface` 225 as before. Production also added
+`Economy` and `EconomyProduction` (2.26 and 0.01 for 1 energy), and `Scout` and `Recon`
+added `Economy` 5. These logged 5000 still: `production` of 0 energy, the `Economy`,
+`EnergyProduction`, `Radar`, and `SelfDestruct` unit types, a radar observer, and
+`storage`. Not tested: why transports, the teleporter, the Halley (`delta_v_engine`), the
+control module, and the titan structure also log a reach of 5, and which property gives
+a factory, an economy structure, or a radar on the ground its 0 health. On the turret
+copy, `production`, `Scout`, and `Recon` did not.
 
 **Inferred (behaviour).** A remembered enemy Holkins or Unit Cannon adds nothing to
 `AntiSurface`, so on its own it cannot make a base not Active, and the `AntiSurface`
