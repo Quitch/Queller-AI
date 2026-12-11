@@ -323,6 +323,65 @@
           "value": 50
         }
       }
+    },
+    {
+      "name": "Geothermal Plant",
+      "to_build": "GeothermalPlant",
+      "instance_count": 1,
+      "max_num_assisters": 3,
+      "priority": 371,
+      "builders": ["AnyBasicFabber", "AnyAdvancedFabber", "OrbitalFabber"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "DesireMetal"
+          },
+          {
+            "test_type": "CanFindEnergySpotToBuild",
+            "boolean": true
+          }
+        ],
+        [
+          {
+            "test_type": "PotentialMetalEfficiency",
+            "compare0": "<",
+            "value0": 1
+          },
+          {
+            "test_type": "CanFindEnergySpotToBuild",
+            "boolean": true
+          }
+        ],
+        [
+          {
+            "test_type": "DesireEnergy"
+          },
+          {
+            "test_type": "CanFindEnergySpotToBuild",
+            "boolean": true
+          }
+        ],
+        [
+          {
+            "test_type": "PotentialEnergyEfficiency",
+            "compare0": "<",
+            "value0": 1
+          },
+          {
+            "test_type": "CanFindEnergySpotToBuild",
+            "boolean": true
+          }
+        ]
+      ],
+      "placement_rules": {
+        "placement_type": "FromBaseCenter",
+        "threat": {
+          "influence_type": "AntiSurface",
+          "compare_type": "<",
+          "radius": 10,
+          "value": 50
+        }
+      }
     }
   ]
 }

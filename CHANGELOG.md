@@ -26,6 +26,7 @@
 - Gold builds Kestrels, Bug Basilisks, and Exiles Gargoyles from its advanced air factories
 - Every difficulty correctly identifies Unit Cannons
 - Uber's Unit Cannon builds Sparks when it cannot build Slammers
+- Once a Planetary Annihilation update adds them, every difficulty builds Geothermal Plants on energy spots
 
 ## v5.27.0 - 2026-12-03
 

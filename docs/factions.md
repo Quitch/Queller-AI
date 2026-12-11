@@ -128,7 +128,11 @@ exceptions and additions:
 
 No Exiles twin, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel,
 Catapult, Locusts, Icarus, Horsefly, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser
-Defense Tower, Pelter, Stingray, Bluehawk and Inferno.
+Defense Tower, Pelter, Stingray, Bluehawk and Inferno. The Geothermal Plant has no Exiles
+twin either. The MLA orbital fabber can build it, so its `mla/` entry lists an Exiles
+army's orbital fabber as a builder. Untested: the metal-spot tests fail for a builder that
+does not move by pathing, and if `CanFindEnergySpotToBuild` does the same, an orbital
+fabber never passes it.
 
 - **Stinger:** the Exiles mod has no basic anti-air bot.
 - **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
@@ -757,9 +761,9 @@ these are picks:
 | `SeismicBot`, `FortressVehicle` | Atlas, Ares | `Nug`, `Rak` | Nug, Rak  | P           |
 
 No Bugs unit, so the entries are left out: Unit Cannon, Stryker, Drifter, Stitch, Mend,
-Colonel, Bluehawk, Locusts, Icarus, Hermes and Stinger. The Bugs fabricator twins of
-the Basic and Advanced Bot Fabber entries are left out too: the Swarm Hive builds no
-fabber, and the Basic and Advanced Hive lines build the same two units.
+Colonel, Bluehawk, Locusts, Icarus, Hermes, Stinger and Geothermal Plant. The Bugs
+fabricator twins of the Basic and Advanced Bot Fabber entries are left out too: the Swarm
+Hive builds no fabber, and the Basic and Advanced Hive lines build the same two units.
 
 ### Which hive builds what
 

@@ -14,12 +14,12 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 
 | Tier         | Files | Build entries | Templates | Unit map keys | Config            |
 | ------------ | ----- | ------------- | --------- | ------------- | ----------------- |
-| `q_casual`   | 97    | 479           | 19        | 426           | {"unit_cap":3000} |
-| `q_bronze`   | 99    | 503           | 21        | 426           | {"unit_cap":3000} |
-| `q_silver`   | 99    | 484           | 30        | 426           | {"unit_cap":3000} |
-| `q_gold`     | 119   | 591           | 41        | 426           | {"unit_cap":3000} |
-| `q_platinum` | 119   | 621           | 46        | 426           | {"unit_cap":3000} |
-| `q_uber`     | 127   | 763           | 48        | 426           | {"unit_cap":3000} |
+| `q_casual`   | 97    | 480           | 19        | 427           | {"unit_cap":3000} |
+| `q_bronze`   | 99    | 504           | 21        | 427           | {"unit_cap":3000} |
+| `q_silver`   | 99    | 485           | 30        | 427           | {"unit_cap":3000} |
+| `q_gold`     | 119   | 592           | 41        | 427           | {"unit_cap":3000} |
+| `q_platinum` | 119   | 622           | 46        | 427           | {"unit_cap":3000} |
+| `q_uber`     | 127   | 764           | 48        | 427           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -49,7 +49,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
-| `fabber_builds`  | 226      | 246      | 240      | 295    | 314        | 395    |
+| `fabber_builds`  | 227      | 247      | 241      | 296    | 315        | 396    |
 | `factory_builds` | 232      | 230      | 212      | 246    | 250        | 287    |
 | `platoon_builds` | 21       | 27       | 32       | 50     | 57         | 81     |
 
