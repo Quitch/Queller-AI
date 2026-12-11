@@ -27,6 +27,8 @@
 - Every difficulty correctly identifies Unit Cannons
 - Uber's Unit Cannon builds Sparks when it cannot build Slammers
 - Once a Planetary Annihilation update adds them, every difficulty builds Geothermal Plants on energy spots
+- Every difficulty's MLA commander builds Geothermal Plants when it cannot build a metal extractor or energy generator
+- Bronze Legion builds Tsunamis at outlying metal extractors once enemy submarines are on the planet, like the other factions' advanced torpedo launchers
 - Casual and Bronze Legion build torpedo launchers only once enemy submarines are on the planet, and Silver Legion builds them at metal extractors only once enemy ships or submarines are on the planet
 
 ## v5.27.0 - 2026-12-03

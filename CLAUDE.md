@@ -645,6 +645,19 @@ without new evidence and a new ruling.
   Galactic War army that does not hold it. Do not remove them or raise them.
   `docs/architecture.md`, "The Unit Cannon's fallback entries", has the details.
   Ruled on #332 (2026-12-10).
+- **The entries in `docs/architecture.md`, "The advanced factories' fallback entries",
+  keep their advanced factory builder and their priority of 97.** They are basic-unit
+  entries in the Legion lists of Casual, Bronze, Platinum and Uber and in Platinum's
+  Exiles bot list. For the advanced factory, an entry at 198 or 199 passes whenever each
+  of them does, so it builds them only when it cannot build the higher units. Like the
+  Unit Cannon's entries at 50, they are a fallback, for a game whose unit restrictions
+  disable the higher units. Do not remove the advanced builder key or raise the
+  priority. #331's move of Gold's Kestrel, Basilisk and Gargoyle to 199 is not a
+  precedent for them. Ruled on #401 (2026-12-11).
+- **Legion has fewer advanced defences at metal extractors than MLA, by choice.** MLA's
+  `Advanced Laser Defense Tower - Mex` (Bronze, Silver, and Uber) and `Catapult - Mex`
+  (Bronze and Uber) have no Legion twin. Do not add one. The advanced torpedo launcher is
+  the exception: Bronze and Uber Legion have `Tsunami - Mex`. Ruled on #404 (2026-12-11).
 
 ## Release process
 
