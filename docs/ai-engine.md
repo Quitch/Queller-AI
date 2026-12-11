@@ -455,8 +455,10 @@ at 50. Every condition on them passes at all times, except the Stitch's ratio te
   factories, so the log lists a key's members.
 
 **`Inferred (behaviour).`** That every factory picks its item in this way. Only the Unit
-Cannon was watched. The same three games with a vehicle factory and its own entries
-would settle it.
+Cannon was watched going down to a lower item. In the games of PR #358, Gold's advanced
+air factories built no Kestrel, Basilisk or Gargoyle at 198 under entries at 199 that
+passed whenever they did. The same three games with a vehicle factory and its own
+entries would settle it.
 
 ### The unit pool
 

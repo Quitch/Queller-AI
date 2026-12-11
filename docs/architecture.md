@@ -161,6 +161,44 @@ Two things take the Slammer away from an army:
 Gold and Platinum are not used by Galactic War, so only a unit restriction reaches their
 fallback entries.
 
+### The advanced factories' fallback entries
+
+Thirteen factory entries for basic units have priority 97 and name both the basic and the
+advanced factory in `builders`. For the advanced factory, the same file has an entry at
+198 or 199, with `instance_count` -1 and no shared count, that passes whenever the entry
+at 97 does: each condition group of the entry at 97 holds every test of a group of the
+higher entry. So the advanced factory builds the higher unit, and goes down to the entry
+at 97 only when it cannot build any passing entry above it
+([which item a factory builds](ai-engine.md#which-item-a-factory-builds)). The basic
+factory builds these units as usual.
+
+| Tier           | File (`factory_builds/`) | Entries at 97                                         | Advanced builder               | Higher entries that pass whenever they do |
+| -------------- | ------------------------ | ----------------------------------------------------- | ------------------------------ | ----------------------------------------- |
+| Casual, Bronze | `legion/air.json`        | `Dauntless`                                           | `LegionFactoryAdvancedAir`     | `Firebird`, `Salamander` (199)            |
+| Platinum       | `legion/air.json`        | `Dauntless`                                           | `LegionFactoryAdvancedAir`     | `Salamander` (198)                        |
+| Platinum       | `exiles/bot.json`        | `Exiles - Hyena - Minesweeper`                        | `ExilesAdvancedBotFactory`     | `Exiles - Rhino`, `Exiles - Torch` (199)  |
+| Uber           | `legion/air.json`        | `Scythe`                                              | `LegionFactoryAdvancedAir`     | `Firebird` (198)                          |
+| Uber           | `legion/naval.json`      | `Catfish - Amphibious Protection`, `Bowhead`, `Akula` | `LegionFactoryAdvancedNaval`   | `Jaeger` (198)                            |
+| Uber           | `legion/vehicle.json`    | `Guardian - Minesweeper`                              | `LegionFactoryAdvancedVehicle` | `Scorpion`, `Panzer` (199)                |
+| Uber           | `legion/vehicle.json`    | `Shank`, `Maul`, `Stoke - Not Hover`                  | `LegionFactoryAdvancedVehicle` | `Scorpion` (199)                          |
+| Uber           | `legion/vehicle.json`    | `Stoke - Hover`                                       | `LegionFactoryAdvancedVehicle` | `Panzer` (199)                            |
+
+Each advanced factory can build its basic units: its `buildable_types` takes them in
+(Legion Expansion 1.34.4, Exiles `main`). So the entries are not refused orders. They
+are a fallback for an army whose advanced factory cannot build the higher units: a
+Community Mods unit restriction that disables those units sends the advanced factory to
+the entry at 97 whenever no other entry above it passes. Casual and Platinum are not
+used by Galactic War, so only a unit restriction reaches their entries. Bronze and Uber
+are; whether a Galactic War army can hold one of these advanced factories without the
+higher units was not checked.
+
+**`Inferred (behaviour).`** That an advanced factory goes down to these entries. Only the
+Unit Cannon was watched going down to a lower entry. A skirmish with the Scorpion and the
+Panzer disabled in the unit restrictions, and an advanced vehicle factory given to a
+Q-Uber Legion army, would settle it for the vehicle rows: the server log has the refused
+orders for the two disabled units, and the factory builds Guardians, Shanks, Mauls or
+Stokes.
+
 ## 5. The faction split
 
 Both factions' build data sits side by side under one `ai_path` with **no gating
