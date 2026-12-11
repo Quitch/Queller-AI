@@ -735,8 +735,9 @@ What these documents say about the engine comes from more than one build of it.
 |                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
 | Steam `labs`, 124751           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
-|                                | placement rules, the other build-condition fields and `buildable_types`, and   |
-|                                | the placement and `UnitCountInCelestialTransit` **Tested:** notes, are from    |
+|                                | placement rules, the other build-condition fields and `buildable_types`, the   |
+|                                | placement and `UnitCountInCelestialTransit` **Tested:** notes, and the         |
+|                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, are from       |
 |                                | games on it.                                                                   |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
@@ -1078,12 +1079,13 @@ does nothing, and so does a `Commander & Air` rule while no loaded spec carries 
 types. At run time nothing reports it, except that the server log has one
 `ERROR readToken: Unknown unit type: Comander` line, with the same timestamp as the one
 check in which the `Comander` entry's only build condition, a `UnitCountOnPlanet`,
-passed. Only `Ally` rules on fabber entries were tried. This repo's validators check
-Queller's own data, not other mods' files. `validate:schema` reports a rule whose
-`unit_type_string` is empty, missing, or not a string. `validate:base-install` reports
-a name that no base-game spec carries and no faction mod in `scripts/lib/factions.js`
-supplies, such as `Comander`. It also warns on a rule that matches no unit in a game
-its entry runs in: the base game, or a game with one of the faction mods that it finds.
+passed. The table's rules are `Ally` rules on fabber entries; `Enemy` rules are below.
+This repo's validators check Queller's own data, not other mods' files.
+`validate:schema` reports a rule whose `unit_type_string` is empty, missing, or not a
+string. `validate:base-install` reports a name that no base-game spec carries and no
+faction mod in `scripts/lib/factions.js` supplies, such as `Comander`. It also warns on
+a rule that matches no unit in a game its entry runs in: the base game, or a game with
+one of the faction mods that it finds.
 
 **Tested:** on the same build and day, the `Commander & Air` `>=` 1000 rule is skipped
 because its expression matches no unit spec. In two more games, the copy of Queller
@@ -1097,8 +1099,8 @@ air factory and then kept trying that entry and built nothing else. The 318-chec
 run again without the test spec, placed the teleporter by sim 2:46: that is the second
 `Commander & Air` `>=` 1000 game in the table. The cause rests on that pair of games;
 the 399-check game was not run again. The 318-check game and its rerun are the second
-and third games of section 8's test of the server's factory orders. `Enemy` rules were
-not tried.
+and third games of section 8's test of the server's factory orders. The same rule with
+`Enemy` is in the `Enemy` pairs below.
 
 **Tested:** on the same build and day, the same holds for a single name, for `-`, and
 for `|`. Three more pairs of games each ran one game with a test spec in the unit list
@@ -1125,15 +1127,32 @@ within the second and third pairs. Every commander in that list carries `Land` a
 the same build arm and `buildable_types`, so that does not change which rules match or
 what the Commander can build.
 
-**`Inferred (behaviour).`** Any other `Ally` rule on a fabber entry whose expression of
-real type names matches no loaded unit spec, though some spec could match it, is
-skipped for the same reason, whatever operators it combines. The evidence is the four
-pairs above: one for a single name and one for each operator. Confidence is high. A
-pair of games of the same design would settle a given expression: on stock specs an
-entry with the rule at `>=` 1000 is placed, and with a test spec that the rule matches,
-it is not, in a game whose log shows the entry checked and where the `""` entry was
-placed. For `Commander - Commander`, for `""`, and for a name that is not a type,
-the cause was not tested: only the result above is known.
+**Tested:** on build 124751, on 2026-12-11, `Enemy` rules are applied, and skipped on
+the same terms. In two games set up as above, the teleporter entry with a `Commander`
+`>=` 1 rule was placed by sim 1:41 with `Ally`, and never placed with `Enemy`: 287
+checks from sim 0:30 to 5:32. So an `Enemy` rule does not count the AI's own Commander.
+In four more pairs of games, set up the same way, the teleporter entry's rule was the
+one below at `>=` 1000 with `Enemy`, and the `""` storage entry kept its `Ally` rule.
+The AI never saw 1,000 enemy units, so with the test spec each rule held its entry, and
+without it the rule was skipped. The threat table shows the test spec loaded in each
+game with it, and in no game without it, and no game logged a `readToken` error.
+
+| Rule                                  | Test spec carries     | With the test spec                           | Without it         |
+| ------------------------------------- | --------------------- | -------------------------------------------- | ------------------ |
+| `Commander & Air`                     | `Commander` and `Air` | Not placed: 417 checks from sim 0:30 to 7:41 | Placed by sim 1:08 |
+| `Custom1`                             | `Custom1`             | Not placed: 313 checks from sim 2:17 to 7:44 | Placed by sim 1:09 |
+| `Commander - Land`                    | `Commander`           | Not placed: 419 checks from sim 0:30 to 7:44 | Placed by sim 1:09 |
+| `Commander & Air \| Commander - Land` | `Commander`           | Not placed: 421 checks from sim 0:30 to 7:46 | Placed by sim 1:10 |
+
+**`Inferred (behaviour).`** Any other `Ally` or `Enemy` rule on a fabber entry whose
+expression of real type names matches no loaded unit spec, though some spec could match
+it, is skipped for the same reason, whatever operators it combines. The evidence is the
+eight pairs above: for each alliance, one for a single name and one for each operator.
+Confidence is high. A pair of games of the same design would settle a given expression:
+on stock specs an entry with the rule at `>=` 1000 is placed, and with a test spec that
+the rule matches, it is not, in a game whose log shows the entry checked and where the
+`""` entry was placed. For `Commander - Commander`, for `""`, and for a name that is not
+a type, the cause was not tested: only the result above is known.
 
 In a game not in the table, three `>=` 1 rules were placed by sim 1:41:
 `Commander - Commander & Air`, `Commander - Commander - Commander` and
@@ -1209,13 +1228,14 @@ A canonical expression, meaning "raid-capable bots":
 `(A - B) & C`, and `A - B - C` is `(A - B) - C`. Brackets are needed where `|` is to
 apply first, and where the right side of a `-` is more than one type, as in
 `A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for each
-build-condition field that holds an expression, except those of
-`UnitCountInCelestialTransit` and `CanProvideAirSupportWithPoolUnits`. They are also
+build-condition field that holds an expression, except that of
+`CanProvideAirSupportWithPoolUnits`. They are also
 tested for the `unit_types` of a unit map and of a platoon template, for a placement
 rule's `unit_type_string`, and for a spec's `buildable_types`, both in the factory
 build lists that the UI shows and in the orders that the server lets a factory carry
 out. For the server, `&` before `|` rests on the stock lists. The evidence for each is
-below. The two conditions and the networks' `outputToTypes` are the open question below.
+below. That condition and the networks' `outputToTypes` are the open question below.
+Extra spaces around an operator change nothing.
 
 The stock `buildable_types` follow this order, and normal play shows that the server
 applies their `&` before `|`. The TITANS vehicle factory's, in
@@ -1447,38 +1467,68 @@ one.
   failed at the ten from sim 1:42 to 5:33. `Commander & Air`,
   `Orbital & Land & Commander` and `Titan` passed at all 13.
 
+**Tested:** on build 124751, on 2026-12-11, `UnitCountAroundBase` reads its expression
+in the same order with `string0` `Enemy`. In a 1v1 on Duelist, Q-Gold against an Idle
+army that had only its Commander, Q-Gold entries held it with `value0` 100000 and `>=` 1
+on the four expressions above, `Commander`, `Commander & Air`, and `Factory`, once with
+`Enemy` and once with `Ally`. With `Enemy`, the four expressions and `Commander` passed
+at 2 of 22 checks, at sim 4:06 and 4:16, and failed at the rest; `Commander & Air` and
+`Factory` failed at all 22. The AI's bombers destroyed the Idle Commander by sim 4:57,
+which ended the game. With `Ally`, all but `Commander & Air` passed at all 22 checks.
+Two passing checks are few, but at each the four expressions agreed with `Commander` and
+differed from `Commander & Air`.
+
+**Tested:** in the same game, extra spaces around an operator changed nothing.
+`UnitCountOnPlanet` `>=` 1 conditions held `Commander & Land` and `Commander - Air` with
+two spaces on one side of the operator, and again with two on both sides,
+`Commander - Commander` with two on both sides, and `Commander & Air` with two after the
+`&`. Each gave the same result as the expression with single spaces at all 22 checks:
+the first four passed and the last two failed. Only the last two show that the name
+after the extra spaces was read, since it is what makes them fail.
+
 The validators read expressions in this order: `matchesExpression` and `requiresType` in
 `scripts/lib/build-contract.js`.
 
-**`Open question.`** The `unit_type_string0` of `UnitCountInCelestialTransit` and of
-`CanProvideAirSupportWithPoolUnits`, and the networks' `outputToTypes`, are taken to use
-the same parser, but were not tested. The two conditions count only units in platoons
-travelling to a planet, and targets around an open air-support request. No shipped
-expression in them depends on the order. On 2026-12-10, every use in the base game,
-Queller, AI-Bugfixes, AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and
-GWO was one of `Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`,
-`Fabber & Orbital`, `Fabber - Orbital`, `Orbital & Recon` and
-`Orbital & (Recon | Scout)`. `debug` conditions like those above, on a game with a
-second planet the AI sends units to, or with air support asked for, would settle them.
-They need a control on the units the game provides, such as `Orbital & Fabber` for an
-orbital fabber in transit or `Mobile | Structure` for enemies near the request, to
-pass while `Commander & Air` fails. Without that, an expression read in another order
-and matching nothing may give the same result.
-For `UnitCountInCelestialTransit`, one game on 2026-12-10 showed that a single `&` or
-`-` works there. With an orbital fabber in transit, `Orbital & Fabber` counted it and
-`Fabber - Orbital` did not. With an Astraeus carrying a fabber in transit,
-`Fabber - Orbital` passed and `Orbital & Fabber` did not. Together these rule out
-reading either operator as another one or as matching nothing. They do not show which
-operand `-` removes. Read one way, `Fabber - Orbital` keeps the carried fabber; read
-the other, it keeps the Astraeus. Either way it passes on a transport trip and fails
-for an orbital fabber, and `Orbital - Fabber` passed and failed exactly as
-`Fabber - Orbital` did, on both kinds of trip. The shipped `Fabber - Orbital` transit
-tests of Bronze, Casual and Silver depend on that direction: read the other way, an
-orbital unit that is not a fabber, such as an orbital fighter flying to another
-planet, would hold them. A game with such a unit in transit would settle it.
-Its **Tested:** note in [engine vocabulary](engine-vocabulary.md#build-condition-types)
-has the game. No expression with two operators was probed, so the order is still open
-there.
+**`Open question.`** The `unit_type_string0` of `CanProvideAirSupportWithPoolUnits` and
+the networks' `outputToTypes` are taken to use the same parser, but were not tested. The
+condition counts only targets around an open air-support request. On 2026-12-10, every
+use of it or of `UnitCountInCelestialTransit` in the base game, Queller, AI-Bugfixes,
+AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and GWO was one of
+`Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`, `Fabber & Orbital`,
+`Fabber - Orbital`, `Orbital & Recon` and `Orbital & (Recon | Scout)`, and none depends
+on the order. A `debug` condition like those above would settle it, with a control such
+as `Mobile | Structure` for enemies near the request that passes while `Commander & Air`
+fails. Without that, an expression read in another order and matching nothing may give
+the same result. One attempt, on build 124751 on 2026-12-11, had no such check. In a 1v1
+on Duelist, Q-Gold against Q-Gold at economy 5, entries with the fields of Q-Gold's
+fighter platoons, `fighter_attack`, `WL_Air` for both layers and
+`Fighter_Attack_Queller` as `to_build`, held the condition on `Mobile | Structure`,
+`Commander & Air`, and four expressions built as above on `(Air & Mobile)`. Each failed
+at every check, 3,423 and 3,627 for the two armies, from sim 0:56 to 7:27, though each
+army had bombers by sim 2:46 and fighters by 3:18, and one army was destroyed at about
+sim 7:00. Why the control never passed is not known: no air-support request may have
+been open, the pool may not have filled the template, or the network may have declined.
+These documents do not say what opens a request.
+
+**Tested:** on build 124751, on 2026-12-11, `UnitCountInCelestialTransit` reads its
+expression in the same order, and `A - B` keeps the units of A that are not B. In a
+sandbox on Ka-Boom Battle (issue #337), a Q-Bronze MLA army at economy 3 against an Idle
+army, three orbital fabbers were made with `create_unit`, and the AI's own
+`OrbitalFabberMoveToPlanet` entry sent two of them to other planets, one at a time.
+Probe entries held the test with `>=` 1 and `debug` on the four expressions above with
+`(Orbital & Fabber)` in place of each `Commander`. Each passed and failed exactly as
+`(Orbital & Fabber)` did, at all 5,654 checks: it passed while an orbital fabber flew,
+from about sim 1:40 to 2:31 and 2:40 to 3:38. No orbital fabber carries `Air`, and
+`Commander & Air` never passed. `Fabber - Orbital` passed only from about sim 5:58 to
+6:08, while a vehicle fabber went to another planet through a teleporter, and
+`Orbital - Fabber` only from about sim 3:28 to 3:34, with `Orbital & Recon`, just after
+three radar satellites were made with `create_unit`. Neither passed while an orbital
+fabber flew. Read the other way, each would have passed in the other's window. Why the
+satellites counted, though they did not leave their planet, is not known. So the shipped
+`Fabber - Orbital` transit tests of Bronze, Casual and Silver count only fabbers that
+are not orbital. The single-operator game of 2026-12-10 is in its **Tested:** note in
+[engine vocabulary](engine-vocabulary.md#build-condition-types).
+
 The stock networks' `outputToTypes` do depend on it, as in
 `Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
 probe is known for `outputToTypes`, as no build entry holds them; the dev team could
