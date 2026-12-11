@@ -1526,9 +1526,8 @@ from about sim 1:40 to 2:31 and 2:40 to 3:38. No orbital fabber carries `Air`, a
 three radar satellites were made with `create_unit`. Neither counted an orbital fabber:
 both failed while one flew, except that the satellites' window fell inside the second
 flight. Read the other way, each would have passed in the other's window. Why the
-satellites counted, though they did not leave their planet, is not known. So the shipped
-`Fabber - Orbital` transit tests of Bronze, Casual and Silver count only fabbers that
-are not orbital. The single-operator game of 2026-12-10 is in its **Tested:** note in
+satellites counted, though they did not leave their planet, is not known. So Silver's
+shipped `Fabber - Orbital` transit test counts only fabbers that are not orbital. The single-operator game of 2026-12-10 is in its **Tested:** note in
 [engine vocabulary](engine-vocabulary.md#build-condition-types).
 
 The stock networks' `outputToTypes` do depend on it, as in
