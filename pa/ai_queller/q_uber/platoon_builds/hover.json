@@ -18,7 +18,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
+            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - OrbitalDefense - Construction - Deconstruction - SelfDestruct - Titan",
             "compare0": ">=",
             "value0": 1
           },
@@ -49,7 +49,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
+            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - OrbitalDefense - Construction - Deconstruction - SelfDestruct - Titan",
             "compare0": ">=",
             "value0": 4
           },
@@ -80,7 +80,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
+            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - OrbitalDefense - Construction - Deconstruction - SelfDestruct - Titan",
             "compare0": ">=",
             "value0": 10
           },
@@ -111,7 +111,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
+            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - OrbitalDefense - Construction - Deconstruction - SelfDestruct - Titan",
             "compare0": ">=",
             "value0": 20
           },
@@ -142,7 +142,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
+            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - OrbitalDefense - Construction - Deconstruction - SelfDestruct - Titan",
             "compare0": ">=",
             "value0": 30
           },
@@ -168,7 +168,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - Construction - Deconstruction - SelfDestruct - Titan",
+            "unit_type_string0": "(Amphibious & Mobile) - Hover - Fabber - AirDefense - OrbitalDefense - Construction - Deconstruction - SelfDestruct - Titan",
             "compare0": ">=",
             "value0": 40
           },
