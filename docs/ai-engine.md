@@ -870,6 +870,10 @@ were read again on the labs build 124749, in the table below:
 - **Reach is the longest weapon range**, also when that weapon deals no damage, such as a
   self-destruct timer. A unit with no weapon gets a small fixed reach, and the nuke and
   anti-nuke units, the mobile Ward included, get a reach of 1.
+- **Resource producers, `Scout` units, and `Recon` units get a fixed reach of 5.** Their
+  weapon ranges are not read, and their health and damage values stay. So the Icarus
+  (`solar_drone`) scores its 60 `AntiAir` with a reach of 5, where its weapon reaches
+  105.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
@@ -908,6 +912,17 @@ The nuke launcher scores 1 on `Nuke`. The anti-nuke launcher and the Ward score 
 `AntiNuke`. Mobile units also score on `AntiSub` and `AntiOrbital`: the Sheller 101 and
 the Bumblebee (`bomber`) 429.25 on `AntiSub`, the Avenger (`orbital_fighter`) 40 on
 `AntiOrbital`.
+
+Tested 2026-12-11 on the labs build 124751, with Exiles 0.8.5.4: copies of the deployed
+Ambush Turret in the unit list, one unchanged and the others with one change each. The
+unchanged copy logged a reach of 5000. `production` of 1, 0.01, or 0.001 energy,
+`production` of 1 metal, the `Scout` unit type, and the `Recon` unit type each logged a
+reach of 5, with `Land` 1500 and `AntiSurface` 225 as before. Production also added
+`Economy` and `EconomyProduction` (2.26 and 0.01 for 1 energy), and `Scout` and `Recon`
+added `Economy` 5. These logged 5000 still: `production` of 0 energy, the `Economy`,
+`EnergyProduction`, `Radar`, and `SelfDestruct` unit types, a radar observer, and
+`storage`. Not tested: why transports, the teleporter, the control module, and the titan
+structure also log a reach of 5.
 
 **Inferred (behaviour).** A remembered enemy Holkins or Unit Cannon adds nothing to
 `AntiSurface`, so on its own it cannot make a base not Active, and the `AntiSurface`
