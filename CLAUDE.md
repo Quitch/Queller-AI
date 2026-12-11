@@ -654,6 +654,10 @@ without new evidence and a new ruling.
   disable the higher units. Do not remove the advanced builder key or raise the
   priority. #331's move of Gold's Kestrel, Basilisk and Gargoyle to 199 is not a
   precedent for them. Ruled on #401 (2026-12-11).
+- **Legion has fewer advanced defences at metal extractors than MLA, by choice.** MLA's
+  `Advanced Laser Defense Tower - Mex` (Bronze, Silver, and Uber) and `Catapult - Mex`
+  (Bronze and Uber) have no Legion twin. Do not add one. The advanced torpedo launcher is
+  the exception: Bronze and Uber Legion have `Tsunami - Mex`. Ruled on #404 (2026-12-11).
 
 ## Release process
 
