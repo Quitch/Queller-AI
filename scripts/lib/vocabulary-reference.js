@@ -353,7 +353,8 @@ const NOTES = {
       "themselves. `validate:schema` rejects a shipped `true`.",
     max_num_assisters:
       "The most fabbers that may assist the item. `0` or less, or omitted: the " +
-      "item is never assisted. See [assisters](ai-engine.md#assisters).",
+      "item is never assisted, unless `min_num_assisters` is above `0`, which " +
+      "raises it. See [assisters](ai-engine.md#assisters).",
     min_num_assisters:
       "While the item has fewer assisters than this, `1000` is added to its " +
       "priority. `0` or omitted: no bonus. A lower `max_num_assisters` is raised " +
