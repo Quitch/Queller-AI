@@ -124,7 +124,7 @@
           },
           {
             "test_type": "UnitPoolCount",
-            "unit_type_string0": "Orbital & Transport",
+            "unit_type_string0": "Orbital & Transport & Interplanetary",
             "compare0": ">=",
             "value0": 1
           },
