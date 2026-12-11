@@ -1229,13 +1229,13 @@ A canonical expression, meaning "raid-capable bots":
 apply first, and where the right side of a `-` is more than one type, as in
 `A - (B | C)`, `A - (B & C)` or `A - (B - C)`. Both rules are tested for each
 build-condition field that holds an expression, except that of
-`CanProvideAirSupportWithPoolUnits`. They are also
-tested for the `unit_types` of a unit map and of a platoon template, for a placement
-rule's `unit_type_string`, and for a spec's `buildable_types`, both in the factory
-build lists that the UI shows and in the orders that the server lets a factory carry
-out. For the server, `&` before `|` rests on the stock lists. The evidence for each is
-below. That condition and the networks' `outputToTypes` are the open question below.
-Extra spaces around an operator change nothing.
+`CanProvideAirSupportWithPoolUnits`. They are also tested for the `unit_types` of a unit
+map and of a platoon template, for a placement rule's `unit_type_string`, and for a
+spec's `buildable_types`, both in the factory build lists that the UI shows and in the
+orders that the server lets a factory carry out. For the server, `&` before `|` rests on
+the stock lists. The evidence for each is below. That condition and the networks'
+`outputToTypes` are the open question below. Two spaces around an operator in
+`UnitCountOnPlanet` change nothing; see below.
 
 The stock `buildable_types` follow this order, and normal play shows that the server
 applies their `&` before `|`. The TITANS vehicle factory's, in
@@ -1503,12 +1503,13 @@ the same result. One attempt, on build 124751 on 2026-12-11, had no such check. 
 on Duelist, Q-Gold against Q-Gold at economy 5, entries with the fields of Q-Gold's
 fighter platoons, `fighter_attack`, `WL_Air` for both layers and
 `Fighter_Attack_Queller` as `to_build`, held the condition on `Mobile | Structure`,
-`Commander & Air`, and four expressions built as above on `(Air & Mobile)`. Each failed
-at every check, 3,423 and 3,627 for the two armies, from sim 0:56 to 7:27, though each
-army had bombers by sim 2:46 and fighters by 3:18, and one army was destroyed at about
-sim 7:00. Why the control never passed is not known: no air-support request may have
-been open, the pool may not have filled the template, or the network may have declined.
-These documents do not say what opens a request.
+`Commander & Air`, `(Air & Mobile)`, and the four expressions above with
+`(Air & Mobile)` in place of each `Commander` and `Commander` in place of each `Air`.
+Each failed at every check, 3,423 and 3,627 for the two armies, from sim 0:56 to 7:27,
+though each army had bombers by sim 2:46 and fighters by 3:18, and one army was
+destroyed at about sim 7:00. Why the control never passed is not known: no air-support
+request may have been open, the pool may not have filled the template, or the network
+may have declined. These documents do not say what opens a request.
 
 **Tested:** on build 124751, on 2026-12-11, `UnitCountInCelestialTransit` reads its
 expression in the same order, and `A - B` keeps the units of A that are not B. In a
@@ -1522,8 +1523,9 @@ from about sim 1:40 to 2:31 and 2:40 to 3:38. No orbital fabber carries `Air`, a
 `Commander & Air` never passed. `Fabber - Orbital` passed only from about sim 5:58 to
 6:08, while a vehicle fabber went to another planet through a teleporter, and
 `Orbital - Fabber` only from about sim 3:28 to 3:34, with `Orbital & Recon`, just after
-three radar satellites were made with `create_unit`. Neither passed while an orbital
-fabber flew. Read the other way, each would have passed in the other's window. Why the
+three radar satellites were made with `create_unit`. Neither counted an orbital fabber:
+both failed while one flew, except that the satellites' window fell inside the second
+flight. Read the other way, each would have passed in the other's window. Why the
 satellites counted, though they did not leave their planet, is not known. So the shipped
 `Fabber - Orbital` transit tests of Bronze, Casual and Silver count only fabbers that
 are not orbital. The single-operator game of 2026-12-10 is in its **Tested:** note in
