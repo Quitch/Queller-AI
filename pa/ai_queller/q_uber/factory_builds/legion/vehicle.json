@@ -143,7 +143,49 @@
           },
           {
             "test_type": "HaveSeenEnemyUnits",
-            "unit_type_string0": "(Defense & (CombatFabBuild | (Land & Naval)) - NoBuild - Important) | (Defense & Naval & CombatFabAdvBuild - FabBuild - FabAdvBuild - NoBuild) | (Custom6 & Bot & Heavy & Mobile)",
+            "unit_type_string0": "(Defense & (CombatFabBuild | (Land & Naval)) - NoBuild - Important) | (Defense & Naval & CombatFabAdvBuild - FabBuild - FabAdvBuild - NoBuild)",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitRatioOnPlanet",
+            "unit_type_string0": "Land & Mobile & (Construction | Scout) - Fabber - Commander",
+            "unit_type_string1": "Land & Mobile & Offense - NoBuild",
+            "compare0": "<",
+            "value0": 0.05
+          }
+        ]
+      ]
+    },
+    {
+      "name": "Guardian - Suspect Mines",
+      "to_build": "LegionVehicleBasicCFab",
+      "instance_count": 1,
+      "max_num_assisters": 10,
+      "priority": 97,
+      "builders": ["LegionFactoryBasicVehicle", "LegionFactoryAdvancedVehicle"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
+            "test_type": "BaseThreatened",
+            "boolean": false
+          },
+          {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCountOnPlanet",
+            "unit_type_string0": "Bot & Factory & Basic",
+            "compare0": "<",
+            "value0": 1
+          },
+          {
+            "test_type": "HaveSeenEnemyUnits",
+            "unit_type_string0": "(Construction & Mobile - Fabber - Commander) | (Fabber & Custom2 & FactoryBuild - Orbital) | Custom6",
             "boolean": true
           },
           {
