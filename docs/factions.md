@@ -684,8 +684,10 @@ and with `debug` on "Guardian - Suspect Mines". The army had a vehicle factory a
 bot factory. After an enemy Bolt was spawned 70 from the Commander, it built one
 Guardian. With an advanced bot factory spawned for the army, the entry's count of basic
 bot factories still passed, and a probe for `Bot & Factory < 1` failed. With a basic bot
-factory spawned, the entry failed on its count. The Hyena's "Suspect Mines" entry was
-not run in a game.
+factory spawned, the entry failed on its count. In a third game, with Q-Uber Bot, an
+Exiles Commander, and `debug` on "Exiles - Hyena - Suspect Mines", the army had bot
+factories and no vehicle factory, and built one Hyena after the Bolt. With an Exiles
+vehicle factory spawned for it, the entry failed on its count.
 
 **Tested** under the ruling of 2026-12-08, in a sandbox game (labs build 124749, Alloy,
 against Q-Uber with an MLA Commander), with probe entries that held only the test. Three
