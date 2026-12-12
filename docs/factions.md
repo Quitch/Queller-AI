@@ -647,9 +647,11 @@ Exiles units that suggest mines are gone, because `Custom6` takes them in.
 - Q-Uber's scouts have the "Suspect Mines" entries: the Skitter, the Investigator, the
   Meerkat, and the Runner. The factory that builds the faction's combat fabricator has a
   "Suspect Mines" entry too, for the Stitch, the Guardian, and the Hyena. It passes only
-  while the planet has no finished factory that builds the scout:
-  `Tank & Factory & Basic` for MLA and the Exiles, and `Bot & Factory` for Legion. The Bug
-  Faction's Runner has no such twin.
+  while the planet has no finished basic factory that builds the scout:
+  `Tank & Factory & Basic` for MLA and the Exiles, and `Bot & Factory & Basic` for
+  Legion. Legion's advanced bot factory is a builder of the Investigator's entries, but
+  it builds the Enforcer first whenever the Guardian's entry can pass, so the count
+  leaves it out. The Bug Faction's Runner has no such twin.
 
 The dead Tin is not in a test of its own, because it can be seen only with the mine
 vision that the test builds. Each of these entries builds one unit at a time, and only
@@ -675,8 +677,15 @@ vehicle factory, built one Stitch. An enemy Tin was spawned there 36 seconds lat
 "Minesweeper" expression of 2026-12-08 passed, and the one without the Tin stayed false
 on all 432 checks of the next minute. It passed 29 seconds after a land mine was spawned
 60 from the Commander. After a vehicle factory was spawned for the army, "Stitch -
-Suspect Mines" failed on its count of vehicle factories. The Guardian's and the Hyena's
-"Suspect Mines" entries were not run in a game.
+Suspect Mines" failed on its count of vehicle factories.
+
+**Tested** in a second game of the same setup, with Q-Uber Tank and a Legion Commander
+and with `debug` on "Guardian - Suspect Mines". The army had a vehicle factory and no
+bot factory. After an enemy Bolt was spawned 70 from the Commander, it built one
+Guardian. With an advanced bot factory spawned for the army, the entry's count of basic
+bot factories still passed, and a probe for `Bot & Factory < 1` failed. With a basic bot
+factory spawned, the entry failed on its count. The Hyena's "Suspect Mines" entry was
+not run in a game.
 
 **Tested** under the ruling of 2026-12-08, in a sandbox game (labs build 124749, Alloy,
 against Q-Uber with an MLA Commander), with probe entries that held only the test. Three
