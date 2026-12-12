@@ -182,7 +182,7 @@ those whenever no entry above them passes, and this section does not cover them.
 | Platinum       | `exiles/bot.json`        | `Exiles - Hyena - Minesweeper`                        | `ExilesAdvancedBotFactory`     | `Exiles - Rhino`, `Exiles - Torch` (199)  |
 | Uber           | `legion/air.json`        | `Scythe`                                              | `LegionFactoryAdvancedAir`     | `Firebird` (198)                          |
 | Uber           | `legion/naval.json`      | `Catfish - Amphibious Protection`, `Bowhead`, `Akula` | `LegionFactoryAdvancedNaval`   | `Jaeger` (198)                            |
-| Uber           | `legion/vehicle.json`    | `Guardian - Minesweeper`                              | `LegionFactoryAdvancedVehicle` | `Scorpion`, `Panzer` (199)                |
+| Uber           | `legion/vehicle.json`    | `Guardian - Minesweeper`, `Guardian - Suspect Mines`  | `LegionFactoryAdvancedVehicle` | `Scorpion`, `Panzer` (199)                |
 | Uber           | `legion/vehicle.json`    | `Shank`, `Maul`, `Stoke - Not Hover`                  | `LegionFactoryAdvancedVehicle` | `Scorpion` (199)                          |
 | Uber           | `legion/vehicle.json`    | `Stoke - Hover`                                       | `LegionFactoryAdvancedVehicle` | `Panzer` (199)                            |
 
