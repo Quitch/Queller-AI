@@ -19,7 +19,7 @@ One row per tier. `Build entries` counts every item across `fabber_builds/`, `fa
 | `q_silver`   | 99    | 486           | 30        | 427           | {"unit_cap":3000} |
 | `q_gold`     | 119   | 593           | 41        | 427           | {"unit_cap":3000} |
 | `q_platinum` | 119   | 623           | 46        | 427           | {"unit_cap":3000} |
-| `q_uber`     | 127   | 765           | 48        | 427           | {"unit_cap":3000} |
+| `q_uber`     | 127   | 768           | 48        | 427           | {"unit_cap":3000} |
 
 ## Files by directory
 
@@ -50,7 +50,7 @@ Which of the three build-list consumers each tier's entries belong to. All three
 | Consumer         | q_casual | q_bronze | q_silver | q_gold | q_platinum | q_uber |
 | ---------------- | -------- | -------- | -------- | ------ | ---------- | ------ |
 | `fabber_builds`  | 228      | 249      | 242      | 297    | 316        | 397    |
-| `factory_builds` | 232      | 230      | 212      | 246    | 250        | 287    |
+| `factory_builds` | 232      | 230      | 212      | 246    | 250        | 290    |
 | `platoon_builds` | 21       | 27       | 32       | 50     | 57         | 81     |
 
 ## Where the tiers diverge

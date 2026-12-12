@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Unreleased
+
+- Gold, Platinum, and Uber scout for mines once they have seen any Exiles unit
+- Uber builds a combat fabber to scout for suspected mines on a planet where it has no factory for its land scout
+- Uber no longer builds extra minesweepers on seeing an Exiles Tin; it waits until it has confirmed mines
+
 ## v5.28.0 - 2026-12-11
 
 - Every difficulty supports the Bug faction
