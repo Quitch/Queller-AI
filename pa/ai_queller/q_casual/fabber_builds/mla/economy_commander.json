@@ -42,6 +42,47 @@
       }
     },
     {
+      "name": "Advanced Metal Extractor - Commander",
+      "to_build": "AdvancedMetalExtractor",
+      "instance_count": 1,
+      "max_num_assisters": 3,
+      "shared_instance_count": "AdvancedMetal",
+      "priority": 1,
+      "base_sort": "FromBuilder",
+      "builders": ["Commander"],
+      "build_conditions": [
+        [
+          {
+            "test_type": "PotentialMetalEfficiency",
+            "compare0": "<",
+            "value0": 1
+          },
+          {
+            "test_type": "CanFindMetalSpotToBuildAdvanced",
+            "boolean": true
+          }
+        ],
+        [
+          {
+            "test_type": "DesireMetal"
+          },
+          {
+            "test_type": "CanFindMetalSpotToBuildAdvanced",
+            "boolean": true
+          }
+        ]
+      ],
+      "placement_rules": {
+        "placement_type": "FromBaseCenter",
+        "threat": {
+          "influence_type": "AntiSurface",
+          "compare_type": "<",
+          "radius": 10,
+          "value": 50
+        }
+      }
+    },
+    {
       "name": "Basic Energy Generator - Commander",
       "to_build": "BasicEnergyGenerator",
       "instance_count": 1,

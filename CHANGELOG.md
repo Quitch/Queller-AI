@@ -5,6 +5,7 @@
 - Gold, Platinum, and Uber scout for mines once they have seen any Exiles unit
 - Uber builds a combat fabber to scout for suspected mines on a planet where it has no factory for its land scout
 - Uber treats an Exiles Tin as a reason to suspect mines, not as a confirmed mine
+- The MLA and Legion Commanders build Advanced Metal Extractors when they need metal
 
 ## v5.28.0 - 2026-12-11
 
