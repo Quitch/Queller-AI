@@ -449,7 +449,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory & Air & Basic",
+            "unit_type_string0": "Air & Factory & Basic",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -457,8 +457,8 @@
           {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "(Factory & Construction) - Orbital - PlanetEngine",
-            "compare0": ">",
-            "value0": 0
+            "compare0": ">=",
+            "value0": 1
           },
           {
             "test_type": "CanFindPlaceToBuild",

@@ -195,7 +195,7 @@
           },
           {
             "test_type": "UnitCountOnPlanet",
-            "unit_type_string0": "Factory & Air",
+            "unit_type_string0": "Air & Factory",
             "compare0": "<",
             "boolean": true,
             "value0": 1
@@ -456,8 +456,8 @@
           {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Teleporter",
-            "compare0": ">",
-            "value0": 0
+            "compare0": ">=",
+            "value0": 1
           },
           {
             "test_type": "CanFindPlaceToBuild",
