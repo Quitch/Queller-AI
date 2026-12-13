@@ -27,7 +27,7 @@
     "Bot_Scout_Queller": {
       "units": [
         {
-          "unit_types": "(Bot & Mobile) - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
+          "unit_types": "(Bot & Mobile) - Fabber - AirDefense - OrbitalDefense - Construction - Artillery - Tactical - Heavy - SelfDestruct - Deconstruction - Titan",
           "max_count": 1
         }
       ]
@@ -35,7 +35,7 @@
     "Tank_Scout_Queller": {
       "units": [
         {
-          "unit_types": "(Tank & Offense & Mobile) - Fabber - AirDefense - Construction - Artillery - Tactical - Heavy - Scout - SelfDestruct - Titan",
+          "unit_types": "(Tank & Offense & Mobile) - Fabber - AirDefense - OrbitalDefense - Construction - Artillery - Tactical - Heavy - Scout - SelfDestruct - Titan",
           "max_count": 1
         }
       ]
