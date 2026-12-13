@@ -126,8 +126,8 @@
           {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Teleporter",
-            "compare0": ">=",
-            "value0": 1
+            "compare0": ">",
+            "value0": 0
           },
           {
             "test_type": "UnitCountOnPlanet",
@@ -230,8 +230,8 @@
           {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Teleporter",
-            "compare0": ">=",
-            "value0": 1
+            "compare0": ">",
+            "value0": 0
           }
         ]
       ],
@@ -292,8 +292,8 @@
           {
             "test_type": "UnitCountOnPlanet",
             "unit_type_string0": "Structure & Teleporter",
-            "compare0": ">=",
-            "value0": 1
+            "compare0": ">",
+            "value0": 0
           }
         ]
       ],
