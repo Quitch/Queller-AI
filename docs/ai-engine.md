@@ -671,12 +671,15 @@ identical conditions is from games.
   platoon entries. Both entries of a pair had `debug` on, but only the first entry's
   condition did, and each entry also held a count that never passes. The second entry
   printed its condition's result only when the two conditions were one instance, whose
-  `debug` the first one loaded decides. Two identical `UnitCountOnPlanet` conditions
-  were one instance: the second entry printed at every check, 1,271 in one game and
-  6,162 in the other. `Land & Commander` and `Commander & Land`, and
-  `Structure & Recon` and `Recon & Structure`, with the other fields equal, were not:
-  the second entry never printed. Whether letter case or spaces separate two conditions
-  was not tried.
+  `debug` the first one loaded decides. In both games, two identical `UnitCountOnPlanet`
+  conditions were one instance: the second entry printed at every check, 1,271 in the
+  first game and 6,162 in the second. `Land & Commander` and `Commander & Land`, with
+  the other fields equal, were not: the second entry never printed. In the first game,
+  Gold's radar counts were still written `Structure & Recon` in one entry and
+  `Recon & Structure` in another, and a pair with those two spellings was not one
+  instance either. In the second, after they were written `Recon & Structure`
+  everywhere, a pair with that spelling was. Whether letter case or spaces separate
+  two conditions was not tried.
 
 - **A builder-dependent result can come from another builder.** The cache is per base,
   not per builder. For a test marked "uses the builder", a check at the same base and
