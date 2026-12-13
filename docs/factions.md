@@ -632,30 +632,69 @@ ally that does not share its economy was not tested.
 ### What the minesweepers look for
 
 A Tin leaves a dead Tin when it dies, and the dead Tin is a mine: it is seen only on the
-mine layer, and it explodes. So every `HaveSeenEnemyUnits` test that builds minesweepers
-on seeing mines also takes in a live Tin, `Custom6 & Bot & Heavy & Mobile`, which matches
-no other Exiles unit (maintainer's ruling, 2026-12-08). These are Q-Uber's "Minesweeper"
-and "Intel/Minesweeper" entries, and Gold's and Platinum's mine entries, in every
-faction's folder. The dead Tin is not in the test, because it can be seen only with the
-mine vision that the test builds. Uber's "Suspect Mines" entries do not take in the Tin,
-because each has a "Minesweeper" twin that does. Each of these entries builds one unit
-at a time, and only while the army has fewer than 2 to 5 scouts and combat fabricators
-for every 100 of its land combat units (in an Exiles army, Meerkats for the scouts and
-Hyenas for the combat fabricators).
+mine layer, and it explodes. So an army that has seen any Exiles unit suspects mines: the
+`HaveSeenEnemyUnits` tests that build a unit to look for suspected mines take in
+`Custom6` (maintainer's ruling, 2026-12-12). This replaces the ruling of 2026-12-08, which
+named the live Tin, `Custom6 & Bot & Heavy & Mobile`, in the tests that build
+minesweepers on seeing mines. No test names the Tin now, and the branches for the other
+Exiles units that suggest mines are gone, because `Custom6` takes them in.
+
+- Q-Uber's "Suspect Mines" entries take `Custom6`, in every faction's folder. Its
+  "Minesweeper" and "Intel/Minesweeper" entries do not: they wait for a mine or a
+  structure that only a combat fabricator builds.
+- Gold and Platinum have no "Suspect Mines" entries, so their mine entries take
+  `Custom6`.
+- Q-Uber's scouts have the "Suspect Mines" entries: the Skitter, the Investigator, the
+  Meerkat, and the Runner. The factory that builds the faction's combat fabricator has a
+  "Suspect Mines" entry too, for the Stitch, the Guardian, and the Hyena. It passes only
+  while the planet has no finished basic factory that builds the scout:
+  `Tank & Factory & Basic` for MLA and the Exiles, and `Bot & Factory & Basic` for
+  Legion. Legion's advanced bot factory is a builder of the Investigator's entries, but
+  it builds the Enforcer first whenever the Guardian's entry can pass, so the count
+  leaves it out. The Bug Faction's Runner has no such twin.
+
+The dead Tin is not in a test of its own, because it can be seen only with the mine
+vision that the test builds. Each of these entries builds one unit at a time, and only
+while the army has fewer than 2 to 5 scouts and combat fabricators for every 100 of its
+land combat units (in an Exiles army, Meerkats for the scouts and Hyenas for the combat
+fabricators).
 
 The test is the best the engine offers for this, and it has the limits described in
-"What the Atropa waits for". A Tin first spotted on radar is never recorded, so Tins
-that come in under the army's radar do not open the test. An ally's units are recorded
-too, so in a team game an Exiles ally's own Tins open it, as an ally's combat
-fabricators and mines already did. The maintainer keeps the test with these limits
-(2026-12-08).
+"What the Atropa waits for". An Exiles unit first spotted on radar is never recorded.
+An ally's units are recorded too, so in a team game an Exiles ally opens the test at
+first sight, though no enemy is an Exiles army. An army's own units are not recorded, so
+an Exiles army does not open its own test. The maintainer keeps the test with these
+limits (2026-12-12).
 
-**Tested** in a sandbox game (labs build 124749, Alloy, against Q-Uber with an MLA
-Commander), with probe entries that held only the test. Three enemy Tins were spawned
-about 70 from the Commander: within 2 seconds the probes for Q-Uber's and for Gold's and
-Platinum's expressions passed, and the same expressions without the Tin stayed false
-for the rest of the game, also after the Tins died and left three dead Tins. No
-minesweeper was seen being built from a sighting.
+**Tested** in a sandbox game (labs build 124751, Duelist, Q-Uber Bot with an MLA
+Commander against an Idle army), with probe entries that held only the test and with
+`debug` on MLA's "Stitch - Suspect Mines". Before any Exiles unit was on the planet, the
+probes for Q-Uber's "Suspect Mines" expression and for Gold's and Platinum's were false
+on all 153 checks. An enemy Bolt, which no expression of 2026-12-08 takes in, was
+spawned 70 from the Commander: both probes passed within 2 seconds and stayed true, the
+expressions of 2026-12-08 stayed false, and the army, which had a bot factory and no
+vehicle factory, built one Stitch. An enemy Tin was spawned there 36 seconds later: the
+"Minesweeper" expression of 2026-12-08 passed, and the one without the Tin stayed false
+on all 432 checks of the next minute. It passed 29 seconds after a land mine was spawned
+60 from the Commander. After a vehicle factory was spawned for the army, "Stitch -
+Suspect Mines" failed on its count of vehicle factories.
+
+**Tested** in a second game of the same setup, with Q-Uber Tank and a Legion Commander
+and with `debug` on "Guardian - Suspect Mines". The army had a vehicle factory and no
+bot factory. After an enemy Bolt was spawned 70 from the Commander, it built one
+Guardian. With an advanced bot factory spawned for the army, the entry's count of basic
+bot factories still passed, and a probe for `Bot & Factory < 1` failed. With a basic bot
+factory spawned, the entry failed on its count. In a third game, with Q-Uber Bot, an
+Exiles Commander, and `debug` on "Exiles - Hyena - Suspect Mines", the army had bot
+factories and no vehicle factory, and built one Hyena after the Bolt. With an Exiles
+vehicle factory spawned for it, the entry failed on its count.
+
+**Tested** under the ruling of 2026-12-08, in a sandbox game (labs build 124749, Alloy,
+against Q-Uber with an MLA Commander), with probe entries that held only the test. Three
+enemy Tins were spawned about 70 from the Commander: within 2 seconds the probes for
+Q-Uber's and for Gold's and Platinum's expressions passed, and the same expressions
+without the Tin stayed false for the rest of the game, also after the Tins died and left
+three dead Tins. No minesweeper was seen being built from a sighting.
 
 ### The Lamya
 

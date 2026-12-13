@@ -182,7 +182,7 @@ those whenever no entry above them passes, and this section does not cover them.
 | Platinum       | `exiles/bot.json`        | `Exiles - Hyena - Minesweeper`                        | `ExilesAdvancedBotFactory`     | `Exiles - Rhino`, `Exiles - Torch` (199)  |
 | Uber           | `legion/air.json`        | `Scythe`                                              | `LegionFactoryAdvancedAir`     | `Firebird` (198)                          |
 | Uber           | `legion/naval.json`      | `Catfish - Amphibious Protection`, `Bowhead`, `Akula` | `LegionFactoryAdvancedNaval`   | `Jaeger` (198)                            |
-| Uber           | `legion/vehicle.json`    | `Guardian - Minesweeper`                              | `LegionFactoryAdvancedVehicle` | `Scorpion`, `Panzer` (199)                |
+| Uber           | `legion/vehicle.json`    | `Guardian - Minesweeper`, `Guardian - Suspect Mines`  | `LegionFactoryAdvancedVehicle` | `Scorpion`, `Panzer` (199)                |
 | Uber           | `legion/vehicle.json`    | `Shank`, `Maul`, `Stoke - Not Hover`                  | `LegionFactoryAdvancedVehicle` | `Scorpion` (199)                          |
 | Uber           | `legion/vehicle.json`    | `Stoke - Hover`                                       | `LegionFactoryAdvancedVehicle` | `Panzer` (199)                            |
 
@@ -504,9 +504,14 @@ the Bug Faction's Assault Ripper. A ratio or count test that measures the land a
 where its expression would take in a commander, leaves out `NoBuild` too, so it counts
 neither the commanders nor the Assault Ripper: neither ever joins a platoon.
 
-The land and amphibious attack pool counts subtract `AirDefense` and `OrbitalDefense`,
-as the base game's do. Those units join a platoon in its `Defense` squad, so they do not
-count towards its size.
+The land, amphibious, and hover attack pool counts and the general land scout counts
+and rows subtract `AirDefense` and `OrbitalDefense`, as the base game's do. The Tank
+Scout count and row subtract them too, though the base game's (`Tank & Scout`) do not:
+Queller's take any tank, and an anti-orbital tank such as the Exiles Shah is not one
+to send out alone (ruled on #411). The land and amphibious attack templates take those
+units in their `Defense` squad, so they do not count towards a platoon's size. The
+hover templates have no `Defense` row, so such a hover unit would join `General` there
+and count, though no supported faction has one.
 
 A unit-type expression cannot read a spec's `brake`, turn rate, weapons, or death
 explosion, so where rules 2, 4, and 5 split units that share their types, the rows

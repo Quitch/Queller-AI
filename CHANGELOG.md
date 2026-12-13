@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v5.29.0 - 2026-12-13
+
+- Gold, Platinum, and Uber scout for mines once they have seen any Exiles unit
+- Uber builds a combat fabber to scout for suspected mines on a planet where it has no factory for its land scout
+- The MLA and Legion Commanders build Advanced Metal Extractors when they need metal
+- Gold, Platinum, and Uber no longer send an Exiles Shah out to scout
+
 ## v5.28.0 - 2026-12-11
 
 - Every difficulty supports the Bug faction

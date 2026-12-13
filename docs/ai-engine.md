@@ -639,9 +639,10 @@ Two things about it worth knowing up front:
 **Reported (dev team).** Everything in this subsection is the PA dev team's reading of
 the engine source, given on 2026-12-01; the per-test detail is from the engine's main
 branch. None of it was measured, and whether any of the cost is
-noticeable beside the rest of the AI's work is unknown. The one exception is the
-bullet on a field the test does not read: its sources are answers of 2026-12-02 and
-2026-12-03, and the cases it describes were seen in games.
+noticeable beside the rest of the AI's work is unknown. Two parts are exceptions.
+The sources of the bullet on a field the test does not read are answers of 2026-12-02
+and 2026-12-03, and the cases it describes were seen in games. The **Tested:** note on
+identical conditions is from games.
 
 - **Order.** Conditions in a group run in file order and the group stops at its first
   failing condition. An item is accepted as soon as any one group passes.
@@ -661,7 +662,25 @@ bullet on a field the test does not read: its sources are answers of 2026-12-02 
 - **Identical conditions are shared.** Within one AI, conditions whose fields are all
   equal - strings compared case-insensitively, numbers exactly - are one instance with
   one cached result, even across build entries. A few tests are never shared; the
-  Evaluated column marks them.
+  Evaluated column marks them. So a count written `> 0` in one entry and `>= 1` in
+  another is two instances, though both pass on the same counts.
+
+  **Tested:** on Steam's `labs` build 124751, on 2026-12-13, a unit-type expression is
+  compared as text, so the same expression with its operands in another order is a
+  second instance. In two AI-only skirmishes on Pax, a Q-Gold army held pairs of
+  platoon entries. Both entries of a pair had `debug` on, but only the first entry's
+  condition did, and each entry also held a count that never passes. The second entry
+  printed its condition's result only when the two conditions were one instance, whose
+  `debug` the first one loaded decides. In both games, two identical `UnitCountOnPlanet`
+  conditions were one instance: the second entry printed at every check, 1,271 in the
+  first game and 6,162 in the second. `Land & Commander` and `Commander & Land`, with
+  the other fields equal, were not: the second entry never printed. In the first game,
+  Gold's radar counts were still written `Structure & Recon` in one entry and
+  `Recon & Structure` in another, and a pair with those two spellings was not one
+  instance either. In the second, after they were written `Recon & Structure`
+  everywhere, a pair with that spelling was. Whether letter case or spaces separate
+  two conditions was not tried.
+
 - **A builder-dependent result can come from another builder.** The cache is per base,
   not per builder. For a test marked "uses the builder", a check at the same base and
   moment can return the result computed for a different builder, or for a different
@@ -780,8 +799,8 @@ What these documents say about the engine comes from more than one build of it.
 |                                | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
 |                                | placement rules, the other build-condition fields and `buildable_types`, the   |
 |                                | placement and `UnitCountInCelestialTransit` **Tested:** notes, and the         |
-|                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, are from       |
-|                                | games on it.                                                                   |
+|                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, and the        |
+|                                | **Tested:** note of 2026-12-13 on identical conditions, are from games on it.  |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
