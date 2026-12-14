@@ -461,10 +461,9 @@ function conditionIdentity(condition) {
 }
 
 // Issue #205. A test with a separator key stores one result for each base, and that
-// result depends on the builder. So entries with different builders, or that build
-// different units, must not carry the same condition: a full nuke silo then answers for
-// an anti-nuke launcher beside it. This is what the separator is for, and nothing else
-// checks that it is used.
+// result depends on the builder. So entries with different builders must not carry
+// the same condition: a full nuke silo then answers for an anti-nuke launcher beside
+// it. This is what the separator is for, and nothing else checks that it is used.
 //
 // The engine reads a tier as one flat list, so every entry is compared with every other,
 // in every folder. An army that shares control with a Commander of another faction can
@@ -497,25 +496,15 @@ function separatedConditions(entry) {
   return found;
 }
 
-const differenceOf = (one, two) => {
-  if (one.builders !== two.builders) {
-    return `has other builders (${two.builders})`;
-  }
-  if (one.toBuild !== two.toBuild) {
-    return `builds another unit (${two.toBuild ?? "none"})`;
-  }
-  return null;
-};
-
 function reportShared(tier, group, findings) {
   for (const user of group) {
-    const other = group.find((item) => differenceOf(user, item));
+    const other = group.find((item) => item.builders !== user.builders);
     if (other) {
       const keys = own(TEST_TYPE_REFERENCE, user.test).separators;
       findings.error(
         `${tier.name}/${user.file}`,
         `"${user.name}" has the same ${user.test} condition as "${other.name}", ` +
-          `which ${differenceOf(user, other)}, so the two share one ` +
+          `which has other builders (${other.builders}), so the two share one ` +
           `stored result - give each kind of entry its own ${keys.join(" or ")}`
       );
     }
@@ -537,7 +526,6 @@ function checkSeparatedConditions(tier, findings) {
           ? entry.name
           : `#${build.index}`,
       builders: builderList.join(", "),
-      toBuild: typeof entry.to_build === "string" ? entry.to_build : null,
     };
     for (const [identity, test] of separatedConditions(entry)) {
       if (!users.has(identity)) {

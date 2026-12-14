@@ -514,7 +514,7 @@ test("an unread string0 is allowed on the factory slot tests", () => {
   assert.match(elsewhere[0], /sets string0, which the test does not read/);
 });
 
-test("entries with different builders or missiles cannot share a factory slot condition", () => {
+test("entries with different builders cannot share a factory slot condition", () => {
   // Issue #205: the shared result of a full nuke silo refuses the anti-nuke launcher.
   const inFile = (file, name, builder, ...conditions) => ({
     file,
@@ -590,48 +590,21 @@ test("entries with different builders or missiles cannot share a factory slot co
     );
   }
 
-  // Issue #420: one silo's two missiles need two values, and its variants share one.
-  const exiles = (name, to_build, string0) => ({
-    file: "factory_builds/exiles/launcher.json",
-    index: 0,
-    entry: {
+  // One silo's two missiles share one value: the builder decides the result.
+  const exiles = (name) =>
+    inFile(
+      "factory_builds/exiles/launcher.json",
       name,
-      to_build,
-      builders: ["ExilesNukeSilo"],
-      build_conditions: [[slot(string0)]],
-    },
-  });
-  const missiles = sharedErrors(
-    exiles("Exiles - NI-2 Chokehold", "ExilesNukeMissileN2", "exiles-nuke"),
-    exiles("Exiles - NI-3 Scalpel", "ExilesNukeMissileN3", "exiles-nuke")
-  );
-  assert.strictEqual(missiles.length, 2);
-  assert.match(
-    missiles[0],
-    /"Exiles - NI-2 Chokehold" has the same FactoryHasOpenSlot condition as "Exiles - NI-3 Scalpel", which builds another unit \(ExilesNukeMissileN3\)/
-  );
+      "ExilesNukeSilo",
+      slot("exiles-nuke")
+    );
   assert.deepStrictEqual(
     sharedErrors(
-      exiles(
-        "Exiles - NI-2 Chokehold",
-        "ExilesNukeMissileN2",
-        "exiles-nuke-n2"
-      ),
-      exiles(
-        "Exiles - NI-2 Chokehold - No Antis",
-        "ExilesNukeMissileN2",
-        "exiles-nuke-n2"
-      ),
-      exiles("Exiles - NI-3 Scalpel", "ExilesNukeMissileN3", "exiles-nuke-n3")
+      exiles("Exiles - NI-2 Chokehold"),
+      exiles("Exiles - NI-3 Scalpel")
     ),
     []
   );
-  const untyped = sharedErrors(
-    exiles("Exiles - NI-2 Chokehold", "ExilesNukeMissileN2", "exiles-nuke"),
-    exiles("Exiles - Unknown", { toString: 1 }, "exiles-nuke")
-  );
-  assert.strictEqual(untyped.length, 2);
-  assert.match(untyped[0], /which builds another unit \(none\)/);
 
   // A builder listed twice is still one builder, and a null entry is skipped.
   assert.deepStrictEqual(
