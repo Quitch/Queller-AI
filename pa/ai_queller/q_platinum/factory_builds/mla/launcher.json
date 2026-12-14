@@ -12,7 +12,7 @@
         [
           {
             "test_type": "FactoryHasOpenSlot",
-            "string0": "nuke"
+            "string0": "mla-nuke"
           }
         ]
       ]
@@ -29,7 +29,7 @@
         [
           {
             "test_type": "FactoryHasOpenSlot",
-            "string0": "nuke"
+            "string0": "mla-nuke"
           },
           {
             "test_type": "FocusTargetThreat",
@@ -52,7 +52,7 @@
         [
           {
             "test_type": "FactoryHasOpenSlot",
-            "string0": "antinuke"
+            "string0": "mla-antinuke"
           }
         ]
       ]
@@ -69,7 +69,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
-            "string0": "antinuke",
+            "string0": "mla-antinuke",
             "boolean": true
           },
           {
@@ -82,7 +82,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
-            "string0": "antinuke",
+            "string0": "mla-antinuke",
             "boolean": true
           },
           {

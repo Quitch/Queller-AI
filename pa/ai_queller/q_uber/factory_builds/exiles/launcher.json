@@ -12,7 +12,7 @@
         [
           {
             "test_type": "FactoryHasOpenSlot",
-            "string0": "nuke"
+            "string0": "exiles-nuke"
           }
         ]
       ]
@@ -29,7 +29,7 @@
         [
           {
             "test_type": "FactoryHasOpenSlot",
-            "string0": "nuke"
+            "string0": "exiles-nuke"
           }
         ]
       ]
@@ -45,7 +45,7 @@
         [
           {
             "test_type": "FactoryHasOpenSlot",
-            "string0": "antinuke"
+            "string0": "exiles-antinuke"
           }
         ]
       ]
@@ -62,7 +62,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
-            "string0": "antinuke",
+            "string0": "exiles-antinuke",
             "boolean": true
           },
           {
@@ -73,7 +73,7 @@
         [
           {
             "test_type": "FactorySlotsEmpty",
-            "string0": "antinuke",
+            "string0": "exiles-antinuke",
             "boolean": true
           },
           {
@@ -86,7 +86,7 @@
         [
           {
             "test_type": "FactoryHasOpenSlot",
-            "string0": "antinuke"
+            "string0": "exiles-antinuke"
           },
           {
             "test_type": "SystemToPlanetThreatRatio",

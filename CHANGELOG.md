@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In an army with Commanders of more than one faction, a full nuke or anti-nuke launcher no longer stops another faction's launcher in the same base from building missiles
 - Requires AI Bugfixes
 - Bug armies build the Scourge Toxin Launcher, and Exiles armies the NI-2 Chokehold
 

@@ -10,7 +10,6 @@
 // in-game checks behind individual rules are named where they exist.
 
 const { byName } = require("./ai-data.js");
-const { byFolder, factionOf } = require("./factions.js");
 const { vocabulary } = require("./engine-vocabulary.json");
 const {
   LABS_ONLY,
@@ -466,13 +465,9 @@ function conditionIdentity(condition) {
 // the same condition: a full nuke silo then answers for an anti-nuke launcher beside
 // it. This is what the separator is for, and nothing else checks that it is used.
 //
-// The engine reads a tier as one flat list, so every entry is compared with every other.
-// The pairs that may share are entries in two faction folders (scripts/lib/factions.js):
-// an army has the units of one faction, so one base never holds the builders of both.
-// The exception is a faction whose army also builds some MLA units, such as Exiles with
-// the MLA orbital fabber: an `mla/` entry with one of those builders gets no pass against
-// that faction's entries. A folder such as `subpersonalities/` holds every faction, and
-// its entries get no pass either.
+// The engine reads a tier as one flat list, so every entry is compared with every other,
+// in every folder. An army that shares control with a Commander of another faction can
+// own any mix of factions' silos in one base (issue #420).
 //
 // Not checked: one entry that lists several builders. An entry builds one unit, so its
 // builders are silos of one kind, and those share by the ruling on the issue.
@@ -501,22 +496,9 @@ function separatedConditions(entry) {
   return found;
 }
 
-// Whether the army of `other`'s faction also owns a builder of this `mla/` entry.
-const builtByArmyOf = (mla, other) =>
-  mla.faction === "mla" &&
-  mla.builderList.some((builder) =>
-    byFolder(other.faction).ownsMlaBuilders.includes(builder)
-  );
-
-const mayShare = (one, two) =>
-  one.builders === two.builders ||
-  (Boolean(one.faction && two.faction && one.faction !== two.faction) &&
-    !builtByArmyOf(one, two) &&
-    !builtByArmyOf(two, one));
-
 function reportShared(tier, group, findings) {
   for (const user of group) {
-    const other = group.find((item) => !mayShare(user, item));
+    const other = group.find((item) => item.builders !== user.builders);
     if (other) {
       const keys = own(TEST_TYPE_REFERENCE, user.test).separators;
       findings.error(
@@ -544,8 +526,6 @@ function checkSeparatedConditions(tier, findings) {
           ? entry.name
           : `#${build.index}`,
       builders: builderList.join(", "),
-      builderList,
-      faction: factionOf(file),
     };
     for (const [identity, test] of separatedConditions(entry)) {
       if (!users.has(identity)) {

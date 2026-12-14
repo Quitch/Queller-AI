@@ -27,8 +27,7 @@
 //    exception is a key the reference lists as a separator: `string0` on the two factory
 //    slot tests, which keeps two entries from sharing one stored result (issue #205).
 //    Entries with different builders must not carry the same condition of those tests,
-//    unless they are in two faction folders whose armies cannot both own the builders
-//    (scripts/lib/factions.js).
+//    in any folder (issue #420).
 
 const {
   findDuplicateKeys,

@@ -94,10 +94,6 @@ but for one edit for its sake: MLA's "Anchor - Base" entries leave out the Atrop
 - An entry with both kinds of builder keeps only the Exiles ones, and the same
   `shared_instance_count`.
 
-`scripts/lib/factions.js` lists those four keys as the builders an Exiles army also owns,
-and the `FactoryHasOpenSlot`/`FactorySlotsEmpty` check gives an `mla/` entry with one of
-them no pass against an `exiles/` entry.
-
 ### Unit roles
 
 Evidence, in order of strength:
