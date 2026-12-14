@@ -90,9 +90,9 @@ It also checks each build entry against the PA dev team's build-condition refere
 sets every parameter its test reads and none it does not, a yes/no test sets `boolean`,
 and a test is not used in a build list where it cannot work. That reference is a reading
 of the engine source, not a test. One exception: the missile entries set an unread
-`string0` on `FactoryHasOpenSlot` and `FactorySlotsEmpty`, so that a nuke silo and an
-anti-nuke silo in one base do not share a stored result (`docs/ai-engine.md`, "How
-conditions are evaluated").
+`string0` on `FactoryHasOpenSlot` and `FactorySlotsEmpty`, one value for each faction
+and missile, so that two kinds of silo in one base do not share a stored result
+(`docs/ai-engine.md`, "How conditions are evaluated").
 
 The validation follows the Steam `labs` build that the install is on, not the default
 branch. So the data may use the energy-spot tests, which only the labs build has; the

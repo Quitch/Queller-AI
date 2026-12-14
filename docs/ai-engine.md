@@ -692,14 +692,15 @@ identical conditions is from games.
   Anti-Nuke Launcher in one base both reach a missile entry with the bare condition, and
   the one checked first in a tick sets the answer for the other: a full nuke silo
   refuses the anti-nuke launcher its missiles (dev team, 2026-12-02, and seen in a game
-  on the labs build, issue #205). The missile entries therefore set `string0` to `nuke`
-  or `antinuke` on these two tests. Neither test reads it, and `validate:schema` allows
-  it on these two tests only. It also reports two entries with different builders that
-  carry the same condition of these tests, unless they sit in two faction folders such
-  as `mla/` and `legion/`. An `mla/` entry gets no such pass against a faction whose army
-  can also own its builders: an Exiles army builds the MLA orbital fabber, and with it
-  the MLA orbital factory. `scripts/lib/factions.js` lists those builders. Two silos of
-  the same kind in one base still share, because they are
+  on the labs build, issue #205). The missile entries therefore set `string0` on these
+  two tests to a value of their own for each faction and missile, such as `mla-nuke`,
+  `bugs-antinuke` or `exiles-nuke-n2`. The variants of one entry (`- Rush`,
+  `- No Antis`) keep that entry's value, because they have its builder and missile.
+  Neither test reads `string0`, and `validate:schema` allows it on these two tests only.
+  It also reports two entries that carry the same condition of these tests and have
+  different builders or build different units, in any folder: an army that shares
+  control with a Commander of another faction can own both factions' silos in one base
+  (issue #420). Two silos of the same kind in one base still share, because they are
   builders of the same entry. With two full Nuclear Missile Launchers in one base, the
   one that had filled second fired and got no missile order until the other fired too
   (two of two games). When the one that had filled first fired, it got its order at
