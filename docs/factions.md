@@ -324,10 +324,9 @@ Not added: the Fabrication Complex, Wall, Folga, Lamya and NI-1 missile (see "Wh
 Queller does not build").
 
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
-as the Exiles mod's AI does. The NI-2 entries stay at priority 0 until PA bug 1854 is
-fixed or the missile changes (maintainer's ruling); `validate:schema` lists each of them
-in `SWITCHED_OFF`. The NI-2 has 0 direct damage, and an
-AI that loads it divides by that damage and hangs the sim.
+as the Exiles mod's AI does. The NI-2 has 0 direct damage, and an AI that loads it
+divides by that damage and hangs the sim (PA bug 1854). AI Bugfixes gives it 1 direct
+damage, so Queller lists AI Bugfixes in `dependencies` (maintainer's ruling).
 
 ### The titans
 
@@ -1113,11 +1112,10 @@ Boomer and the Alpha Boomer.
 | Cataclysm                                       | `Cataclysm`                                | Modelled on the Ragnarok, which no tier's `mla/` folder builds.                                              |
 | Orbital Mine                                    | `BugOrbitalMine`                           | The Kessler's twin (maintainer's ruling). No Queller tier builds the Kessler.                                |
 
-The Scourge Toxin Launcher and the Scourge Toxin Impactor keep their entries at priority 0
-until PA bug 1854 is fixed or the impactor changes (maintainer's ruling);
-`validate:schema` lists each of those entries in `SWITCHED_OFF`. The impactor has 0 direct
-damage, and an AI that loads one divides by that damage and hangs the sim. Switching off
-the missile alone is not enough: the launcher's `initial_build_spec` is the impactor and
+The Scourge Toxin Impactor has 0 direct damage, and an AI that loads one divides by that
+damage and hangs the sim (PA bug 1854). AI Bugfixes gives it 1 direct damage, so Queller
+lists AI Bugfixes in `dependencies` (maintainer's ruling). Switching off the missile entry
+would not be enough without it: the launcher's `initial_build_spec` is the impactor and
 its build stance is `Continuous`, so a launcher loads itself.
 
 ### Counts of an entry's own unit

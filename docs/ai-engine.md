@@ -2010,8 +2010,8 @@ of them.
 In the same 2026-12-04 game, Bug Faction's launcher loaded itself with its missile entry
 at priority 0. Its spec (`bug_nuke.json`) sets `initial_build_spec` to the missile and
 `default_build_stance` to `Continuous`, so it needs no AI order, and a priority-0 entry
-does not stop it. [Faction mods](factions.md) gives the missiles that Queller holds back
-for this.
+does not stop it. [Faction mods](factions.md) says how Queller avoids the hang with
+these missiles.
 
 ---
 

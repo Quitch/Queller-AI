@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased
+
+- Requires AI Bugfixes
+- Bug armies build the Scourge Toxin Launcher, and Exiles armies the NI-2 Chokehold
+
 ## v5.29.0 - 2026-12-13
 
 - Gold, Platinum, and Uber scout for mines once they have seen any Exiles unit

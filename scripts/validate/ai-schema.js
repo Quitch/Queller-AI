@@ -64,27 +64,7 @@ const NUMERIC_BUILD_KEYS = [
 ];
 // Entries kept at priority 0 on purpose, by name, with the reason. Remove an entry when
 // its reason no longer holds.
-const NUKE_HANG =
-  "PA bug 1854: the missile has 0 damage, and an AI that loads it hangs the sim";
-
-const SWITCHED_OFF = new Map([
-  ["Exiles - NI-2 Chokehold", NUKE_HANG],
-  ["Exiles - NI-2 Chokehold - No Antis", NUKE_HANG],
-  ["Bugs - Scourge Toxin Impactor", NUKE_HANG],
-  ["Bugs - Scourge Toxin Impactor - No Antis", NUKE_HANG],
-  [
-    "Bugs - Scourge Toxin Launcher",
-    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
-  ],
-  [
-    "Bugs - Scourge Toxin Launcher - Alone",
-    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
-  ],
-  [
-    "Bugs - Scourge Toxin Launcher - Rush",
-    "PA bug 1854: the launcher loads its 0-damage missile by itself (initial_build_spec, Continuous stance)",
-  ],
-]);
+const SWITCHED_OFF = new Map();
 
 const known = (category) => new Set(vocabulary[category].values);
 
@@ -358,7 +338,13 @@ function checkCondition(at, name, condition, findings, kind) {
   checkConditionContract(at, name, condition, kind, findings);
 }
 
-function checkBuildScalars(at, name, entry, findings) {
+function checkBuildScalars(
+  at,
+  name,
+  entry,
+  findings,
+  switchedOff = SWITCHED_OFF
+) {
   for (const key of NUMERIC_BUILD_KEYS) {
     if (entry[key] !== undefined && typeof entry[key] !== "number") {
       findings.error(
@@ -407,8 +393,8 @@ function checkBuildScalars(at, name, entry, findings) {
   // fabber_defense_builds.json - which is why the stock AI never builds walls. That is
   // a precedent for the engine accepting it, not for it being intended. SWITCHED_OFF
   // names the entries that carry that intent.
-  const switchedOff = SWITCHED_OFF.has(name);
-  if (entry.priority === 0 && !switchedOff) {
+  const isSwitchedOff = switchedOff.has(name);
+  if (entry.priority === 0 && !isSwitchedOff) {
     findings.error(
       at,
       `"${name}" has priority 0, so it will never be built - either it wants a real ` +
@@ -416,13 +402,13 @@ function checkBuildScalars(at, name, entry, findings) {
     );
   }
   if (
-    switchedOff &&
+    isSwitchedOff &&
     typeof entry.priority === "number" &&
     entry.priority !== 0
   ) {
     findings.error(
       at,
-      `"${name}" is in SWITCHED_OFF (${SWITCHED_OFF.get(name)}) but has priority ` +
+      `"${name}" is in SWITCHED_OFF (${switchedOff.get(name)}) but has priority ` +
         `${entry.priority}`
     );
   }

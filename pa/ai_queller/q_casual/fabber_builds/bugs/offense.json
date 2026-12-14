@@ -111,7 +111,7 @@
       "instance_count": 1,
       "shared_instance_count": "SuperWeapon",
       "max_num_assisters": 10,
-      "priority": 0,
+      "priority": 480,
       "builders": ["AnyBugFabberAdvanced"],
       "build_conditions": [
         [
