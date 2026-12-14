@@ -149,7 +149,7 @@
       "shared_instance_count": "NukeSilo",
       "min_num_assisters": 3,
       "max_num_assisters": 12,
-      "priority": 0,
+      "priority": 360,
       "builders": ["AnyBugFabberAdvanced"],
       "build_conditions": [
         [
@@ -195,7 +195,7 @@
       "shared_instance_count": "NukeSilo",
       "min_num_assisters": 3,
       "max_num_assisters": 12,
-      "priority": 0,
+      "priority": 508,
       "builders": ["AnyBugFabberAdvanced"],
       "build_conditions": [
         [

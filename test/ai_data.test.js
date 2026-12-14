@@ -40,13 +40,14 @@ for (const [name, validator] of VALIDATORS) {
   });
 }
 
-// The tree has priority 0 only on SWITCHED_OFF entries, so the "run() reports nothing"
+// The tree has priority 0 only on SWITCHED_OFF entries, if any, so the "run() reports nothing"
 // tests above cannot distinguish a working check from one that never fires. These drive the check
 // directly. See f5a55850 for the real case: q_gold and q_platinum shipped
 // `Walker Foundry - Fabbers` at priority 0, and the base install still does.
+const switchedOff = new Map([["Switched Off", "a reason"]]);
 const scalars = (entry) => {
   const findings = new Findings("test");
-  checkBuildScalars("tier/file.json", entry.name, entry, findings);
+  checkBuildScalars("tier/file.json", entry.name, entry, findings, switchedOff);
   return findings.errors.map((e) => e.message);
 };
 
@@ -64,14 +65,11 @@ test("a real priority is not flagged", () => {
 });
 
 test("an entry switched off on purpose may have priority 0", () => {
-  assert.deepStrictEqual(
-    scalars({ name: "Exiles - NI-2 Chokehold", priority: 0 }),
-    []
-  );
+  assert.deepStrictEqual(scalars({ name: "Switched Off", priority: 0 }), []);
 });
 
 test("an entry switched off on purpose must have priority 0", () => {
-  const errors = scalars({ name: "Exiles - NI-2 Chokehold", priority: 152 });
+  const errors = scalars({ name: "Switched Off", priority: 152 });
   assert.strictEqual(errors.length, 1);
   assert.match(errors[0], /is in SWITCHED_OFF .* but has priority 152/);
 });
