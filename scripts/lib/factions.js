@@ -11,10 +11,6 @@
 //   (scripts/lib/base-install.js). `companions` are other mods that ship some of the
 //   faction's specs, such as a merged copy of its Commanders.
 // - `env`: a variable that names the mod's folder and wins over the search.
-// - `ownsMlaBuilders`: the `mla/` builder keys an army of this faction also has. The
-//   Exiles orbital launcher builds the MLA orbital fabber, and that fabber builds the
-//   MLA orbital factory, so the `mla/` entries those build for are live in an Exiles
-//   army too.
 
 // GW-AI-Overhaul builds an MLA army's unit map from these two files alone, so an MLA key
 // in any other unit_maps file is missing in Galactic War. Do not add a third.
@@ -33,7 +29,6 @@ const MOD_FACTIONS = [
     mods: ["com.pa.legion-expansion-server"],
     companions: [],
     env: "LEGION_SERVER_PATH",
-    ownsMlaBuilders: [],
   },
   {
     name: "Exiles",
@@ -43,11 +38,6 @@ const MOD_FACTIONS = [
     mods: ["com.pa.nik.exiles"],
     companions: ["com.pa.ferretmaster.commander-merge"],
     env: "EXILES_SERVER_PATH",
-    ownsMlaBuilders: [
-      "OrbitalFabber",
-      "OrbitalFactory",
-      "AnyMLAOrbitalFactory",
-    ],
   },
   {
     name: "Bug Faction",
@@ -57,7 +47,6 @@ const MOD_FACTIONS = [
     mods: ["com.pa.ferretmaster.bugs"],
     companions: ["com.pa.ferretmaster.commander-merge"],
     env: "BUGS_SERVER_PATH",
-    ownsMlaBuilders: [],
   },
 ];
 
