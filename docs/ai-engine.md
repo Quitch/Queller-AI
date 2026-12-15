@@ -1994,6 +1994,8 @@ revisiting when it is fixed.
 | Neural network | A file with mismatched weight counts loads as a random network that counts as trained.                 | no          |
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                              | no          |
 
+#### Missiles with 0 direct damage
+
 **Reported (dev team), 2026-12-04**, from a server dump of a frozen game: the AI works
 out how many nuke missiles it needs to kill a Commander as the Commander's health
 divided by the missile's direct `damage`, and with `damage` 0 the result is 0. The dev
@@ -2039,8 +2041,11 @@ NI-1, whose `splash_damage` is 100, and the public build.
 server sends a unit's rotation history to a viewer, a crash the dev team already tracks
 as PA bug 1049. The dev team tested the labs build only.
 
-`damage` 1 avoids both the hang and the crash. [Faction mods](factions.md) says how
-Queller uses that.
+In these games, `damage` 1 avoided both the hang and the crash. [Faction mods](factions.md)
+says how Queller uses that. **`Open question.`** Why a missile's `damage` or radii change
+a crash that the dev team places in sending history to a viewer. The dev team's reading
+of the dumps for PA bug 1049 would settle it. More NI-2 games at `damage` 1 would show
+whether 0 crashes in 3 holds.
 
 ---
 
