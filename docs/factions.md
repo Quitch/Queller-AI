@@ -321,8 +321,13 @@ Queller does not build").
 
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
 as the Exiles mod's AI does. The NI-2 has 0 direct damage, and an AI that loads it
-divides by that damage and hangs the sim (PA bug 1854). AI Bugfixes gives it 1 direct
-damage, so Queller lists AI Bugfixes in `dependencies` (maintainer's ruling).
+divides by that damage and hangs the sim (PA bug 1854). From build 124753 the sim no
+longer hangs, but the NI-2 also has 0 for each damage radius, and a game with NI-2
+launchers can crash the server instead (PA bug 1049;
+[the AI engine](ai-engine.md#defects-the-dev-team-has-reported) has the tests). AI
+Bugfixes gives it 1 direct damage, which avoids both, so Queller lists AI Bugfixes in
+`dependencies` (maintainer's ruling). The dependency stays until a public build fixes
+both (maintainer's ruling, 2026-12-15).
 
 ### The titans
 
@@ -1109,8 +1114,12 @@ Boomer and the Alpha Boomer.
 | Orbital Mine                                    | `BugOrbitalMine`                           | The Kessler's twin (maintainer's ruling). No Queller tier builds the Kessler.                                |
 
 The Scourge Toxin Impactor has 0 direct damage, and an AI that loads one divides by that
-damage and hangs the sim (PA bug 1854). AI Bugfixes gives it 1 direct damage, so Queller
-lists AI Bugfixes in `dependencies` (maintainer's ruling). Switching off the missile entry
+damage and hangs the sim (PA bug 1854). From build 124753 the sim no longer hangs, and
+the impactor, whose damage radii are not 0, did not crash the server in testing
+([the AI engine](ai-engine.md#defects-the-dev-team-has-reported)). AI Bugfixes gives it 1
+direct damage, so Queller lists AI Bugfixes in `dependencies` (maintainer's ruling). The
+dependency stays until a public build fixes both this hang and the NI-2's crash
+(maintainer's ruling, 2026-12-15). Switching off the missile entry
 would not be enough without it: the launcher's `initial_build_spec` is the impactor and
 its build stance is `Continuous`, so a launcher loads itself.
 

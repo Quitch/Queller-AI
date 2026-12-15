@@ -2016,6 +2016,32 @@ at priority 0. Its spec (`bug_nuke.json`) sets `initial_build_spec` to the missi
 does not stop it. [Faction mods](factions.md) says how Queller avoids the hang with
 these missiles.
 
+**From build 124753** (tested on 124753, labs, 2026-12-15): the hang no longer occurs,
+but a missile with `damage` 0 **and** 0 for each damage radius (`splash_radius`,
+`full_damage_splash_radius`, and `burn_radius`) can make `server.exe` stop with an
+access violation instead. The server log has no line for it. The games were on Duelist,
+with two Absurd AIs at economy 10, missile launchers spawned next to an AI Commander, and
+the missile cost cut to 300 by a test mod:
+
+| Missile                                                                         | Games | Server stopped |
+| ------------------------------------------------------------------------------- | ----- | -------------- |
+| Exiles NI-2, as the mod ships it (`damage` 0, radii 0)                          | 4     | 3              |
+| Exiles NI-2 with `damage` 1                                                     | 3     | 0              |
+| Stock nuke with `damage`, `splash_damage`, `burn_damage`, and every radius at 0 | 3     | 2              |
+| Stock nuke with the same damage values at 0 and its stock radii                 | 3     | 0              |
+| Scourge Toxin Impactor, as Bug Faction ships it (`damage` 0, radii not 0)       | 4     | 0              |
+
+In none of these games did the sim stop with the server still running, and the Bug
+Faction AI fired its impactor in every game it had launchers. Not tested: the Exiles
+NI-1, whose `splash_damage` is 100, and the public build.
+
+**Reported (dev team), 2026-12-15:** the crash is not in the AI. It happens while the
+server sends a unit's rotation history to a viewer, a crash the dev team already tracks
+as PA bug 1049. The dev team tested the labs build only.
+
+`damage` 1 avoids both the hang and the crash. [Faction mods](factions.md) says how
+Queller uses that.
+
 ---
 
 ## Sources
