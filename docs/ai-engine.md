@@ -653,10 +653,10 @@ alone. Checked while a land item holds and again after the land unit is killed, 
 show whether the destination counts as a planet with presence.
 
 To repeat these games, make the AI's orbital fabber at orbital height. Made on the ground,
-it moved in game 1, but in game 2 it took the task and stayed on the ground for 4 minutes, while the one made at
-orbital height was in transit 5 seconds after it was made. In game 1 the human army's
-orbital fabber, still on the ground, also ignored a player's order to another planet,
-then went once a move on its own planet had lifted it into orbit.
+it moved in game 1, but in game 2 it took the task and stayed on the ground for 4 minutes,
+while the one made at orbital height was in transit 5 seconds after it was made. In game 1
+the human army's orbital fabber, still on the ground, also ignored a player's order to
+another planet, then went once a move on its own planet had lifted it into orbit.
 
 ---
 
