@@ -52,6 +52,9 @@
 // empty `unit_type_string0`, and on the second search of the FighterAttack task are not
 // from that reference. They are the dev team's answer of 2026-12-03 to a question on
 // that test, read from the release 124731 and `main`, which the same limits apply to.
+// The parts on what makes it pass, on which platoon opens a request, and on the parser
+// are the dev team's answer of 2026-12-16, read from the labs build 124754 and `main`.
+// So is NETWORK_PASS, in the notes on the three CanAttackWithPoolUnits network tests.
 //
 // ECO_FIRST, in the note on HaveEcoForAdvanced, and NEED_FACTORY, NEED_FABBER, ROOM_CHECK
 // and the orbital notes, in the notes on the Need tests, are not from that reference
@@ -1057,6 +1060,13 @@ const POOL =
   "cannot fill it. ";
 const RALLY =
   "`boolean` true starts from the naval rally point, false from the land one.";
+// The dev team's answer of 2026-12-16, read from the labs build 124754 and `main`.
+const NETWORK_PASS =
+  " With the network, the condition passes if the network's best output at some " +
+  "candidate place is at least 0.5. If that output's `outputToTypes` entry is " +
+  "blank, as the stock `RunAway` entry is, it is struck off once and the " +
+  "next-highest output is used. The entry is not used as a filter: whether enemies " +
+  "of its types are at the place is not checked.";
 const neuralAttack = (network) =>
   POOL +
   "Uses the `" +
@@ -1073,9 +1083,10 @@ const neuralAttack = (network) =>
   "or empty one then switches the condition off. Without the network the test " +
   "falls back to the plain `CanAttackWithPoolUnits` search and `string1` is not " +
   "used. " +
-  "`unit_type_string0` is passed along and never used, and `string2` is not read, " +
-  "though the wiki documents it. " +
-  RALLY;
+  "`unit_type_string0` is parsed, so that a bad expression is logged, and never " +
+  "used, and `string2` is not read, though the wiki documents it. " +
+  RALLY +
+  NETWORK_PASS;
 
 add(["CanAttackWithPoolUnits"], {
   reads: ["string0"],
@@ -1118,7 +1129,7 @@ add(["CanProvideAirSupportWithPoolUnits"], {
   neverShared: true,
   note:
     POOL +
-    "They must all be air units. `string0` names a neural network, such as " +
+    "They must all move by air. `string0` names a neural network, such as " +
     "`fighter_attack`; if it is empty or names no loaded network the condition " +
     "fails without switching off. `string1` is the friendly layer and `string2` the " +
     "enemy layer, read only once the network is found; an unknown or empty one " +
@@ -1128,6 +1139,12 @@ add(["CanProvideAirSupportWithPoolUnits"], {
     "of those types that the AI can see or holds as a ghost or radar blip. They are " +
     "the network's enemy input. An empty expression counts none, so the network " +
     "sees an empty enemy side; whether it can still pass is not established. The " +
+    "condition passes if the network's best output that is not blank is at least " +
+    "0.5, and the platoon that opened the request must still exist. Only a land " +
+    "attack platoon opens a request, while it runs away from enemy units that " +
+    "include aircraft - see [air-support requests](ai-engine.md#air-support-requests). " +
+    "The expression goes through the same parser, with the same operator order, as " +
+    "the other unit-type fields. The " +
     "condition decides only whether the platoon forms. The platoon's " +
     "`FighterAttack` task then searches again with fixed values: `fighter_attack`, " +
     "`WL_Air` for both layers, and `Mobile | Structure`. So a different " +

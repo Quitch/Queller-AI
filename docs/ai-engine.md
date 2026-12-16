@@ -395,6 +395,10 @@ has no base on the planet that is not Inactive - each base is checked for enemy
 | Threatened | More than twice the allied structures' `AntiSurface` threat there, and more than all allied threat.                                          |
 | Inactive   | Threat above zero, and either more than three times the structures' and more than all allied, or no factories and no economy buildings left. |
 
+**Reported (dev team), 2026-12-16:** the enemy threat and the allied threat count each
+unit whose [reach](#reach) overlaps the circle. The allied structures' threat counts the
+structures that stand inside it.
+
 `BaseThreatened` is true for every status but Active, so it cannot be true for an
 ordinary fabber build. A base with an allied teleporter in the circle is never made
 Inactive by threat. An Inactive base returns to Active when a new unit the AI takes
@@ -866,14 +870,17 @@ What these documents say about the engine comes from more than one build of it.
 |                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                 |
 |                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the     |
 |                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
-| Steam `labs`, 124751           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
+| Steam `labs`, 124751           | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
 |                                | placement rules, the other build-condition fields and `buildable_types`, the   |
 |                                | placement and `UnitCountInCelestialTransit` **Tested:** notes, and the         |
 |                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, and the        |
 |                                | **Tested:** note of 2026-12-13 on identical conditions, are from games on it.  |
-| Steam `labs`, 124754           | The **Tested:** note of 2026-12-16 on a land unit on a planet-move task is     |
-|                                | from games on it.                                                              |
+| Steam `labs`, 124753           | The stock threat values that the rules of 2026-12-16 are compared with are     |
+|                                | from a server log of it.                                                       |
+| Steam `labs`, 124754           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The **Tested:** note of 2026-12-16 on a land unit on a planet-move task is     |
+|                                | from games on it. The dev team read its source, with `main`, for the answers   |
+|                                | of 2026-12-16 on threat values, the networks and the expression parser.        |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -940,41 +947,270 @@ faction's content is gated for correctness.
 ### What the influence types score
 
 With `--ai-debug`, the server logs one line for every unit spec when the first AI brain
-starts: the spec path, the unit's reach, and its value on each influence type. Read on
-the labs build, 124743, and compared with the unit specs. The `Artillery` and reach rules
-were read again on the labs build 124749, in the table below:
+starts: the spec path, the unit's reach, and its value on each influence type. The rules
+below say how the engine works those values out.
 
-- **`Land`, `Air`, `Naval`, `Sub` and `Orbital` are health.** A unit scores its
-  `max_health` on the type for the layer it lives on. Factories, economy structures,
-  radar and the strategic launchers score 0 on all of them, unless they are in orbit:
-  the Orbital Factory scores 9000 on `Orbital` and the Jig (`mining_platform`) 3000.
-  The Unit Cannon stands on the ground and scores its 18000 on `Orbital`.
-- **`AntiSurface`, `AntiAir`, `AntiSub` and `AntiOrbital` are damage per second** against
-  that kind of target. For a simple weapon the value is its rate of fire times its
-  damage.
-- **`Artillery`, `Nuke`, `AntiNuke` and `AntiPlanet` are counts.** A unit with the ability
-  scores 1. For `Artillery` that is each Artillery or Tactical structure. A mobile unit,
-  mobile artillery included, scores 0 on `Artillery`.
-- **Advanced `UNITTYPE_Artillery` structures add no `AntiSurface`.** One such as the
-  Holkins or the Unit Cannon gets its `Artillery` mark and no damage value. A basic
-  Artillery structure, such as the Pelter, also adds its damage to `AntiSurface`. So
-  does a Tactical
-  structure: the Catapult is advanced, but it is `UNITTYPE_Tactical`, not
-  `UNITTYPE_Artillery`, and it adds its damage.
-- **`Commander` is a fixed 100000** for each Commander.
-- **Reach is the longest weapon range**, also when that weapon deals no damage, such as a
-  self-destruct timer. A unit with no weapon gets a small fixed reach, and the nuke and
-  anti-nuke units, the mobile Ward included, get a reach of 1.
-- **Resource producers other than Commanders, `Scout` units, and `Recon` units get a
-  fixed reach of 5.** Their weapon ranges are not read. The rule changes only the reach:
-  a unit's other values are scored as they are without it. So the Icarus (`solar_drone`)
-  scores its `AntiAir` with a reach of 5, where its weapon reaches 105. A Commander has
-  `production` and keeps its weapon reach: 160 for the playable Commanders.
+**Reported (dev team), 2026-12-16.** The PA dev team's reading of the engine source, the
+same on the labs build 124754 and on `main`, and not run. The engine works out a unit's
+values once for each spec, from its unit types and a few spec keys, so the rules apply to
+a mod's units as they do to the base game's. They agree with the logged line of every
+stock unit: see [the comparison](#the-rules-against-the-logged-values) below. The dev
+team's answer of 2026-12-09 on `Artillery`, and the games of 2026-12-08 and 2026-12-11,
+follow the rules.
+
+#### Health types
+
+`Land`, `Air`, `Naval`, `Sub`, and `Orbital` are health. Each has its own test, and each
+test that a unit passes puts the unit's `max_health` on that type, so a unit can score on
+more than one.
+
+| Type      | The unit's types must match                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Land`    | `Mobile & Land`, or `Structure & Teleporter`, or `Structure & Defense` with none of `Artillery & Advanced`, `Tactical`, `Nuke`, `NukeDefense`, `Orbital` |
+| `Air`     | `Mobile & Air`                                                                                                                                           |
+| `Naval`   | `(Mobile & Naval) - Sub`                                                                                                                                 |
+| `Sub`     | `Mobile & Sub`                                                                                                                                           |
+| `Orbital` | `Mobile & Orbital`, or `(Orbital & Structure) - Land`, or a unit cannon                                                                                  |
+
+- **A structure never scores on `Air`, `Naval`, or `Sub`**, and its layer types play no
+  part in the `Land` test. The torpedo launchers and the sea mine carry `Naval` and score
+  on `Land`. The Pelter, the Lob, the Umbrella, and the teleporter carry no layer type
+  and score on `Land` too.
+- **A ground structure with neither `Defense` nor `Teleporter` has no health value.**
+  That is every factory, the radars, the walls, and the economy structures. The Holkins
+  (`Artillery & Advanced`), the Catapult (`Tactical`), and the anti-nuke launcher
+  (`NukeDefense`) carry `Defense`, and their other types leave them out.
+- **An `Orbital` structure without `Land` always scores**, on `Orbital`, with or without
+  `Defense`: the Anchor, the Jig (`mining_platform`), and the Orbital Factory. The test
+  goes by the type, not by where the unit is. The Orbital Launcher carries `Land` as
+  well, and scores nothing.
+- **A unit cannon is any unit with `Factory`, `Artillery`, and `Advanced`.** It scores
+  its health on `Orbital`, because it sends units to other planets. The stock Unit Cannon
+  has no `Defense`, so it has no `Land` value.
+- **A submarine scores on `Sub` only**, because the `Naval` test leaves out every unit
+  with `Sub`. The Slammer (`assault_bot_adv`) carries `Land` and `Sub` and scores on
+  both.
+
+#### Damage types and marks
+
+- **`AntiSurface`, `AntiAir`, `AntiSub`, and `AntiOrbital` are damage per second**
+  against that kind of target. For a simple weapon the value is its rate of fire times
+  its damage.
+- **A structure with `Artillery`, `Tactical`, `Nuke`, or `NukeDefense` adds weapon damage
+  only if it is `Artillery & Basic` or `Tactical`.** So the Pelter and the Catapult add
+  their damage, and the Holkins and the Unit Cannon do not. This test and the health
+  test are separate: the Catapult has damage and no health.
+- **`Artillery` is 1** for each structure with `Artillery` or `Tactical`. A mobile unit,
+  mobile artillery included, scores 0.
+- **`Nuke` is 1** for a unit with the `Nuke` type and at least one weapon, and
+  **`AntiNuke` is 1** for a unit with `NukeDefense` and at least one weapon. `Nuke` is
+  checked first, so a unit with both types gets `Nuke` only. The weapons of such a unit
+  add no damage and no reach, and a structure with either type has its build arm
+  ignored. The Manhattan (`tank_nuke`) has no `Nuke` type and is scored as any other unit
+  with a weapon.
+- **`AntiPlanet` is not a unit-type test.** It is 1 for each weapon whose first ammo has
+  a `planet_impact_spec`. In the base game that is the Ragnarok's weapon. The structures
+  whose weapon damage is skipped get none. The Halley and the Catalyst have no weapon and
+  score 0.
+- **`Commander` is a fixed 100000** for each unit with the `Commander` type.
+- **A mobile unit adds 1 to `AntiSurface` for each build arm that can reclaim units**: an
+  arm whose `reclaim_layers` include a surface layer and whose `reclaim_types` include
+  `Unit` or `Friendly_Commander`. The unit needs no `Fabber` type, so the combat
+  fabricators score it. The orbital fabber's arm reclaims only wreckage and features, and
+  scores 0. A Commander's arms are skipped.
+- **A tool that is neither a weapon nor a build arm is ignored.** On the labs build that
+  includes the capture arm.
+
+#### Economy types
+
+`Economy` is the sum of these parts, for a unit that is not a Commander:
+
+- **A build arm** adds its `construction_demand.metal` times 20 for a unit with `Fabber`,
+  and times 10 for any other builder, such as a factory or a combat fabricator. Only the
+  unit's highest arm counts. A unit cannon's is doubled.
+- **Production** of any metal or energy adds the larger of the metal times 25 and the
+  energy divided by 100. A structure adds the same amount to `EconomyProduction`. A
+  mobile producer adds nothing there.
+- **A unit with either** also adds its `build_metal_cost` divided by 100, once. The
+  code has one test for it: a build arm or production. The dev team's first answer gave
+  this part in both rows, and a second answer the same day corrected it. The one stock
+  unit with both, the debug `avatar_factory`, logs it once: its `Economy` is 350006 on
+  the labs build 124743 with no mods and on 124753.
+
+One of these types then replaces the sum. Where a unit matches more than one row, the
+lowest row in the table wins:
+
+| Types                                                                     | `Economy`                  |
+| ------------------------------------------------------------------------- | -------------------------- |
+| `Teleporter`                                                              | 100                        |
+| `ControlModule`, `PlanetEngine`, or `Structure & Advanced & SelfDestruct` | 15000                      |
+| `Transport`                                                               | 10                         |
+| `Recon` or `Scout`                                                        | 5 with `Basic`, 10 without |
+
+The third member of the 15000 row is the Ragnarok in the base game. A mod's advanced
+structure with `SelfDestruct` gets the same value. A Commander's build arms and
+production are skipped, so `Economy` can be zero on a planet the Commander stands on.
+
+#### Reach
+
+- **Reach starts as the longest `max_range` of the unit's weapon tools.** The range is
+  read before the ammo is, so a weapon counts whatever its damage, its `self_destruct`
+  and `manual_fire` settings, its target layers, and its anti-entity targets. A
+  self-destruct timer that deals no damage counts. The weapons of a `Nuke` or
+  `NukeDefense` unit are not read. A `death_weapon` is not one of the unit's tools: it
+  gives no reach and no value.
+- **Reach is then set to 5**, whatever the weapons, for each of these: a unit other than
+  a Commander with any `production`, and a unit that matches a row of the `Economy` table
+  above. The rule changes only the reach: the unit's other values are scored as they are
+  without it. So the Icarus (`solar_drone`) scores its `AntiAir` with a reach of 5, where
+  its weapon reaches 105, and the Pelican (`transport`) has a reach of 5, where its
+  weapon tool has a range of 75.
+- **Reach is never below 1.** A build arm does not change it, so a factory has a reach of
+  1, and a fabber has 1 or its weapon range.
+- **The Commander exception is in the production rule only.** A Commander has
+  `production` and keeps its weapon reach: 160 for the playable Commanders. A Commander
+  with `Teleporter`, `Transport`, `Recon`, or `Scout` would get 5.
+- **One reach carries all of a unit's values.** The threat memory holds one entry for a
+  unit, with one reach and its 16 values. A query tests that reach and then takes the
+  value it asked for. So a long reach places the unit's health and `Economy` as far out
+  as its damage: `BaseThreat` with `Orbital` counts the 18000 of a remembered enemy Unit
+  Cannon at a base 4000 from it.
+- **The overlap is all or nothing.** Once the unit's reach circle overlaps the query's
+  circle, the query gets the unit's full value. There is no share by distance and no
+  falloff inside the circle. Only time lowers a value
+  ([threat memory](#threat-memory)).
+- **Distances are exact, and measured along the planet's surface.** The memory is a list
+  of units, not a grid, and nothing is rounded: a reach of 1 and a reach of 5 differ by
+  4 in every query. A unit in orbit is measured from the point below it. A reach longer
+  than about half the planet's circumference, less the query's radius, covers the whole
+  planet.
+- **Why the reach is fixed at 5 is not known.** Asked on 2026-12-16 whether it is
+  intended, also for a unit with a weapon that deals damage, the dev team said that no
+  statement of intent exists: the code has no comment on those lines, and they have not
+  changed since the source came into the team's repository. No change to the reach rules
+  is planned or decided.
+- **A mod can use `production` to hold a unit's reach at 5.** An energy production of 1,
+  `"production": {"energy": 1}`, does it, as on the turret copies below, and the dev team
+  says it works on the labs build 124754 and on `main`. It also adds the unit's
+  `build_metal_cost` divided by 100, and 0.01, to `Economy`, and on a structure 0.01 to
+  `EconomyProduction`.
+- **The long reach of a tool that only changes the unit's form is PA bug 2019.** On
+  2026-12-16 the dev team said that a rule is feasible, as a small change to the threat
+  scoring: a tool with `self_destruct` and zero ammo damage would stop feeding reach.
+  The rule is not written, and when it lands is not decided. Keep `production` on such a
+  unit until a build has the rule.
+- **For that rule, zero damage is to mean no damage of any kind but burn**, on the first
+  ammo the tool lists. Burn is left out because an ammo that inherits from
+  `/pa/ammo/base_ammo/base_ammo.json` has `burn_damage` 15 and `burn_radius` 2 unless it
+  sets its own, and the ammo of the form-change tools in Exiles and Bug Faction does not.
+  Set both to 0 on such an ammo unless the burn is wanted.
 
 So a threat ratio such as an enemy's `Land` over the AI's own `AntiSurface` is health
 divided by damage per second: roughly the seconds it would take to kill what the enemy
-has. `Economy` and `EconomyProduction` are covered in
-[engine vocabulary](engine-vocabulary.md#influence-types).
+has.
+
+#### What reads reach
+
+**Reported (dev team), 2026-12-16.** From the same reading of the source. The readers
+are the same on the labs build 124754 and on `main`.
+
+The threat memory answers two kinds of query. One counts a unit when its reach circle
+overlaps the query's circle, and only this kind uses reach. The other counts a unit when
+its position is inside the query's circle. The planet and system totals and the
+enemy-presence lists add up whole planets and use neither.
+
+These read by reach:
+
+- **The base status check**: the enemy `AntiSurface` and the allied `AntiSurface` in the
+  base's outer circle. The allied structures' figure that it compares them with is by
+  position.
+- **`BaseThreat` and `BaseThreatRatio`**, over the base's outer circle.
+- **The base threat response.** It sizes the defenders from the enemy `Land`, `Naval`,
+  and `Air` in the base's outer circle against the allied `AntiSurface` and `AntiAir`
+  there, and orders bases by the allied `Economy` there. Its target pick takes the enemy
+  `AntiSurface` units whose reach overlaps the base outer radius around the destination.
+- **The `threat` rule in `placement_rules`**, with the rule's own `radius` and
+  `influence_type`, against enemies.
+- **The Commander's danger check.** The enemy `Land` and `Naval` within the base outer
+  radius of the Commander are compared with half the Commander's own `Land`. At that
+  much or more the Commander counts as in danger and keeps closer to its rally point.
+  Its attack decision at the rally point reads the enemy `Land` there.
+- **Every platoon's path cost.** Each step of a planned route is charged for the threat
+  whose reach overlaps it: `AntiSurface` for a land attack, `AntiAir` for bombers and
+  fighters, and for fabbers and other builders the type that hits their movement layer,
+  enemy less allied. The give-up, naval, orbital fighter, orbital laser, scout, and
+  threat-response platoons are charged in the same way.
+- **Where a platoon runs to.** A land platoon retreats only to an Active base whose
+  outer circle holds allied `AntiSurface` above 0. Bombers and fighters need allied
+  `AntiAir` there.
+- **The give-up destination**, for a fabber that self-destructs into the enemy:
+  `Economy` within 100 of the attack place, then within 50.
+- **The nuke's count of anti-nukes at a target**: the enemy `AntiNuke` whose reach
+  overlaps 5 around the target. A `NukeDefense` unit has a reach of 1, so this finds
+  only an anti-nuke at the target itself. The AI also estimates likely anti-nukes from
+  the anti-nuke spec's weapon range, without the threat memory.
+- **The landing site on another planet.** Any enemy `AntiOrbital` rules a site out. The
+  enemy `AntiSurface` and `AntiAir`, less the allied figure, within the base radius rank
+  the sites.
+
+Everything that skips a base that is not Active reads reach through the base status:
+`BaseThreatened`, a fabber's choice of base, the land, bomber, and fighter retreat, the
+expansion and factory conditions that look at the active bases, the move and the choice
+of the main base, and `NoWhereToRun`. The land and orbital help requests and the landing
+site need an active base, so they do too.
+
+These do not read reach:
+
+- **`PlanetThreat`, `SystemThreat`, `GravWellThreat`, `PlanetHighestEnemyArmyThreat`,
+  the planet threat ratios, and the focus-target threat.** They are whole-planet totals.
+- **The enemy-presence tests.** They read lists by unit type for each planet.
+- **The figures of the land and orbital help requests.** They are planet totals, plus
+  0.1 times the enemy `Economy` on the planet.
+- **The places the attack conditions and the attack tasks consider, and the unit
+  cannon's target pick.** They read the AI's intel points. Each intel point collects
+  the units positioned within about 1.4 times the intel spacing. The expansion site and
+  the nuke's military score read the same data.
+- **A platoon's decision to run away**, which is made from the units around it, and step
+  3 of an [air-support request](#air-support-requests).
+
+The AI's own units and its allies' units are in the same memory, with the same reach
+rule. "Allied" in these queries means the AI and its allies.
+
+#### What a mod's unit needs
+
+These follow from the rules above:
+
+- A mobile unit needs `Mobile` and its layer type to have a health value.
+- A ground structure needs `Defense` or `Teleporter` to have one. Without either, the
+  `Land` threat tests do not see it.
+- A nuke launcher needs `Nuke`, an anti-nuke unit needs `NukeDefense`, and each needs a
+  weapon.
+- A unit with `Factory`, `Artillery`, and `Advanced` is scored as a unit cannon, and a
+  structure with `Advanced` and `SelfDestruct` as a Ragnarok, whatever the unit is.
+- `Scout`, `Recon`, `Transport`, and `production` each cut the unit's reach to 5, so the
+  AI counts every one of its values only within 5 of it.
+- A weapon tool with a long `max_range` gives the unit that reach for every value,
+  whatever the tool does. On 2026-12-08, on the labs build 124749, the Exiles Ambush
+  Turret showed the cost: its self-destruct timer tool has a range of 5000 and the
+  turret scores `AntiSurface` 225, and after an AI saw one open turret its main base
+  stayed out of Active and its fabbers stopped building. `production`, as above, holds
+  such a unit's reach at 5.
+
+#### The rules against the logged values
+
+On 2026-12-16 the rules above were applied to the unit specs of the labs build 124754 and
+compared with the unit lines of a server log from the labs build 124753, from a game with
+faction mods loaded. For each of the 208 stock unit paths in that log, the rules gave the
+logged value on the five health types, on `Commander`, `Nuke`, `AntiNuke`, `Artillery`,
+`AntiPlanet`, `Economy`, and `EconomyProduction`, and the logged reach. Every structure
+whose weapon damage the rules skip logged no damage, and every unit with no weapon logged
+the `AntiSurface` that the reclaim rule gives. The damage values of the other units were
+not worked out.
+
+This is agreement, not a test of each rule. The stock units cannot tell most of the rules
+from a simpler one: no stock structure has both `Defense` and `Nuke`, for example, no
+stock unit has both `Nuke` and `NukeDefense`, and no Commander is a `Transport`. A copy
+of a unit with one type changed, as in the turret copies below, would test a rule.
 
 **Reported (dev team), 2026-12-09.** The PA dev team's reading of the engine source on
 `main`: which units get the `Artillery` mark, which artillery adds to `AntiSurface`, and
@@ -1017,17 +1253,43 @@ reach of 5, with `Land` 1500 and `AntiSurface` 225 as before. Production also ad
 `Economy` and `EconomyProduction` (2.26 and 0.01 for 1 energy), and `Scout` and `Recon`
 added `Economy` 5. These logged 5000 still: `production` of 0 energy, the `Economy`,
 `EnergyProduction`, `Radar`, and `SelfDestruct` unit types, a radar observer, and
-`storage`. Not tested: why transports, the teleporter, the Halley (`delta_v_engine`), the
-control module, and the titan structure also log a reach of 5, and which property gives
-a factory, an economy structure, or a radar on the ground its 0 health. On the turret
-copy, `production`, `Scout`, and `Recon` did not.
+`storage`. The turret is a `Basic` structure with `Defense`, so each result is what the
+rules above give: `Scout` and `Recon` set `Economy` to 5 on a `Basic` unit, and
+`SelfDestruct` sets the reach to 5 only on an `Advanced` structure. These copies did not
+show why the transports, the teleporter, the Halley (`delta_v_engine`), the Catalyst, and
+the Ragnarok log a reach of 5, or what gives a factory, an economy structure, or a radar
+on the ground its 0 health. The rules above answer both, from the source: no copy has
+tested those rows.
 
-**Inferred (behaviour).** A remembered enemy Holkins or Unit Cannon adds nothing to
-`AntiSurface`, so on its own it cannot make a base not Active, and the `AntiSurface`
-threat tests and ratios do not count it. This follows from the values above and the
-base status rules, and was not tested in a game. A sandbox game settles it: place an
-enemy Holkins in range of an AI base with no other enemy unit near, and watch a `debug`
-probe on `BaseThreatened` there.
+**Reported (dev team), 2026-12-16.** Four stock units have a reach above 1 and score no
+damage: the Holkins, the Unit Cannon, the Lob (`artillery_unit_launcher`), and the
+Typhoon (`drone_carrier/carrier`). Their reach does not affect the base status, the path
+costs, the retreat, or the landing site. It carries their other values:
+
+- **The Unit Cannon's `Orbital` 18000** counts in `BaseThreat` and `BaseThreatRatio`
+  with `Orbital` at every base whose outer circle is within 5000 of it. On a small
+  enough planet that is every base. The reach comes from its weapon's `max_range`: no
+  line sets it. An anti-orbital answer fits the cannon: the Umbrella's second tool,
+  `ion_defense_tool_antidrop`, shoots down the cannon's pods (`unit_cannon_deploy`), and
+  the Catapult, the Bluehawk, and the Stingray have such a tool too.
+- **The Holkins has only its `Artillery` mark**, which counts only where a query asks for
+  `Artillery`.
+- **The Lob's `Land` 1000** counts as enemy `Land` in the base threat response and in
+  the Commander's danger check, up to 340 beyond their circles. The Typhoon's `Naval`
+  5000 does the same up to 250, and counts in `BaseThreat` with `Naval`.
+
+None of this was tested in a game. A sandbox game would test the Holkins: place an enemy
+one in range of an AI base with no other enemy unit near, and watch a `debug` probe on
+`BaseThreatened` there.
+
+**Inferred (behaviour).** Queller reads this score in two ways. Its entries for the
+Umbrella and the other units that shoot down pods hold a `BaseThreatRatio` test of
+`Orbital` over `AntiOrbital` above 1, which a remembered enemy Unit Cannon raises at
+every base in range: that fits the cannon. Its entries for orbital fabbers, radar
+satellites, probes, and landers hold a `BaseThreat` test of `Orbital` `<= 0`. By the
+report above, that test fails at the same bases until the AI sees the cannon's spot
+empty, though the cannon fires only at the ground. Not tested in a game: a `debug` probe
+on each test at a base far from an enemy Unit Cannon would show it.
 
 #### Getting the numbers for a threshold
 
@@ -1076,7 +1338,8 @@ updated about once a second per planet.
 Nearly everything that reads enemy threat reads this memory: `BaseThreat`,
 `PlanetThreat`, `SystemThreat`, `PlanetHighestEnemyArmyThreat`, the threat ratios, the
 `threat` rule in `placement_rules`, the enemy-presence tests, the land and orbital help
-requests, and the base status check. Three consequences:
+requests, and the base status check. Which of them use a unit's reach is in
+[what reads reach](#what-reads-reach). Three consequences:
 
 - **A base stays not-Active for about five minutes after mobile attackers vanish**, when
   nothing watches where they were, because any leftover amount counts. A remembered
@@ -1089,6 +1352,23 @@ requests, and the base status check. Three consequences:
   when it has nothing remembered with land, air or naval value and the AI's intel over
   the whole planet is fresh. An enemy left with only economy buildings and factories
   does not stop the AI being alone.
+
+**Reported (dev team), 2026-12-16.** The labs build 124754 and `main` differ in three
+ways here. The answer does not say which the public release has.
+
+- **On `main`, a unit first known as a radar contact is hard to find after it is
+  identified.** It gets its real reach and values, but the search still looks for it in
+  the contact's box of 5, so a query by reach finds it only within about 5 of the
+  query's circle. A structure stays that way. A mobile unit is put right at its next
+  move of more than 4 while the AI sees it or holds it as a contact or a ghost. The
+  labs build has the fix, from the work on PA bug 1843. The dev team has not measured
+  how often this happens.
+- **The labs build counts a ghost at its real values.** On `main`, a unit first recorded
+  as a ghost keeps the radar contact's values.
+- **The labs build's enemy side takes in neutral armies** for targets and economy: the
+  give-up task counts a neutral army's `Economy`, and a neutral army's values other than
+  its danger values count in the planet totals and the presence lists. On `main` the
+  enemy side is the hostile armies.
 
 `HaveSeenEnemyUnits` is the exception: it is a permanent record of what has ever been
 seen in plain sight on the planet, and it misses a unit first spotted on radar or in
@@ -1391,9 +1671,9 @@ build-condition field that holds an expression, except that of
 map and of a platoon template, for a placement rule's `unit_type_string`, and for a
 spec's `buildable_types`, both in the factory build lists that the UI shows and in the
 orders that the server lets a factory carry out. For the server, `&` before `|` rests on
-the stock lists. The evidence for each is below. That condition and the networks'
-`outputToTypes` are the open question below. Two spaces around an operator in
-`UnitCountOnPlanet` change nothing; see below.
+the stock lists. The evidence for each is below. For that condition and the networks'
+`outputToTypes`, the order is the dev team's report below, not a test. Two spaces around
+an operator in `UnitCountOnPlanet` change nothing; see below.
 
 The stock `buildable_types` follow this order, and normal play shows that the server
 applies their `&` before `|`. The TITANS vehicle factory's, in
@@ -1647,15 +1927,22 @@ after the extra spaces was read, since it is what makes them fail.
 The validators read expressions in this order: `matchesExpression` and `requiresType` in
 `scripts/lib/build-contract.js`.
 
-**`Open question.`** The `unit_type_string0` of `CanProvideAirSupportWithPoolUnits` and
-the networks' `outputToTypes` are taken to use the same parser, but were not tested. The
-condition counts only targets around an open air-support request. On 2026-12-10, every
-use of it or of `UnitCountInCelestialTransit` in the base game, Queller, AI-Bugfixes,
-AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and GWO was one of
-`Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`, `Fabber & Orbital`,
-`Fabber - Orbital`, `Orbital & Recon` and `Orbital & (Recon | Scout)`, and none depends
-on the order. A `debug` condition like those above would settle it, with a control such
-as `Mobile | Structure` for enemies near the request that passes while `Commander & Air`
+**Reported (dev team), 2026-12-16.** The `unit_type_string0` of
+`CanProvideAirSupportWithPoolUnits`, the networks' `outputToTypes`, and the expressions
+built into the engine all go through the same parser as the fields above: `&` and `-`
+bind tighter than `|` and apply left to right among themselves, and the operand after
+each is one type name or one bracketed group. This is the dev team's reading of the
+source, the same on the labs build 124754 and on `main`. Neither field was tested in a
+game.
+
+The condition counts only targets around an open air-support request. On 2026-12-10,
+every use of it or of `UnitCountInCelestialTransit` in the base game, Queller,
+AI-Bugfixes, AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and GWO was
+one of `Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`,
+`Fabber & Orbital`, `Fabber - Orbital`, `Orbital & Recon` and
+`Orbital & (Recon | Scout)`, and none depends on the order. A `debug` condition like
+those above would test the order for the condition, with a control such as
+`Mobile | Structure` for enemies near the request that passes while `Commander & Air`
 fails. Without that, an expression read in another order and matching nothing may give
 the same result. One attempt, on build 124751 on 2026-12-11, had no such check. In a 1v1
 on Duelist, Q-Gold against Q-Gold at economy 5, entries with the fields of Q-Gold's
@@ -1667,7 +1954,10 @@ Each failed at every check, 3,423 and 3,627 for the two armies, from sim 0:56 to
 though each army had bombers by sim 2:46 and fighters by 3:18, and one army was
 destroyed at about sim 7:00. Why the control never passed is not known: no air-support
 request may have been open, the pool may not have filled the template, or the network
-may have declined. These documents do not say what opens a request.
+may have declined. Only a land attack platoon that retreats from enemy air units opens
+a request ([air-support requests](#air-support-requests)), and that game had no check
+for one. A probe for this field needs such a platoon: a small land platoon sent at an
+enemy that has aircraft near its target.
 
 **Tested:** on build 124751, on 2026-12-11, `UnitCountInCelestialTransit` reads its
 expression in the same order, and `A - B` keeps the units of A that are not B. In a
@@ -1689,10 +1979,31 @@ shipped `Fabber - Orbital` transit test counts only fabbers that are not orbital
 single-operator game of 2026-12-10 is in its **Tested:** note in
 [engine vocabulary](engine-vocabulary.md#build-condition-types).
 
-The stock networks' `outputToTypes` do depend on it, as in
-`Mobile - Air - Orbital - Titan`, and none of those mods ships its own networks. No
-probe is known for `outputToTypes`, as no build entry holds them; the dev team could
-answer it from the source.
+The stock networks' `outputToTypes` do depend on the order, as in
+`Mobile - Air - Orbital - Titan`, which the report reads as
+`((Mobile - Air) - Orbital) - Titan`. None of those mods ships its own networks. No
+probe is known for `outputToTypes`, as no build entry holds them.
+
+**Reported (dev team), 2026-12-16.** Three more details of the parser, from the same
+reading of the source and not tested:
+
+- **An unknown type name logs an error and counts as the empty set.** Section 7 has the
+  log line, for `Comander`.
+- **A blank expression is the empty set.**
+- **At the top level, `& X` on a type that no unit in the unit list carries empties the
+  whole expression**, also the part after a later `|`. The top level is outside brackets
+  and before the first `|`. Inside brackets, or after a `|`, such an `&` only makes its
+  own part empty. So `A & B | C` matches nothing in a game where no unit has `B`, and
+  `(A & B) | C` matches `C` there. A faction tag such as `Custom1` is a type of that
+  kind in a game without the faction's mod. Put brackets round each side of a `|`.
+
+On 2026-12-16 no expression in `pa/ai_queller/**`, or in the base game's `pa/ai` and
+`pa_ex1/ai`, had a top-level `&` before a top-level `|`, so the third detail changes
+nothing there. The base game's fabber `buildable_types` have that shape, as in
+`Land & Structure & Basic | Factory & Basic`, on types that stock units always carry. No
+validator checks for the shape. A game without Legion would test it: a `debug`
+`UnitCountOnPlanet` condition with `> 0` on `Commander & Custom1 | Commander` should be
+false at every check, beside one on `(Commander & Custom1) | Commander` that is true.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
@@ -1722,9 +2033,10 @@ best-evidenced part of this document:
 
 ### What they decide
 
-**Target selection, not strategy.** This is the most commonly misunderstood part of PA's
-AI: the networks do not decide what to build, when to expand or where to attack. They
-choose how a platoon picks its target once it already has one to pick from.
+**Attack choices, not strategy.** This is the most commonly misunderstood part of PA's
+AI: the networks do not decide what to build or when to expand. They score the places a
+platoon could attack, and they choose how the platoon picks its target once it has
+targets to pick from.
 
 Each output is a _targeting policy_, and the parallel `outputToTypes` array gives the
 unit-type filter that policy applies. `land_attack`'s 46 outputs are roughly 15 target
@@ -1740,11 +2052,130 @@ classes crossed with three engagement modes (plain, kiting, actively microing), 
 | `Attack Commander`            | `Commander`                                                  |
 | `RunAway`                     | _(empty)_                                                    |
 
+#### How an output picks its targets
+
+**Reported (dev team), 2026-12-16.** The PA dev team's reading of the engine source, not
+run. The labs build 124754 and `main` are the same except where this says so. The dev
+team read the land and bomber tasks in full, and says the fighter task makes the same
+calls.
+
+- **A platoon that acts on an output takes its target from the units that match that
+  output's `outputToTypes` entry.** The candidates are units of the armies it is against,
+  within its search range, that it sees, holds as a ghost, or has on radar. They come
+  from the units themselves, not from the [threat memory](#threat-memory). The platoon
+  must also be able to attack a candidate, and to path to it. The output then ranks the
+  candidates in its own way, such as weakest or closest. On the labs build 124754 the
+  candidates come from every army that is not friendly, a neutral army included. On
+  `main` they come only from armies the AI is hostile to.
+- **An output with no matching target is struck off**, and the platoon takes the
+  next-highest output, as it does for an output that [`micro_type`](#micro_type) forbids.
+  The land network tries the best of its three Commander outputs first. If the
+  next-highest output is below the run-away threshold, which is 0.5 or the `RunAway`
+  output where that is lower, the platoon runs away: it goes back to the nearest base, if
+  the planet has a main base.
+- **A blank entry matches no unit.** In the base game only `RunAway` is blank, and its
+  action never reads the entry.
+- **The attack conditions do not use the entries as a filter.**
+  `CanAttackWithPoolUnitsLand`, `CanAttackWithPoolUnitsBomber`, and
+  `CanAttackWithPoolUnitsFighter` run the network over candidate places, and pass if the
+  best output at some place is at least 0.5. They read `outputToTypes` only to see
+  whether that best output's entry is blank. A blank one is taken to be `RunAway`: it is
+  struck off, once, and the next-highest output is used. Whether enemies of the output's
+  types are at the place is not checked. The unit cannon's target pick and the
+  air-support check read the entry in the same way.
+- **So a rejected network file still lets the conditions pass.** A file whose weight
+  counts do not match its node counts loads with every entry blank
+  ([where the networks load from](#where-the-networks-load-from)). The conditions then
+  pass on the second-best output, and every target pick finds nothing.
+- **The ranking does not work as named.** In the target pick, the cases that compare two
+  candidates run into each other, so the final choice mixes several rankings. Which units
+  are candidates does not change. The dev team tracks this as PA bugs 1741 and 1840, and
+  has not checked its effect in a game.
+
+So a mod's unit is a target for an output only if its types match that output's entry. A
+defence structure with neither `Defense` nor `SurfaceDefense`, for example, is a target
+only for the general outputs, such as `Attack Weakest`, whose entry takes every structure
+but the orbital ones.
+
+### What the networks see
+
+**Reported (dev team), 2026-12-16.** The PA dev team's reading of the engine source, the
+same on the labs build 124754 and on `main`, and not run.
+
+The engine gathers 77 figures for a group of its own units and the same 77 for a group of
+enemy units. Each input is one own-side figure as a ratio, as
+[`neural_data_mod`](#neural_data_mod) describes. The engine also works out the 77
+enemy-side ratios and never feeds them in: the stock files declare 77 inputs, and the
+engine feeds only that many. Only finished, live units count. Most figures are kept apart
+for mobile units and for structures, and "mobile" here means any unit without
+`Structure`, not a unit with the `Mobile` type.
+
+| Inputs                                                                                     | Count | What defines them                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commanders                                                                                 | 1     | `Commander`                                                                                                                                                                                                                                                                                                                                                 |
+| Structures: all, anti-air, anti-surface, resource, factory, teleporter                     | 6     | `Structure`, with `AirDefense`, with `SurfaceDefense`, with `MetalProduction` or `EnergyProduction`, with `Construction`, and with `Teleporter`                                                                                                                                                                                                             |
+| Mobile units: all, fast, artillery, anti-air, fighters, bombers and gunships, anti-missile | 7     | No `Structure`. Fast is `(Bot & Mobile) - Fabber - AirDefense - Construction - Artillery - Heavy - SelfDestruct - Deconstruction - Titan`. Artillery is `(((Tank \| Bot) & Mobile) & Artillery) - Titan`. Anti-air is `AirDefense`. The last three need `Air`: fighters with `Fighter`, the next with `Bomber` or `Gunship`, the last with `MissileDefense` |
+| Fabbers, combat fabricators                                                                | 2     | `Fabber`. A combat fabricator is a unit without `Structure` that has `Construction` and neither `Fabber` nor `Commander`                                                                                                                                                                                                                                    |
+| Units in each layer class (air, surface, orbital, sub), mobile and structure               | 8     | The layer class, below                                                                                                                                                                                                                                                                                                                                      |
+| Health, average and total, mobile and structure                                            | 4     | Current health                                                                                                                                                                                                                                                                                                                                              |
+| Metal value and build rate, mobile and structure                                           | 4     | `build_metal_cost`, with a bonus for `production`. Fabbers and Commanders add their build arm. Build rate is the build arm's `construction_demand.metal`                                                                                                                                                                                                    |
+| Lowest and highest speed                                                                   | 2     | The `navigation` move speed                                                                                                                                                                                                                                                                                                                                 |
+| Weapon damage, average and total, mobile and structure                                     | 4     | The weapons whose target layers include the network's layer                                                                                                                                                                                                                                                                                                 |
+| Range, average and longest, mobile and structure                                           | 4     | The same weapons                                                                                                                                                                                                                                                                                                                                            |
+| Unit count, armed mobile units, armed structures                                           | 3     |                                                                                                                                                                                                                                                                                                                                                             |
+| Damage of each layer class against air, surface, sub, and orbital, mobile and structure    | 32    | The layer class, and the weapon's target layers                                                                                                                                                                                                                                                                                                             |
+
+- **The layer class** is surface for a unit with `Land` or `Naval` and without `Sub`.
+  Otherwise it is air with `Air`, otherwise orbital with `Orbital`, otherwise sub with
+  `Sub`, and otherwise none. So the Slammer and the Barracuda count as sub here.
+- **The network's layer.** In the attack tasks the land network uses surface for both
+  sides, the fighter network uses air for both sides, and the bomber network uses surface
+  for its own side and air for the enemy side.
+- **A mod's unit that lacks a type drops out of the inputs that the type defines.** A
+  unit with none of `Land`, `Naval`, `Air`, `Orbital`, and `Sub` is missing from the 8
+  layer counts and the 32 layer damage inputs. It still counts in the unit count, the
+  health, the metal value, the speed, and the weapon damage and range for all units. A
+  building without `Structure` counts as a mobile unit.
+- **One teleporter multiplies the group's whole structure metal value by 10**, not only
+  its own.
+- **When the place to attack is picked, the enemy figures of nearby places are blended
+  in**, except the structure figures.
+
+### Air-support requests
+
+**Reported (dev team), 2026-12-16.** The PA dev team's reading of the engine source, the
+same on the labs build 124754 and on `main`, and not run.
+
+Only a land attack platoon opens an air-support request, and only when all of these
+happen:
+
+1. The platoon is on its attack and has an enemy target in range that matches
+   `(Mobile - Air - Orbital) | (Structure - (Orbital - Land))`, so that it runs its land
+   network.
+2. The network's action comes out as `RunAway`.
+3. Of the hostile `Mobile | Structure` units within its search range that it sees, holds
+   as ghosts, or has on radar, one or more have an `Air` health value: they pass the
+   `Mobile & Air` test in [what the influence types score](#health-types).
+
+The request is withdrawn when the platoon's next check picks any other action, or when
+its task resets or ends.
+
 The `CanProvideAirSupportWithPoolUnits` condition passes a network name in `string0`, so
-build data can query a network directly.
+build data can query a network directly. It passes when all of these are true:
+
+- `string0` names a network, normally `fighter_attack`, and `string1` and `string2` name
+  the AI's own layer and the enemy's.
+- The pool units for the entry all move by air.
+- The planet has an open request that no other air platoon is answering, and the
+  platoon that opened it still exists.
+- The network, fed with the enemy units of the types in `unit_type_string0` around that
+  platoon, gives a best output that is not blank of at least 0.5.
+
+So the condition can pass only while a land attack platoon is retreating from enemy
+aircraft near it.
 
 **Reported (dev team).** From the PA dev team's reading of the engine source,
-2026-12-03, the same in the public release and on `main`: that query decides only
+2026-12-03, the same in the public release and on `main`: the condition decides only
 whether the fighter platoon forms. The platoon's `FighterAttack` task then searches again
 with fixed values: `fighter_attack`, `WL_Air` for both layers, and `Mobile | Structure`.
 What the condition reads is in [`engine-vocabulary.md`](engine-vocabulary.md).
@@ -1784,11 +2215,13 @@ as an enemy twice its size, so it attacks more and retreats less. At `1.0` the p
 honest.
 
 "Own side" is the platoon plus visible allied units in range, and the figures are counts,
-health, metal value, damage per second, range and speed. Each reaches the network as a
+health, metal value, damage per second, range and speed:
+[what the networks see](#what-the-networks-see) lists them. Each reaches the network as a
 ratio, own divided by the larger of own and enemy, so once the AI's figure is at least
-the enemy's the input reads 1 however large the lead. The value applies to the land,
-bomber and fighter attack decisions, to the network-based search behind the attack
-conditions, and to the unit cannon's target search. It does not apply to
+the enemy's the input reads 1 however large the lead. Where either side's figure is 0,
+the input is 1 if the AI's own figure is above 0, and 0 if it is not. The value applies
+to the land, bomber and fighter attack decisions, to the network-based search behind the
+attack conditions, and to the unit cannon's target search. It does not apply to
 `CanProvideAirSupportWithPoolUnits`.
 
 ### Where the networks load from
@@ -1820,8 +2253,8 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749, 124750, and 124751 it comes immediately after, and that is
-the order the refresh asserts. The public release, 124731, has not been read since.
+On the labs builds 124749, 124750, 124751, and 124754 it comes immediately after, and
+that is the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 
@@ -2046,23 +2479,27 @@ message. Grep for them as spelled.
 **Reported (dev team).** Found by the PA dev team while reading the engine source on
 2026-12-01, all present in the public release. "Said logged" means the dev team said in
 chat that it had recorded the defect; its written reference describes all of them as
-possible bugs, not yet checked or filed. Data written around one of these needs
-revisiting when it is fixed.
+possible bugs, not yet checked or filed. The last two rows are from the dev team's
+answers of 2026-12-16, read from the labs build 124754 and `main`, which give the bug
+numbers. Those answers do not say whether the public release has the two defects.
+Data written around one of these needs revisiting when it is fixed.
 
-| Area           | Defect                                                                                                 | Said logged |
-| -------------- | ------------------------------------------------------------------------------------------------------ | ----------- |
-| `base_sort`    | `FromPerimeter` inherits the previous item's order unless it is the first sort for that fabber.        | yes         |
-| Base status    | A base in the Threatened band alternates between Threatened and Alerted on each check.                 | yes         |
-| Unit pool      | A teleport-to-planet platoon drops units that cannot teleport, and they never return to the pool.      | yes         |
-| Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own.         | yes         |
-| `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour.         | yes         |
-| Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet. | no          |
-| Economy        | The desire flags never time out, and any economy build clears both resources.                          | no          |
-| Economy        | The storage cushion in `CanAffordBuildDemand` appears to have the wrong sign, allowing an overdraw.    | no          |
-| Assisting      | A Commander's assist is dropped as soon as it is recorded, so `max_num_assisters` undercounts.         | no          |
-| Neural network | The unit cannon reads the land network without checking that it loaded.                                | no          |
-| Neural network | A file with mismatched weight counts loads as a random network that counts as trained.                 | no          |
-| Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                              | no          |
+| Area           | Defect                                                                                                                                                                                  | Said logged |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `base_sort`    | `FromPerimeter` inherits the previous item's order unless it is the first sort for that fabber.                                                                                         | yes         |
+| Base status    | A base in the Threatened band alternates between Threatened and Alerted on each check.                                                                                                  | yes         |
+| Unit pool      | A teleport-to-planet platoon drops units that cannot teleport, and they never return to the pool.                                                                                       | yes         |
+| Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own.                                                                                          | yes         |
+| `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour.                                                                                          | yes         |
+| Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet.                                                                                  | no          |
+| Economy        | The desire flags never time out, and any economy build clears both resources.                                                                                                           | no          |
+| Economy        | The storage cushion in `CanAffordBuildDemand` appears to have the wrong sign, allowing an overdraw.                                                                                     | no          |
+| Assisting      | A Commander's assist is dropped as soon as it is recorded, so `max_num_assisters` undercounts.                                                                                          | no          |
+| Neural network | The unit cannon reads the land network without checking that it loaded.                                                                                                                 | no          |
+| Neural network | A file with mismatched weight counts loads as a random network that counts as trained.                                                                                                  | no          |
+| Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                                                                                                               | no          |
+| Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                        | yes         |
+| Threat memory  | On `main`, a unit first known as a radar contact is missed by reach queries more than about 5 beyond their circle after it is identified. Fixed on the labs build 124754 (PA bug 1843). | yes         |
 
 #### Missiles with 0 direct damage
 
