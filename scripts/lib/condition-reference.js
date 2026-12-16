@@ -1139,8 +1139,9 @@ add(["CanProvideAirSupportWithPoolUnits"], {
     "of those types that the AI can see or holds as a ghost or radar blip. They are " +
     "the network's enemy input. An empty expression counts none, so the network " +
     "sees an empty enemy side; whether it can still pass is not established. The " +
-    "condition passes if the network's best output that is not blank is at least " +
-    "0.5, and the platoon that opened the request must still exist. Only a land " +
+    "condition passes if the network's best output is at least 0.5, with a blank " +
+    "best output struck off once, and the platoon that opened the request must " +
+    "still exist. Only a land " +
     "attack platoon opens a request, while it runs away from enemy units that " +
     "include aircraft - see [air-support requests](ai-engine.md#air-support-requests). " +
     "The expression goes through the same parser, with the same operator order, as " +

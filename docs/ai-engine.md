@@ -1261,10 +1261,12 @@ the Ragnarok log a reach of 5, or what gives a factory, an economy structure, or
 on the ground its 0 health. The rules above answer both, from the source: no copy has
 tested those rows.
 
-**Reported (dev team), 2026-12-16.** Four stock units have a reach above 1 and score no
-damage: the Holkins, the Unit Cannon, the Lob (`artillery_unit_launcher`), and the
-Typhoon (`drone_carrier/carrier`). Their reach does not affect the base status, the path
-costs, the retreat, or the landing site. It carries their other values:
+**Reported (dev team), 2026-12-16.** Four stock units take a reach above 1 from a weapon
+and score no damage: the Holkins, the Unit Cannon, the Lob (`artillery_unit_launcher`),
+and the Typhoon (`drone_carrier/carrier`). The other stock units that score no damage
+and have a reach above 1 have the fixed 5. The four units' reach does not affect the
+base status, the path costs, the retreat, or the landing site. It carries their other
+values:
 
 - **The Unit Cannon's `Orbital` 18000** counts in `BaseThreat` and `BaseThreatRatio`
   with `Orbital` at every base whose outer circle is within 5000 of it. On a small
@@ -1282,14 +1284,26 @@ None of this was tested in a game. A sandbox game would test the Holkins: place 
 one in range of an AI base with no other enemy unit near, and watch a `debug` probe on
 `BaseThreatened` there.
 
-**Inferred (behaviour).** Queller reads this score in two ways. Its entries for the
-Umbrella and the other units that shoot down pods hold a `BaseThreatRatio` test of
-`Orbital` over `AntiOrbital` above 1, which a remembered enemy Unit Cannon raises at
-every base in range: that fits the cannon. Its entries for orbital fabbers, radar
-satellites, probes, and landers hold a `BaseThreat` test of `Orbital` `<= 0`. By the
-report above, that test fails at the same bases until the AI sees the cannon's spot
-empty, though the cannon fires only at the ground. Not tested in a game: a `debug` probe
-on each test at a base far from an enemy Unit Cannon would show it.
+The answer does not follow two more values that the same reach carries. On the labs
+build 124754 the Unit Cannon also logs `Economy` 956, and the Unit Cannon and the Lob
+each log the `Artillery` mark. **Inferred**, from [what reads reach](#what-reads-reach)
+and not tested: an allied Unit Cannon adds its 956 to the allied `Economy` that orders
+the bases in the base threat response, at every base within 5000 of it, and an enemy one
+counts in the give-up destination's `Economy` search from 5000 beyond that search's
+circle. The marks count where the Holkins's does.
+
+**Inferred (behaviour).** Queller reads this score in three ways. In Uber, the entries
+for the Umbrella and the other units that shoot down pods hold a `BaseThreatRatio` test
+of `Orbital` over `AntiOrbital` above 1, which a remembered enemy Unit Cannon raises at
+every base in range: that fits the cannon. In every tier but Casual, the entries for
+orbital fabbers hold a `BaseThreat` test of `Orbital` `<= 0`, and from Bronze to
+Platinum so do those for radar satellites, probes, landers, solar arrays, and laser
+platforms, with their faction twins. By the report above, that test fails at the same
+bases until the AI sees the cannon's spot empty, though the cannon fires only at the
+ground. And Uber's entries for the orbital fighter, its Legion twin, and the Bugs'
+Seeker hold `BaseThreat` `Orbital` `> 0`, which the cannon then passes at those bases,
+with no orbital unit there to fight. Not tested in a game: a `debug` probe on each test
+at a base far from an enemy Unit Cannon would show it.
 
 #### Getting the numbers for a threshold
 
@@ -2083,10 +2097,13 @@ calls.
   struck off, once, and the next-highest output is used. Whether enemies of the output's
   types are at the place is not checked. The unit cannon's target pick and the
   air-support check read the entry in the same way.
-- **So a rejected network file still lets the conditions pass.** A file whose weight
-  counts do not match its node counts loads with every entry blank
-  ([where the networks load from](#where-the-networks-load-from)). The conditions then
-  pass on the second-best output, and every target pick finds nothing.
+- **So a network with every entry blank still lets the conditions pass**, on the
+  second-best output, and every target pick finds nothing. The dev team's words for it
+  are "a rejected network file (all entries blank)". **Open question:** which file that
+  is. By [where the networks load from](#where-the-networks-load-from) a file that is
+  missing or rejected gives no network, and one whose weight counts do not match its
+  node counts loads as a random network. The answer does not say which of them has
+  blank entries.
 - **The ranking does not work as named.** In the target pick, the cases that compare two
   candidates run into each other, so the final choice mixes several rankings. Which units
   are candidates does not change. The dev team tracks this as PA bugs 1741 and 1840, and
@@ -2169,7 +2186,10 @@ build data can query a network directly. It passes when all of these are true:
 - The planet has an open request that no other air platoon is answering, and the
   platoon that opened it still exists.
 - The network, fed with the enemy units of the types in `unit_type_string0` around that
-  platoon, gives a best output that is not blank of at least 0.5.
+  platoon, gives a best output of at least 0.5. A blank best output is struck off, once,
+  as [in the attack conditions](#how-an-output-picks-its-targets). The answer also puts
+  this as "a best non-blank output". The two differ only for a network with more than
+  one blank entry, and which holds there is not established.
 
 So the condition can pass only while a land attack platoon is retreating from enemy
 aircraft near it.
