@@ -594,52 +594,68 @@ economy-dump valve is the clearest example:
 
 `OrbitalFabberMoveToPlanet` sends a builder of its item to another planet. Every stock and
 Queller item with this task names only orbital fabbers as builders, so what follows is
-about a builder that is not one. The engine does not move a land unit to another planet,
-whatever its spec says, and the task takes a land unit all the same.
+about a builder that is not one. The engine did not move the land units tested to another
+planet, though one had every key that lets an air unit travel, and the task took them all
+the same.
 
 **Tested:** on Steam's `labs` build 124754, on 2026-12-16, in two sandbox games on Gaf
 System, a human army against a stock Normal AI. No mobile land unit in the base game or
 in the Legion, Bugs and Exiles mods has the `Interplanetary` unit type, so the games used
 three copies of the Fabrication Bot, each without `Custom58`:
 
-- one without `Interplanetary`;
-- one with `Interplanetary` only;
-- one with `Interplanetary`, `navigation.inter_planetary_type` set to `"system"`, and the
-  Phoenix's `gravwell_velocity_multiplier` and `system_velocity_multiplier`. Every mobile
-  unit in those trees that carries the type and is not orbital has these three keys. All
-  of them are air units, the Phoenix (`fighter_adv`) among them.
+- **No type:** without `Interplanetary`.
+- **Type only:** with `Interplanetary`.
+- **Travel keys:** with `Interplanetary`, `navigation.inter_planetary_type` set to
+  `"system"`, `gravwell_velocity_multiplier` 10 and `system_velocity_multiplier` 30, the
+  values of the TITANS Phoenix (`pa_ex1/units/air/fighter_adv`). Every mobile unit in
+  those trees that carries the type and is not orbital has these three keys. All of them
+  are air units, the Phoenix among them.
 
-What the games showed:
+| Game | The human army's units                | The AI army's units                                                      |
+| ---- | ------------------------------------- | ------------------------------------------------------------------------ |
+| 1    | No type, type only, an orbital fabber | No type, type only, an orbital fabber made on the ground                 |
+| 2    | Travel keys, type only, a Phoenix     | Travel keys, an orbital fabber made on the ground, one at orbital height |
 
-- **The engine does not move a land unit to another planet.** For a player's `move`
-  order to another planet, `sendOrder` returned true for each copy, and none of them left
-  its planet: in game 1 for more than 5 minutes, in game 2 for 40 seconds. Each copy moved on an order on its
-  own planet. The same order to another planet sent a Phoenix made with `create_unit`
-  into transit within 8 seconds, and an orbital fabber too once it was in orbit.
-- **The task takes a land unit and does not move it.** Items with this task, each with
-  one copy's unit-map key as its only builder and `PlanetWithoutPresence` as its only
-  condition, passed for each copy as soon as it was made. No copy left its planet in about
-  5 minutes in either game. In game 1 an orbital fabber on an item of the same shape was
-  in transit 13 seconds after it was made, and went on to a third planet when it arrived.
+Every unit was made with `create_unit`. What the games showed:
+
+- **The engine did not move a land copy to another planet.** For a player's `move` order
+  to another planet, `sendOrder` returned true for each of the human army's copies, and
+  none of them left its planet in more than 5 minutes in either game. Each copy moved on
+  an order on its own planet. The same order to another planet sent the Phoenix into
+  transit within 8 seconds, and the orbital fabber too once it was in orbit.
+- **The task took a land copy and did not move it.** Items with this task, each with one
+  copy's unit-map key as its only builder and `PlanetWithoutPresence` as its only
+  condition, passed for each of the AI army's copies as soon as it was made. None of them
+  left its planet in about 5 minutes. In game 1 the AI's orbital fabber, on an item of
+  the same shape, was in transit 13 seconds after it was made, and went on to a third
+  planet when it arrived.
 - **A start logs a new main base on the destination planet.** When the task started,
   for a land or an orbital fabber, the server log had
   `Creating a new base with id N on planet <destination>` and then
-  `Base id N is now the main base` twice. In game 1 both land items started in the same
-  check, and the log has one such set between them.
+  `Base id N is now the main base` twice. In game 1 the no-type and type-only items
+  started in the same check, and the log has one such set between them.
 
-**Open question.** Whether the task ever lets a land unit go. Neither land item was
-checked again after it started, which fits a task that still holds its unit, but the log
-cannot show it: with one builder for each key, no `active count higher than instance count`
-line could print. Two land units on one key, with `instance_count` 1 and `debug` on the
-item, would settle it. Also open: what the new main base on a planet where the army has no
-unit does to the army. While the land items held, no orbital fabber went to their
-destination, though the army had no unit there. The PA dev team could answer both from
-the source.
+**`Inferred (behaviour).`** That no land unit can make the trip. Only a bot was tested.
+The same player order to a copy of a vehicle, a hover unit and an amphibious unit with
+the travel keys would settle it.
 
-To repeat these games, make an orbital fabber at orbital height. In game 2 one made with
-`create_unit` on the ground took the task and stayed there for 4 minutes, and one made at
-orbital height was in transit 5 seconds after it was made. In game 1 a player's order to
-another planet, sent to an orbital fabber still on the ground, did nothing either.
+**Open question.** Whether the task ever lets a land unit go. No land item was checked
+again after it started, which fits a task that still holds its unit, but the log cannot
+show it: with one builder for each key, no `active count higher than instance count` line
+could print. Two land units on one key, with `instance_count` 1 and `debug` on the item,
+would settle it.
+
+**Open question.** What the new main base on a planet where the army has no unit does to
+the army. While the land items held, no orbital fabber went to their destination, though
+the army had no unit there. A `PlanetWithoutPresence` probe with `debug`, checked on the
+army's home planet while a land item holds and again after a land unit is killed, would
+show whether the destination counts as a planet with presence.
+
+To repeat these games, make the AI's orbital fabber at orbital height. Made on the ground,
+it moved in game 1 but stayed on the ground for 4 minutes in game 2, while the one made at
+orbital height was in transit 5 seconds after it was made. In game 1 the human army's
+orbital fabber, still on the ground, also ignored a player's order to another planet,
+then went once a move on its own planet had lifted it into orbit.
 
 ---
 
