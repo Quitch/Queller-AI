@@ -192,17 +192,19 @@ const NEURAL_ATTACK_NOTE =
   "the target layer, and search range is 50% of the platoon radius plus max weapon " +
   "range. The dev team's reference below gives what the engine does with them.";
 
-// What `--ai-debug` prints for each unit at game start - see docs/ai-engine.md,
-// "What the influence types score".
-const HEALTH_NOTE =
-  "The unit's `max_health`, on the type for the layer the unit lives on. Factories, " +
-  "economy structures, radar and the strategic launchers score 0, unless they are in orbit. " +
-  "The Unit Cannon scores its health on `Orbital`.";
+// What `--ai-debug` prints for each unit at game start, and the rules behind it per the
+// PA dev team's answer of 2026-12-16 - see docs/ai-engine.md, "What the influence types
+// score".
+const health = (types) =>
+  "The unit's `max_health`, for a unit whose types match " +
+  types +
+  " A unit can score on more than one of the health types - see " +
+  "[health types](ai-engine.md#health-types).";
 const DAMAGE_NOTE =
   "Damage per second against that kind of target: rate of fire times damage for a " +
-  "simple weapon.";
-const COUNT_NOTE =
-  "1 for each unit with that ability, and 0 otherwise: a count, not a strength.";
+  "simple weapon. A structure with `Artillery`, `Tactical`, `Nuke` or `NukeDefense` " +
+  "adds its weapon damage only if it is `Artillery & Basic` or `Tactical`.";
+const COUNT_NOTE = "A count, not a strength.";
 
 const NOTES = {
   test_type: {
@@ -264,8 +266,11 @@ const NOTES = {
       " Per the PA dev team: sums the AI's remembered hostile threat of that type " +
       "around one base - for a platoon build, the planet's main base. The area is a " +
       "circle on the base centre at the base's outer radius, a little larger than " +
-      "the base, and an enemy counts when its longest weapon range overlaps that " +
-      "circle, so a unit standing outside the base whose weapons reach it counts. " +
+      "the base, and an enemy counts, at its full value, when its reach circle " +
+      "overlaps that circle, so a unit standing outside the base whose weapons reach " +
+      "it counts. One reach serves every type, health and `Economy` included: the " +
+      "unit's longest weapon range, or a fixed 5 for some units - see " +
+      "[reach](ai-engine.md#reach). " +
       "It reads what the AI remembers, not only what is there now - see " +
       "[threat memory](ai-engine.md#threat-memory).",
     FocusTargetThreat: THREAT_NOTE,
@@ -282,16 +287,25 @@ const NOTES = {
       "only those variants also use the layer for the pool units' weapons.",
   },
   influence_type: {
-    Land: HEALTH_NOTE,
-    Air: HEALTH_NOTE,
-    Naval: HEALTH_NOTE,
-    Sub: HEALTH_NOTE,
-    Orbital: HEALTH_NOTE,
+    Land: health(
+      "`Mobile & Land`, `Structure & Teleporter`, or `Structure & Defense` with none " +
+        "of `Artillery & Advanced`, `Tactical`, `Nuke`, `NukeDefense` and `Orbital`. " +
+        "A ground or sea structure scores on no other health type, so a torpedo " +
+        "launcher scores here, and one with neither `Defense` nor `Teleporter`, such " +
+        "as a factory, has no health value."
+    ),
+    Air: health("`Mobile & Air`."),
+    Naval: health("`(Mobile & Naval) - Sub`."),
+    Sub: health("`Mobile & Sub`."),
+    Orbital: health(
+      "`Mobile & Orbital` or `(Orbital & Structure) - Land`, or for a unit cannon: " +
+        "a unit with `Factory`, `Artillery` and `Advanced`."
+    ),
     AntiSurface:
       DAMAGE_NOTE +
-      " A fabber scores 1. An advanced Artillery structure adds nothing here, only " +
-      "its `Artillery` mark. A basic Artillery structure and a Tactical structure add " +
-      "their damage too.",
+      " So an advanced Artillery structure adds nothing here, only its `Artillery` " +
+      "mark. A mobile unit also adds 1 for each build arm that can reclaim units, " +
+      "with or without the `Fabber` type; a Commander's arms are skipped.",
     AntiAir: DAMAGE_NOTE,
     AntiSub: DAMAGE_NOTE,
     AntiOrbital: DAMAGE_NOTE,
@@ -299,19 +313,36 @@ const NOTES = {
       "1 for each Artillery or Tactical structure, and 0 for every mobile unit, " +
       "mobile artillery included: a count, not a strength. The engine never reads " +
       "this type itself. Only AI files that name it use it.",
-    Nuke: COUNT_NOTE,
-    AntiNuke: COUNT_NOTE,
-    AntiPlanet: COUNT_NOTE,
-    Commander: "A fixed 100000 for each Commander, and 0 for everything else.",
+    Nuke:
+      "1 for a unit with the `Nuke` type and at least one weapon, and 0 otherwise. " +
+      COUNT_NOTE +
+      " The weapons of such a unit add no damage and no reach.",
+    AntiNuke:
+      "1 for a unit with the `NukeDefense` type and at least one weapon, unless it " +
+      "also has `Nuke`, and 0 otherwise. " +
+      COUNT_NOTE +
+      " The weapons of such a unit add no damage and no reach.",
+    AntiPlanet:
+      "1 for each of the unit's weapons whose first ammo has a " +
+      "`planet_impact_spec`, whatever the unit's types. " +
+      COUNT_NOTE,
+    Commander:
+      "A fixed 100000 for each unit with the `Commander` type, and 0 for everything " +
+      "else.",
     Economy:
-      "Scores every non-commander unit that produces resources or has a build arm - " +
-      "fabbers and factories, with unit cannons counted double - scaled by build " +
-      "cost and production. A teleporter is a flat 100. The Commander's build arm " +
+      "For a unit that is not a Commander: a build arm adds its metal demand times 20 " +
+      "with the `Fabber` type and times 10 without, doubled for a unit cannon; " +
+      "production adds the larger of the metal times 25 and the energy divided by " +
+      "100; and a unit with either adds its build cost divided by 100. One of these " +
+      "types then replaces the sum: `Teleporter` 100; `ControlModule`, " +
+      "`PlanetEngine` or `Structure & Advanced & SelfDestruct` 15000; `Transport` 10; " +
+      "`Recon` or `Scout` 5 with `Basic` and 10 without. The Commander's build arm " +
       "and resource production are skipped, so this can be zero on a planet the " +
-      "Commander stands on.",
+      "Commander stands on. See [economy types](ai-engine.md#economy-types).",
     EconomyProduction:
       "Scores only non-mobile resource producers - extractors, generators and other " +
-      "producing structures. The Commander is skipped. A planet with only mobile " +
+      "producing structures: the larger of the metal times 25 and the energy divided " +
+      "by 100. The Commander is skipped. A planet with only mobile " +
       "producers can have `Economy` above zero while this stays at zero.",
   },
   base_sort: {
@@ -549,13 +580,14 @@ const CATEGORIES = [
       "table, and an unknown or empty one switches the condition off for the rest of " +
       "the game.",
     source:
-      "engine string table, plus the base game's own AI data; what `Economy` and " +
-      "`EconomyProduction` score per the PA dev team, reading the engine source " +
-      "(2026-12-01); which units carry the `Artillery` mark and what artillery adds to " +
+      "engine string table, plus the base game's own AI data; which unit types and " +
+      "spec keys give each value per the PA dev team, reading the engine source of " +
+      "the labs build 124754 and `main` (2026-12-16), not run, and agreeing with the " +
+      "stock units' values logged under `--ai-debug` on the labs build 124753 " +
+      "(2026-12-15); which units carry the `Artillery` mark and what artillery adds to " +
       "`AntiSurface` per the PA dev team, reading the engine source on `main` " +
       "(2026-12-09), and matching the values logged on the labs build 124749 " +
-      "(2026-12-08); the other types from the per-unit values the server logs under " +
-      "`--ai-debug`, read on the labs build 124743 (2026-12-01)",
+      "(2026-12-08)",
   },
   {
     key: "world_layer",
@@ -791,7 +823,11 @@ const AIR_SUPPORT_SOURCE =
   "layer, on requests that another fighter group already answers, on what the " +
   "network sees with an empty `unit_type_string0`, and on the second search of " +
   "the `FighterAttack` task are also later: they are the dev team's answer of " +
-  "2026-12-03 to a question on that test. ";
+  "2026-12-03 to a question on that test. The parts on what makes it pass, on " +
+  "which platoon opens a request and on the parser, and the last part of the " +
+  "notes on the three `CanAttackWithPoolUnits` network tests, on when they pass, " +
+  "are the dev team's answer of 2026-12-16, read from the labs build 124754 and " +
+  "`main`. ";
 
 const NEED_SOURCE =
   "In the notes on `HaveEcoForAdvanced` and the `Need` tests, the unit types, the " +
