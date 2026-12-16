@@ -590,6 +590,57 @@ economy-dump valve is the clearest example:
 }
 ```
 
+### A land unit on a planet-move task
+
+`OrbitalFabberMoveToPlanet` sends a builder of its item to another planet. Every stock and
+Queller item with this task names only orbital fabbers as builders, so what follows is
+about a builder that is not one. The engine does not move a land unit to another planet,
+whatever its spec says, and the task takes a land unit all the same.
+
+**Tested:** on Steam's `labs` build 124754, on 2026-12-16, in two sandbox games on Gaf
+System, a human army against a stock Normal AI. No mobile land unit in the base game or
+in the Legion, Bugs and Exiles mods has the `Interplanetary` unit type, so the games used
+three copies of the Fabrication Bot, each without `Custom58`:
+
+- one without `Interplanetary`;
+- one with `Interplanetary` only;
+- one with `Interplanetary`, `navigation.inter_planetary_type` set to `"system"`, and the
+  Phoenix's `gravwell_velocity_multiplier` and `system_velocity_multiplier`. Every mobile
+  unit in those trees that carries the type and is not orbital has these three keys. All
+  of them are air units, the Phoenix (`fighter_adv`) among them.
+
+What the games showed:
+
+- **The engine does not move a land unit to another planet.** For a player's `move`
+  order to another planet, `sendOrder` returned true for each copy, and none of them left
+  its planet: in game 1 for more than 5 minutes, in game 2 for 40 seconds. Each copy moved on an order on its
+  own planet. The same order to another planet sent a Phoenix made with `create_unit`
+  into transit within 8 seconds, and an orbital fabber too once it was in orbit.
+- **The task takes a land unit and does not move it.** Items with this task, each with
+  one copy's unit-map key as its only builder and `PlanetWithoutPresence` as its only
+  condition, passed for each copy as soon as it was made. No copy left its planet in about
+  5 minutes in either game. In game 1 an orbital fabber on an item of the same shape was
+  in transit 13 seconds after it was made, and went on to a third planet when it arrived.
+- **A start logs a new main base on the destination planet.** When the task started,
+  for a land or an orbital fabber, the server log had
+  `Creating a new base with id N on planet <destination>` and then
+  `Base id N is now the main base` twice. In game 1 both land items started in the same
+  check, and the log has one such set between them.
+
+**Open question.** Whether the task ever lets a land unit go. Neither land item was
+checked again after it started, which fits a task that still holds its unit, but the log
+cannot show it: with one builder for each key, no `active count higher than instance count`
+line could print. Two land units on one key, with `instance_count` 1 and `debug` on the
+item, would settle it. Also open: what the new main base on a planet where the army has no
+unit does to the army. While the land items held, no orbital fabber went to their
+destination, though the army had no unit there. The PA dev team could answer both from
+the source.
+
+To repeat these games, make an orbital fabber at orbital height. In game 2 one made with
+`create_unit` on the ground took the task and stayed there for 4 minutes, and one made at
+orbital height was in transit 5 seconds after it was made. In game 1 a player's order to
+another planet, sent to an orbital fabber still on the ground, did nothing either.
+
 ---
 
 ## 6. Build conditions
@@ -804,6 +855,8 @@ What these documents say about the engine comes from more than one build of it.
 |                                | placement and `UnitCountInCelestialTransit` **Tested:** notes, and the         |
 |                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, and the        |
 |                                | **Tested:** note of 2026-12-13 on identical conditions, are from games on it.  |
+| Steam `labs`, 124754           | The **Tested:** note of 2026-12-16 on a land unit on a planet-move task is     |
+|                                | from games on it.                                                              |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
