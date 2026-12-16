@@ -595,8 +595,8 @@ economy-dump valve is the clearest example:
 `OrbitalFabberMoveToPlanet` sends a builder of its item to another planet. Every stock and
 Queller item with this task names only orbital fabbers as builders, so what follows is
 about a builder that is not one. The engine did not move the land units tested to another
-planet, though one had every key that lets an air unit travel, and the task took them all
-the same.
+planet, though one had the three keys that every interplanetary air unit carries, and the
+task took them all the same.
 
 **Tested:** on Steam's `labs` build 124754, on 2026-12-16, in two sandbox games on Gaf
 System, a human army against a stock Normal AI. No mobile land unit in the base game or
@@ -647,12 +647,13 @@ would settle it.
 
 **Open question.** What the new main base on a planet where the army has no unit does to
 the army. While the land items held, no orbital fabber went to their destination, though
-the army had no unit there. A `PlanetWithoutPresence` probe with `debug`, checked on the
-army's home planet while a land item holds and again after a land unit is killed, would
+the army had no unit there. `PlanetWithoutPresence` reads every planet but its own, so on
+a system of two planets a probe with `debug` on the home planet reads the destination
+alone. Checked while a land item holds and again after the land unit is killed, it would
 show whether the destination counts as a planet with presence.
 
 To repeat these games, make the AI's orbital fabber at orbital height. Made on the ground,
-it moved in game 1 but stayed on the ground for 4 minutes in game 2, while the one made at
+it moved in game 1, but in game 2 it took the task and stayed on the ground for 4 minutes, while the one made at
 orbital height was in transit 5 seconds after it was made. In game 1 the human army's
 orbital fabber, still on the ground, also ignored a player's order to another planet,
 then went once a move on its own planet had lifted it into orbit.
