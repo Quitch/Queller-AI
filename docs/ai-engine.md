@@ -172,17 +172,20 @@ The order is fixed:
 6. `<ai_path>/factory_builds`
 7. `<ai_path>/platoon_builds`
 
-followed by a resolution pass that looks up the `BasicMetalExtractor` and
-`AdvancedMetalExtractor` unit-map keys and logs a "faction replacement" if a mod
-redirected either.
+followed by a pass that settles which unit-map keys stand for the basic and the advanced
+metal extractor. They are `BasicMetalExtractor` and `AdvancedMetalExtractor`, unless the
+army's Commander spec names others, and then the server log has a
+`Found faction replacement` line for each: see
+[a base's metal and energy spots](#a-bases-metal-and-energy-spots).
 
 The evidence is a contiguous run of strings in `server.exe`, in exactly that order:
 `/ai_config.json`, `Failed to load AI Config file!`, `land_attack`, `bomber_attack`,
 `fighter_attack`, `/unit_maps`, `Loading unit map %s`, `/platoon_templates`,
 `/fabber_builds`, `/factory_builds`, `/platoon_builds`, then the two
-`Found faction replacement '...MetalExtractor' => '` messages. That run is asserted by
-`npm run refresh:vocabulary`, so a PA patch that reorders it fails the refresh rather
-than silently invalidating this section.
+`Found faction replacement '...MetalExtractor' => '` messages. `npm run refresh:vocabulary`
+asserts the run in two parts, so a PA patch that reorders it fails the refresh rather
+than silently invalidating this section. The part with the two messages is expected to
+fail when the engine stops reading those keys by name (issue #427).
 
 ### Three consequences worth internalising
 
@@ -456,6 +459,131 @@ entries are checked on every planet where the AI has units in its unit pool; not
 requires a base or a fabber there, and the code does not say whether that is meant (dev
 team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
 their conditions for a planet where the AI had only three tanks and an energy plant.
+
+### A base's metal and energy spots
+
+**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-16 and
+2026-12-17, not run. Where a paragraph names no build, the dev team said it holds for
+the public release, the labs build 124754 and `main`. They call the release they read
+124717; the public build that these documents name elsewhere is 124731, and the answers
+do not say how the two relate. The dev team plans to change most of what this subsection
+describes. Issue #427 has the planned behaviour, and how to tell that a build has it.
+
+**The two extractor keys.** The engine reads the unit-map keys `BasicMetalExtractor` and
+`AdvancedMetalExtractor` by name, and sizes every metal-spot check by the two units they
+name, whatever the build entry builds. A Commander spec can name two other keys. Legion
+Expansion's base Commander does:
+
+```json
+"ai_metal_extractor_names": {
+  "basic": "LegionEcoBasicMetalExtractor",
+  "advanced": "LegionEcoAdvancedMetalExtractor"
+}
+```
+
+The engine then looks those keys up in the AI's unit map and uses their units in place
+of the stock pair's. The server log has one line for each key, such as
+`Found faction replacement 'BasicMetalExtractor' => 'LegionEcoBasicMetalExtractor'`.
+The lines were seen in the server logs of Legion AI games on the labs build 124743
+(2026-12-03) and of a Bugs and Exiles AI game on the labs build 124751 (2026-12-10). No
+stock spec sets the key. GW-AI-Overhaul writes it onto the Commanders of its faction armies. In
+`server.exe` the key sits immediately before `basic` and `advanced`, and the three
+unit-map keys sit in one run; `npm run refresh:vocabulary` asserts both, and the log
+messages.
+
+What the names change in play has not been isolated. In games where the Commander spec
+lacked them, a stock Absurd AI still built its faction's metal-spot buildings: Legion
+extractors on the labs build 124749 on 2026-12-07, and Replicate's metal-spot factories
+on the labs build 124753 on 2026-12-15, at the same count as in a game with the names.
+**Inferred (behaviour).** The checks in those games were sized by the stock extractors:
+the stock unit map's two keys name them, and both mods' unit lists hold the stock
+units. No game compared the two sizings on one map.
+
+**A key that names no unit.** If either key resolves to no spec, the base keeps no metal
+spots at all, so the AI builds no extractor of either tier, and the server log has
+`One or both metal extractor names did not resolved to a spec. This is bad!` at each
+retry. The dev team read this on the labs build 124754 and said the release has the same
+path in an older form. In `server.exe` the message sits immediately after
+`BaseManager::updateSpotData`. **Tested:** on the labs build 124754, on 2026-12-16, in
+one Galactic War battle for each arm, under GW-AI-Overhaul. In the first, the
+`AdvancedMetalExtractor` key of two allied armies named a spec that no file supplied.
+Each had no basic extractor and one factory after 9 minutes 40 seconds of game time,
+and each logged the message about 14,000 times a minute. In the second, the spec
+existed and the armies' unit list lacked the unit. The two armies had 7 and 6
+extractors at 6 minutes 20 seconds. So a key fails when its spec does not exist, not
+when the army cannot build the unit.
+
+**The kept list.** Each base keeps its own list of metal spots. Of the spots in the
+base's range ([which build a claim describes](#which-build-a-claim-describes) says which
+those are), it keeps the ones where the basic extractor passes the terrain check,
+whether or not the army can build that extractor.
+
+**When a spot is open.** The check asks the game which structures stand on the spot's
+box, then what the AI's army knows of each one. The dev team read this on `main`.
+
+- A dead unit, which is a wreck, does not block.
+- A structure blocks if the army has it in sight, as a radar blip, or as a ghost, which
+  is a structure it has seen before. A structure the army has never seen blocks only
+  while it is on radar.
+- One of the AI's own structures does not block if the unit that sizes the check lists
+  it in `replaceable_units`. A structure of any other army blocks, ally or enemy,
+  finished or not. So does one of the AI's own reservations.
+
+Three things follow:
+
+- **A structure the AI saw once blocks its spot for as long as it stands, with no time
+  limit, and stops the moment it is destroyed**, whether the AI sees that or not. The
+  check reads the structures that stand and the army's state for each. It does not read
+  the [threat memory](#threat-memory).
+- **The Basic tests pass on a spot that holds only the AI's own advanced extractor.**
+  `BaseHasEmptyMetalSpotForBasic` and `CanFindMetalSpotToBuildBasic` are sized by the
+  basic extractor, and the stock basic extractor lists the advanced one in
+  `replaceable_units`. The Advanced tests are sized by the advanced extractor, which
+  lists the basic one, so a spot with the AI's own basic extractor is open for them.
+- **`replaceable_units` is only a placement permission.** It lets the new building be
+  placed over the listed one. Nothing the dev team read removes the old structure. In a
+  save from the labs build 124751 (2026-12-13), 47 of the 49 finished advanced
+  extractors of a Q-Uber Legion army stood at the position of a finished basic one. The
+  income of such a pair was not measured.
+
+**Energy spots, on the labs build only.** The labs build 124754 uses one more key in the
+same way. `GeothermalPlant` decides whether energy spots count at all, and sizes every
+energy-spot check, whatever the entry builds. If it resolves to no spec, no base ever
+has a free energy spot: `BaseHasEmptyEnergySpot` and `CanFindEnergySpotToBuild` are
+false, and `AllEnergySpotsFull` is true. The release has no energy-spot code.
+
+**What else reads the kept list.** Besides the spot conditions, three decisions:
+
+- **How full a base is**, which is the share of its kept spots that are taken. A base
+  with no kept spots counts as full. The AI's wish to found a base for metal reads this
+  figure; the note on `UnableToExpand` in
+  [engine vocabulary](engine-vocabulary.md#build-condition-types) has that rule.
+- **A move of the main base for spots.** While the army has no factory and no metal
+  production on the planet, and the main base has no open kept spot, the AI moves the
+  main base to the nearest base that has one. If no base has one, the main base stays.
+  While this holds, the two factory reasons for a move are not tried: that the main
+  base cannot build the first factory, or any starting factory. This move is separate
+  from the move of an Inactive main base under
+  [which base an item is measured against](#which-base-an-item-is-measured-against).
+- **A new base as the main base.** A new base becomes the main base when the army has
+  no factory on the planet, and the main base has no open kept spot or cannot build a
+  starting factory. Neither the new base's own spots nor the army's metal production is
+  checked. A second rule makes a new base the main base for the first-factory reason.
+
+So on a planet with no metal spots, an army with no factory and no metal production
+there does not move its main base, for spots or for a factory, and each new base it
+founds becomes the main base until it has a factory.
+
+**What counts the planet's spots instead.** The start location, scouting, the landing
+site on another planet, the search for where to found a base, and a planet's value
+count the planet's metal spots, not a base's list. The start location and the planet's
+value read the planet each time. For the other three the AI counts the spots at each
+intel point once, at its first update, and never again; a resource expansion and the
+full-intel check skip a point whose count is zero. The dev team read this paragraph's
+count on `main` and on an unreleased branch. That first update comes during the landing
+phase: the sim runs from the start of landing, and the AI's update does not wait for
+units. The dev team inferred, and did not read, that the army has no unit yet at that
+update and is not marked defeated during landing.
 
 ### Which item a factory builds
 
@@ -877,10 +1005,12 @@ What these documents say about the engine comes from more than one build of it.
 |                                | **Tested:** note of 2026-12-13 on identical conditions, are from games on it.  |
 | Steam `labs`, 124753           | The stock threat values that the rules of 2026-12-16 are compared with are     |
 |                                | from a server log of it.                                                       |
-| Steam `labs`, 124754           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The **Tested:** note of 2026-12-16 on a land unit on a planet-move task is     |
-|                                | from games on it. The dev team read its source, with `main`, for the answers   |
-|                                | of 2026-12-16 on threat values, the networks and the expression parser.        |
+| Steam `labs`, 124754           | The **Tested:** notes of 2026-12-16 on a land unit on a planet-move task and   |
+|                                | on an extractor key that names no unit are from games on it. The dev team read |
+|                                | its source, with `main`, for the answers of 2026-12-16 on threat values, the   |
+|                                | networks and the expression parser, and for those of 2026-12-16 and 2026-12-17 |
+|                                | on metal and energy spots.                                                     |
+| Steam `labs`, 124755           | The build the whitelists, layout claims and error strings were last read from. |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -898,7 +1028,8 @@ release. For build conditions, the builds differ in these ways:
   build has: `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot` and
   `CanFindEnergySpotToBuild`. They belong to a map-making feature that has not been
   released. On any other build a condition that uses one is an unrecognised test, so it
-  never passes.
+  never passes. What sizes them is under
+  [a base's metal and energy spots](#a-bases-metal-and-energy-spots).
 
 Two more differences on `main` change what the AI gets to see, not how a condition works.
 An allied radar jammer now hides a unit from enemy radar, where the release honours only
@@ -1336,9 +1467,10 @@ The AI's picture of enemy threat is what it has seen, not only what is there now
 updated about once a second per planet.
 
 - A mobile unit that drops out of sight and radar is forgotten at once if the AI or an
-  ally still has sight or radar on the spot where it was last seen.
-- If nothing watches that spot any more, the unit keeps its full weight for four
-  minutes, then fades out over one more.
+  ally still has sight or radar on its position. That is the unit's real position, not
+  the spot where it was last seen (the answers of 2026-12-17, below).
+- If nothing watches that position, the unit keeps its full weight for four minutes,
+  then fades out over one more.
 - A structure that leaves sight keeps its full weight until the AI sees its spot again,
   even if it was destroyed in the meantime.
 - A contact on radar keeps its weight for as long as it stays on radar. One that was
@@ -1356,7 +1488,7 @@ requests, and the base status check. Which of them use a unit's reach is in
 [what reads reach](#what-reads-reach). Three consequences:
 
 - **A base stays not-Active for about five minutes after mobile attackers vanish**, when
-  nothing watches where they were, because any leftover amount counts. A remembered
+  nothing watches where they are, because any leftover amount counts. A remembered
   enemy structure whose reach touches the base keeps it there until its spot is seen
   again.
 - **The presence tests count harmless units too.** They pass on remembered threat above
@@ -1383,6 +1515,38 @@ ways here. The answer does not say which the public release has.
   give-up task counts a neutral army's `Economy`, and a neutral army's values other than
   its danger values count in the planet totals and the presence lists. On `main` the
   enemy side is the hostile armies.
+
+**Reported (dev team), 2026-12-17.** Read on `main`, and not run. The dev team said the
+code is the same on an unreleased branch, and did not read the labs build again. These
+answers correct the first two bullets of this subsection and give the mechanism.
+
+The sim keeps, for each unit and each army, what that army knows of the unit: visible, a
+radar blip, hidden, a ghost, or gone. A ghost is a unit that the army saw and that has
+since left its sight. Only a unit whose spec sets `show_ghost` in its `recon` block
+leaves one. In the stock game `base_structure` and `base_orbital_structure` set it, and
+no mobile unit does. The AI's memory holds one record for each unit it knows of, and
+the record follows that state:
+
+| State               | The record                                                                                                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visible, or a blip  | Full weight, with no timer. A unit that goes from sight to radar stays tracked.                                                                                                                                                                 |
+| Hidden, mobile      | Full weight for 240 seconds from the first update that finds it hidden, then a fade to nothing over 60. Dropped at once if sight or radar covers the record's position.                                                                         |
+| Hidden, a structure | Never fades. Dropped when sight or radar covers its position. Only a structure whose spec leaves no ghost gets this state.                                                                                                                      |
+| Ghost               | No timer and no fade. Dropped when the sim clears the ghost, which it does when the army's sight covers the place and the unit is not there; when a ghost that was also a blip loses the blip under radar cover; or when the unit is seen dead. |
+
+- **A mobile unit counts where it is.** While the unit is on the planet, the record's
+  position is updated from the unit's real position at every update, whatever its
+  state. So a hidden mobile unit counts at its real position for up to five minutes.
+- **The AI reads the ghost state, not the ghost a player sees.** The sim keeps a
+  separate ghost record with a place, which is what a player is shown, and the AI does
+  not read it. It reads the state in three places: this memory; the target search of
+  the land, bomber, and fighter platoons, which skip a unit that is not visible, a
+  ghost, or a blip; and the check of
+  [a base's metal and energy spots](#a-bases-metal-and-energy-spots).
+- **"Ghost" in the answers of 2026-12-16, above, means that state.** On `main`, a record
+  first made while the unit is a ghost, for example after a saved game is loaded, has
+  the placeholder values until the unit is seen. The labs build gives it the real ones,
+  as those answers say.
 
 `HaveSeenEnemyUnits` is the exception: it is a permanent record of what has ever been
 seen in plain sight on the planet, and it misses a unit first spotted on radar or in
@@ -1647,8 +1811,9 @@ lets a faction be _absent_ without breaking anything: an unresolvable `spec_id` 
 fire.
 
 Some keys are **required by the engine**, because C++ looks them up by name:
-`BasicMetalExtractor` and `AdvancedMetalExtractor` (the faction-replacement pass, which
-logs `One or both metal extractor names did not resolved to a spec. This is bad!`), plus
+`BasicMetalExtractor` and `AdvancedMetalExtractor`, which size every metal-spot check,
+and on the labs build `GeothermalPlant`, which does the same for energy spots (see
+[a base's metal and energy spots](#a-bases-metal-and-energy-spots)), plus
 `ControlModule` and the basic factory and launcher keys.
 
 ### Unit-type expressions
@@ -2273,8 +2438,8 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749, 124750, 124751, and 124754 it comes immediately after, and
-that is the order the refresh asserts. The public release, 124731, has not been read since.
+On the labs builds 124749, 124750, 124751, 124754, and 124755 it comes immediately after,
+and that is the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 
@@ -2492,7 +2657,9 @@ Error strings worth grepping a server log for:
 | `active count higher than instance count`               | an `instance_count` was exceeded                 |
 
 Note the engine's own typos - `singlular`, and `did not resolved` in the metal-extractor
-message. Grep for them as spelled.
+message, `One or both metal extractor names did not resolved to a spec. This is bad!`
+(see [a base's metal and energy spots](#a-bases-metal-and-energy-spots)). Grep for them
+as spelled.
 
 ### Defects the dev team has reported
 
