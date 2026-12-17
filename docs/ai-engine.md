@@ -492,10 +492,12 @@ unit-map keys sit in one run; `npm run refresh:vocabulary` asserts both, and the
 messages.
 
 What the names change in play has not been isolated. In games where the Commander spec
-lacked them, a faction AI still built its faction's metal-spot buildings: Legion
-extractors on 2026-12-07, and Replicate's metal-spot factories on the labs build 124753
-on 2026-12-15, at the same count as in a game with the names. In those games the stock
-keys named the stock extractors, and the army's unit list held their specs.
+lacked them, a stock Absurd AI still built its faction's metal-spot buildings: Legion
+extractors on the labs build 124749 on 2026-12-07, and Replicate's metal-spot factories
+on the labs build 124753 on 2026-12-15, at the same count as in a game with the names.
+**Inferred (behaviour).** The checks in those games were sized by the stock extractors:
+the stock unit map's two keys name them, and both mods' unit lists hold the stock
+units. No game compared the two sizings on one map.
 
 **A key that names no unit.** If either key resolves to no spec, the base keeps no metal
 spots at all, so the AI builds no extractor of either tier, and the server log has
@@ -503,11 +505,13 @@ spots at all, so the AI builds no extractor of either tier, and the server log h
 retry. The dev team read this on the labs build 124754 and said the release has the same
 path in an older form. In `server.exe` the message sits immediately after
 `BaseManager::updateSpotData`. **Tested:** on the labs build 124754, on 2026-12-16, in
-one Galactic War battle for each arm, under GW-AI-Overhaul. Two allied armies whose
-`AdvancedMetalExtractor` key named a spec that their unit list lacked had no basic
-extractor and one factory each after 9 minutes 40 seconds of game time, and each logged
-the message about 14,000 times a minute. With the spec in the list, the same two armies
-had 7 and 6 extractors at 6 minutes 20 seconds.
+one Galactic War battle for each arm, under GW-AI-Overhaul. In the first, the
+`AdvancedMetalExtractor` key of two allied armies named a spec that no file supplied.
+Each had no basic extractor and one factory after 9 minutes 40 seconds of game time,
+and each logged the message about 14,000 times a minute. In the second, the spec
+existed and the armies' unit list lacked the unit. The two armies had 7 and 6
+extractors at 6 minutes 20 seconds. So a key fails when its spec does not exist, not
+when the army cannot build the unit.
 
 **The kept list.** Each base keeps its own list of metal spots. Of the spots in the
 base's range ([which build a claim describes](#which-build-a-claim-describes) says which
