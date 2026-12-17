@@ -90,9 +90,9 @@ It also checks each build entry against the PA dev team's build-condition refere
 sets every parameter its test reads and none it does not, a yes/no test sets `boolean`,
 and a test is not used in a build list where it cannot work. That reference is a reading
 of the engine source, not a test. One exception: the missile entries set an unread
-`string0` on `FactoryHasOpenSlot` and `FactorySlotsEmpty`, so that a nuke silo and an
-anti-nuke silo in one base do not share a stored result (`docs/ai-engine.md`, "How
-conditions are evaluated").
+`string0` on `FactoryHasOpenSlot` and `FactorySlotsEmpty`, one value for each faction
+and kind of silo, so that two kinds of silo in one base do not share a stored result
+(`docs/ai-engine.md`, "How conditions are evaluated").
 
 The validation follows the Steam `labs` build that the install is on, not the default
 branch. So the data may use the energy-spot tests, which only the labs build has; the
@@ -134,7 +134,7 @@ that is not a name, until `RUNS` lists that string as `noise`. A string that is 
 such as a function name, passes. So the refresh lists, by category, each value from the
 binary that it adds to the snapshot on disk or removes from it. Read that list from the
 first refresh after a patch: the next refresh compares with this one's output and lists
-nothing. The anchors are those of Steam's `labs` builds 124750 and 124751.
+nothing. The anchors are those of Steam's `labs` builds 124750, 124751, 124754, and 124755.
 
 The same command also writes **`docs/engine-vocabulary.md`** — the human-readable half.
 Every whitelist, the JSON keys it governs, how often the base game's own AI data uses
@@ -185,7 +185,9 @@ the `server.exe` string-layout claims that the documentation cites as evidence b
 produce no whitelist, listed in that script's `ADJACENCY` table. Most are in
 `docs/ai-engine.md`; an entry names its document when it is another. If a patch moves
 them the refresh fails and names the document and section that have become unsourced.
-Add an entry there whenever the docs come to rest on a new layout observation.
+Add an entry there whenever the docs come to rest on a new layout observation. An entry
+with `tracking` is expected to fail when a planned engine change lands; its failure
+names the issue that says what to do then.
 
 None of this evaluates whether a condition is _sensible_ — a threshold set too high is
 still only findable with `--ai-log` and play testing (see "Diagnostics").

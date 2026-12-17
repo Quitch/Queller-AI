@@ -210,7 +210,9 @@ const MEMBER = /^\w+$/;
 // following the last. `contains` is a string that must exist somewhere. Every entry
 // names the documentation section whose claim it protects, so a failure says what is now
 // unsourced rather than just what moved. The section is in docs/ai-engine.md unless the
-// entry names another `document`.
+// entry names another `document`. An entry that is expected to fail when a planned
+// engine change lands names the issue that tracks the change as `tracking`, and the
+// failure names that issue.
 const ADJACENCY = {
   // docs/ai-engine.md "The load pipeline" - the order the engine reads an AI tree in.
   // This is the whole basis for saying ai_config comes first and the neural nets load
@@ -294,6 +296,44 @@ const ADJACENCY = {
   unknown_alliance_log: {
     protects: "Defaults and switched-off conditions",
     contains: "BuildCondition: Unknown alliance type %s",
+  },
+  // docs/ai-engine.md "A base's metal and energy spots" - the strings behind the
+  // engine's read of the extractor and Geothermal Plant keys by name, and behind the
+  // commander key that renames the extractors. These four entries are expected to fail
+  // one day: the PA dev team plans to remove that read and the key (issue #427). A
+  // failure here on a new build is the sign that the build has the change. Do the
+  // checks in that issue before you edit the section or these entries. The key run is
+  // that of the labs builds, which alone have `GeothermalPlant`.
+  extractor_replacement_log: {
+    protects: "A base's metal and energy spots",
+    tracking: "#427",
+    sequence: [
+      "/platoon_builds",
+      "Found faction replacement 'BasicMetalExtractor' => '",
+      "Found faction replacement 'AdvancedMetalExtractor' => '",
+    ],
+  },
+  extractor_unresolved_log: {
+    protects: "A base's metal and energy spots",
+    tracking: "#427",
+    sequence: [
+      "BaseManager::updateSpotData",
+      "One or both metal extractor names did not resolved to a spec. This is bad!",
+    ],
+  },
+  extractor_names_key: {
+    protects: "A base's metal and energy spots",
+    tracking: "#427",
+    sequence: ["ai_metal_extractor_names", "basic", "advanced"],
+  },
+  spot_keys_read_by_name: {
+    protects: "A base's metal and energy spots",
+    tracking: "#427",
+    sequence: [
+      "BasicMetalExtractor",
+      "AdvancedMetalExtractor",
+      "GeothermalPlant",
+    ],
   },
 };
 
@@ -414,43 +454,49 @@ function extractRun(strings, name, spec) {
   return spec.prefix ? values.map((v) => spec.prefix + v) : values;
 }
 
+// True when `sequence` sits somewhere in `strings` as one contiguous run. The first
+// string can occur many times over (`ai_path` and `land_attack` both do), so every
+// occurrence is tried - only one of them is the one the claim is about.
+function holdsRun(strings, sequence) {
+  const [first, ...rest] = sequence;
+  let from = strings.indexOf(first);
+  while (from >= 0) {
+    if (rest.every((value, i) => strings[from + 1 + i] === value)) {
+      return true;
+    }
+    from = strings.indexOf(first, from + 1);
+  }
+  return false;
+}
+
 // Checks every ADJACENCY claim. Emits nothing; throws on the first one that no longer
 // holds, with the documentation section named so the failure is actionable.
-function checkAdjacency(strings) {
-  for (const [name, spec] of Object.entries(ADJACENCY)) {
+function checkAdjacency(strings, claims = ADJACENCY) {
+  for (const [name, spec] of Object.entries(claims)) {
     const document = spec.document || "docs/ai-engine.md";
+    const tracking = spec.tracking
+      ? ` - issue ${spec.tracking} expects this and says what to do`
+      : "";
     if (spec.contains) {
       if (!strings.includes(spec.contains)) {
         throw new Error(
           `${name}: "${spec.contains}" is no longer in server.exe - ` +
             `${document} "${spec.protects}" cites it as evidence and is now ` +
-            `unsourced`
+            `unsourced${tracking}`
         );
       }
       continue;
     }
-    // Find a start position where the whole sequence holds. The first string can occur
-    // many times over (`ai_path` and `land_attack` both do), so a single indexOf is not
-    // enough - only one of those occurrences is the one the claim is about.
-    const [first, ...rest] = spec.sequence;
-    let from = strings.indexOf(first);
-    let found = false;
-    while (from >= 0 && !found) {
-      found = rest.every((value, i) => strings[from + 1 + i] === value);
-      if (!found) {
-        from = strings.indexOf(first, from + 1);
-      }
-    }
-    if (!found) {
+    if (!holdsRun(strings, spec.sequence)) {
       const run = spec.sequence.map((s) => '"' + s + '"').join(" -> ");
       throw new Error(
         `${name}: the string run ${run} is no longer contiguous in server.exe - ` +
           `${document} "${spec.protects}" cites this layout as evidence and is ` +
-          `now unsourced`
+          `now unsourced${tracking}`
       );
     }
   }
-  return Object.keys(ADJACENCY).length;
+  return Object.keys(claims).length;
 }
 
 const CATEGORY_KEYS = [
@@ -862,6 +908,7 @@ if (require.main === module) {
 
 module.exports = {
   binaryChanges,
+  checkAdjacency,
   describeChanges,
   extractRun,
   MEMBER,

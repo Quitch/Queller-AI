@@ -428,9 +428,12 @@ entries, each with a higher `UnitPoolCount` threshold, a higher threat ceiling (
 none) and a lower priority. The highest-priority entry whose conditions pass forms its
 platoon.
 
-**The fourth condition consults a neural network.** `CanAttackWithPoolUnitsLand` asks the
-`land_attack` network whether the units available in the pool can meaningfully attack on
-the given world layers. It is a build condition that runs inference.
+**The fourth condition consults a neural network.** `CanAttackWithPoolUnitsLand` runs the
+`land_attack` network for the pool units at each place they could attack on the given
+world layers, and passes if the network's best output at some place is at least 0.5. It
+is a build condition that runs inference. The engine doc has
+[what the network sees](ai-engine.md#what-the-networks-see) and
+[what its outputs do](ai-engine.md#how-an-output-picks-its-targets).
 
 `to_build` here _is_ a platoon template, because `LandAttack` forms a platoon. From
 `platoon_templates/land.json`:

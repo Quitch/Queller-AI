@@ -7,6 +7,7 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   binaryChanges,
+  checkAdjacency,
   describeChanges,
   extractRun,
   MEMBER,
@@ -267,6 +268,52 @@ describe("describeChanges", () => {
       [
         "  values from server.exe not compared: the snapshot on disk could not be read (Unexpected end of JSON input)",
       ]
+    );
+  });
+});
+
+describe("checkAdjacency", () => {
+  const RUN = { protects: "A section", sequence: ["first", "second"] };
+  const TRACKED = { ...RUN, tracking: "#1" };
+
+  it("counts the claims that hold", () => {
+    assert.equal(
+      checkAdjacency(["other", "first", "second"], {
+        run: RUN,
+        string: { protects: "A section", contains: "other" },
+      }),
+      2
+    );
+  });
+
+  it("finds a run at a later occurrence of its first string", () => {
+    assert.equal(
+      checkAdjacency(["first", "other", "first", "second"], { run: RUN }),
+      1
+    );
+  });
+
+  it("names the section when a run is no longer contiguous", () => {
+    assert.throws(
+      () => checkAdjacency(["first", "other", "second"], { run: RUN }),
+      /^Error: run: .* docs\/ai-engine\.md "A section" .* now unsourced$/
+    );
+  });
+
+  it("names the issue of a run that is expected to fail", () => {
+    assert.throws(
+      () => checkAdjacency(["first"], { run: TRACKED }),
+      /now unsourced - issue #1 expects this and says what to do$/
+    );
+  });
+
+  it("names the issue of a string that is expected to go", () => {
+    assert.throws(
+      () =>
+        checkAdjacency(["first"], {
+          string: { protects: "A section", contains: "gone", tracking: "#1" },
+        }),
+      /now unsourced - issue #1 expects this and says what to do$/
     );
   });
 });

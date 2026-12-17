@@ -40,13 +40,14 @@ for (const [name, validator] of VALIDATORS) {
   });
 }
 
-// The tree has priority 0 only on SWITCHED_OFF entries, so the "run() reports nothing"
+// The tree has priority 0 only on SWITCHED_OFF entries, if any, so the "run() reports nothing"
 // tests above cannot distinguish a working check from one that never fires. These drive the check
 // directly. See f5a55850 for the real case: q_gold and q_platinum shipped
 // `Walker Foundry - Fabbers` at priority 0, and the base install still does.
+const switchedOff = new Map([["Switched Off", "a reason"]]);
 const scalars = (entry) => {
   const findings = new Findings("test");
-  checkBuildScalars("tier/file.json", entry.name, entry, findings);
+  checkBuildScalars("tier/file.json", entry.name, entry, findings, switchedOff);
   return findings.errors.map((e) => e.message);
 };
 
@@ -64,14 +65,11 @@ test("a real priority is not flagged", () => {
 });
 
 test("an entry switched off on purpose may have priority 0", () => {
-  assert.deepStrictEqual(
-    scalars({ name: "Exiles - NI-2 Chokehold", priority: 0 }),
-    []
-  );
+  assert.deepStrictEqual(scalars({ name: "Switched Off", priority: 0 }), []);
 });
 
 test("an entry switched off on purpose must have priority 0", () => {
-  const errors = scalars({ name: "Exiles - NI-2 Chokehold", priority: 152 });
+  const errors = scalars({ name: "Switched Off", priority: 152 });
   assert.strictEqual(errors.length, 1);
   assert.match(errors[0], /is in SWITCHED_OFF .* but has priority 152/);
 });
@@ -565,82 +563,45 @@ test("entries with different builders cannot share a factory slot condition", ()
     );
   }
 
-  // The other faction's twin is under legion/, and no base holds both builders.
-  const supernova = (file) =>
-    inFile(
-      file,
-      "Supernova Strategic Warhead",
-      "LegionDefenseAdvancedNukeSilo",
-      slot("nuke")
-    );
-  assert.deepStrictEqual(
-    sharedErrors(
-      missile("Nuke Missile", "NukeSilo", slot("nuke")),
-      supernova("factory_builds/legion/launcher.json")
-    ),
-    []
-  );
-
-  // The same holds for the silo twins under bugs/ and exiles/.
+  // Issue #420: a base can hold silos of two factions, so a faction folder gets no pass.
   for (const [file, builder] of [
+    ["factory_builds/legion/launcher.json", "LegionDefenseAdvancedNukeSilo"],
     ["factory_builds/bugs/launcher.json", "BugNuke"],
     ["factory_builds/exiles/launcher.json", "ExilesNukeSilo"],
+    ["factory_builds/subpersonalities/launcher.json", "BugNuke"],
   ]) {
+    const twin = (string0) =>
+      inFile(file, "Faction Nuke Missile", builder, slot(string0));
+    const shared = sharedErrors(
+      missile("Nuke Missile", "NukeSilo", slot("mla-nuke")),
+      twin("mla-nuke")
+    );
+    assert.strictEqual(shared.length, 2, file);
+    assert.match(shared[0], /which has other builders/);
     assert.deepStrictEqual(
       sharedErrors(
-        missile("Nuke Missile", "NukeSilo", slot("nuke")),
-        inFile(file, "Faction Nuke Missile", builder, slot("nuke"))
+        missile("Nuke Missile", "NukeSilo", slot("mla-nuke")),
+        twin("faction-nuke")
       ),
       [],
       file
     );
   }
 
-  // An Exiles army builds the MLA orbital fabber and factory, so an mla/ entry built by
-  // one of them gets no pass against exiles/, though it still gets one against bugs/.
-  const orbital = (file, name, builder) =>
-    inFile(file, name, builder, slot("nuke"));
-  assert.strictEqual(
-    sharedErrors(
-      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory"),
-      orbital("factory_builds/exiles/orbital.json", "Exiles", "ExilesNukeSilo")
-    ).length,
-    2
-  );
-  assert.strictEqual(
-    sharedErrors(
-      orbital("factory_builds/exiles/orbital.json", "Exiles", "ExilesNukeSilo"),
-      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory")
-    ).length,
-    2
-  );
+  // One silo's two missiles share one value: the builder decides the result.
+  const exiles = (name) =>
+    inFile(
+      "factory_builds/exiles/launcher.json",
+      name,
+      "ExilesNukeSilo",
+      slot("exiles-nuke")
+    );
   assert.deepStrictEqual(
     sharedErrors(
-      orbital("factory_builds/mla/orbital.json", "Orbital", "OrbitalFactory"),
-      orbital("factory_builds/bugs/orbital.json", "Bugs", "BugNuke")
+      exiles("Exiles - NI-2 Chokehold"),
+      exiles("Exiles - NI-3 Scalpel")
     ),
     []
-  );
-
-  // A folder that is not a faction gets no pass, in either direction.
-  assert.strictEqual(
-    sharedErrors(
-      missile("Nuke Missile", "NukeSilo", slot("nuke")),
-      supernova("factory_builds/subpersonalities/launcher.json")
-    ).length,
-    2
-  );
-  assert.strictEqual(
-    sharedErrors(
-      missile("Nuke Missile", "NukeSilo", slot()),
-      inFile(
-        "factory_builds/subpersonalities/x.json",
-        "Anti Nuke Missile - Turtle",
-        "AntiNukeSilo",
-        slot()
-      )
-    ).length,
-    2
   );
 
   // A builder listed twice is still one builder, and a null entry is skipped.
