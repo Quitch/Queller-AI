@@ -286,6 +286,13 @@ describe("checkAdjacency", () => {
     );
   });
 
+  it("finds a run at a later occurrence of its first string", () => {
+    assert.equal(
+      checkAdjacency(["first", "other", "first", "second"], { run: RUN }),
+      1
+    );
+  });
+
   it("names the section when a run is no longer contiguous", () => {
     assert.throws(
       () => checkAdjacency(["first", "other", "second"], { run: RUN }),

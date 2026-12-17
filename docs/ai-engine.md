@@ -579,10 +579,11 @@ site on another planet, the search for where to found a base, and a planet's val
 count the planet's metal spots, not a base's list. The start location and the planet's
 value read the planet each time. For the other three the AI counts the spots at each
 intel point once, at its first update, and never again; a resource expansion and the
-full-intel check skip a point whose count is zero. That first update comes during the
-landing phase, before the army has a unit: the sim runs from the start of landing, and
-the AI's update does not wait for units. The dev team read this paragraph's count on
-`main` and on an unreleased branch.
+full-intel check skip a point whose count is zero. The dev team read this paragraph's
+count on `main` and on an unreleased branch. That first update comes during the landing
+phase: the sim runs from the start of landing, and the AI's update does not wait for
+units. The dev team inferred, and did not read, that the army has no unit yet at that
+update and is not marked defeated during landing.
 
 ### Which item a factory builds
 
@@ -1487,7 +1488,7 @@ requests, and the base status check. Which of them use a unit's reach is in
 [what reads reach](#what-reads-reach). Three consequences:
 
 - **A base stays not-Active for about five minutes after mobile attackers vanish**, when
-  nothing watches where they were, because any leftover amount counts. A remembered
+  nothing watches where they are, because any leftover amount counts. A remembered
   enemy structure whose reach touches the base keeps it there until its spot is seen
   again.
 - **The presence tests count harmless units too.** They pass on remembered threat above

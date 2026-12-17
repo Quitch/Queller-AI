@@ -454,6 +454,21 @@ function extractRun(strings, name, spec) {
   return spec.prefix ? values.map((v) => spec.prefix + v) : values;
 }
 
+// True when `sequence` sits somewhere in `strings` as one contiguous run. The first
+// string can occur many times over (`ai_path` and `land_attack` both do), so every
+// occurrence is tried - only one of them is the one the claim is about.
+function holdsRun(strings, sequence) {
+  const [first, ...rest] = sequence;
+  let from = strings.indexOf(first);
+  while (from >= 0) {
+    if (rest.every((value, i) => strings[from + 1 + i] === value)) {
+      return true;
+    }
+    from = strings.indexOf(first, from + 1);
+  }
+  return false;
+}
+
 // Checks every ADJACENCY claim. Emits nothing; throws on the first one that no longer
 // holds, with the documentation section named so the failure is actionable.
 function checkAdjacency(strings, claims = ADJACENCY) {
@@ -472,19 +487,7 @@ function checkAdjacency(strings, claims = ADJACENCY) {
       }
       continue;
     }
-    // Find a start position where the whole sequence holds. The first string can occur
-    // many times over (`ai_path` and `land_attack` both do), so a single indexOf is not
-    // enough - only one of those occurrences is the one the claim is about.
-    const [first, ...rest] = spec.sequence;
-    let from = strings.indexOf(first);
-    let found = false;
-    while (from >= 0 && !found) {
-      found = rest.every((value, i) => strings[from + 1 + i] === value);
-      if (!found) {
-        from = strings.indexOf(first, from + 1);
-      }
-    }
-    if (!found) {
+    if (!holdsRun(strings, spec.sequence)) {
       const run = spec.sequence.map((s) => '"' + s + '"').join(" -> ");
       throw new Error(
         `${name}: the string run ${run} is no longer contiguous in server.exe - ` +
