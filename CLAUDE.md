@@ -192,17 +192,12 @@ names the issue that says what to do then.
 None of this evaluates whether a condition is _sensible_ — a threshold set too high is
 still only findable with `--ai-log` and play testing (see "Diagnostics").
 
-`.prettierrc` is two settings and **both are load-bearing** — do not "simplify" it back
-to Prettier's defaults:
+`.prettierrc` is two settings. Keep both — do not "simplify" it back to Prettier's
+defaults:
 
 - `"trailingComma": "es5"`. The default, `"all"`, emits trailing commas in function
-  arguments and parameter lists. That is ES2017 syntax; Chrome 40 cannot parse it (it
-  landed in Chrome 58), so formatting
-  `ui/mods/com.pa.quitch.qquellerai/new_game.js` under the default would ship a mod that
-  fails to load. `eslint` does catch it, but only as a bare
-  `Parsing error: Unexpected token )` from the `ecmaVersion: 6` ceiling — which aborts
-  the parse and silently disables every other rule in the file, so it is a backstop, not
-  a diagnosis.
+  arguments and parameter lists, which PA's old Chrome 40 UI could not parse. Chromium
+  150 can, but changing the setting would reformat every file.
 - `"endOfLine": "auto"`. `.gitattributes` sets `* text=auto` and Git for Windows sets
   `core.autocrlf=true`, so the checkout is CRLF on disk while Prettier's default is
   `"lf"`. Without this setting `--check` flags **over 400 files** — effectively the whole
@@ -219,19 +214,13 @@ hand-edited constantly and readable diffs are the point. `master` is the excepti
 `npm run release:master` minifies `pa/**` there and adds the ignore entry for it (see
 "Release process").
 
-`ui/**` is `var`-only. `2de79d07` converted the last `const` back to `var` because
-Chrome 40's handling is not to spec — it accepts sloppy-mode `const` as a legacy
-function-scoped extension, so the scoping you write is not the scoping you get, and
-`let` is a hard SyntaxError. `es-x/no-block-scoped-variables` enforces this.
+`ui/**` runs in PA's CEF (Chromium 150), so it may use ES2026 and nothing later:
+es-x's `no-new-in-esnext` rules in `eslint.config.mjs` ban everything newer, and
+`ecmaVersion: 2026` makes newer syntax a parse error. A top-level `let`, `const` or
+`class` is banned too: every script in a scene shares one global scope, so a name
+another script also declares is a SyntaxError that stops the script.
 
-Beyond that, the ES5/Chrome 40 rules in `eslint.config.mjs` are the same exhaustive
-whitelist used by GW-AI-Overhaul: `es-x/flat/restrict-to-es5` forbids everything
-post-ES5 for `ui/**`, and the block below it switches rules **off** one at a time for
-what Chrome 40 genuinely has, each annotated with the Chrome release. That list is the
-answer to "may I use X?" — no entry means no. `ecmaVersion` is pinned at 6 as a
-parse-time backstop.
-
-The `eslint-plugin-lodash` `v3` rules apply to shipped code only, because `_` is a PA runtime global the Node tooling does not have. Every non-`prefer-*` rule is on. Of the `prefer-*` rules only `prefer-get`, `prefer-includes`, and `prefer-startswith` are kept, since there the lodash method stands in for a post-ES5 feature Chrome 40 lacks; the other fourteen are off as style preferences over ES5 equivalents. ESLint is held at **9.x**: `eslint-plugin-lodash` calls `context.getSourceCode`, which ESLint 10 removed. `eslint-plugin-es-x` is held at 9.x for the same reason (its 10.x needs ESLint >= 10.6).
+The `eslint-plugin-lodash` `v3` rules apply to shipped code only, because `_` is a PA runtime global the Node tooling does not have. Every non-`prefer-*` rule is on, and every `prefer-*` rule is off as a style preference over a native equivalent. ESLint is held at **9.x**: `eslint-plugin-lodash` calls `context.getSourceCode`, which ESLint 10 removed. `eslint-plugin-es-x` is held at 9.x for the same reason (its 10.x needs ESLint >= 10.6).
 
 `test/` runs the AI-data validators and unit-tests the duplicate-key scanner, the
 release scripts' text edits and the threat-table parser; there is no harness for `ui/**`, which is why lodash is
@@ -590,8 +579,8 @@ Do not "complete the set".
 
 ## Conventions
 
-- Shipped UI code must stay Chrome 40 compatible; the `eslint.config.mjs` whitelist is
-  the reference (see "Commands").
+- Shipped UI code must stay within ES2026, the level PA's CEF (Chromium 150) runs;
+  `eslint.config.mjs` is the reference (see "Commands").
 - `pa/**` JSON stays pretty-printed and Prettier-formatted on `develop`. Do not minify
   it there, and do not add a `.prettierignore` entry for it. Only
   `npm run release:master` minifies it, and only on `master`.
