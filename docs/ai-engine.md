@@ -559,15 +559,19 @@ false, and `AllEnergySpotsFull` is true. The release has no energy-spot code.
 **What else reads the kept list.** Besides the spot conditions, three decisions:
 
 - **How full a base is**, which is the share of its kept spots that are taken. A base
-  with no kept spots counts as full. A spot that holds only the AI's own advanced
-  extractor counts as taken here, although the Basic tests read it as open
-  (2026-12-19). The AI's wish to found a base for metal reads this
+  with no kept spots counts as full. With the stock extractors, a spot that holds only
+  the AI's own advanced extractor counts as taken here (2026-12-19), while the Basic
+  tests read it as open (2026-12-17). The dev team says that split comes from the
+  content, not the code: the stock basic extractor lists the advanced one in
+  `replaceable_units`, and not the other way round. They infer that extractors with
+  other lists behave differently. The AI's wish to found a base for metal reads this
   figure; the note on `UnableToExpand` in
   [engine vocabulary](engine-vocabulary.md#build-condition-types) has that rule.
 - **A move of the main base for spots.** While the army has no factory and no metal
   production on the planet, and the main base has no open kept spot, the AI moves the
   main base to the nearest base that has one. Here, and in the next decision, a spot
-  that holds only the AI's own advanced extractor counts as open (2026-12-19). If no base has one, the main base stays.
+  that holds only the AI's own advanced extractor counts as open, with the stock
+  extractors (2026-12-19). If no base has one, the main base stays.
   While this holds, the two factory reasons for a move are not tried: that the main
   base cannot build the first factory, or any starting factory. This move is separate
   from the move of an Inactive main base under
