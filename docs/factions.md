@@ -1024,13 +1024,15 @@ for a second one. `validate:base-install` holds the token tests in this file to 
 - **Upgrades.** The Ripper, Grunt, Needler and Seeker entries each get a twin for the
   Stealth Ripper, Warrior Grunt, Fast Needler and Seeker with vision: the base entry
   requires the token count to be 0, the twin requires more than 0.
-- **Token tests.** As in the Bug Faction AI. The five orbital ones remove `Structure`,
-  and the Stealth Ripper's adds `RadarJammer`. Each orbital research structure carries
-  the types its token test names (for example `Orbital & Advanced & Fighter`), so
-  without it the test passes as soon as the structure stands, before the token is
-  built. Without `RadarJammer`, the Stealth Ripper's test also counts the Boomer Mine
-  token; the Ripper and Stealth Ripper entries use the same test. Bug Faction 1.41
-  makes both changes in its own AI (Ferret-Master/Bug-Faction#79 and #88).
+- **Token tests.** As in the Bug Faction AI, except that the five orbital ones also
+  remove `Structure`. Each orbital research structure carries the types its token test
+  names (for example `Orbital & Advanced & Fighter`), so without it the test passes as
+  soon as the structure stands, before the token is built. Bug Faction 1.41 makes that
+  change only in its orbital factory's tests (Ferret-Master/Bug-Faction#79); its
+  research entries still test the tokens without it. The Stealth Ripper's test adds
+  `RadarJammer`, as Bug Faction 1.41's does (Ferret-Master/Bug-Faction#88): without it,
+  the test also counts the Boomer Mine token, and the Ripper and Stealth Ripper entries
+  use the same test.
 - **One guard left out.** Up to 1.40, the Bug Faction AI's Stealth Ripper entry also
   required that the army have no `(Factory & Bot & Basic) - Orbital`. The Swarm Hive
   matches that, so the entry failed while the army had a Swarm Hive, the hive the
