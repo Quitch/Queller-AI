@@ -1025,18 +1025,19 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   Stealth Ripper, Warrior Grunt, Fast Needler and Seeker with vision: the base entry
   requires the token count to be 0, the twin requires more than 0.
 - **Token tests.** As in the Bug Faction AI, except that the five orbital ones also
-  remove `Structure`, and the Stealth Ripper's adds `RadarJammer`. Each orbital research
-  structure carries the types its token test names (for example
-  `Orbital & Advanced & Fighter`), so without it the test passes as soon as the
-  structure stands, before the token is built. Without `RadarJammer`, the Stealth
-  Ripper's test also counts the Boomer Mine token; the Ripper and Stealth Ripper entries
-  use the same test. Ferret-Master/Bug-Faction#88 makes that change in the Bug Faction
-  AI.
-- **One guard left out.** The Bug Faction AI's Stealth Ripper entry also requires that
-  the army have no `(Factory & Bot & Basic) - Orbital`. The Swarm Hive matches that, so
-  the entry fails while the army has a Swarm Hive, the hive the research is for.
-  Queller's entry leaves the test out (maintainer's ruling);
-  Ferret-Master/Bug-Faction#87 removes it from the Bug Faction AI.
+  remove `Structure`. Each orbital research structure carries the types its token test
+  names (for example `Orbital & Advanced & Fighter`), so without it the test passes as
+  soon as the structure stands, before the token is built. Bug Faction 1.41 makes that
+  change only in its orbital factory's tests (Ferret-Master/Bug-Faction#79); its
+  research entries still test the tokens without it. The Stealth Ripper's test adds
+  `RadarJammer`, as Bug Faction 1.41's does (Ferret-Master/Bug-Faction#88): without it,
+  the test also counts the Boomer Mine token, and the Ripper and Stealth Ripper entries
+  use the same test.
+- **One guard left out.** Up to 1.40, the Bug Faction AI's Stealth Ripper entry also
+  required that the army have no `(Factory & Bot & Basic) - Orbital`. The Swarm Hive
+  matches that, so the entry failed while the army had a Swarm Hive, the hive the
+  research is for. Queller's entry leaves the test out (maintainer's ruling), and Bug
+  Faction 1.41 removed it from its own AI (Ferret-Master/Bug-Faction#87).
 - **Two research structures of one kind.** The entries set `cross_planet_shared_count`,
   as the storage entries do, so that `instance_count` holds across the army. In a test
   game without it, one army built two research structures of the same kind. In a second
@@ -1113,15 +1114,15 @@ Boomer and the Alpha Boomer.
 | Cataclysm                                       | `Cataclysm`                                | Modelled on the Ragnarok, which no tier's `mla/` folder builds.                                              |
 | Orbital Mine                                    | `BugOrbitalMine`                           | The Kessler's twin (maintainer's ruling). No Queller tier builds the Kessler.                                |
 
-The Scourge Toxin Impactor has 0 direct damage, and an AI that loads one divides by that
-damage and hangs the sim (PA bug 1854). From build 124753 the sim no longer hangs, and
-the impactor, whose damage radii are not 0, did not crash the server in testing
-([the AI engine](ai-engine.md#missiles-with-0-direct-damage)). AI Bugfixes gives it 1
-direct damage, so Queller lists AI Bugfixes in `dependencies` (maintainer's ruling). The
-dependency stays until a public build fixes both this hang and the NI-2's crash
-(maintainer's ruling, 2026-12-15). Switching off the missile entry
-would not be enough without it: the launcher's `initial_build_spec` is the impactor and
-its build stance is `Continuous`, so a launcher loads itself.
+Up to Bug Faction 1.40, the Scourge Toxin Impactor had 0 direct damage, and an AI that
+loads one divides by that damage and hangs the sim (PA bug 1854). From build 124753 the
+sim no longer hangs, and the impactor, whose damage radii are not 0, did not crash the
+server in testing ([the AI engine](ai-engine.md#missiles-with-0-direct-damage)).
+Switching off the missile entry would not have been enough: the launcher's
+`initial_build_spec` is the impactor and its build stance is `Continuous`, so a launcher
+loads itself. AI Bugfixes gave the impactor 1 direct damage, and Bug Faction 1.41 does
+too (Ferret-Master/Bug-Faction#85), so the impactor no longer needs AI Bugfixes. Queller
+still lists AI Bugfixes in `dependencies` for the Exiles NI-2 (see [Exiles](#3-exiles)).
 
 ### Counts of an entry's own unit
 
@@ -1193,14 +1194,16 @@ Ruled by the maintainer, 2026-12-05:
 - **The Bug Fighter as the air scout** (2026-12-06), with no air scout tests in the Bugs
   build entries (see "Air scouts").
 
-### A Bug Faction effect on every AI
+### A Bug Faction effect on every AI, fixed in 1.41
 
-**Inferred (behaviour).** `HaveEcoForAdvanced` sums the build-arm metal drain of the
-first unit in `/pa/units/unit_list.json` that matches `(Land | Air | Naval) & Advanced &
-Factory` and the first that matches `... & Fabber` (dev team, 2026-12-03). In the Bug
-Faction's `unit_list.json` those are the Control Node (45) and the landed Bug Orbital Fab
-(20), against the base game's Advanced Air Factory (45) and Advanced Fabrication Aircraft
-(54). If that list is the one a game reads, the threshold drops from 99 to 65 metal a
-second for every AI in the game, whatever its faction, so every AI goes to advanced tech
-sooner. Settled by an `--ai-debug` game with Bug Faction mounted and `debug` on a
-`HaveEcoForAdvanced` condition, compared with one without it.
+`HaveEcoForAdvanced` sums the build-arm metal drain of the first unit in
+`/pa/units/unit_list.json` that matches `(Land | Air | Naval) & Advanced & Factory` and
+the first that matches `... & Fabber` (dev team, 2026-12-03). In Bug Faction 1.40's
+`unit_list.json` those were the Control Node (45) and the landed Bug Orbital Fab (20),
+against the base game's Advanced Air Factory (45) and Advanced Fabrication Aircraft
+(54), so with Bug Faction mounted the threshold dropped from 99 to 65 metal a second for
+every AI in the game, whatever its faction. Bug Faction 1.41 lists the Advanced Air Hive
+(45) and the Bug Advanced Fab Aircraft (54) first (Ferret-Master/Bug-Faction#84), so the
+threshold is 99 again. **Tested** for that PR: with `debug` on a `HaveEcoForAdvanced`
+condition, a Bugs AI whose only income was 80 metal a second passed it with the 1.40
+list (138 of 138 checks) and failed it with the 1.41 list (279 of 279).
