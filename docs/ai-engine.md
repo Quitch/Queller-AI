@@ -2738,7 +2738,7 @@ the missile cost cut to 300 by a test mod:
 | Exiles NI-2 with `damage` 1                                                     | 3     | 0              |
 | Stock nuke with `damage`, `splash_damage`, `burn_damage`, and every radius at 0 | 3     | 2              |
 | Stock nuke with the same damage values at 0 and its stock radii                 | 3     | 0              |
-| Scourge Toxin Impactor, as Bug Faction ships it (`damage` 0, radii not 0)       | 4     | 0              |
+| Scourge Toxin Impactor, as Bug Faction 1.40 ships it (`damage` 0, radii not 0)  | 4     | 0              |
 
 In none of these games did the sim stop with the server still running, and the Bug
 Faction AI fired its impactor in every game it had launchers. Not tested: the Exiles
