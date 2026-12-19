@@ -462,9 +462,10 @@ their conditions for a planet where the AI had only three tanks and an energy pl
 
 ### A base's metal and energy spots
 
-**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-16 and
-2026-12-17, not run. Where a paragraph names no build, the dev team said it holds for
-the public release, the labs build 124754 and `main`. They call the release they read
+**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-16,
+2026-12-17 and 2026-12-19, not run. Where a paragraph names no build, the dev team said
+it holds for the public release, the labs build 124754 and `main`. The answers of
+2026-12-19 were read on `main` and an unreleased branch. They call the release they read
 124717; the public build that these documents name elsewhere is 124731, and the answers
 do not say how the two relate. The dev team plans to change most of what this subsection
 describes. Issue #427 has the planned behaviour, and how to tell that a build has it.
@@ -516,7 +517,10 @@ when the army cannot build the unit.
 **The kept list.** Each base keeps its own list of metal spots. Of the spots in the
 base's range ([which build a claim describes](#which-build-a-claim-describes) says which
 those are), it keeps the ones where the basic extractor passes the terrain check,
-whether or not the army can build that extractor.
+whether or not the army can build that extractor. That is the unit the
+`BasicMetalExtractor` key names, or the one the Commander's `ai_metal_extractor_names`
+gives. It drops any spot where the advanced extractor would overlap a control point
+(2026-12-19).
 
 **When a spot is open.** The check asks the game which structures stand on the spot's
 box, then what the AI's army knows of each one. The dev team read this on `main`.
@@ -532,9 +536,9 @@ box, then what the AI's army knows of each one. The dev team read this on `main`
 Three things follow:
 
 - **A structure the AI saw once blocks its spot for as long as it stands, with no time
-  limit, and stops the moment it is destroyed**, whether the AI sees that or not. The
-  check reads the structures that stand and the army's state for each. It does not read
-  the [threat memory](#threat-memory).
+  limit.** The check reads the structures that stand and the army's state for each. It
+  does not read the [threat memory](#threat-memory). The dev team inferred, and did not
+  trace, that a structure destroyed out of sight stops blocking at once (2026-12-19).
 - **The Basic tests pass on a spot that holds only the AI's own advanced extractor.**
   `BaseHasEmptyMetalSpotForBasic` and `CanFindMetalSpotToBuildBasic` are sized by the
   basic extractor, and the stock basic extractor lists the advanced one in
@@ -555,12 +559,15 @@ false, and `AllEnergySpotsFull` is true. The release has no energy-spot code.
 **What else reads the kept list.** Besides the spot conditions, three decisions:
 
 - **How full a base is**, which is the share of its kept spots that are taken. A base
-  with no kept spots counts as full. The AI's wish to found a base for metal reads this
+  with no kept spots counts as full. A spot that holds only the AI's own advanced
+  extractor counts as taken here, although the Basic tests read it as open
+  (2026-12-19). The AI's wish to found a base for metal reads this
   figure; the note on `UnableToExpand` in
   [engine vocabulary](engine-vocabulary.md#build-condition-types) has that rule.
 - **A move of the main base for spots.** While the army has no factory and no metal
   production on the planet, and the main base has no open kept spot, the AI moves the
-  main base to the nearest base that has one. If no base has one, the main base stays.
+  main base to the nearest base that has one. Here, and in the next decision, a spot
+  that holds only the AI's own advanced extractor counts as open (2026-12-19). If no base has one, the main base stays.
   While this holds, the two factory reasons for a move are not tried: that the main
   base cannot build the first factory, or any starting factory. This move is separate
   from the move of an Inactive main base under
@@ -575,15 +582,17 @@ there does not move its main base, for spots or for a factory, and each new base
 founds becomes the main base until it has a factory.
 
 **What counts the planet's spots instead.** The start location, scouting, the landing
-site on another planet, the search for where to found a base, and a planet's value
-count the planet's metal spots, not a base's list. The start location and the planet's
-value read the planet each time. For the other three the AI counts the spots at each
-intel point once, at its first update, and never again; a resource expansion and the
-full-intel check skip a point whose count is zero. The dev team read this paragraph's
-count on `main` and on an unreleased branch. That first update comes during the landing
-phase: the sim runs from the start of landing, and the AI's update does not wait for
-units. The dev team inferred, and did not read, that the army has no unit yet at that
-update and is not marked defeated during landing.
+site on another planet, the search for where to found a base, a planet's value, and the
+checks of whether the AI has intel on the whole planet count the planet's metal spots,
+not a base's list. The start location, the planet's value and the whole-planet intel
+checks count again at each call (2026-12-19). Scouting, the landing site and the search
+for where to found a base use a count of the spots at each intel point that is taken
+once, at the AI's first update, and never again; the search for a resource expansion
+skips a point whose count is zero. The dev team read this paragraph's counts on `main`
+and on an unreleased branch. The AI's update does not wait for units, and the sim runs
+from the start of landing. The dev team inferred, and did not trace, that the first
+update therefore comes during the landing phase, that the army has no unit yet at that
+update, and that it is not marked defeated then.
 
 ### Which item a factory builds
 
