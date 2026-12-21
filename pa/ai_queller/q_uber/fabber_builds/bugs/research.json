@@ -10,6 +10,10 @@
       "build_conditions": [
         [
           {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
             "test_type": "CanAffordBuildDemand"
           },
           {
@@ -52,6 +56,10 @@
       "builders": ["BugCommander", "AnyBugFabberBasic", "AnyBugFabberAdvanced"],
       "build_conditions": [
         [
+          {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
           {
             "test_type": "CanAffordBuildDemand"
           },
@@ -139,6 +147,10 @@
       "build_conditions": [
         [
           {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
             "test_type": "CanAffordBuildDemand"
           },
           {
@@ -181,6 +193,10 @@
       "builders": ["AnyBugFabberAdvanced"],
       "build_conditions": [
         [
+          {
+            "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
           {
             "test_type": "CanAffordBuildDemand"
           },

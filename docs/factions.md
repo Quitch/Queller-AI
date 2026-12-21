@@ -1047,6 +1047,38 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   ones. In a third game, with them also counting those still being built, no army of six
   had two of one kind in any sample to 25 minutes. One game does not show that the
   duplicates are gone.
+- **Research for a land-only unit waits for a land route.** The Stealth Ripper, Warrior
+  Grunt, Crusher and Hydra move only on land, so their entries need
+  `CanDeployLandFromBase` true (maintainer's ruling, 2026-12-21). The Bug Faction AI's
+  entries have no such guard. The Fast Needler is `Amphibious`, so its entry does not
+  test it. The test comes before the affordability tests, as in the other fabber entries.
+  A group stops at its first failed condition
+  ([How conditions are evaluated](ai-engine.md#how-conditions-are-evaluated)), so where
+  the test is false these entries never reach the affordability tests, and cannot set
+  `DesireMetal` or `DesireEnergy`.
+
+  **Reported (dev team), 2026-12-01:** while the AI knows of no enemy on the planet, the
+  test is true if the planet has any land, with no route test. On a map with mirrored
+  start positions it tests a route to the mirrored starts instead. So on an unmirrored
+  map, an army with no land route can still do this research before it finds the enemy.
+  The hive entries for these units use the same test, so they pass then too.
+
+  The hive entries also build these units on a planet held alone, to send to another
+  planet, and that group does not test the route. The research entries have no such
+  group, because the test normally passes there: in one game, a Q-Uber Bugs army that
+  held its planet alone got true at every check. It can still be false on a mirrored map,
+  or where the AI knows of an enemy that `AloneOnPlanet` does not count, such as an
+  orbital unit.
+
+  **Tested:** on build 124757 with Bug Faction 1.41, on 2026-12-21, at economy 5. On
+  Fractured Islands, a mirrored map, a Q-Uber and a Q-Bronze Bugs army each had the three
+  hives and air fabbers spawned on an island. The condition was false there at every
+  check. Without it in the entries, Q-Bronze had all five land unlocks within ten sim
+  minutes, and Q-Uber had the Warrior Grunt's and was building the Stealth Ripper's. With
+  it, both armies researched the Fast Needler and none of the other four. On Duelist,
+  whose start planet is land, it was true there at every check, and Q-Uber started all
+  four within eleven sim minutes.
+
 - **Orbital research waits for its factory.** The Bug Faction AI's orbital research
   entries have no hive guard. Queller's wait for an advanced orbital factory (the Gas
   Hive) for the Chomper, Behemoth, Laser Platform and Advanced Orbital Radar, and for any
