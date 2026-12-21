@@ -1068,7 +1068,9 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   group, because the test normally passes there: in one game, a Q-Uber Bugs army that
   held its planet alone got true at every check. It can still be false on a mirrored map,
   or where the AI knows of an enemy that `AloneOnPlanet` does not count, such as an
-  orbital unit.
+  orbital unit or an economy building. No base there does this research, so unless
+  another planet has done it, the hives send Rippers and Grunts, and no Crushers or
+  Hydras.
 
   **Tested:** on build 124757 with Bug Faction 1.41, on 2026-12-21, at economy 5. On
   Fractured Islands, a mirrored map, a Q-Uber and a Q-Bronze Bugs army each had the three
