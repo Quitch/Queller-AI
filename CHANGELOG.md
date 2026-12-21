@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Bug armies research land-only units only where land units can reach the enemy
+- Bug armies research land-only units only where land units can reach the enemy, or on a planet that they hold alone
 
 ## v5.30.0 - 2026-12-17
 

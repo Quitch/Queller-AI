@@ -10,7 +10,48 @@
       "build_conditions": [
         [
           {
+            "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
             "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "StealthRipperUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Basic & Bot & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Bot & Basic & RadarJammer) - Mobile - Heavy - Construction - Structure",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Bot & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "StealthRipperUnlock"
+          }
+        ],
+        [
+          {
+            "test_type": "AloneOnPlanet",
             "boolean": true
           },
           {
@@ -57,7 +98,48 @@
       "build_conditions": [
         [
           {
+            "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
             "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "WarriorGruntUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Basic & Tank & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Bot & Basic & Heavy) - Mobile",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Tank & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "WarriorGruntUnlock"
+          }
+        ],
+        [
+          {
+            "test_type": "AloneOnPlanet",
             "boolean": true
           },
           {
@@ -147,7 +229,48 @@
       "build_conditions": [
         [
           {
+            "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
             "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "CrusherUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Bot & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Bot & Advanced & Heavy) - Mobile",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Advanced & Land & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "CrusherUnlock"
+          }
+        ],
+        [
+          {
+            "test_type": "AloneOnPlanet",
             "boolean": true
           },
           {
@@ -194,7 +317,48 @@
       "build_conditions": [
         [
           {
+            "test_type": "AloneOnPlanet",
+            "boolean": false
+          },
+          {
             "test_type": "CanDeployLandFromBase",
+            "boolean": true
+          },
+          {
+            "test_type": "CanAffordBuildDemand"
+          },
+          {
+            "test_type": "CanAffordPotentialDrain",
+            "string0": "HydraUnlock"
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Custom2 & Factory & Advanced & Tank & Important) - Construction",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "(Bot & Advanced & Artillery) - Mobile",
+            "compare0": "==",
+            "value0": 0,
+            "boolean": true
+          },
+          {
+            "test_type": "UnitCount",
+            "unit_type_string0": "Custom2 & Advanced & Land & Factory & Construction",
+            "compare0": ">",
+            "value0": 0
+          },
+          {
+            "test_type": "CanFindPlaceToBuild",
+            "string0": "HydraUnlock"
+          }
+        ],
+        [
+          {
+            "test_type": "AloneOnPlanet",
             "boolean": true
           },
           {

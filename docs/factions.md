@@ -1048,29 +1048,28 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   had two of one kind in any sample to 25 minutes. One game does not show that the
   duplicates are gone.
 - **Research for a land-only unit waits for a land route.** The Stealth Ripper, Warrior
-  Grunt, Crusher and Hydra move only on land, so their entries need
-  `CanDeployLandFromBase` true (maintainer's ruling, 2026-12-21). The Bug Faction AI's
-  entries have no such guard. The Fast Needler is `Amphibious`, so its entry does not
-  test it. The test comes before the affordability tests, as in the other fabber entries.
-  A group stops at its first failed condition
+  Grunt, Crusher and Hydra move only on land, so their entries have two groups
+  (maintainer's rulings, 2026-12-21). On a planet with enemies (`AloneOnPlanet` false) the
+  group needs `CanDeployLandFromBase` true. On a planet held alone the group does not test
+  the route, because the hives there build these units to send to another planet. The Bug
+  Faction AI's entries have no such guard. The Fast Needler is `Amphibious`, so its entry
+  has one group and tests neither. Both tests come before the affordability tests, as in
+  the other fabber entries. A group stops at its first failed condition
   ([How conditions are evaluated](ai-engine.md#how-conditions-are-evaluated)), so where
-  the test is false these entries never reach the affordability tests, and cannot set
-  `DesireMetal` or `DesireEnergy`.
+  the route test is false on a planet with enemies these entries never reach the
+  affordability tests, and cannot set `DesireMetal` or `DesireEnergy`.
 
-  **Reported (dev team), 2026-12-01:** while the AI knows of no enemy on the planet, the
-  test is true if the planet has any land, with no route test. On a map with mirrored
-  start positions it tests a route to the mirrored starts instead. So on an unmirrored
-  map, an army with no land route can still do this research before it finds the enemy.
-  The hive entries for these units use the same test, so they pass then too.
+  **Reported (dev team), 2026-12-01:** while the AI knows of no enemy on the planet,
+  `CanDeployLandFromBase` is true if the planet has any land, with no route test. On a map
+  with mirrored start positions it tests a route to the mirrored starts instead. So on an
+  unmirrored map, an army with no land route can still do this research before it finds the
+  enemy. The hive entries for these units use the same test, so they pass then too.
 
-  The hive entries also build these units on a planet held alone, to send to another
-  planet, and that group does not test the route. The research entries have no such
-  group, because the test normally passes there: in one game, a Q-Uber Bugs army that
-  held its planet alone got true at every check. It can still be false on a mirrored map,
-  or where the AI knows of an enemy that `AloneOnPlanet` does not count, such as an
-  orbital unit or an economy building. No base there does this research, so unless
-  another planet has done it, the hives send Rippers and Grunts, and no Crushers or
-  Hydras.
+  The second group matters where the route test is false on a planet held alone: on a
+  mirrored map, or where the AI knows of an enemy that `AloneOnPlanet` does not count,
+  such as an orbital unit or an economy building. Without it, no base there would do this
+  research, and unless another planet had done it, the hives would send Rippers and
+  Grunts, and no Crushers or Hydras.
 
   **Tested:** on build 124757 with Bug Faction 1.41, on 2026-12-21, at economy 5. On
   Fractured Islands, a mirrored map, a Q-Uber and a Q-Bronze Bugs army each had the three
@@ -1079,7 +1078,20 @@ for a second one. `validate:base-install` holds the token tests in this file to 
   minutes, and Q-Uber had the Warrior Grunt's and was building the Stealth Ripper's. With
   it, both armies researched the Fast Needler and none of the other four. On Duelist,
   whose start planet is land, it was true there at every check, and Q-Uber started all
-  four within eleven sim minutes.
+  four within eleven sim minutes. Those games had one group in each entry.
+
+  **Tested:** the two groups, on the same build and date, in games of nine sim minutes on a
+  system of two copies of Fractured Islands. Both armies started on the first. On the
+  second, one Bugs army had the hives and air fabbers on an island, and the enemy had only
+  energy plants, on another island. There `AloneOnPlanet` was true and
+  `CanDeployLandFromBase` false at every check in both of Q-Bronze's games. With one group
+  in each entry, Q-Bronze built the Fast Needler's research and none of the other four.
+  With two, it also built the Stealth Ripper's and the Warrior Grunt's. The Crusher's and
+  the Hydra's got as far as `CanFindPlaceToBuild` and found no place, as did all four when
+  Q-Uber held the planet, where the Fast Needler's found none either. On the first planet,
+  with the enemy present, both groups failed at every check. On Duelist, Q-Bronze built the
+  Stealth Ripper's and the Warrior Grunt's on the start planet, where `AloneOnPlanet` was
+  false at every check.
 
 - **Orbital research waits for its factory.** The Bug Faction AI's orbital research
   entries have no hive guard. Queller's wait for an advanced orbital factory (the Gas
