@@ -313,9 +313,9 @@ function cannotBeCommander(found, types, resolvers) {
 }
 
 // A fabber build tries only bases that are not threatened, with one exception: a
-// Commander on a planet it shares with an enemy tries its main base whatever its
-// state. So an entry that waits for a threatened base, and that no Commander can take,
-// never builds. Per the PA dev team's reference.
+// Commander held to the main base tries that base whatever its state. So an entry that
+// waits for a threatened base, and that no Commander can take, never builds. Per the PA
+// dev team's reference.
 function checkThreatenedFabberBuilds(tiers, mediaPath, installs, findings) {
   const types = commanderTypes(mediaPath, installs);
   if (!types.has("Commander")) {

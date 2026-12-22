@@ -740,8 +740,8 @@ add(["BaseThreatened"], {
     "`AntiSurface` threat in its outer radius, about 1.4 times the base radius, " +
     "becomes Active; any amount above zero makes it Alerted or worse. An ordinary " +
     "fabber build only tries Active bases, so this cannot be true there. It can be " +
-    "true for a Commander on a planet shared with an enemy, which tries the main " +
-    "base whatever its status, and in a factory build, which measures the " +
+    "true for a Commander held to the main base, which tries that base whatever " +
+    "its status, and in a factory build, which measures the " +
     "factory's own base. A Colonel has no Commander type, so it is an ordinary " +
     "fabber here.",
 });
