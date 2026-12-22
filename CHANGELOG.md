@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v5.30.1 - 2026-12-22
+
+- Bug armies research land-only units only where land units can reach the enemy, or on a planet that they hold alone
+
 ## v5.30.0 - 2026-12-17
 
 - In an army with Commanders of more than one faction, a full nuke or anti-nuke launcher no longer stops another faction's launcher in the same base from building missiles

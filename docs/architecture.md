@@ -542,8 +542,10 @@ unit.
 ([engine vocabulary](engine-vocabulary.md#bases)). The bot and vehicle factory entries
 at priority 97 and 199, which build the army, use it by how the unit moves: the
 `navigation.type` of its spec, not its unit types. Fabber entries are outside this rule,
-except that a hover or amphibious fabber does not test it, at any priority: the Exiles
-Hover Fabricator and Advanced Hover Fabricator.
+with these exceptions. A hover or amphibious fabber does not test it, at any priority: the
+Exiles Hover Fabricator and Advanced Hover Fabricator. The Bug Faction's research entries
+follow the rule by how the researched unit moves: see
+[Faction mods](factions.md#research).
 No validator checks it, so keep it by hand when you copy an entry from its MLA twin.
 
 - A unit that moves only on land needs `CanDeployLandFromBase` true in each group that

@@ -372,10 +372,17 @@ narrow which bases are tried:
 
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
 - **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
-- **A Commander that shares its planet with an enemy tries the main base only**, whatever
-  `base_sort` says, and that try ignores the base's status. On a planet the AI has to
-  itself the Commander follows the ordinary rule. A Colonel has no Commander type, so it
-  is always an ordinary fabber.
+- **A Commander tries the main base only, until the AI has seen the whole planet and knows
+  of no enemy there.** This applies whatever `base_sort` says, and that try ignores the
+  base's status. So a planet with no enemy also holds the Commander until the AI has seen
+  all of it. A Commander that is not held follows the ordinary rule. The condition is
+  **Reported (dev team), 2026-12-22**, and not tested in a game. It corrects the
+  2026-12-01 reading, which was a planet shared with an enemy. A Colonel has no Commander
+  type, so it is always an ordinary fabber. **Open question.** Whether the Commander is
+  held again when the AI finds an enemy there later. A game would show it: give the AI a
+  second base on a planet it has fully seen, and a Commander build that can pass only at
+  that base. Once the Commander builds it, spawn an enemy that the AI can see and whose
+  `AntiSurface` threat reaches neither base, and see whether the Commander builds it again.
 - **`FromPerimeter` does not always sort.** The base list is sorted once per fabber and
   kept between items. It is re-sorted for a `FromMainBase` or `FromBuilder` item, but
   never for a `FromPerimeter` item once any sort has happened. So `FromPerimeter` gives
@@ -386,6 +393,10 @@ narrow which bases are tried:
 The orders, where they do apply: `FromMainBase` is the main base first and then the rest
 nearest to it, not the main base alone. `FromBuilder` is nearest to the fabber first.
 Ties have no fixed order, and a missing or unknown `base_sort` means `FromMainBase`.
+
+**Idle Commanders. Reported (dev team), 2026-12-22:** a Commander with nothing to do is
+sent back to the army's main economy base, whether or not there is an enemy on the planet.
+This is separate from the main-base rule for builds above. Not tested in a game.
 
 **Base status.** Every base starts Active. Every five seconds - every thirty when the AI
 has no base on the planet that is not Inactive - each base is checked for enemy
@@ -462,9 +473,10 @@ their conditions for a planet where the AI had only three tanks and an energy pl
 
 ### A base's metal and energy spots
 
-**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-16 and
-2026-12-17, not run. Where a paragraph names no build, the dev team said it holds for
-the public release, the labs build 124754 and `main`. They call the release they read
+**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-16,
+2026-12-17 and 2026-12-19, not run. Where a paragraph names no build, the dev team said
+it holds for the public release, the labs build 124754 and `main`. The answers of
+2026-12-19 were read on `main` and an unreleased branch. They call the release they read
 124717; the public build that these documents name elsewhere is 124731, and the answers
 do not say how the two relate. The dev team plans to change most of what this subsection
 describes. Issue #427 has the planned behaviour, and how to tell that a build has it.
@@ -516,7 +528,10 @@ when the army cannot build the unit.
 **The kept list.** Each base keeps its own list of metal spots. Of the spots in the
 base's range ([which build a claim describes](#which-build-a-claim-describes) says which
 those are), it keeps the ones where the basic extractor passes the terrain check,
-whether or not the army can build that extractor.
+whether or not the army can build that extractor. That is the unit the
+`BasicMetalExtractor` key names, or the one the Commander's `ai_metal_extractor_names`
+gives. It drops any spot where the advanced extractor would overlap a control point
+(2026-12-19).
 
 **When a spot is open.** The check asks the game which structures stand on the spot's
 box, then what the AI's army knows of each one. The dev team read this on `main`.
@@ -532,9 +547,9 @@ box, then what the AI's army knows of each one. The dev team read this on `main`
 Three things follow:
 
 - **A structure the AI saw once blocks its spot for as long as it stands, with no time
-  limit, and stops the moment it is destroyed**, whether the AI sees that or not. The
-  check reads the structures that stand and the army's state for each. It does not read
-  the [threat memory](#threat-memory).
+  limit.** The check reads the structures that stand and the army's state for each. It
+  does not read the [threat memory](#threat-memory). The dev team inferred, and did not
+  trace, that a structure destroyed out of sight stops blocking at once (2026-12-19).
 - **The Basic tests pass on a spot that holds only the AI's own advanced extractor.**
   `BaseHasEmptyMetalSpotForBasic` and `CanFindMetalSpotToBuildBasic` are sized by the
   basic extractor, and the stock basic extractor lists the advanced one in
@@ -555,12 +570,19 @@ false, and `AllEnergySpotsFull` is true. The release has no energy-spot code.
 **What else reads the kept list.** Besides the spot conditions, three decisions:
 
 - **How full a base is**, which is the share of its kept spots that are taken. A base
-  with no kept spots counts as full. The AI's wish to found a base for metal reads this
+  with no kept spots counts as full. With the stock extractors, a spot that holds only
+  the AI's own advanced extractor counts as taken here (2026-12-19), while the Basic
+  tests read it as open (2026-12-17). The dev team says that split comes from the
+  content, not the code: the stock basic extractor lists the advanced one in
+  `replaceable_units`, and not the other way round. They infer that extractors with
+  other lists behave differently. The AI's wish to found a base for metal reads this
   figure; the note on `UnableToExpand` in
   [engine vocabulary](engine-vocabulary.md#build-condition-types) has that rule.
 - **A move of the main base for spots.** While the army has no factory and no metal
   production on the planet, and the main base has no open kept spot, the AI moves the
-  main base to the nearest base that has one. If no base has one, the main base stays.
+  main base to the nearest base that has one. Here, and in the next decision, a spot
+  that holds only the AI's own advanced extractor counts as open, with the stock
+  extractors (2026-12-19). If no base has one, the main base stays.
   While this holds, the two factory reasons for a move are not tried: that the main
   base cannot build the first factory, or any starting factory. This move is separate
   from the move of an Inactive main base under
@@ -575,15 +597,17 @@ there does not move its main base, for spots or for a factory, and each new base
 founds becomes the main base until it has a factory.
 
 **What counts the planet's spots instead.** The start location, scouting, the landing
-site on another planet, the search for where to found a base, and a planet's value
-count the planet's metal spots, not a base's list. The start location and the planet's
-value read the planet each time. For the other three the AI counts the spots at each
-intel point once, at its first update, and never again; a resource expansion and the
-full-intel check skip a point whose count is zero. The dev team read this paragraph's
-count on `main` and on an unreleased branch. That first update comes during the landing
-phase: the sim runs from the start of landing, and the AI's update does not wait for
-units. The dev team inferred, and did not read, that the army has no unit yet at that
-update and is not marked defeated during landing.
+site on another planet, the search for where to found a base, a planet's value, and the
+checks of whether the AI has intel on the whole planet count the planet's metal spots,
+not a base's list. The start location, the planet's value and the whole-planet intel
+checks count again at each call (2026-12-19). Scouting, the landing site and the search
+for where to found a base use a count of the spots at each intel point that is taken
+once, at the AI's first update, and never again; the search for a resource expansion
+skips a point whose count is zero. The dev team read this paragraph's counts on `main`
+and on an unreleased branch. The AI's update does not wait for units, and the sim runs
+from the start of landing. The dev team inferred, and did not trace, that the first
+update therefore comes during the landing phase, that the army has no unit yet at that
+update, and that it is not marked defeated then.
 
 ### Which item a factory builds
 
@@ -1010,7 +1034,7 @@ What these documents say about the engine comes from more than one build of it.
 |                                | its source, with `main`, for the answers of 2026-12-16 on threat values, the   |
 |                                | networks and the expression parser, and for those of 2026-12-16 and 2026-12-17 |
 |                                | on metal and energy spots.                                                     |
-| Steam `labs`, 124755           | The build the whitelists, layout claims and error strings were last read from. |
+| Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -1641,10 +1665,9 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It can name any influence type. With `influence_type` left out, it sums every type.
 - With the stock values - `AntiSurface`, radius 10, less than 50 - it rarely changes
   anything for an ordinary fabber, whose base had no `AntiSurface` threat seconds ago.
-- It does decide the outcome in three cases: a Commander that shares its planet with an
-  enemy, which builds in its main base even under threat; a rule on another threat
-  type, such as `AntiAir`; and a threat that has just arrived or sits at the base's
-  edge.
+- It does decide the outcome in three cases: a Commander held to the main base, which
+  builds there even under threat; a rule on another threat type, such as `AntiAir`; and a
+  threat that has just arrived or sits at the base's edge.
 - It never applies to metal extractors or control points.
 - It is used only if `radius` is above 0 and `compare_type` is a known name.
 - The filtered list of sites is rebuilt every five to six seconds, so it can be that old.
@@ -2438,8 +2461,8 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749, 124750, 124751, 124754, and 124755 it comes immediately after,
-and that is the order the refresh asserts. The public release, 124731, has not been read since.
+On the labs builds 124749, 124750, 124751, 124754, 124755, and 124757 it comes immediately
+after, and that is the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 
@@ -2725,7 +2748,7 @@ the missile cost cut to 300 by a test mod:
 | Exiles NI-2 with `damage` 1                                                     | 3     | 0              |
 | Stock nuke with `damage`, `splash_damage`, `burn_damage`, and every radius at 0 | 3     | 2              |
 | Stock nuke with the same damage values at 0 and its stock radii                 | 3     | 0              |
-| Scourge Toxin Impactor, as Bug Faction ships it (`damage` 0, radii not 0)       | 4     | 0              |
+| Scourge Toxin Impactor, as Bug Faction 1.40 ships it (`damage` 0, radii not 0)  | 4     | 0              |
 
 In none of these games did the sim stop with the server still running, and the Bug
 Faction AI fired its impactor in every game it had launchers. Not tested: the Exiles
