@@ -372,12 +372,16 @@ narrow which bases are tried:
 
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
 - **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
-- **A Commander that shares its planet with an enemy tries the main base only**, whatever
-  `base_sort` says, and that try ignores the base's status. **Reported (dev team),
-  2026-12-22:** the rule holds until the AI has seen the whole planet and knows of no
-  enemy there, so it also holds on a planet with no enemy that the AI has not fully seen.
-  After that the Commander follows the ordinary rule. Not tested in a game. A Colonel has
-  no Commander type, so it is always an ordinary fabber.
+- **A Commander tries the main base only, until the AI has seen the whole planet and knows
+  of no enemy there.** This applies whatever `base_sort` says, and that try ignores the
+  base's status. So a planet with no enemy also holds the Commander until the AI has seen
+  all of it. A Commander that is not held follows the ordinary rule. The condition is
+  **Reported (dev team), 2026-12-22**, and not tested in a game. It corrects the
+  2026-12-01 reading, which was a planet shared with an enemy. A Colonel has no Commander
+  type, so it is always an ordinary fabber. **Open question.** Whether the Commander is
+  held again when the AI finds an enemy there later. A game would show it: give the AI a
+  second base on a planet it has fully seen, spawn an enemy in its sight, and see whether
+  the Commander still builds at the second base.
 - **`FromPerimeter` does not always sort.** The base list is sorted once per fabber and
   kept between items. It is re-sorted for a `FromMainBase` or `FromBuilder` item, but
   never for a `FromPerimeter` item once any sort has happened. So `FromPerimeter` gives
@@ -1660,10 +1664,9 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It can name any influence type. With `influence_type` left out, it sums every type.
 - With the stock values - `AntiSurface`, radius 10, less than 50 - it rarely changes
   anything for an ordinary fabber, whose base had no `AntiSurface` threat seconds ago.
-- It does decide the outcome in three cases: a Commander that shares its planet with an
-  enemy, which builds in its main base even under threat; a rule on another threat
-  type, such as `AntiAir`; and a threat that has just arrived or sits at the base's
-  edge.
+- It does decide the outcome in three cases: a Commander held to the main base, which
+  builds there even under threat; a rule on another threat type, such as `AntiAir`; and a
+  threat that has just arrived or sits at the base's edge.
 - It never applies to metal extractors or control points.
 - It is used only if `radius` is above 0 and `compare_type` is a known name.
 - The filtered list of sites is rebuilt every five to six seconds, so it can be that old.
