@@ -380,8 +380,9 @@ narrow which bases are tried:
   2026-12-01 reading, which was a planet shared with an enemy. A Colonel has no Commander
   type, so it is always an ordinary fabber. **Open question.** Whether the Commander is
   held again when the AI finds an enemy there later. A game would show it: give the AI a
-  second base on a planet it has fully seen, spawn an enemy in its sight, and see whether
-  the Commander still builds at the second base.
+  second base on a planet it has fully seen, and a Commander build that can pass only at
+  that base. Once the Commander builds it, spawn an enemy that the AI can see and whose
+  `AntiSurface` threat reaches neither base, and see whether the Commander builds it again.
 - **`FromPerimeter` does not always sort.** The base list is sorted once per fabber and
   kept between items. It is re-sorted for a `FromMainBase` or `FromBuilder` item, but
   never for a `FromPerimeter` item once any sort has happened. So `FromPerimeter` gives
