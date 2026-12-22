@@ -373,9 +373,11 @@ narrow which bases are tried:
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
 - **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
 - **A Commander that shares its planet with an enemy tries the main base only**, whatever
-  `base_sort` says, and that try ignores the base's status. On a planet the AI has to
-  itself the Commander follows the ordinary rule. A Colonel has no Commander type, so it
-  is always an ordinary fabber.
+  `base_sort` says, and that try ignores the base's status. **Reported (dev team),
+  2026-12-22:** the rule holds until the AI has seen the whole planet and knows of no
+  enemy there, so it also holds on a planet with no enemy that the AI has not fully seen.
+  After that the Commander follows the ordinary rule. Not tested in a game. A Colonel has
+  no Commander type, so it is always an ordinary fabber.
 - **`FromPerimeter` does not always sort.** The base list is sorted once per fabber and
   kept between items. It is re-sorted for a `FromMainBase` or `FromBuilder` item, but
   never for a `FromPerimeter` item once any sort has happened. So `FromPerimeter` gives
@@ -386,6 +388,10 @@ narrow which bases are tried:
 The orders, where they do apply: `FromMainBase` is the main base first and then the rest
 nearest to it, not the main base alone. `FromBuilder` is nearest to the fabber first.
 Ties have no fixed order, and a missing or unknown `base_sort` means `FromMainBase`.
+
+**Idle Commanders. Reported (dev team), 2026-12-22:** a Commander with nothing to do is
+sent back to the army's main economy base, whether or not there is an enemy on the planet.
+This is separate from the main-base rule for builds above. Not tested in a game.
 
 **Base status.** Every base starts Active. Every five seconds - every thirty when the AI
 has no base on the planet that is not Inactive - each base is checked for enemy
