@@ -1034,7 +1034,7 @@ What these documents say about the engine comes from more than one build of it.
 |                                | its source, with `main`, for the answers of 2026-12-16 on threat values, the   |
 |                                | networks and the expression parser, and for those of 2026-12-16 and 2026-12-17 |
 |                                | on metal and energy spots.                                                     |
-| Steam `labs`, 124755           | The build the whitelists, layout claims and error strings were last read from. |
+| Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
@@ -2461,8 +2461,8 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749, 124750, 124751, 124754, and 124755 it comes immediately after,
-and that is the order the refresh asserts. The public release, 124731, has not been read since.
+On the labs builds 124749, 124750, 124751, 124754, 124755, and 124757 it comes immediately
+after, and that is the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
 
