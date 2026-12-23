@@ -370,8 +370,10 @@ one condition group passes, measured against that base. Then, of all the items t
 found a base at the same, highest priority, **one is picked at random**. Each passing item
 has the same chance, so two items that build the same factory double its chance. If no
 place can be found for the one picked, nothing is built, and a Commander picks again about
-a second later (**Reported (dev team), 2026-12-23**). Four things narrow which bases are
-tried:
+a second later. In a new base, the AI works out where bot and vehicle factories fit first,
+and air and naval ones about two seconds later, so a pick in between leaves those two out.
+The last three sentences are **Reported (dev team), 2026-12-23**. Four things narrow which
+bases are tried:
 
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
 - **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
@@ -679,20 +681,31 @@ So on a planet with no metal spots, an army with no factory and no metal product
 there does not move its main base, for spots or for a factory, and each new base it
 founds becomes the main base until it has a factory.
 
+Three more points on the moves are from the dev team's answer of 2026-12-23, read from
+`main` and the labs build of that day. An open energy spot counts like an open metal spot
+for them on the labs build. Once an army has a finished fabber and none that is air or
+naval, it ignores metal under water at every base but the main one. And nothing stops the
+main base from going back and forth: in a game on Headwind on the labs build 124757, a
+Q-Uber 1v1 army's main base went through bases 0, 8, 0, 9, 0, 25, 0, and 8.
+
 **An army whose main base has no open spot when its first factory starts can go without
 metal.** The move for spots needs an army with no factory, and a Commander on a shared
 planet builds only at the main base, so it builds no extractors. That is the dev team's
 reading. **Tested:** on Steam's `labs` build 124757, on 2026-12-23, 52 stock armies played
-two-player games on Headwind, where the metal near the starts is under water.
+two-player games of five minutes or longer on Headwind, where the metal near the starts is
+under water.
 
 - 34 armies moved their main base before the Commander's first build check. All of them
-  had 3 to 10 extractors at five minutes.
-- 15 armies never moved it. 12 of them had no extractor at five minutes, and the other 3
-  had opened with an air factory. 8 of the 12 were Easy AIs, which had founded no second
-  base by then, so they had nowhere to move it to.
+  had 3 to 10 extractors at five minutes. All have a `per_expansion_delay` of 0.
+- 15 armies had not moved it by the end of the game. 12 of them had no extractor at five
+  minutes, and the other 3, all Normal, had opened with an air factory. 8 of the 15 were
+  Easy and 4 were Normal, whose `per_expansion_delay` of 900 and 120 seconds leaves them no
+  second base to move to that early.
+- The other 3 of the 15, two Hard and one Normal+, have a delay of 0 and had founded other
+  bases. They opened with a bot factory and had no extractor at five minutes. One of the
+  Hard AIs had `debug` on a probe of the metal tests: its main base had no open spot in any
+  of the Commander's 24 checks, while another of its bases had one.
 - 3 armies moved it later, and had 0 to 2.
-- One of the 12, a Hard AI, had `debug` on a probe of the metal tests. The main base had no
-  open spot in any of the Commander's 24 checks, while another of its bases had one.
 
 The first build check was logged only in the games with probes, and the other games are
 assumed to match them. The games repeat a few pairings of difficulty, so the counts are
