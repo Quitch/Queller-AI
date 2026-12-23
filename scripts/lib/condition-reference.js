@@ -1312,6 +1312,9 @@ const NEED_FABBER =
   "them. The test passes while the AI's fabbers of the kind divided by its factories " +
   "of the kind is below the fabber-to-factory ratio, up to `max_basic_fabbers` or " +
   "`max_advanced_fabbers`.";
+const FACTORY_SHARES =
+  " The formula is in " +
+  "[the `percent_*` fields](ai-engine.md#the-percent_-fields).";
 // The room check of NeedBasic*Factory, NeedAdvanced*Factory and NeedOrbitalLauncher.
 const ROOM_CHECK =
   " Before the test passes, a base must have room for the factory. That check goes " +
@@ -1342,7 +1345,8 @@ const NEED_FACTORY =
   "ratio), and defers to another planet that has a fabber but no factory. With " +
   "`boolean` true it then applies the basic-to-advanced ratio, and last it compares " +
   "this kind's share of the factories of its tier with `percent_vehicle`, " +
-  "`percent_bot`, `percent_air` or `percent_naval`.";
+  "`percent_bot`, `percent_air` or `percent_naval`." +
+  FACTORY_SHARES;
 const NEED_ORBITAL =
   " There is no `boolean` ratio and no minimum-fabber step, but the test defers to " +
   "another planet that has a fabber but no factory, as the other factory tests do.";
@@ -1382,7 +1386,8 @@ add(
       " The name is `OrbitalLauncher`." +
       NEED_ORBITAL +
       " Last, it compares launchers divided by all basic factories with " +
-      "`percent_orbital`.",
+      "`percent_orbital`." +
+      FACTORY_SHARES,
     NeedOrbitalFactory:
       WANTS +
       " It counts orbital factories as `Orbital & Factory - Land`, and needs both " +
@@ -1390,7 +1395,8 @@ add(
       "check." +
       NEED_ORBITAL +
       " Last, it compares orbital factories divided by all advanced factories with " +
-      "`percent_orbital`.",
+      "`percent_orbital`." +
+      FACTORY_SHARES,
   }
 );
 add(
