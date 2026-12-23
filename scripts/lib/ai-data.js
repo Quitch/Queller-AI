@@ -162,6 +162,19 @@ function* conditionsOf(entry) {
   }
 }
 
+// The unit-type expressions in one build entry, each with the field that holds it.
+function* entryExpressions(entry) {
+  const rules = entry.placement_rules?.unit_count_rules;
+  for (const rule of Array.isArray(rules) ? rules : []) {
+    yield [rule?.unit_type_string, "unit_type_string"];
+  }
+  for (const condition of conditionsOf(entry)) {
+    for (const field of ["unit_type_string0", "unit_type_string1"]) {
+      yield [condition[field], field];
+    }
+  }
+}
+
 // Every place a unit-type expression can appear in a tier: the expression, the location a
 // finding about it should point at, and the field that holds it. Four unrelated shapes -
 // unit map entries, platoon template squads, placement rules and build conditions - and
@@ -187,14 +200,8 @@ function* unitTypeExpressions(tier) {
       continue;
     }
     const at = `${tier.name}/${file} ("${entry.name}")`;
-    const rules = entry.placement_rules?.unit_count_rules;
-    for (const rule of Array.isArray(rules) ? rules : []) {
-      yield [rule?.unit_type_string, at, "unit_type_string"];
-    }
-    for (const condition of conditionsOf(entry)) {
-      for (const field of ["unit_type_string0", "unit_type_string1"]) {
-        yield [condition[field], at, field];
-      }
+    for (const [expression, field] of entryExpressions(entry)) {
+      yield [expression, at, field];
     }
   }
 }
