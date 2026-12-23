@@ -367,8 +367,13 @@ engine source, 2026-12-01, the same in the public release and on `main`.
 
 **Fabber builds.** An item goes to the first base where its instance count allows it and
 one condition group passes, measured against that base. Then, of all the items that
-found a base at the same, highest priority, **one is picked at random**. Four things
-narrow which bases are tried:
+found a base at the same, highest priority, **one is picked at random**. Each passing item
+has the same chance, so two items that build the same factory double its chance. If no
+place can be found for the one picked, nothing is built, and a Commander picks again about
+a second later. In a new base, the AI works out where bot and vehicle factories fit first,
+and air and naval ones about two seconds later, so a pick in between leaves those two out.
+The last three sentences are **Reported (dev team), 2026-12-23**. Four things narrow which
+bases are tried:
 
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
 - **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
@@ -675,6 +680,36 @@ the dev team compared has no energy-spot code.
 So on a planet with no metal spots, an army with no factory and no metal production
 there does not move its main base, for spots or for a factory, and each new base it
 founds becomes the main base until it has a factory.
+
+Three more points on the moves are from the dev team's answer of 2026-12-23, read from
+`main` and the labs build of that day. An open energy spot counts like an open metal spot
+for them on the labs build. Once an army has a finished fabber and none that is air or
+naval, it ignores metal under water at every base but the main one. And nothing stops the
+main base from going back and forth: in a game on Headwind on the labs build 124757, a
+Q-Uber 1v1 army's main base went through bases 0, 8, 0, 9, 0, 25, 0, and 8.
+
+**An army whose main base has no open spot when its first factory starts can go without
+metal.** The move for spots needs an army with no factory, and a Commander on a shared
+planet builds only at the main base, so it builds no extractors. That is the dev team's
+reading. **Tested:** on Steam's `labs` build 124757, on 2026-12-23, 52 stock armies played
+two-player games of five minutes or longer on Headwind, where the metal near the starts is
+under water.
+
+- 34 armies moved their main base before the Commander's first build check. All of them
+  had 3 to 10 extractors at five minutes. All have a `per_expansion_delay` of 0.
+- 15 armies had not moved it by the end of the game. 12 of them had no extractor at five
+  minutes, and the other 3, all Normal, had opened with an air factory. 8 of the 15 were
+  Easy and 4 were Normal, whose `per_expansion_delay` of 900 and 120 seconds leaves them no
+  second base to move to that early.
+- The other 3 of the 15, two Hard and one Normal+, have a delay of 0 and had founded other
+  bases. They opened with a bot factory and had no extractor at five minutes. One of the
+  Hard AIs had `debug` on a probe of the metal tests: its main base had no open spot in any
+  of the Commander's 24 checks, while another of its bases had one.
+- 3 armies moved it later, and had 0 to 2.
+
+The first build check was logged only in the games with probes, and the other games are
+assumed to match them. The games repeat a few pairings of difficulty, so the counts are
+not rates. They do not show that the factory is what stopped the move.
 
 **What counts the planet's spots instead.** The start location, scouting, the landing
 site on another planet, the search for where to found a base, a planet's value, and the
@@ -2597,36 +2632,95 @@ The engine's own list is a contiguous string table in `server.exe`, parsed by
 is the cross-check that makes this table trustworthy. `ai_path` is read separately, by
 `AIBrain` rather than by `AIPersonality`.
 
-| Field                                                                                               | Controls                                                                                                                                 |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `ai_path`                                                                                           | Root for all seven load locations. Default `/pa/ai`.                                                                                     |
-| `idle`                                                                                              | AI does nothing at all.                                                                                                                  |
-| `percent_land`, `percent_vehicle`, `percent_bot`, `percent_air`, `percent_naval`, `percent_orbital` | Share of factory output by type. `Need*Factory` checks it against a kind's share of its factories. _Reported (dev team), 2026-12-03._    |
-| `percent_open_vehicle`, `_bot`, `_air`, `_naval`, `_orbital`                                        | Separate ratios for unopposed situations. Engine-supported, unused by stock data.                                                        |
-| `personality_tag`                                                                                   | Singular form. Engine-supported, unused; everything uses the plural.                                                                     |
-| `personality_tags`                                                                                  | Free-form flags read by `HasPersonalityTag`. **The primary hook for swapping behaviour.**                                                |
-| `metal_drain_check`, `energy_drain_check`                                                           | Back `CanAffordPotentialDrain`: the efficiency that must remain once a unit's drain is added. _Reported (dev team), 2026-12-01._         |
-| `metal_demand_check`, `energy_demand_check`                                                         | Back `CanAffordBuildDemand`. _Reported (dev team), 2026-12-01._                                                                          |
-| `micro_type`                                                                                        | `0` none, `1` platoon, `2` squad, as `ai.js` names them. Land attack platoons only - see below.                                          |
-| `go_for_the_kill`                                                                                   | Commit to finishing rather than consolidating.                                                                                           |
-| `priority_scout_metal_spots`                                                                        | Scouting prioritises metal spots.                                                                                                        |
-| `enable_commander_danger_responses`                                                                 | Commander flees when threatened.                                                                                                         |
-| `neural_data_mod`                                                                                   | Multiplies the AI's own strength as the networks see it. `1.0` is neutral - see above.                                                   |
-| `adv_eco_mod`, `adv_eco_mod_alone`                                                                  | How much economy before teching. Backs `HaveEcoForAdvanced`.                                                                             |
-| `factory_build_delay_min`, `factory_build_delay_max`                                                | Random stall between factory builds - the main handicap dial.                                                                            |
-| `unable_to_expand_delay`, `per_expansion_delay`                                                     | Seconds of failed attempts before `UnableToExpand` turns true, and the wait before each expansion.                                       |
-| `fabber_to_factory_ratio_basic`, `_advanced`                                                        | Back `Need*Fabber`. Also the minimum-fabber step of `NeedBasic*`/`NeedAdvanced*Factory`. _Reported (dev team), 2026-12-03._              |
-| `fabber_alone_on_planet_mod`, `factory_alone_on_planet_mod`                                         | Multipliers applied when alone on a planet.                                                                                              |
-| `basic_to_advanced_factory_ratio`                                                                   | Applied by every `NeedBasic*Factory` and `NeedAdvanced*Factory` condition when its `boolean` is true. _Reported (dev team), 2026-12-01._ |
-| `min_basic_fabbers`, `max_basic_fabbers`                                                            | Back `MetMinBasicFabberCount`. Also gate `NeedBasic*Factory` and cap `NeedBasic*Fabber`. _Reported (dev team), 2026-12-03._              |
-| `min_advanced_fabbers`, `max_advanced_fabbers`                                                      | Back `MetMinAdvancedFabberCount`. Also gate `NeedAdvanced*Factory` and cap `NeedAdvanced*Fabber`. _Reported (dev team), 2026-12-03._     |
-| `intel_spacing`                                                                                     | Radar spacing. Engine-supported, unused by stock data.                                                                                   |
-| `starting_location_evaluation_radius`                                                               | Radius for start-location scoring.                                                                                                       |
+| Field                                                                               | Controls                                                                                                                                 |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai_path`                                                                           | Root for all seven load locations. Default `/pa/ai`.                                                                                     |
+| `idle`                                                                              | AI does nothing at all.                                                                                                                  |
+| `percent_vehicle`, `percent_bot`, `percent_air`, `percent_naval`, `percent_orbital` | Factory proportions for `Need*Factory` - see below. _Reported (dev team), 2026-12-23._                                                   |
+| `percent_land`                                                                      | Split 50-50 between vehicle and bot when either is missing - see below. _Reported (dev team), 2026-12-23._                               |
+| `percent_open_vehicle`, `_bot`, `_air`, `_naval`, `_orbital`                        | No longer choose the opening, only where the main base goes - see below. Unused by stock data. _Reported (dev team), 2026-12-23._        |
+| `personality_tag`                                                                   | Singular form. Engine-supported, unused; everything uses the plural.                                                                     |
+| `personality_tags`                                                                  | Free-form flags read by `HasPersonalityTag`. **The primary hook for swapping behaviour.**                                                |
+| `metal_drain_check`, `energy_drain_check`                                           | Back `CanAffordPotentialDrain`: the efficiency that must remain once a unit's drain is added. _Reported (dev team), 2026-12-01._         |
+| `metal_demand_check`, `energy_demand_check`                                         | Back `CanAffordBuildDemand`. _Reported (dev team), 2026-12-01._                                                                          |
+| `micro_type`                                                                        | `0` none, `1` platoon, `2` squad, as `ai.js` names them. Land attack platoons only - see below.                                          |
+| `go_for_the_kill`                                                                   | Commit to finishing rather than consolidating.                                                                                           |
+| `priority_scout_metal_spots`                                                        | Scouting prioritises metal spots.                                                                                                        |
+| `enable_commander_danger_responses`                                                 | Commander flees when threatened.                                                                                                         |
+| `neural_data_mod`                                                                   | Multiplies the AI's own strength as the networks see it. `1.0` is neutral - see above.                                                   |
+| `adv_eco_mod`, `adv_eco_mod_alone`                                                  | How much economy before teching. Backs `HaveEcoForAdvanced`.                                                                             |
+| `factory_build_delay_min`, `factory_build_delay_max`                                | Random stall between factory builds - the main handicap dial.                                                                            |
+| `unable_to_expand_delay`, `per_expansion_delay`                                     | Seconds of failed attempts before `UnableToExpand` turns true, and the wait before each expansion.                                       |
+| `fabber_to_factory_ratio_basic`, `_advanced`                                        | Back `Need*Fabber`. Also the minimum-fabber step of `NeedBasic*`/`NeedAdvanced*Factory`. _Reported (dev team), 2026-12-03._              |
+| `fabber_alone_on_planet_mod`, `factory_alone_on_planet_mod`                         | Multipliers applied when alone on a planet.                                                                                              |
+| `basic_to_advanced_factory_ratio`                                                   | Applied by every `NeedBasic*Factory` and `NeedAdvanced*Factory` condition when its `boolean` is true. _Reported (dev team), 2026-12-01._ |
+| `min_basic_fabbers`, `max_basic_fabbers`                                            | Back `MetMinBasicFabberCount`. Also gate `NeedBasic*Factory` and cap `NeedBasic*Fabber`. _Reported (dev team), 2026-12-03._              |
+| `min_advanced_fabbers`, `max_advanced_fabbers`                                      | Back `MetMinAdvancedFabberCount`. Also gate `NeedAdvanced*Factory` and cap `NeedAdvanced*Fabber`. _Reported (dev team), 2026-12-03._     |
+| `intel_spacing`                                                                     | Radar spacing. Engine-supported, unused by stock data.                                                                                   |
+| `starting_location_evaluation_radius`                                               | Radius for start-location scoring.                                                                                                       |
 
 `display_name` and `name` are UI-only and never reach the engine.
 
 `econ_rate` is **not** a personality field - it is a raw economy multiplier attached to
 the army. Galactic War uses it heavily, and the neural-net training config sets it to 2.
+
+### The `percent_*` fields
+
+**Reported (dev team), 2026-12-23,** read from `main` and not run.
+
+**Factory shares.** The last step of each `Need*Factory` condition passes when:
+
+```text
+share of this tier's factories on the planet x sum of the values <= the kind's own value
+```
+
+- **Only the proportions count.** A total above or below 1 does no harm, although the
+  comment block in `ai.js` gives each field a range of `[0 1]`.
+- **The sum holds only the kinds that the AI can build there at that moment.** If it can
+  build vehicles or bots but not both, the one it can build gets both values added
+  together.
+- **This step cannot refuse every kind.** A kind at exactly its share passes, and at least
+  one kind that can be built always does. The steps before it can still refuse:
+  [engine vocabulary](engine-vocabulary.md#build-condition-types) has those, and says
+  which factories each kind is measured against.
+- **A value of `0` does not rule a kind out.** While the AI has no factory of that kind on
+  the planet, its share is 0 and the test passes, so the AI can still build one.
+- **Orbital can be left out.** The other kinds also pass if they are within their share of
+  a sum without orbital.
+
+**Missing fields.** What vehicles and bots get depends on which fields are set. The dev
+team found this the same in the older builds it compared, and did not name them.
+
+| The personality sets                       | Vehicles and bots get                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------- |
+| `percent_vehicle` and `percent_bot`        | Their own values. `percent_land` is ignored.                                  |
+| `percent_land`, and at most one of the two | Half of `percent_land` each. A `percent_vehicle` or `percent_bot` is ignored. |
+| No `percent_land`                          | Their own values, or the default for one that is missing.                     |
+
+The defaults are vehicle 0.45, bot 0.25, air 0.2, naval 0.05, and orbital 0.05.
+
+The palobby wiki calls `percent_land` "no longer used", which is wrong: stock Galactic War
+depends on it. Its faction personalities set `percent_land` and neither of the other two.
+When a war is generated, `gw_start.js` adds both to the ordinary enemies, which then
+ignore `percent_land`. It does not add them to a boss, so a boss with `percent_land` 0.4
+gets 0.2 for vehicles and 0.2 for bots.
+
+**`percent_open_*`.** These fields no longer choose the opening. They once picked the
+first factory in `Need*Factory`. A comment in the code says why that check was removed: an
+AI that could not build its preferred first factory never built a second one either. One
+side effect is left: the AI may move its main base if the preferred kind of factory does
+not fit there. On 2026-12-23 a repair was under discussion and nothing had been built (PA
+bug 389). A field that is left out takes the value of its `percent_*` field, after
+`percent_land` has been split.
+
+Two more points are from the dev team's answer of 2026-12-22, read from `main` and the
+labs build 124757:
+
+- The preferred kind is picked from `percent_open_vehicle`, `_bot`, and `_air`, so it is
+  never a naval factory or an Orbital Launcher. If nothing is picked, this reason for a
+  move is skipped.
+- The pick has two defects, also in PA bug 389. Air is compared with itself, so it is
+  never picked. The bot check reads `percent_bot` where it should read `percent_open_bot`.
 
 ### `micro_type`
 
@@ -2803,7 +2897,9 @@ say that `main` and the release of that day, 124755, have all three. It had repr
 first two, whose fixes had not started, and was fixing the third. The row on fabber builds
 is from [tests here](#no-usable-fabber-build) on the labs build 124757. The dev team
 found the cause in the code on 2026-12-23 and says that `main` has it too; the release was
-not tested. Data written around one of these needs revisiting when it is fixed.
+not tested. The row on the opening is from its answers of 2026-12-22 and 2026-12-23, read
+from `main` and the labs build 124757. Data written around one of these needs revisiting
+when it is fixed.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -2825,6 +2921,7 @@ not tested. Data written around one of these needs revisiting when it is fixed.
 | Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | no          |
 | Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
 | Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands (PA bug 2379).                                                   | yes         |
+| Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).              | yes         |
 
 #### Missiles with 0 direct damage
 

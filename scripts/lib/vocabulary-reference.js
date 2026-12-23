@@ -834,7 +834,10 @@ const NEED_SOURCE =
   "order of the unit list, the build-arm drain and its stock sum, the room check, " +
   "the order of the factory checks, the shares compared with `percent_*` and the " +
   "fabber ratio are also later: they are the dev team's two answers of 2026-12-03 " +
-  "to questions from Legion-Expansion issue #805. ";
+  "to questions from Legion-Expansion issue #805. In the note on " +
+  "`CanFindMetalSpotToBuildBasic`, the part on where the path starts and on the " +
+  "shared answer is their answer of 2026-12-23, read from `main` and the labs build " +
+  "124757. ";
 
 function sourceLine(generatedFrom) {
   const scanned =
