@@ -162,6 +162,43 @@ function* conditionsOf(entry) {
   }
 }
 
+// Every place a unit-type expression can appear in a tier: the expression, the location a
+// finding about it should point at, and the field that holds it. Four unrelated shapes -
+// unit map entries, platoon template squads, placement rules and build conditions - and
+// the callers care about none of that, only that they have seen all of them. A missing
+// field is yielded as undefined. ai-schema.js reports a container of the wrong shape, so
+// it is skipped here.
+function* unitTypeExpressions(tier) {
+  for (const [key, { file, entry }] of tier.unitMap) {
+    yield [entry.unit_types, `${tier.name}/${file} ("${key}")`, "unit_types"];
+  }
+  for (const [name, { file, definition }] of tier.templates) {
+    const squads = Array.isArray(definition.units) ? definition.units : [];
+    for (const squad of squads) {
+      yield [
+        squad.unit_types,
+        `${tier.name}/${file} ("${name}")`,
+        "unit_types",
+      ];
+    }
+  }
+  for (const { file, entry } of tier.builds) {
+    if (!entry) {
+      continue;
+    }
+    const at = `${tier.name}/${file} ("${entry.name}")`;
+    const rules = entry.placement_rules?.unit_count_rules;
+    for (const rule of Array.isArray(rules) ? rules : []) {
+      yield [rule?.unit_type_string, at, "unit_type_string"];
+    }
+    for (const condition of conditionsOf(entry)) {
+      for (const field of ["unit_type_string0", "unit_type_string1"]) {
+        yield [condition[field], at, field];
+      }
+    }
+  }
+}
+
 // One tier: every unit-map key, template and build entry it contributes, flattened the
 // way the engine flattens them, each tagged with the file it came from so a finding can
 // point at a real line of a real file.
@@ -351,5 +388,6 @@ module.exports = {
   loadTiers,
   runAsScript,
   toPosix,
+  unitTypeExpressions,
   walk,
 };

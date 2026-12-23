@@ -33,12 +33,14 @@ const {
   findDuplicateKeys,
   loadTiers,
   runAsScript,
+  unitTypeExpressions,
 } = require("../lib/ai-data.js");
 const {
   MOVER_RULE,
   checkConditionContract,
   checkEntryContract,
   checkSeparatedConditions,
+  expressionMistake,
   kindOf,
   selectsMovers,
 } = require("../lib/build-contract.js");
@@ -535,6 +537,21 @@ function checkFactionNames(tier, findings) {
   }
 }
 
+// The PA dev team reported on 2026-12-23 that a mistake in a unit-type expression stops
+// the server on `main` as soon as an AI reads the file. Older builds read `Land Tank` as
+// `Land | Tank` and carry on. Every expression is checked, also one in a condition whose
+// test does not read it, because the report is about reading the file, not about running
+// the test.
+function checkExpressions(tier, findings) {
+  for (const [expression, at, field] of unitTypeExpressions(tier)) {
+    const mistake =
+      typeof expression === "string" ? expressionMistake(expression) : null;
+    if (mistake) {
+      findings.error(at, `${field} "${expression}" ${mistake}`);
+    }
+  }
+}
+
 // A name left here after its entry is renamed or deleted exempts nothing, and would
 // exempt any later entry that takes the name.
 function checkSwitchedOffUsed(names, findings, switchedOff = SWITCHED_OFF) {
@@ -615,6 +632,7 @@ function run(findings) {
       names.add(build.entry && build.entry.name);
       checkBuild(tier, build, findings);
     }
+    checkExpressions(tier, findings);
     checkSeparatedConditions(tier, findings);
     checkFactionNames(tier, findings);
   }
@@ -632,6 +650,7 @@ module.exports = {
   checkBuilders,
   checkBuildScalars,
   checkCondition,
+  checkExpressions,
   checkFactionNames,
   checkPlacement,
   checkSwitchedOffUsed,

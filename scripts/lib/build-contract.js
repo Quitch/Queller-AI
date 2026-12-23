@@ -338,6 +338,54 @@ function matchesExpression(expression, types) {
   );
 }
 
+// Whether the next token of an expression has to be a type name or an opening bracket.
+const wantsOperand = (previous) =>
+  previous === null || "&|-(".includes(previous);
+
+// What is wrong with one token, given the token before it and how many brackets are open.
+function tokenMistake(token, previous, depth) {
+  if (token === "(" || /^\w/.test(token)) {
+    return wantsOperand(previous)
+      ? null
+      : `has nothing between "${previous}" and "${token}"`;
+  }
+  if (!"&|-)".includes(token)) {
+    return `has a "${token}", which is not part of any expression`;
+  }
+  if (wantsOperand(previous)) {
+    return `has no type before a "${token}"`;
+  }
+  return token === ")" && depth === 0
+    ? 'has a ")" that closes no bracket'
+    : null;
+}
+
+// The first mistake in how an expression is written, or null (docs/ai-engine.md,
+// "Mistakes in an expression"). It reads the tokens itself, because topLevel accepts
+// anything. A type name that the engine does not have is ai-base-install.js's to report:
+// only the game's files say which names exist. A blank expression is not a mistake to the
+// engine, and the checks of the fields that must not be blank report it there.
+function expressionMistake(expression) {
+  let previous = null;
+  let depth = 0;
+  for (const token of expression.match(/\w+|[^\s\w]/gu) || []) {
+    const mistake = tokenMistake(token, previous, depth);
+    if (mistake) {
+      return mistake;
+    }
+    if (token === "(") {
+      depth++;
+    } else if (token === ")") {
+      depth--;
+    }
+    previous = token;
+  }
+  if (previous !== null && wantsOperand(previous)) {
+    return `has no type after the last "${previous}"`;
+  }
+  return depth > 0 ? 'has a "(" that is never closed' : null;
+}
+
 // Units a platoon cannot use stay with it and never return to the pool. An artillery
 // platoon uses one structure. A teleport platoon uses only what can walk through, which
 // ai-schema.js checks with every other platoon's squads (issue #268).
@@ -545,6 +593,7 @@ module.exports = {
   checkConditionContract,
   checkEntryContract,
   checkSeparatedConditions,
+  expressionMistake,
   ignoredParameters,
   kindOf,
   matchesExpression,

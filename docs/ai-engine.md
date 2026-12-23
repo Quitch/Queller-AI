@@ -2362,8 +2362,10 @@ stops the server: the dev team spoke only of files that an AI reads. A test unit
 
 `validate:base-install` reports an unknown name in Queller's data. Its rule is stricter
 than the engine's: a base-game spec must carry the name, or a faction mod in
-`scripts/lib/factions.js` must supply it. No validator looks for the other mistakes:
-on 2026-12-23, `Air Mobile` and `Air &` in a condition passed them all.
+`scripts/lib/factions.js` must supply it. `validate:schema` reports the other mistakes, in
+every unit map, platoon template, build condition, and placement rule. CI has no game
+install, so it finds those but not an unknown name: run `npm run verify` on a computer
+with the game to find both.
 
 ---
 
