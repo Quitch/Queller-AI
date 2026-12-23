@@ -2801,8 +2801,9 @@ Those answers do not say whether the release has these defects. The rows on the 
 base, on landing, and on a changed lobby system are from its messages of 2026-12-22, which
 say that `main` and the release of that day, 124755, have all three. It had reproduced the
 first two, whose fixes had not started, and was fixing the third. The row on fabber builds
-is from [tests here](#no-usable-fabber-build), and the dev team found the cause in the
-code on 2026-12-23. Data written around one of these needs revisiting when it is fixed.
+is from [tests here](#no-usable-fabber-build) on the labs build 124757. The dev team
+found the cause in the code on 2026-12-23 and says that `main` has it too; the release was
+not tested. Data written around one of these needs revisiting when it is fixed.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -2883,8 +2884,8 @@ whether 0 crashes in 3 holds.
 **Tested:** on Steam's `labs` build 124757, on 2026-12-23, with changed copies of the
 stock AI data. If an AI has a unit map but no fabber entry whose `to_build` resolves to a
 unit, the server stops with an access violation when that AI lands. Its log has no line
-that names the cause. All 3 games in the client stopped, and the headless games of two AIs
-went as follows:
+that names the cause, although every game ran with `--ai-log`. All 3 games in the client
+stopped, and the headless games of two AIs went as follows:
 
 | The AI's fabber entries                                                 | Games | Server stopped |
 | ----------------------------------------------------------------------- | ----- | -------------- |
@@ -2900,13 +2901,21 @@ went as follows:
 - **Factory and platoon lists do not matter.** With every factory list empty, or every
   platoon list, the server ran on in 3 games each.
 - **An AI with no unit map at all** did not stop the server, in 5 games.
+- **Taking keys out of the map did not prevent it.** With every fabber list empty, the
+  server also stopped in 14 of 14 games whose unit map lacked `BasicVehicleFactory`,
+  `BasicBotFactory`, every basic factory key, every factory key, one of the two metal
+  extractor keys, or `ControlModule`.
+
+Not tested: the release on Steam's Default Public Branch, 124755.
 
 **Reported (dev team), 2026-12-23**, from the code: the AI keeps a set of the units that
 its fabbers can build, and connects it to the game's unit data only when it adds the first
 entry with a valid `to_build`. When it sets up its first base, it asks that set for a
-vehicle factory, and with no connection the server reads through an empty pointer. An AI
-with no unit map has no vehicle factory to ask for. This is PA bug 2379, and `main` has it
-too.
+vehicle factory, and with no connection the server reads through an empty pointer. This is
+PA bug 2379, and `main` has it too. **`Open question.`** Why an AI with no unit map
+escapes. The dev team says that it has no vehicle factory to ask for, but the games
+without the factory keys stopped too. Games that remove more of the map's keys, half at a
+time, would settle it.
 
 ---
 
