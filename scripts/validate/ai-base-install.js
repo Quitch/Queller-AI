@@ -17,6 +17,7 @@ const {
   loadTiers,
   runAsScript,
   toPosix,
+  unitTypeExpressions,
 } = require("../lib/ai-data.js");
 const { matchesExpression, requiresType } = require("../lib/build-contract.js");
 const {
@@ -131,33 +132,6 @@ function checkSpecIds(tiers, mediaPath, installs, findings) {
     `spec_id(s) resolved: ${list(counts.resolved)}; skipped, their mod not ` +
       `installed: ${list(counts.skipped)}`
   );
-}
-
-// Every place a unit-type expression can appear in a tier, paired with the location a
-// finding about it should point at. Four unrelated shapes - unit map entries, platoon
-// template squads, placement rules and build conditions - and the caller cares about
-// none of that, only that it has seen all of them.
-function* unitTypeExpressions(tier) {
-  for (const [key, { file, entry }] of tier.unitMap) {
-    yield [entry.unit_types, `${tier.name}/${file} ("${key}")`];
-  }
-  for (const [name, { file, definition }] of tier.templates) {
-    for (const squad of definition.units || []) {
-      yield [squad.unit_types, `${tier.name}/${file} ("${name}")`];
-    }
-  }
-  for (const { file, entry } of tier.builds) {
-    const at = `${tier.name}/${file} ("${entry.name}")`;
-    // ai-schema.js reports rules that are not an array of objects.
-    const rules = entry.placement_rules?.unit_count_rules;
-    for (const rule of Array.isArray(rules) ? rules : []) {
-      yield [rule?.unit_type_string, at];
-    }
-    for (const condition of conditionsOf(entry)) {
-      yield [condition.unit_type_string0, at];
-      yield [condition.unit_type_string1, at];
-    }
-  }
 }
 
 function collectUnitTypeTokens(tiers) {
