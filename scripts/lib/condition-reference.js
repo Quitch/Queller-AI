@@ -10,8 +10,8 @@
 //    The dev team checked it against the source of the public release, 124731, and
 //    found one difference for build conditions, held in MAIN_ONLY below. The rest of the
 //    vocabulary is extracted from whatever install the refresh runs against, which at
-//    the time was Steam's `labs` build, 124743; that build has the tests in
-//    NOT_IN_REFERENCE, and no other build does.
+//    the time was Steam's `labs` build, 124743, the first build known to have the tests
+//    in NOT_IN_REFERENCE.
 //  - The dev team tested nothing in it in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //

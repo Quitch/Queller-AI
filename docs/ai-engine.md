@@ -1055,10 +1055,12 @@ What these documents say about the engine comes from more than one build of it.
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 These documents do not record which build players have now, because each PA update changes
-it. An install on Steam's Default Public Branch has the build number in `version.txt`, in
-the folder above `media`. From a `labs` install, compare the `buildid` of the `public` and
-`labs` branches at <https://api.steamcmd.net/v1/info/386070>, a third-party copy of
-Steam's data: if the two are the same, players have the labs build.
+it. To find it, set Steam to the Default Public Branch and read `version.txt`, in the
+folder above `media`. To check only whether players have the labs build, compare the
+`buildid` of the `public` and `labs` branches at
+<https://api.steamcmd.net/v1/info/386070>, a third-party copy of Steam's data. If the two
+are the same, players have the labs build; if not, they have another one. A `buildid` is
+Steam's own number, not the PA build number.
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
 from `main`, then checked the build-condition reference against the source of the public
