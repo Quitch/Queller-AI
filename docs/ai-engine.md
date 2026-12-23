@@ -2731,9 +2731,9 @@ Data written around one of these needs revisiting when it is fixed.
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                                                                                                               | no          |
 | Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                        | yes         |
 | Threat memory  | On `main`, a unit first known as a radar contact is missed by reach queries more than about 5 beyond their circle after it is identified. Fixed on the labs build 124754 (PA bug 1843). | yes         |
-| First base     | If every spot on a planet is under more enemy than allied threat, the first base goes to the planet's centre. An orbital radar there then crashes the server.                           | yes         |
-| Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | yes         |
-| Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | yes         |
+| First base     | For a new unit on a planet with no AI base, if every spot is under more enemy than allied threat, the base goes to the planet's centre. An orbital radar there then crashes the server. | no          |
+| Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | no          |
+| Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
 
 #### Missiles with 0 direct damage
 
