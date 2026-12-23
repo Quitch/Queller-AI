@@ -1051,7 +1051,11 @@ What these documents say about the engine comes from more than one build of it.
 |                                | its source, with `main`, for the answers of 2026-12-16 on threat values, the   |
 |                                | networks and the expression parser, and for those of 2026-12-16 and 2026-12-17 |
 |                                | on metal and energy spots.                                                     |
+| Steam `labs`, 124755           | The dev team read its source, with that of 124757, for the answer of           |
+|                                | 2026-12-23 on a base's metal spots.                                            |
 | Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The dev team read its source, with that of 124755, for the answer of           |
+|                                | 2026-12-23 on a base's metal spots.                                            |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 These documents do not record which build players have now, because each PA update changes
@@ -1066,13 +1070,15 @@ Steam's own number, not the PA build number.
 from `main`, then checked the build-condition reference against the source of the public
 release. For build conditions, the builds of that day differed in these ways:
 
-- **Metal spots, on `main` only.** The metal-spot tests count only the spots inside the
-  base's radius. The release, the CEF beta and the labs build take a base's spots from a
-  square box around that radius, so a spot a little beyond the radius also counts. The
-  same change decides which intel points count as having metal: on `main` a spot counts
-  for a point only if its centre is within one base radius, where the release counts
-  spots up to about 1.7 base radii away. So on `main` `HaveFullPlanetIntel` is a little
-  easier to reach, and the AI's start-location and expansion counts shift.
+- **Metal spots, on `main` that day and in build 124755 and later.** These builds put a
+  metal spot on a base's [kept list](#a-bases-metal-and-energy-spots) only if its centre
+  is inside the base's radius. The other builds of that day searched a square box around
+  that radius, so they could take a spot up to about 1.7 base radii away. The metal-spot
+  tests read that list, so a base can count fewer spots on the newer builds and be full
+  earlier. The same change decides in the same way which intel points count as having
+  metal. So `HaveFullPlanetIntel` is a little easier to reach, and the AI's
+  start-location and expansion counts shift. The dev team read 124755 and 124757 for this
+  on 2026-12-23. The builds between 124743 and 124755 were not compared.
 - **Energy spots, from build 124743.** That labs build is the first one known to have the
   energy-spot tests, and the others of that day did not: `AllEnergySpotsFull`,
   `BaseHasEmptyEnergySpot` and `CanFindEnergySpotToBuild`. Every later build that
