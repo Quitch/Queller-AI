@@ -458,6 +458,19 @@ not from a game of their own:
   was Alerted or Threatened, and not Inactive. This is inferred from the missing line
   and the missing fabber checks, not measured.
 
+**A planet's first base. Reported (dev team), 2026-12-22 and 2026-12-23,** read from the
+code; the dev team also reproduced the crash. It described two ways in which the AI makes
+its first base on a planet:
+
+- **A new unit appears where the AI has no base.** The AI looks for a spot that is not
+  under more enemy than allied threat. If there is none, it puts the base at the planet's
+  centre by mistake. The AI plays badly there from then on, and the server crashes if the
+  AI has an orbital radar there.
+- **A unit is sent from another planet.** An orbital fabber, or a transport that carries
+  units or a Commander, picks its landing spot first, and gives up the move if it finds
+  none. Only then does the AI create the base, at that spot. So the base exists before
+  the unit arrives, and a move cannot put it at the planet's centre.
+
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
 `BaseThreatened` can be true here.
@@ -789,7 +802,9 @@ Every unit was made with `create_unit`. What the games showed:
   for a land or an orbital fabber, the server log had
   `Creating a new base with id N on planet <destination>` and then
   `Base id N is now the main base` twice. In game 1 the no-type and type-only items
-  started in the same check, and the log has one such set between them.
+  started in the same check, and the log has one such set between them. A move creates
+  the base before its unit arrives:
+  [which base an item is measured against](#which-base-an-item-is-measured-against).
 
 **`Inferred (behaviour).`** That no land unit can make the trip. Only a bot was tested.
 The same player order to a copy of a vehicle, a hover unit and an amphibious unit with
@@ -2440,7 +2455,9 @@ attack conditions, and to the unit cannon's target search. It does not apply to
 The engine looks for a `neural_networks` folder under the personality's `ai_path`. If
 there is none, it uses the shared networks in `/pa/ai/neural_networks/`. They are read
 when the first AI that needs them starts, and kept for the match. A successful load logs
-nothing.
+nothing. The dev team's message of 2026-12-23 implies that a game restarted from an
+earlier point keeps them too, and says that a fix under way will read the files again at
+such a restart.
 
 So every stock tree, and every mod tree that ships no networks, runs on the trained
 stock networks. This is the one exception to
@@ -2686,12 +2703,16 @@ as spelled.
 
 ### Defects the dev team has reported
 
-**Reported (dev team).** Found by the PA dev team while reading the engine source on
-2026-12-01, all present in the public release. "Said logged" means the dev team said in
-chat that it had recorded the defect; its written reference describes all of them as
-possible bugs, not yet checked or filed. The last two rows are from the dev team's
-answers of 2026-12-16, read from the labs build 124754 and `main`, which give the bug
-numbers. Those answers do not say whether the public release has the two defects.
+**Reported (dev team).** Unless this paragraph says otherwise, found by the PA dev team
+while reading the engine source on 2026-12-01, and present in 124731, then the release on
+Steam's Default Public Branch. "Said logged" means the dev team said in chat that it had
+recorded the defect; its written reference describes the defects of 2026-12-01 as
+possible bugs, not yet checked or filed. The two rows with PA bug numbers are from the
+dev team's answers of 2026-12-16, read from the labs build 124754 and `main`. Those
+answers do not say whether the release has the two defects. The three rows in which the
+server crashes are from its messages of 2026-12-22, which say that `main` and the release
+of that day, 124755, have all three. It had reproduced the first two, whose fixes had not
+started, and was fixing the third.
 Data written around one of these needs revisiting when it is fixed.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
@@ -2710,6 +2731,9 @@ Data written around one of these needs revisiting when it is fixed.
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                                                                                                               | no          |
 | Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                        | yes         |
 | Threat memory  | On `main`, a unit first known as a radar contact is missed by reach queries more than about 5 beyond their circle after it is identified. Fixed on the labs build 124754 (PA bug 1843). | yes         |
+| First base     | If every spot on a planet is under more enemy than allied threat, the first base goes to the planet's centre. An orbital radar there then crashes the server.                           | yes         |
+| Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | yes         |
+| Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | yes         |
 
 #### Missiles with 0 direct damage
 
