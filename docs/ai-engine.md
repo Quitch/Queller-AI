@@ -464,9 +464,8 @@ its first base on a planet:
 
 - **A new unit appears where the AI has no base.** The AI looks for a spot that is not
   under more enemy than allied threat. If there is none, it puts the base at the planet's
-  centre by mistake. The AI plays badly there from then on, a unit sent there from
-  another planet gives up the move, and the server crashes if the AI has an orbital radar
-  there.
+  centre by mistake. The AI plays badly there from then on, and the server crashes if the
+  AI has an orbital radar there.
 - **A unit is sent from another planet.** An orbital fabber, or a transport that carries
   a fabber or the Commander, picks its landing spot first, and gives up the move if it
   finds none. Only then does the AI create the base, at that spot. So the base exists
@@ -481,8 +480,10 @@ code, not run. Exactly three moves pick a landing spot:
 
 If the AI has a main base on the planet, all three land at it, and nothing checks the
 threat there. So a unit can be sent to a main base that is under threat, and at worst the
-AI loses its Commander there. No item in this mod gives a Commander `TransportToPlanet`:
-the items that send one to another planet use `TeleportFabberToPlanet`.
+AI loses its Commander there. The one exception is a main base that is at the planet's
+centre by mistake: the move gives up. No item in this mod gives a Commander
+`TransportToPlanet`: the items that send one to another planet use
+`TeleportFabberToPlanet`.
 
 A teleporter does not use the landing spot. The AI links to the teleporter closest to the
 main base on the target planet, so that planet must have a teleporter already.
@@ -490,8 +491,11 @@ main base on the target planet, so that planet must have a teleporter already.
 **`Inferred (behaviour).`** That the ranked search for a landing site
 ([what reads reach](#what-reads-reach)) is only for a planet where the AI has no base, or
 where all its bases are Inactive. The dev team's answer of 2026-12-16 says that the
-landing site depends on whether the AI has an active base there. Neither answer says
-outright what a landing does when the main base is Inactive.
+landing site depends on whether the AI has an active base there, and a move to a planet
+with no base does find a site. Neither answer says outright what a landing does when the
+main base is Inactive. Two games would settle it: send an orbital fabber to a planet
+where the AI's only base is Alerted, then to one where it is Inactive, each time with a
+clear site elsewhere, and compare where it arrives with the centre of the base.
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
@@ -1366,8 +1370,8 @@ These read by reach:
 Everything that skips a base that is not Active reads reach through the base status:
 `BaseThreatened`, a fabber's choice of base, the land, bomber, and fighter retreat, the
 expansion and factory conditions that look at the active bases, the move and the choice
-of the main base, and `NoWhereToRun`. The land and orbital help requests and the landing
-site need an active base, so they do too.
+of the main base, and `NoWhereToRun`. So do the land and orbital help requests, which
+need an active base, and the landing site, which depends on whether there is one.
 
 These do not read reach:
 
