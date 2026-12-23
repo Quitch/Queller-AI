@@ -274,7 +274,8 @@ Traps in that table:
 - **`shared_instance_count` is a group name.** Writing a number there does not cap
   anything; it creates a counter group named `"3"`.
 - **`priority: 0` means the item is never selected.** It is not "lowest priority". A
-  shipped entry at 0 is dead data.
+  shipped entry at 0 is dead data, except that a fabber item at 0 still keeps the units
+  that its `builders` name out of [the unit pool](#the-unit-pool).
 - **An omitted `max_num_assisters` is `0`, not unlimited**, per the dev team: unless
   `min_num_assisters` is above `0`, no fabber assists the item. See
   [assisters](#assisters).
@@ -784,7 +785,8 @@ Each planet the AI holds has its own pool. Platoon builds draft from it, and
   starts with it - but only if its type matches one of the AI's platoon templates, or it
   is a transport. A structure that matches a template does go in. Teleporters are kept
   out, and so is any unit type named as a builder in a fabber build item, which covers
-  fabbers and Commanders.
+  fabbers and Commanders. An item at `priority` 0 counts too, and a fabber or Commander
+  that no fabber item names is not kept out (dev team, 2026-12-23).
 - **Out.** A unit leaves when a platoon build drafts it, when a platoon borrows it as a
   transport, when a unit cannon fires it, or when it dies. And when a base is under
   threat, every mobile land and air unit that is not a scout is pulled out into
@@ -860,6 +862,43 @@ economy-dump valve is the clearest example:
   "task_type": "BuilderAssist"
 }
 ```
+
+### What a builder can carry out
+
+**Reported (dev team).** The PA dev team's reading of the AI code, 2026-12-23, the same on
+`main` and in a build with unit capture. It was not run in a game. "Probably" is the dev
+team's word.
+
+- **A fabber or Commander skips an item whose unit it can't build, and tries the next
+  one.** The unit must be on the army's unit list and allowed by the builder's
+  `buildable_types`. The dev team said the same of factories, but in the games under
+  [which item a factory builds](#which-item-a-factory-builds) a factory was still ordered
+  to build such an item. The order was refused, and the factory then built items further
+  down.
+- **`AreaBuild` is the exception for a fabber: the engine does not check the builder
+  when it picks the item.** The build is refused afterwards, and the fabber probably
+  picks the same item again, so it never reaches the items below. Name only builders
+  that can build the target.
+- **A Commander carries out only four kinds of item:** a normal build, `BuilderAssist`,
+  `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
+  such as `AreaBuild`, it does nothing and probably does not reach the items below.
+- **A Commander that no fabber item names gets no orders** from the behaviours that send
+  it home and make it react to danger. They start only when a key in some fabber item's
+  `builders` fits it, and then each Commander has its own.
+- **A Commander leaves a planet only through a build item.** The stock AI has one,
+  `Teleport Commander To Planet`. A faction needs one for its own Commander: TITANS'
+  `Commander` key asks for `Custom58`, which no Legion, Exiles, or Bug Faction Commander
+  has.
+
+In Queller's data, no item gives a Commander any other kind. Every tier but Casual has a
+teleport item for each faction's Commander; Casual has none, because its personality
+switches the evacuation tests off. Every builder on an `AreaBuild` item can build the
+target, except three [Bug Faction](factions.md#4-bug-faction) units:
+
+- `AnyBugFabberBasic` takes in the Forager and the Cheap Forager, which cannot build
+  anything. No tier builds either.
+- `AnyBugFabberAdvanced` takes in the landed Bug Orbital Fab, which cannot build the
+  advanced extractor. An orbital fab lands with a weapon that is set to `manual_fire`.
 
 ### A land unit on a planet-move task
 
@@ -1969,7 +2008,12 @@ Two mutually exclusive forms:
 | Form         | Resolves to                                                                     |
 | ------------ | ------------------------------------------------------------------------------- |
 | `spec_id`    | Exactly one unit. The engine warns if a set is used where one spec is required. |
-| `unit_types` | A _set_, resolved at runtime against every unit's `unit_types` array.           |
+| `unit_types` | A _set_: every unit on the army's unit list whose own `unit_types` array fits.  |
+
+**Reported (dev team), 2026-12-23,** read from the code, not run: the AI turns each key
+into a fixed list of units when it starts. If two map files define the same key, the
+first one read wins, and the order in which they are read is not fixed. So define a key in
+one file only; `validate:schema` rejects a tier with a key in two.
 
 That indirection is what lets one build list serve multiple factions. It is also what
 lets a faction be _absent_ without breaking anything: an unresolvable `spec_id` and a
