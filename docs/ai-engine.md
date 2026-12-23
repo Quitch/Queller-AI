@@ -574,11 +574,12 @@ Three things follow:
   extractors of a Q-Uber Legion army stood at the position of a finished basic one. The
   income of such a pair was not measured.
 
-**Energy spots, on the labs build only.** The labs build 124754 uses one more key in the
-same way. `GeothermalPlant` decides whether energy spots count at all, and sizes every
-energy-spot check, whatever the entry builds. If it resolves to no spec, no base ever
-has a free energy spot: `BaseHasEmptyEnergySpot` and `CanFindEnergySpotToBuild` are
-false, and `AllEnergySpotsFull` is true. The release has no energy-spot code.
+**Energy spots, from build 124743.** The build that the dev team read, 124754, uses one
+more key in the same way. `GeothermalPlant` decides whether energy spots count at all,
+and sizes every energy-spot check, whatever the entry builds. If it resolves to no spec,
+no base ever has a free energy spot: `BaseHasEmptyEnergySpot` and
+`CanFindEnergySpotToBuild` are false, and `AllEnergySpotsFull` is true. The release that
+the dev team compared has no energy-spot code.
 
 **What else reads the kept list.** Besides the spot conditions, three decisions:
 
@@ -1027,8 +1028,9 @@ What these documents say about the engine comes from more than one build of it.
 
 | Build                          | What comes from it, or how it differs                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ |
-| Public release, 124731         | What a player on Steam's default branch runs. The `target_layers`              |
-|                                | **Tested:** note of 2026-12-07 is from games on it.                            |
+| Release, 124731                | What "the release" and "the public release" mean in these documents, unless a  |
+|                                | passage names another build. The `target_layers` **Tested:** note of           |
+|                                | 2026-12-07 is from games on it.                                                |
 | CEF beta, 124739               | The same as the release for build conditions.                                  |
 | Steam `labs`, 124743           | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
 |                                | are from games on it.                                                          |
@@ -1052,9 +1054,17 @@ What these documents say about the engine comes from more than one build of it.
 | Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
+These documents do not record which build players have now, because each PA update changes
+it. To find it, set Steam to the Default Public Branch and read `version.txt`, in the
+folder above `media`. To check only whether players have the labs build, compare the
+`buildid` of the `public` and `labs` branches at
+<https://api.steamcmd.net/v1/info/386070>, a third-party copy of Steam's data. If the two
+are the same, players have the labs build; if not, they have another one. A `buildid` is
+Steam's own number, not the PA build number.
+
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
 from `main`, then checked the build-condition reference against the source of the public
-release. For build conditions, the builds differ in these ways:
+release. For build conditions, the builds of that day differed in these ways:
 
 - **Metal spots, on `main` only.** The metal-spot tests count only the spots inside the
   base's radius. The release, the CEF beta and the labs build take a base's spots from a
@@ -1063,11 +1073,12 @@ release. For build conditions, the builds differ in these ways:
   for a point only if its centre is within one base radius, where the release counts
   spots up to about 1.7 base radii away. So on `main` `HaveFullPlanetIntel` is a little
   easier to reach, and the AI's start-location and expansion counts shift.
-- **Energy spots, on labs only.** The labs build has energy-spot tests that no other
-  build has: `AllEnergySpotsFull`, `BaseHasEmptyEnergySpot` and
-  `CanFindEnergySpotToBuild`. They belong to a map-making feature that has not been
-  released. On any other build a condition that uses one is an unrecognised test, so it
-  never passes. What sizes them is under
+- **Energy spots, from build 124743.** That labs build is the first one known to have the
+  energy-spot tests, and the others of that day did not: `AllEnergySpotsFull`,
+  `BaseHasEmptyEnergySpot` and `CanFindEnergySpotToBuild`. Every later build that
+  `npm run refresh:vocabulary` has read has them too. On a build without them, a
+  condition that uses one is an unrecognised test, so it never passes. What sizes them is
+  under
   [a base's metal and energy spots](#a-bases-metal-and-energy-spots).
 
 Two more differences on `main` change what the AI gets to see, not how a condition works.
@@ -1087,8 +1098,8 @@ the area `BaseThreat` covers, `PlanetIsMainEcoBase` and what `Economy` and
 `EconomyProduction` score, were read from `main` and not compared, as was the answer of
 2026-12-11 on [assisters](#assisters). And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
-branch, so a whitelist can hold a value that a player on the default branch does not
-have: the energy-spot tests are the known case.
+branch, so a whitelist can hold a value that the Default Public Branch does not have yet.
+The energy-spot tests were such a case until 124755 reached that branch on 2026-12-17.
 
 ### Filtering a faction's platoon builds
 
@@ -1850,7 +1861,7 @@ fire.
 
 Some keys are **required by the engine**, because C++ looks them up by name:
 `BasicMetalExtractor` and `AdvancedMetalExtractor`, which size every metal-spot check,
-and on the labs build `GeothermalPlant`, which does the same for energy spots (see
+and on a build with energy spots `GeothermalPlant`, which does the same for them (see
 [a base's metal and energy spots](#a-bases-metal-and-energy-spots)), plus
 `ControlModule` and the basic factory and launcher keys.
 

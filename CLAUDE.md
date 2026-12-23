@@ -94,14 +94,15 @@ of the engine source, not a test. One exception: the missile entries set an unre
 and kind of silo, so that two kinds of silo in one base do not share a stored result
 (`docs/ai-engine.md`, "How conditions are evaluated").
 
-The validation follows the Steam `labs` build that the install is on, not the default
-branch. So the data may use the energy-spot tests, which only the labs build has; the
-reference says only that each reads `boolean`, so the contract checks that, and refuses
-`CanFindEnergySpotToBuild` in a platoon build on the assumption that it reads the builder
-like its metal-spot twins (`LABS_ONLY` in `scripts/lib/condition-reference.js`). On
-the default branch such a condition is an unknown test and never passes, so the condition
-group that holds it never passes there (`docs/ai-engine.md`, "Which build a claim
-describes").
+The validation follows the Steam `labs` build that the install is on, not the Default
+Public Branch, so it accepts an engine feature before players have it. `docs/ai-engine.md`,
+"Which build a claim describes", says how to find the build that players have.
+
+The energy-spot tests came with build 124743. On an older build such a condition is an
+unknown test and never passes, so the condition group that holds it never passes there.
+The reference says only that each reads `boolean`, so the contract checks that, and
+refuses `CanFindEnergySpotToBuild` in a platoon build on the assumption that it reads the
+builder like its metal-spot twins (`LABS_ONLY` in `scripts/lib/condition-reference.js`).
 
 The validator is **stricter than the engine on purpose**, so that each name has one
 spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.

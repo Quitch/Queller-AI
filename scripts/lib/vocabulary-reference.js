@@ -447,8 +447,8 @@ const CATEGORIES = [
         "The reference does not describe " +
         present.map((name) => "`" + name + "`").join(", ") +
         ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
-        "metal-spot tests, each reading only `boolean`, and exist only in Steam's " +
-        "`labs` build. On any other build a condition that uses one never passes."
+        "metal-spot tests, each reading only `boolean`, and came with build 124743. " +
+        "On an older build a condition that uses one never passes."
       );
     },
     source:

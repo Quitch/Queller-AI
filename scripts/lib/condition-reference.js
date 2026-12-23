@@ -10,8 +10,8 @@
 //    The dev team checked it against the source of the public release, 124731, and
 //    found one difference for build conditions, held in MAIN_ONLY below. The rest of the
 //    vocabulary is extracted from whatever install the refresh runs against, which at
-//    the time was Steam's `labs` build, 124743; that build has the tests in
-//    NOT_IN_REFERENCE, and no other build does.
+//    the time was Steam's `labs` build, 124743, the first build known to have the tests
+//    in NOT_IN_REFERENCE.
 //  - The dev team tested nothing in it in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //
@@ -1451,13 +1451,12 @@ for (const name of Object.keys(TESTED)) {
   }
 }
 
-// Tests only the labs build has, so the whitelist holds them only when the vocabulary
-// was last extracted from that build: the energy-spot counterparts of the metal-spot tests,
-// each reading only `boolean`, from a map-making feature that has not been released. The
-// reference names them and gives no timing or scope, so they carry no entry; LABS_ONLY,
-// below, holds what build-contract.js checks for them instead. The validation follows
-// the labs build, so the data may use them. On any other build a condition that uses
-// one is an unknown test, which never passes.
+// Tests that came with build 124743, so the whitelist holds them only when the vocabulary
+// was last extracted from that build or a later one: the energy-spot counterparts of the
+// metal-spot tests, each reading only `boolean`. The reference names them and gives no
+// timing or scope, so they carry no entry; LABS_ONLY, below, holds what build-contract.js
+// checks for them instead. On an older build a condition that uses one is an unknown
+// test, which never passes.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
   "BaseHasEmptyEnergySpot",
