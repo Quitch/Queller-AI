@@ -8,7 +8,7 @@
 //
 //  - It describes `main`, the engine's current development branch, as of 2026-12-01.
 //    The dev team checked it against the source of the public release, 124731, and
-//    found one difference for build conditions, held in MAIN_ONLY below. The rest of the
+//    found one difference for build conditions, held in SPOT_RADIUS below. The rest of the
 //    vocabulary is extracted from whatever install the refresh runs against, which at
 //    the time was Steam's `labs` build, 124743, the first build known to have the tests
 //    in NOT_IN_REFERENCE.
@@ -373,13 +373,14 @@ function add(names, spec, notes = {}) {
   }
 }
 
-// The behaviour the dev team found on `main` that the public release does not have. The
-// same change alters which intel points count as having metal, which the
-// HaveFullPlanetIntel note describes.
-const MAIN_ONLY =
-  " On `main` only: just the spots inside the base's radius count. The public " +
-  "release, 124731, and the labs build take a base's spots from a square box around " +
-  "that radius, so a spot a little beyond it also counts.";
+// The one difference the dev team found on 2026-12-01 between `main` and the release of
+// that day, 124731. On 2026-12-23 it said that 124755 has the change too. The same change
+// alters which intel points count as having metal, which the HaveFullPlanetIntel note
+// describes.
+const SPOT_RADIUS =
+  " Only the spots inside the base's radius count in build 124755 and later. Build " +
+  "124743 and older take a base's spots from a square box around that radius, so a " +
+  "spot up to about 1.7 times the radius away can count.";
 
 // Economy
 
@@ -828,8 +829,9 @@ add(
       "metal spot within one base radius matter; on one with none, and on a gas " +
       "giant, every point does. Recently is one second for every 10,000 square " +
       "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
-      "On `main` only: a metal spot counts for a point only if its centre is inside " +
-      "that radius; the release counts spots up to about 1.7 base radii away.",
+      "In build 124755 and later, a metal spot counts for a point only if its centre " +
+      "is inside that radius; build 124743 and older count spots up to about 1.7 base " +
+      "radii away.",
     PlanetHasUseablePlanetWeapon:
       "True when the planet has control points and every one it started with " +
       "still exists. Free points, built Catalysts, who controls the weapon and " +
@@ -1189,10 +1191,10 @@ add(
   {
     BaseHasEmptyMetalSpotForBasic:
       "True when the base has an open metal spot for a basic extractor." +
-      MAIN_ONLY,
+      SPOT_RADIUS,
     BaseHasEmptyMetalSpotForAdvanced:
       "True when the base has an open metal spot for an advanced extractor." +
-      MAIN_ONLY,
+      SPOT_RADIUS,
   }
 );
 add(
@@ -1202,11 +1204,11 @@ add(
     CanFindMetalSpotToBuildBasic:
       "True when the builder can path to one of the base's open basic metal spots. " +
       "Fails if the builder does not move by pathing." +
-      MAIN_ONLY,
+      SPOT_RADIUS,
     CanFindMetalSpotToBuildAdvanced:
       "True when the builder can path to one of the base's open advanced metal " +
       "spots. Fails if the builder does not move by pathing." +
-      MAIN_ONLY,
+      SPOT_RADIUS,
   }
 );
 
@@ -1263,7 +1265,7 @@ add(["AllMetalSpotsFull"], {
   note:
     "True when the main base and every active base have no open metal spot, basic " +
     "or advanced." +
-    MAIN_ONLY,
+    SPOT_RADIUS,
 });
 add(["CanFindPlaceToBuild"], {
   reads: ["string0"],

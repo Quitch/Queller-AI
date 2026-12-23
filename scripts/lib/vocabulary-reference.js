@@ -897,9 +897,9 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       "four planet tests named in the source line, their answers of 2026-12-01 to " +
       "further questions, with the one exception the source line gives. It was read from " +
       "`main`, the engine's current development branch, and then checked by the dev " +
-      "team against the source of the public release: a note that says `main` only " +
-      "marks a place they differ. The dev team tested nothing in it in a running " +
-      "game - " +
+      "team against the source of the public release. They differed only in the " +
+      "metal-spot search, and the notes it changes name the builds. The dev team " +
+      "tested nothing in it in a running game - " +
       "see [which build a claim describes](ai-engine.md#which-build-a-claim-describes). " +
       "The correction of 2026-12-03 followed two games on the labs build that " +
       "disagreed with the notes on the two base counts and on the four " +
