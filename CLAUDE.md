@@ -526,8 +526,6 @@ shipped — checked against both this repo and the whole base install:
 - `starting_location_radius` (wiki) does not exist; the real field is
   `starting_location_evaluation_radius`, set to 400 on `Absurd` and inherited by every
   Queller tier.
-- `percent_land` — the wiki itself flags it as historical; present in a handful of base
-  files, unused here.
 - Fabber build spec `include_unsafe_bases` — no occurrences anywhere, and the PA dev
   team confirmed on 2026-12-01 that the engine has no such key. The `debug` flag on
   build conditions used to be listed here and does exist: see "Diagnostics".
@@ -542,6 +540,12 @@ shipped — checked against both this repo and the whole base install:
 Conversely, `cross_planet_shared_count` is used both here and in the base game's AI data
 (the base game's count is in `docs/engine-vocabulary.md`) but appears in no published
 documentation.
+
+`percent_land` is not absent either, and the wiki is wrong to call it "no longer used". The
+engine splits it 50-50 between vehicles and bots when `percent_vehicle` or `percent_bot` is
+missing, and stock Galactic War depends on that. Queller inherits both of those from
+`Absurd`, so `percent_land` would do nothing here. See `docs/ai-engine.md`, "The
+`percent_*` fields".
 
 The wiki's unit-type list is also incomplete. Base TITANS specs additionally use
 `UNITTYPE_Amphibious`, `Interplanetary`, `Radar`, `RadarJammer`, `TacticalDefense`,
