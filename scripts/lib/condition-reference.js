@@ -65,6 +65,10 @@
 // and vehicle factory tests), and the second answer withdrew that reading and described
 // the check that ROOM_CHECK now holds.
 //
+// FROM_BUILDER, in the note on CanFindMetalSpotToBuildBasic, is not from that reference
+// either. It is the dev team's answer of 2026-12-23 to questions on PA bug 389, read from
+// `main` and the labs build 124757.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the
@@ -338,6 +342,15 @@ const TESTED = {
     "`always_visible`, `usable: false`, and the `NoBuild` type. Not tried: a " +
     "base game unit with `always_visible`, such as a Catalyst or a Halley, and " +
     "a `stun_huge` from a real Taser missile.",
+  CanFindMetalSpotToBuildBasic:
+    "On Steam's `labs` build, 124757, on 2026-12-23: 30 games between stock AIs on " +
+    "Headwind, where the metal near the starts is under water, had `debug` on probe " +
+    "entries for this test and `BaseHasEmptyMetalSpotForBasic`. In some of them the " +
+    "starts were moved closer to the metal. The test never passed for a bot or vehicle " +
+    "fabber, also in the 1,208 checks that the log pairs with a base that had an open " +
+    "spot. It did pass for the Commander and for air and naval fabbers. So metal under " +
+    "water counts as an open spot of the base, and a land fabber cannot reach it. The " +
+    "shared answer in the note was not tested.",
   PlanetWithoutPresence: PRESENCE_TESTED,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
@@ -381,6 +394,11 @@ const SPOT_RADIUS =
   " Only the spots inside the base's radius count in build 124755 and later. Build " +
   "124743 and older take a base's spots from a square box around that radius, so a " +
   "spot up to about 1.7 times the radius away can count.";
+
+const FROM_BUILDER =
+  " The path starts where the builder stands, not at the base. Two builders that reach " +
+  "the condition at one base in one tick share the answer (PA bug 1796), so a land " +
+  "fabber that cannot reach a spot can refuse the Commander one that it could reach.";
 
 // Economy
 
@@ -1204,7 +1222,8 @@ add(
     CanFindMetalSpotToBuildBasic:
       "True when the builder can path to one of the base's open basic metal spots. " +
       "Fails if the builder does not move by pathing." +
-      SPOT_RADIUS,
+      SPOT_RADIUS +
+      FROM_BUILDER,
     CanFindMetalSpotToBuildAdvanced:
       "True when the builder can path to one of the base's open advanced metal " +
       "spots. Fails if the builder does not move by pathing." +

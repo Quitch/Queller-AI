@@ -277,7 +277,9 @@ base game's data gates on those, and Queller supplies a complete tree of its own
 unused, because none of the `Need*Factory` / `Need*Fabber` conditions they drive appear
 anywhere in this repo. Queller drives its factory and fabber mix with explicit
 `UnitRatioOnPlanet` / `UnitCountOnPlanet` / `UnitCountPerPlanetRadius` conditions
-instead. **Changing a `percent_*` on a Queller personality will do almost nothing.**
+instead. **Changing a `percent_*` on a Queller personality will do almost nothing.** The
+one use left is through the `percent_open_*` fields, which copy them and can move an
+army's main base: see [the `percent_*` fields](ai-engine.md#the-percent_-fields).
 `min_basic_fabbers` and `min_advanced_fabbers` _are_ live, through
 `MetMinBasicFabberCount` and `MetMinAdvancedFabberCount`.
 

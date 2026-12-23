@@ -367,8 +367,11 @@ engine source, 2026-12-01, the same in the public release and on `main`.
 
 **Fabber builds.** An item goes to the first base where its instance count allows it and
 one condition group passes, measured against that base. Then, of all the items that
-found a base at the same, highest priority, **one is picked at random**. Four things
-narrow which bases are tried:
+found a base at the same, highest priority, **one is picked at random**. Each passing item
+has the same chance, so two items that build the same factory double its chance. If no
+place can be found for the one picked, nothing is built, and a Commander picks again about
+a second later (**Reported (dev team), 2026-12-23**). Four things narrow which bases are
+tried:
 
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
 - **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
@@ -675,6 +678,25 @@ the dev team compared has no energy-spot code.
 So on a planet with no metal spots, an army with no factory and no metal production
 there does not move its main base, for spots or for a factory, and each new base it
 founds becomes the main base until it has a factory.
+
+**An army whose main base has no open spot when its first factory starts can go without
+metal.** The move for spots needs an army with no factory, and a Commander on a shared
+planet builds only at the main base, so it builds no extractors. That is the dev team's
+reading. **Tested:** on Steam's `labs` build 124757, on 2026-12-23, 52 stock armies played
+two-player games on Headwind, where the metal near the starts is under water.
+
+- 34 armies moved their main base before the Commander's first build check. All of them
+  had 3 to 10 extractors at five minutes.
+- 15 armies never moved it. 12 of them had no extractor at five minutes, and the other 3
+  had opened with an air factory. 8 of the 12 were Easy AIs, which had founded no second
+  base by then, so they had nowhere to move it to.
+- 3 armies moved it later, and had 0 to 2.
+- One of the 12, a Hard AI, had `debug` on a probe of the metal tests. The main base had no
+  open spot in any of the Commander's 24 checks, while another of its bases had one.
+
+The first build check was logged only in the games with probes, and the other games are
+assumed to match them. The games repeat a few pairings of difficulty, so the counts are
+not rates. They do not show that the factory is what stopped the move.
 
 **What counts the planet's spots instead.** The start location, scouting, the landing
 site on another planet, the search for where to found a base, a planet's value, and the
@@ -2674,15 +2696,16 @@ gets 0.2 for vehicles and 0.2 for bots.
 first factory in `Need*Factory`. A comment in the code says why that check was removed: an
 AI that could not build its preferred first factory never built a second one either. One
 side effect is left: the AI may move its main base if the preferred kind of factory does
-not fit there. On 2026-12-23 it was undecided whether the fields will be repaired or
-removed (PA bug 389). A field that is left out takes the value of its `percent_*` field,
-after `percent_land` has been split.
+not fit there. On 2026-12-23 a repair was under discussion and nothing had been built (PA
+bug 389). A field that is left out takes the value of its `percent_*` field, after
+`percent_land` has been split.
 
 Two more points are from the dev team's answer of 2026-12-22, read from `main` and the
 labs build 124757:
 
 - The preferred kind is picked from `percent_open_vehicle`, `_bot`, and `_air`, so it is
-  never an Orbital Launcher. If nothing is picked, this reason for a move is skipped.
+  never a naval factory or an Orbital Launcher. If nothing is picked, this reason for a
+  move is skipped.
 - The pick has two defects, also in PA bug 389. Air is compared with itself, so it is
   never picked. The bot check reads `percent_bot` where it should read `percent_open_bot`.
 
@@ -2861,7 +2884,9 @@ say that `main` and the release of that day, 124755, have all three. It had repr
 first two, whose fixes had not started, and was fixing the third. The row on fabber builds
 is from [tests here](#no-usable-fabber-build) on the labs build 124757. The dev team
 found the cause in the code on 2026-12-23 and says that `main` has it too; the release was
-not tested. Data written around one of these needs revisiting when it is fixed.
+not tested. The row on the opening is from its answers of 2026-12-22 and 2026-12-23, read
+from `main` and the labs build 124757. Data written around one of these needs revisiting
+when it is fixed.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -2883,6 +2908,7 @@ not tested. Data written around one of these needs revisiting when it is fixed.
 | Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | no          |
 | Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
 | Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands (PA bug 2379).                                                   | yes         |
+| Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).              | yes         |
 
 #### Missiles with 0 direct damage
 
