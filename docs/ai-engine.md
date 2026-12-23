@@ -834,13 +834,16 @@ economy-dump valve is the clearest example:
 `main` and in a build with unit capture. It was not run in a game. "Probably" is the dev
 team's word.
 
-- **An item whose unit the builder can't build is skipped, and the next one is tried.**
-  The unit must be on the army's unit list and allowed by the builder's
-  `buildable_types`.
-- **`AreaBuild` is the exception: the engine does not check the builder when it picks the
-  item.** The build is refused afterwards, and the fabber probably picks the same item
-  again, so it never reaches the items below. Name only builders that can build the
-  target.
+- **A fabber or Commander skips an item whose unit it can't build, and tries the next
+  one.** The unit must be on the army's unit list and allowed by the builder's
+  `buildable_types`. The dev team said the same of factories, but in the games under
+  [which item a factory builds](#which-item-a-factory-builds) a factory was still ordered
+  to build such an item. The order was refused, and the factory then built items further
+  down.
+- **`AreaBuild` is the exception for a fabber: the engine does not check the builder
+  when it picks the item.** The build is refused afterwards, and the fabber probably
+  picks the same item again, so it never reaches the items below. Name only builders
+  that can build the target.
 - **A Commander carries out only four kinds of item:** a normal build, `BuilderAssist`,
   `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
   such as `AreaBuild`, it does nothing and probably does not reach the items below.
@@ -855,8 +858,12 @@ team's word.
 In Queller's data, no item gives a Commander any other kind. Every tier but Casual has a
 teleport item for each faction's Commander; Casual has none, because its personality
 switches the evacuation tests off. Every builder on an `AreaBuild` item can build the
-target, except the Bug Faction's Forager: `AnyBugFabberBasic` takes it in, although it
-[cannot build](factions.md#4-bug-faction). No tier builds one.
+target, except three [Bug Faction](factions.md#4-bug-faction) units:
+
+- `AnyBugFabberBasic` takes in the Forager and the Cheap Forager, which cannot build
+  anything. No tier builds either.
+- `AnyBugFabberAdvanced` takes in the landed Bug Orbital Fab, which cannot build the
+  advanced extractor. An orbital fab lands with a weapon that is set to `manual_fire`.
 
 ### A land unit on a planet-move task
 
