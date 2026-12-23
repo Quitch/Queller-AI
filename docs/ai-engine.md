@@ -1051,7 +1051,11 @@ What these documents say about the engine comes from more than one build of it.
 |                                | its source, with `main`, for the answers of 2026-12-16 on threat values, the   |
 |                                | networks and the expression parser, and for those of 2026-12-16 and 2026-12-17 |
 |                                | on metal and energy spots.                                                     |
+| Steam `labs`, 124755           | The dev team read its source, with that of 124757, for the answer of           |
+|                                | 2026-12-23 on a base's metal spots.                                            |
 | Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The dev team read its source, with that of 124755, for the answer of           |
+|                                | 2026-12-23 on a base's metal spots.                                            |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 These documents do not record which build players have now, because each PA update changes
