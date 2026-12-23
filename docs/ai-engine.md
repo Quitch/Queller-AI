@@ -480,24 +480,25 @@ code, not run. Exactly three moves pick a landing spot:
 
 If the AI has a main base on the planet, all three land at it, and nothing checks the
 threat there. So a unit can be sent to a main base that is under threat, and at worst the
-AI loses its Commander there. There are two exceptions. At a main base that is at the
-planet's centre by mistake, the move gives up. A main base that is Inactive is passed
-over for a new site, as the games below show for an orbital fabber. No item in this mod
-gives a Commander `TransportToPlanet`: the items that send one to another planet use
-`TeleportFabberToPlanet`.
+AI loses its Commander there. The one exception that the dev team gave is a main base that
+is at the planet's centre by mistake: the move gives up. The games below found another,
+for an orbital fabber: a main base that is Inactive because the AI has no presence on the
+planet. No item in this mod gives a Commander `TransportToPlanet`: the items that send one
+to another planet use `TeleportFabberToPlanet`.
 
 A teleporter does not use the landing spot. The AI links to the teleporter closest to the
 main base on the target planet, so that planet must have a teleporter already.
 
-**An orbital fabber lands at an Alerted main base, and not at an Inactive one. Tested:** on
-Steam's `labs` build 124757, on 2026-12-23, in sandbox games on two planets of Gaf System,
-each with a radius of 500. The AI, a stock Normal one, had its Commander on the first
-planet and sent an orbital fabber to the second with `OrbitalFabberMoveToPlanet`:
+**An orbital fabber lands at an Alerted main base, but not at one that is Inactive for lack
+of presence. Tested:** on Steam's `labs` build 124757, on 2026-12-23, in sandbox games on
+two planets of Gaf System, each with a radius of 500. The AI, a stock Normal one, had its
+Commander on the first planet and sent an orbital fabber to the second with
+`OrbitalFabberMoveToPlanet`:
 
 | The AI's only base on the second planet | Games | New base logged at the start | Where the fabber arrived                           |
 | --------------------------------------- | ----- | ---------------------------- | -------------------------------------------------- |
 | Alerted                                 | 2     | No                           | 48 from the base's factory, the same point in both |
-| Inactive                                | 2     | Yes                          | 1424 and 1028 from where that factory stood        |
+| Inactive, with no presence              | 2     | Yes                          | 1424 and 1028 from where that factory stood        |
 | None                                    | 1     | Yes                          | At a new site                                      |
 
 - **The bases.** Each had an energy plant and three laser towers, with an enemy laser
@@ -522,7 +523,9 @@ the AI has an active base there. The games leave three things open:
   the old base. The two Inactive games had the same set-up, and their sites were 643
   apart.
 - **The other states.** A Threatened main base, and a base that enemy threat made
-  Inactive, were not tested.
+  Inactive, were not tested. When threat makes every base on the planet Inactive, the AI
+  sets the main base back to Active, as under **Base status** above. A move that starts
+  then may land at it.
 - **Why the fabber moved on after it arrived.** In the Alerted games it stopped 78 from
   the factory. In the Inactive games it flew back to the old base's structures, or was on
   its way there when the recording ended.
