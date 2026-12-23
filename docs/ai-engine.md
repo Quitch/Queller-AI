@@ -480,22 +480,59 @@ code, not run. Exactly three moves pick a landing spot:
 
 If the AI has a main base on the planet, all three land at it, and nothing checks the
 threat there. So a unit can be sent to a main base that is under threat, and at worst the
-AI loses its Commander there. The one exception is a main base that is at the planet's
-centre by mistake: the move gives up. No item in this mod gives a Commander
-`TransportToPlanet`: the items that send one to another planet use
+AI loses its Commander there. There are two exceptions. At a main base that is at the
+planet's centre by mistake, the move gives up. A main base that is Inactive is passed
+over for a new site, as the games below show for an orbital fabber. No item in this mod
+gives a Commander `TransportToPlanet`: the items that send one to another planet use
 `TeleportFabberToPlanet`.
 
 A teleporter does not use the landing spot. The AI links to the teleporter closest to the
 main base on the target planet, so that planet must have a teleporter already.
 
-**`Inferred (behaviour).`** That the ranked search for a landing site
-([what reads reach](#what-reads-reach)) is only for a planet where the AI has no base, or
-where all its bases are Inactive. The dev team's answer of 2026-12-16 says that the
-landing site depends on whether the AI has an active base there, and a move to a planet
-with no base does find a site. Neither answer says outright what a landing does when the
-main base is Inactive. Two games would settle it: send an orbital fabber to a planet
-where the AI's only base is Alerted, then to one where it is Inactive, each time with a
-clear site elsewhere, and compare where it arrives with the centre of the base.
+**An orbital fabber lands at an Alerted main base, and not at an Inactive one. Tested:** on
+Steam's `labs` build 124757, on 2026-12-23, in sandbox games on two planets of Gaf System,
+each with a radius of 500. The AI, a stock Normal one, had its Commander on the first
+planet and sent an orbital fabber to the second with `OrbitalFabberMoveToPlanet`:
+
+| The AI's only base on the second planet | Games | New base logged at the start | Where the fabber arrived                           |
+| --------------------------------------- | ----- | ---------------------------- | -------------------------------------------------- |
+| Alerted                                 | 2     | No                           | 48 from the base's factory, the same point in both |
+| Inactive                                | 2     | Yes                          | 1424 and 1028 from where that factory stood        |
+| None                                    | 1     | Yes                          | At a new site                                      |
+
+- **The bases.** Each had an energy plant and three laser towers, with an enemy laser
+  tower and an enemy Umbrella in reach. The Alerted ones also had a bot factory. Without
+  it the AI had no presence on the planet, so the base check switched the base off, by the
+  rule under [`PlanetWithoutPresence`](engine-vocabulary.md#build-condition-types). The
+  log had `No presence on planet. Deactivating all bases.`
+- **Their status.** Before the trip, `PresenceOnOtherPlanet` on the first planet was true
+  in both Alerted games and false in both Inactive ones. `BaseThreatened` was read at the
+  base in one Alerted game, which had one bot there for the probe, and was true. That the
+  status was Alerted and not Threatened follows from one enemy tower against three of the
+  same kind.
+- **The arrival point follows the target, not the route.** The two Alerted trips left from
+  different points. Distances are along the surface, from the fabber's first position
+  over the second planet.
+
+This fits the dev team's answer of 2026-12-16, that the landing site depends on whether
+the AI has an active base there. The games leave three things open:
+
+- **What picks the new site.** They do not show that it is the ranked search under
+  [what reads reach](#what-reads-reach), or whether the Umbrella kept the site away from
+  the old base. The two Inactive games had the same set-up, and their sites were 643
+  apart.
+- **The other states.** A Threatened main base, and a base that enemy threat made
+  Inactive, were not tested.
+- **Why the fabber moved on after it arrived.** In the Alerted games it stopped 78 from
+  the factory. In the Inactive games it flew back to the old base's structures, or was on
+  its way there when the recording ended.
+
+To repeat them, make the fabber at orbital height, and read its position when it arrives,
+not where it comes to rest. Give each structure an `orientation` that is upright at its
+`location`, or `create_unit` can put it somewhere else. To keep the AI from building, add a
+condition that never passes to each stock entry. With an empty `build_list` in every
+stock fabber, factory, and platoon file instead, the server crashed at landing in both
+starts.
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
@@ -825,12 +862,13 @@ Every unit was made with `create_unit`. What the games showed:
   left its planet in about 5 minutes. In game 1 the AI's orbital fabber, on an item of
   the same shape, was in transit 13 seconds after it was made, and went on to a third
   planet when it arrived.
-- **A start logs a new main base on the destination planet.** When the task started,
+- **A start logs a new main base on a planet where the AI has none.** When the task started,
   for a land or an orbital fabber, the server log had
   `Creating a new base with id N on planet <destination>` and then
   `Base id N is now the main base` twice. In game 1 the no-type and type-only items
   started in the same check, and the log has one such set between them. A move creates
-  the base before its unit arrives:
+  the base before its unit arrives. The AI had no base on any of these destinations. A
+  move to an Alerted main base logs no new one:
   [which base an item is measured against](#which-base-an-item-is-measured-against).
 
 **`Inferred (behaviour).`** That no land unit can make the trip. Only a bot was tested.
@@ -1081,7 +1119,8 @@ What these documents say about the engine comes from more than one build of it.
 |                                | 2026-12-23 on a base's metal spots.                                            |
 | Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The dev team read its source, with that of 124755, for the answer of           |
-|                                | 2026-12-23 on a base's metal spots.                                            |
+|                                | 2026-12-23 on a base's metal spots. The **Tested:** note of 2026-12-23 on      |
+|                                | where an orbital fabber lands is from games on it.                             |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
 These documents do not record which build players have now, because each PA update changes
