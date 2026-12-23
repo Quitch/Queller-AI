@@ -1161,6 +1161,10 @@ An allied radar jammer now hides a unit from enemy radar, where the release hono
 the owner's own jammers. And a unit removed outright, not killed in the normal way, is
 remembered until the AI sees it is gone, where the release forgets it at once.
 
+A later change on `main`, reported on 2026-12-23, is not part of that comparison: a mistake
+in a unit-type expression stops the server. See
+[mistakes in an expression](#mistakes-in-an-expression).
+
 Everything else in the reference is the same in the release: every test, field and
 default, the `debug` key, and the world layers and task name that the binary's runs
 lack - see [engine vocabulary](engine-vocabulary.md#world-layers).
@@ -1820,7 +1824,9 @@ does nothing, and so does a `Commander & Air` rule while no loaded spec carries 
 types. At run time nothing reports it, except that the server log has one
 `ERROR readToken: Unknown unit type: Comander` line, with the same timestamp as the one
 check in which the `Comander` entry's only build condition, a `UnitCountOnPlanet`,
-passed. The table's rules are `Ally` rules on fabber entries; `Enemy` rules are below.
+passed. On `main`, such a name now stops the server instead: see
+[mistakes in an expression](#mistakes-in-an-expression). The table's rules are `Ally`
+rules on fabber entries; `Enemy` rules are below.
 This repo's validators check Queller's own data, not other mods' files.
 `validate:schema` reports a rule whose `unit_type_string` is empty, missing, or not a
 string. `validate:base-install` reports a name that no base-game spec carries and no
@@ -2293,7 +2299,8 @@ probe is known for `outputToTypes`, as no build entry holds them.
 reading of the source and not tested:
 
 - **An unknown type name logs an error and counts as the empty set.** Section 7 has the
-  log line, for `Comander`.
+  log line, for `Comander`. On `main` this has changed since: see
+  [mistakes in an expression](#mistakes-in-an-expression).
 - **A blank expression is the empty set.**
 - **At the top level, `& X` on a type that no unit in the unit list carries empties the
   whole expression**, also the part after a later `|`. The top level is outside brackets
@@ -2313,6 +2320,50 @@ false at every check, beside one on `(Commander & Custom1) | Commander` that is 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
 map's `unit_types` entries, not by adding conditions to build lists.
+
+#### Mistakes in an expression
+
+**Reported (dev team), 2026-12-23,** and not tested. On `main`, a mistake in a unit-type
+expression stops the server as soon as an AI reads the file. The server log names the
+file, the field, and the type. That day, neither Steam's `labs` branch nor the Default
+Public Branch had this change. These are mistakes:
+
+| Mistake                                   | Example           |
+| ----------------------------------------- | ----------------- |
+| A type name that the engine does not know | `Comander`        |
+| Two types with nothing between them       | `Land Tank`       |
+| A missing closing bracket                 | `(Land & Tank`    |
+| Something else missing or extra           | `Land &`, `Land)` |
+
+A build without the change reads `Land Tank` as `Land | Tank`, and an unknown name as the
+empty set. The dev team did not say what it does with the other two. To test the
+`Land Tank` reading on such a build, put `debug` `UnitCountOnPlanet` conditions with
+`> 0` on `Air Commander` and `Commander Air`: both should be true while the AI has its
+Commander and no air unit.
+
+The dev team found none of these mistakes in the stock AI files or in Queller's. A scan of
+both here on the same day agreed.
+
+**`Inferred (behaviour).`** Two things are not mistakes:
+
+- **A faction's type in a game without its mod.** The engine's own list of type names, in
+  `server.exe`, has `Shield` and `Custom1` to `Custom58`, so it knows them whether or not a
+  unit carries them. In section 7's games without a `Custom1` unit, `Custom1` logged no
+  error. Queller's files use both types, and the dev team found no mistake in them.
+- **A blank entry in a network's `outputToTypes`.** The stock networks have them, and the
+  dev team found no mistake there.
+
+Confidence is high for both. A game without Legion, on the first build with the change,
+would settle them.
+
+**`Open question.`** Whether a mistake in a unit spec, such as in `buildable_types`, also
+stops the server: the dev team spoke only of files that an AI reads. A test unit with
+`Land &` there, on a build with the change, would settle it.
+
+`validate:base-install` reports an unknown name in Queller's data. Its rule is stricter
+than the engine's: a base-game spec must carry the name, or a faction mod in
+`scripts/lib/factions.js` must supply it. No validator looks for the other mistakes:
+on 2026-12-23, `Air Mobile` and `Air &` in a condition passed them all.
 
 ---
 
