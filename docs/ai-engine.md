@@ -1866,8 +1866,9 @@ These read by reach:
 - **`BaseThreat` and `BaseThreatRatio`**, over the base's outer circle.
 - **The base threat response.** It compares the enemy `Land`, `Naval`, and `Air` in the
   base's outer circle with the allied `AntiSurface` and `AntiAir` there, and orders bases
-  by the allied `Economy` there. The comparison decides whether the pool's units go, not
-  how many: [they all go](#the-base-threat-response). Its target pick takes the enemy
+  by the allied `Economy` there. At a base away from the main one, the comparison, with
+  the pool's own units counted, decides whether they go. It never decides how many:
+  [they all go](#the-base-threat-response). Its target pick takes the enemy
   `AntiSurface` units whose reach overlaps the base outer radius around the destination.
 - **The `threat` rule in `placement_rules`**, with the rule's own `radius` and
   `influence_type`, against enemies.
