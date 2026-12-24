@@ -148,6 +148,12 @@ const GAS_GIANT_PRESENCE_TESTED =
 
 // Seen in games run to test Legion-Expansion issue #352, whose results are in #812,
 // not in a test made for this.
+const SETTLING_BUILD =
+  "On Steam's `labs` build, 124757, on 2026-12-24: in four AI-only games, ";
+const SETTLING_LINK =
+  "[Settling another planet](ai-engine.md#settling-another-planet) has the results " +
+  "at each step.";
+
 const LAND_FACTORY_NEED_TESTED =
   LABS_BUILD +
   "2026-12-03: in three sandbox games on Duelist, a stock Normal AI with a Legion " +
@@ -352,6 +358,17 @@ const TESTED = {
     "water counts as an open spot of the base, and a land fabber cannot reach it. The " +
     "shared answer in the note was not tested.",
   PlanetWithoutPresence: PRESENCE_TESTED,
+  PlanetWithoutFabberWithTeleporter:
+    SETTLING_BUILD +
+    "in two of which an orbital fabber stayed beside a finished teleporter on each " +
+    "of the two other planets, it passed on the home planet all that time. So an " +
+    "orbital fabber does not count. " +
+    SETTLING_LINK,
+  PresenceOnOtherPlanet:
+    SETTLING_BUILD +
+    "it passed on the home planet from the moment that an orbital fabber set off " +
+    "for a planet where the AI had nothing. " +
+    SETTLING_LINK,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
     " The test answered as `PlanetWithoutPresence` did in every check. For 23 " +
