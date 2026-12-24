@@ -1024,7 +1024,8 @@ planet:
 - **`PlanetWithoutFabberWithTeleporter` true means that a teleporter stands on another
   planet and no land fabber is there or on its way.** False does not mean that there is
   no teleporter: it also goes false when a fabber sets off, or when a transport has
-  brought one first. So use it to send fabbers, not to decide on the home teleporter. A
+  brought one first. So true is a good reason to build the home teleporter, as the stock item
+  `Teleporter - Other Planet Needs Fabber` does, but false is no reason against one. A
   `UnitCount` of `Teleporter` counts finished ones on every planet, the home planet's
   included, and does not say where they are.
 
