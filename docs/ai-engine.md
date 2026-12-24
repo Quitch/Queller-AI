@@ -1104,8 +1104,9 @@ another planet, then went once a move on its own planet had lifted it into orbit
 
 `TeleportLandToPlanet`, `UnitCannon`, and `NavalAttack` each pick their own destination
 after the platoon has formed. What the item's conditions found is not passed on. So every
-condition can pass at every check while the platoon forms, finds nowhere to go, and
-disbands. None of the three writes a log line when it gives up or finds no target.
+condition can pass at every check while the platoon finds nowhere to go. A teleport or
+naval platoon then disbands. A `UnitCannon` platoon stays loaded and tries again. None of
+the three writes a log line when it gives up or finds no target.
 
 **Reported (dev team).** All of this section but the paragraphs marked `Tested` is from
 the PA dev team's answers of 2026-12-24, read from the code of build 124757 and not run.
@@ -1176,9 +1177,11 @@ The task checks every 10 seconds, and fires when all of this is true:
     units, scaled by [`neural_data_mod`](#neural_data_mod), with the known enemies there.
 
 Spots with a known enemy Commander come first, then the rest by value, and the best spot
-over all the planets wins. If none passes, the cannon stays loaded and tries again. So a
-loaded cannon that never fires has four possible causes: it is not quite full, it waits for
-another one, an Umbrella stands near the targets, or the network rates every spot too low.
+over all the planets wins. If none passes, the cannon stays loaded and tries again. So any
+unmet rule above can keep a loaded cannon from ever firing. The dev team's candidates for
+one that rarely fires, none of them confirmed, are that it is not quite full, that it
+waits for another one, that an Umbrella stands near the targets (a Stingray does the
+same), and that the network rates every spot too low.
 
 #### `NavalAttack`
 
@@ -1208,6 +1211,7 @@ Fractured Islands, Riptide, Skaro, and Bayrange. Each warship was read every 25 
 the first 16 minutes. Of 3,762 readings more than 200 from its side's naval factories, 76
 (2%) had it standing still with no enemy on the surface within its longest weapon range.
 Nothing here shows what happens later, when only an inland base is left.
+
 ---
 
 ## 6. Build conditions
