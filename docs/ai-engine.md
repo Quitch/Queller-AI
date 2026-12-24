@@ -909,8 +909,8 @@ team's word.
   `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
   such as `AreaBuild`, it does nothing and probably does not reach the items below.
 - **Each basic fabber can build only its own kind's advanced factory,** by the stock
-  `buildable_types`: the bot fabber the advanced bot factory, and so on. No stock
-  Commander can build one. An item that no idle builder fits prints nothing, so an AI
+  `buildable_types`: the bot fabber the advanced bot factory, and so on. No Commander
+  that a player can pick can build one; the Avatar can. An item that no idle builder fits prints nothing, so an AI
   that has filled its fabber limit with one kind can wait for another kind's advanced
   factory with nothing in the log.
 - **A Commander that no fabber item names gets no orders** from the behaviours that send
@@ -921,7 +921,7 @@ team's word.
   `Commander` key asks for `Custom58`, which no Legion, Exiles, or Bug Faction Commander
   has.
 
-**Tested:** on Steam's `labs` build 124757, on 2026-12-24, for the first three points.
+**Tested:** on Steam's `labs` build 124757, on 2026-12-24, for the first two points.
 [Harrow](https://github.com/Quitch/Harrow-AI), an AI outside this repo, played an Idle AI
 for four minutes on Canyon and on Haze. Each version had one more item at the top of its
 fabber list: an advanced vehicle factory, with a builder that cannot build one, and one
@@ -945,6 +945,13 @@ condition that always passes.
   `AreaBuild` item is the harder mistake to find.
 - **`CanFindPlaceToBuild` does not catch it.** It passes for a unit that the builder
   cannot build.
+
+**Tested:** the third point, on the same build and day. Harrow's factories were kept from
+making fabbers, so that only the Commander could build. The item at the top of its list
+was for the basic extractor, which a Commander can build. With no `task_type`, it built a
+bot factory, four extractors, a vehicle factory, and three energy plants in 130 seconds,
+on Canyon and on Haze. With `AreaBuild`, it built the bot factory and nothing more on
+either map.
 
 In Queller's data, no item gives a Commander any other kind. Every tier but Casual has a
 teleport item for each faction's Commander; Casual has none, because its personality
@@ -982,9 +989,12 @@ spots had the AI's own basic extractor on them. The dev team can answer it from 
 
 ### Settling another planet
 
-An AI needs five steps before it can build a land base on another planet: a launch pad, an
-orbital fabber, `OrbitalFabberMoveToPlanet`, a teleporter at each end, and
-`TeleportFabberToPlanet`. No single condition fits every step.
+There are two ways to get a land fabber to another planet. A transport can carry it, with
+`TransportToPlanet` ([where a unit from another planet
+lands](#which-base-an-item-is-measured-against)). Or it can use a teleporter, which takes
+five steps: a launch pad, an orbital fabber, `OrbitalFabberMoveToPlanet`, a teleporter at
+each end, and `TeleportFabberToPlanet`. No single condition fits every step of the second
+way.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, with probes in four games of
 Harrow: two on Basilica against an Idle AI, and one each on Basilica and Experiencia
@@ -1001,11 +1011,14 @@ planet:
 - **`PresenceOnOtherPlanet` passes from the moment that the orbital fabber sets off,** as
   the move founds the base there before the fabber arrives. So it can start the teleporter
   at home while the other one is not built yet.
-- **An orbital fabber counts for neither `WithoutPresence` nor `WithoutFabber`.** One
-  parked beside the new teleporter does not keep land fabbers from following. In one of
-  the games no item sent them, and the third row held until the game was stopped.
-- **`UnitCount` of `Teleporter`** counts the finished ones on every planet, so it also
-  tells the home planet that the other end is ready.
+- **An orbital fabber counts for neither `PlanetWithoutPresence` nor
+  `PlanetWithoutFabberWithTeleporter`.** One parked beside the new teleporter does not
+  keep land fabbers from following. In one of the games no item sent them, and the third
+  row held until the game was stopped. The two tests with `OrGasGiant` in their names are
+  different: by the dev team's reference, an orbital fabber does hold a planet for them.
+- **`PlanetWithoutFabberWithTeleporter` is the one that says the other end is ready.** A
+  `UnitCount` of `Teleporter` counts finished ones on every planet, the home planet's
+  included, and does not say where they are.
 
 ### A land unit on a planet-move task
 
