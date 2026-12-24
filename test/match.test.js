@@ -14,6 +14,7 @@ const {
   findPersonality,
   findSystem,
   matchConfig,
+  mountedFiles,
   parseCommandLine,
   parseLogLine,
   schedule,
@@ -107,6 +108,15 @@ describe("findPersonality", () => {
         /Choose from Absurd, qUber$/
       );
     }
+  });
+});
+
+describe("mountedFiles", () => {
+  it("refuses a mod whose files are not under pa/ at the top level", () => {
+    const names = ["modinfo.json", "pa/ai/a.json"];
+    assert.equal(mountedFiles("mod.zip", names), names);
+    const nested = names.map((name) => `mod-main/${name}`);
+    assert.throws(() => mountedFiles("mod.zip", nested), /^Error: mod.zip has/);
   });
 });
 

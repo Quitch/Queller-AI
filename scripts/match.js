@@ -26,6 +26,7 @@ const {
   findPersonality,
   findSystem,
   matchConfig,
+  mountedFiles,
   parseCommandLine,
   parseLogLine,
   schedule,
@@ -210,10 +211,11 @@ async function main(args) {
   );
   options.maps.forEach((map) => findSystem(map, systems));
   const personalities = options.ais.map((ai) => findPersonality(ai, available));
-  const mods = [REPO_ROOT, ...options.mods].map((mod, index) =>
-    modZip(mod, temp, index)
+  const named = [REPO_ROOT, ...options.mods];
+  const mods = named.map((mod, index) => modZip(mod, temp, index));
+  const files = mods.flatMap((file, index) =>
+    mountedFiles(named[index], entryNames(file))
   );
-  const files = mods.flatMap(entryNames);
   personalities.forEach((personality) =>
     checkAiFiles(personality, files, mediaPath)
   );

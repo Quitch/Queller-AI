@@ -102,6 +102,15 @@ function findPersonality(text, personalities) {
   return personality;
 }
 
+// What a mod mounts, as file names. A zip that keeps its files one folder down, as
+// GitHub's "Download ZIP" does, mounts without an error and changes nothing in the game.
+function mountedFiles(mod, names) {
+  if (!names.some((name) => name.startsWith("pa/"))) {
+    throw new Error(`${mod} has no pa/ folder at its top level`);
+  }
+  return names;
+}
+
 // An AI whose `ai_path` holds no unit map builds nothing, and the engine does not say why.
 // `files` names what the mods mount.
 function checkAiFiles(personality, files, mediaPath) {
@@ -266,6 +275,7 @@ module.exports = {
   findPersonality,
   findSystem,
   matchConfig,
+  mountedFiles,
   parseCommandLine,
   parseLogLine,
   schedule,
