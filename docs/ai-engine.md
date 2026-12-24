@@ -1779,7 +1779,9 @@ threshold, print the numbers for the units involved:
    server mod's units are in that list.
 2. Launch `PA.exe` with `--ai-debug` and start a game that has an AI army. A local
    skirmish against one AI is enough, and it can be closed once it reaches the landing
-   phase: the lines are written once, as that phase starts.
+   phase: the lines are written once, as that phase starts. A [match between two
+   AIs](testing.md#matches-between-two-ais) with `--debug` writes them too, without the
+   client.
 3. Find the server log: the newest `server-<timestamp>.txt` in the PA data directory.
    The client log under `log/` does not have the lines.
 4. Run `npm run threat-table -- <server log> [output file]`. It prints one row for each
