@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v5.30.2 - 2026-12-24
 
 - Every difficulty sends land units to another planet only once a planet that needs them has a teleporter
 - Gold, Platinum, and Uber, when alone on their main planet, can build their first advanced factory while another planet needs land units but has no teleporter
