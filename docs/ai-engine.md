@@ -948,10 +948,14 @@ condition that always passes.
 
 **Tested:** the third point, on the same build and day. Harrow's factories were kept from
 making fabbers, so that only the Commander could build. The item at the top of its list
-was for the basic extractor, which a Commander can build. With no `task_type`, it built a
-bot factory, four extractors, a vehicle factory, and three energy plants in 130 seconds,
-on Canyon and on Haze. With `AreaBuild`, it built the bot factory and nothing more on
-either map.
+was for the basic extractor, which a Commander can build. In every game the Commander
+built a bot factory first. In repeats with `debug` on, the log has no check of the item
+until that factory stood, to within a second, and it does not say why. From then on:
+
+- **With no `task_type`,** the Commander had built four extractors, a vehicle factory, and
+  three energy plants by 130 seconds, on Canyon and on Haze.
+- **With `AreaBuild`,** it had built nothing more by 130 seconds on either map. In the
+  repeats, which ran for 60 seconds, the item passed at every check, about one a second.
 
 In Queller's data, no item gives a Commander any other kind. Every tier but Casual has a
 teleport item for each faction's Commander; Casual has none, because its personality
@@ -989,12 +993,13 @@ spots had the AI's own basic extractor on them. The dev team can answer it from 
 
 ### Settling another planet
 
-There are two ways to get a land fabber to another planet. A transport can carry it, with
-`TransportToPlanet` ([where a unit from another planet
-lands](#which-base-an-item-is-measured-against)). Or it can use a teleporter, which takes
+The shipped AI data gets a land fabber to another planet in two ways. A transport carries
+it, with `TransportToPlanet` ([where a unit from another planet
+lands](#which-base-an-item-is-measured-against)). Or it uses a teleporter, which takes
 five steps: a launch pad, an orbital fabber, `OrbitalFabberMoveToPlanet`, a teleporter at
 each end, and `TeleportFabberToPlanet`. No single condition fits every step of the second
-way.
+way. By the unit specs a Unit Cannon can also build the land fabbers, but no game here has
+tested whether an AI can use one to settle a planet.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, with probes in four games of
 Harrow: two on Basilica against an Idle AI, and one each on Basilica and Experiencia
@@ -1016,7 +1021,10 @@ planet:
   keep land fabbers from following. In one of the games no item sent them, and the third
   row held until the game was stopped. The two tests with `OrGasGiant` in their names are
   different: by the dev team's reference, an orbital fabber does hold a planet for them.
-- **`PlanetWithoutFabberWithTeleporter` is the one that says the other end is ready.** A
+- **`PlanetWithoutFabberWithTeleporter` true means that a teleporter stands on another
+  planet and no land fabber is there or on its way.** False does not mean that there is
+  no teleporter: it also goes false when a fabber sets off, or when a transport has
+  brought one first. So use it to send fabbers, not to decide on the home teleporter. A
   `UnitCount` of `Teleporter` counts finished ones on every planet, the home planet's
   included, and does not say where they are.
 
