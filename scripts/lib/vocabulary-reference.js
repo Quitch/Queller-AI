@@ -351,6 +351,11 @@ const NOTES = {
       "producers can have `Economy` above zero while this stays at zero.",
   },
   task_type: {
+    AreaBuild:
+      "On a fabber entry only, and only for buildings that need a metal or energy " +
+      "spot: one fabber builds on every open spot of a base. With any other building " +
+      "it does nothing. See [`AreaBuild` and the advanced " +
+      "extractor](ai-engine.md#areabuild-and-the-advanced-extractor).",
     NavalAttack: OWN_DESTINATION,
     TeleportLandToPlanet: OWN_DESTINATION,
     UnitCannon: OWN_DESTINATION,
@@ -520,7 +525,7 @@ const CATEGORIES = [
       "The reference says its list may not be complete.",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
-      "per-value prose for these); the three notes per the PA dev team's reading of " +
+      "per-value prose for these); the four notes per the PA dev team's reading of " +
       "build 124757 (2026-12-24)",
   },
   {
@@ -856,6 +861,10 @@ const LAND_HELP_SOURCE =
   "`CanProvideLandUnitAssistance`, what the planet must have, are their answer of " +
   "2026-12-24, read from build 124757. ";
 
+const COMMANDER_OFF_PLANET_SOURCE =
+  "The notes on the two `WantCommanderOffPlanet` tests, but for the part on danger " +
+  "responses, are their answer of the same day, read from the same build. ";
+
 function sourceLine(generatedFrom) {
   const scanned =
     generatedFrom.strings.toLocaleString("en-GB") + " strings scanned";
@@ -938,6 +947,7 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       AIR_SUPPORT_SOURCE +
       NEED_SOURCE +
       LAND_HELP_SOURCE +
+      COMMANDER_OFF_PLANET_SOURCE +
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
