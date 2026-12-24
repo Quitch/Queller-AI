@@ -8,10 +8,10 @@
 //
 //  - It describes `main`, the engine's current development branch, as of 2026-12-01.
 //    The dev team checked it against the source of the public release, 124731, and
-//    found one difference for build conditions, held in MAIN_ONLY below. The rest of the
+//    found one difference for build conditions, held in SPOT_RADIUS below. The rest of the
 //    vocabulary is extracted from whatever install the refresh runs against, which at
-//    the time was Steam's `labs` build, 124743; that build has the tests in
-//    NOT_IN_REFERENCE, and no other build does.
+//    the time was Steam's `labs` build, 124743, the first build known to have the tests
+//    in NOT_IN_REFERENCE.
 //  - The dev team tested nothing in it in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //
@@ -64,6 +64,20 @@
 // check names fails it. Games on the labs build disagreed (the tested note on the bot
 // and vehicle factory tests), and the second answer withdrew that reading and described
 // the check that ROOM_CHECK now holds.
+//
+// FROM_BUILDER, in the note on CanFindMetalSpotToBuildBasic, is not from that reference
+// either. It is the dev team's answer of 2026-12-23 to questions on PA bug 389, read from
+// `main` and the labs build 124757.
+//
+// In the note on OtherPlanetCanReceiveLandUnitAssistance, that the teleporter must be
+// finished and which planet the task takes, and in the note on
+// CanProvideLandUnitAssistance, what the planet must have, are not from that reference
+// either. They are the dev team's answer of 2026-12-24, read from build 124757.
+//
+// The notes on WantCommanderOffPlanet and WantCommanderOffPlanetByTeleporter, but for the
+// part on danger responses, are not from that reference either. Nor is the part on how
+// close the builder must get in the notes on the two CanFindMetalSpotToBuild tests. They
+// are a second answer of 2026-12-24, read from the same build.
 //
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
@@ -144,6 +158,12 @@ const GAS_GIANT_PRESENCE_TESTED =
 
 // Seen in games run to test Legion-Expansion issue #352, whose results are in #812,
 // not in a test made for this.
+const SETTLING_BUILD =
+  "On Steam's `labs` build, 124757, on 2026-12-24: in four AI-only games, ";
+const SETTLING_LINK =
+  "[Settling another planet](ai-engine.md#settling-another-planet) has the results " +
+  "at each step.";
+
 const LAND_FACTORY_NEED_TESTED =
   LABS_BUILD +
   "2026-12-03: in three sandbox games on Duelist, a stock Normal AI with a Legion " +
@@ -174,7 +194,31 @@ const UNIT_COUNT_BOOLEAN_SETUP =
   "could never be built, with `debug` on. They came in pairs that counted one " +
   "unit type with `< 0.99`, one with `boolean` true and one without.";
 
+const COMMANDER_OFF_PLANET_TESTED =
+  "On Steam's `labs` build 124757, on 2026-12-24, with probes that " +
+  "printed each check, in games of Harrow, an AI under development, against " +
+  "Queller's Uber tier. On Canyon, which has one planet, it was never true in " +
+  "10,889 checks, although `PlanetHighestEnemyArmyThreatRatio` was above 1 in 184 " +
+  "of them. On Hemlock, which has two, it was first true at about 480 seconds, " +
+  "and came and went with that ratio: true in 2,786 of the 3,215 checks with the " +
+  "ratio above 1, and in 48 of the other 3,489. On the second planet, where " +
+  "Harrow had no Commander, it was never true. The teleporter test gave the same " +
+  "answers. Harrow had finished its first teleporter at about 395 seconds and a " +
+  "second at about 543. Which planet each stood on was not read, so this does not " +
+  "test the rule on a teleporter on the safer planet. In two repeats, one stood " +
+  "finished on the second planet by the first check there, at 451 and 378 " +
+  "seconds. Harrow stayed the stronger side in both, and neither test was ever " +
+  "true. Planet weapons were not tested.";
+
 const TESTED = {
+  PotentialEnergyEfficiency:
+    "On Steam's `labs` build 124757, on 2026-12-23, as the only rule for power plants " +
+    "in Harrow, an AI under development. On Skaro it had 9 plants and 6 extractors by " +
+    "4:37, with its energy storage full. A ratio of plants to extractors, with a check " +
+    "of the energy storage, did not do that.",
+  WantCommanderOffPlanet: COMMANDER_OFF_PLANET_TESTED,
+  WantCommanderOffPlanetByTeleporter:
+    "See the note on `WantCommanderOffPlanet`.",
   NeedBasicVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedAdvancedVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedBasicBotFactory: LAND_FACTORY_NEED_TESTED,
@@ -338,7 +382,27 @@ const TESTED = {
     "`always_visible`, `usable: false`, and the `NoBuild` type. Not tried: a " +
     "base game unit with `always_visible`, such as a Catalyst or a Halley, and " +
     "a `stun_huge` from a real Taser missile.",
+  CanFindMetalSpotToBuildBasic:
+    "On Steam's `labs` build, 124757, on 2026-12-23: 30 games between stock AIs on " +
+    "Headwind, where the metal near the starts is under water, had `debug` on probe " +
+    "entries for this test and `BaseHasEmptyMetalSpotForBasic`. In some of them the " +
+    "starts were moved closer to the metal. The test never passed for a bot or vehicle " +
+    "fabber, also in the 1,208 checks that the log pairs with a base that had an open " +
+    "spot. It did pass for the Commander and for air and naval fabbers. So metal under " +
+    "water counts as an open spot of the base, and a land fabber cannot reach it. The " +
+    "shared answer in the note was not tested.",
   PlanetWithoutPresence: PRESENCE_TESTED,
+  PlanetWithoutFabberWithTeleporter:
+    SETTLING_BUILD +
+    "in two of which an orbital fabber stayed beside a finished teleporter on each " +
+    "of the two other planets, it passed on the home planet all that time. So an " +
+    "orbital fabber does not count. " +
+    SETTLING_LINK,
+  PresenceOnOtherPlanet:
+    SETTLING_BUILD +
+    "it passed on the home planet from the moment that an orbital fabber set off " +
+    "for a planet where the AI had nothing. " +
+    SETTLING_LINK,
   SafePlanetWithoutPresence:
     PRESENCE_TESTED +
     " The test answered as `PlanetWithoutPresence` did in every check. For 23 " +
@@ -373,13 +437,19 @@ function add(names, spec, notes = {}) {
   }
 }
 
-// The behaviour the dev team found on `main` that the public release does not have. The
-// same change alters which intel points count as having metal, which the
-// HaveFullPlanetIntel note describes.
-const MAIN_ONLY =
-  " On `main` only: just the spots inside the base's radius count. The public " +
-  "release, 124731, and the labs build take a base's spots from a square box around " +
-  "that radius, so a spot a little beyond it also counts.";
+// The one difference the dev team found on 2026-12-01 between `main` and the release of
+// that day, 124731. On 2026-12-23 it said that 124755 has the change too. The same change
+// alters which intel points count as having metal, which the HaveFullPlanetIntel note
+// describes.
+const SPOT_RADIUS =
+  " Only the spots inside the base's radius count in build 124755 and later. Build " +
+  "124743 and older take a base's spots from a square box around that radius, so a " +
+  "spot up to about 1.7 times the radius away can count.";
+
+const FROM_BUILDER =
+  " The path starts where the builder stands, not at the base. Two builders that reach " +
+  "the condition at one base in one tick share the answer (PA bug 1796), so a land " +
+  "fabber that cannot reach a spot can refuse the Commander one that it could reach.";
 
 // Economy
 
@@ -828,8 +898,9 @@ add(
       "metal spot within one base radius matter; on one with none, and on a gas " +
       "giant, every point does. Recently is one second for every 10,000 square " +
       "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
-      "On `main` only: a metal spot counts for a point only if its centre is inside " +
-      "that radius; the release counts spots up to about 1.7 base radii away.",
+      "In build 124755 and later, a metal spot counts for a point only if its centre " +
+      "is inside that radius; build 124743 and older count spots up to about 1.7 base " +
+      "radii away.",
     PlanetHasUseablePlanetWeapon:
       "True when the planet has control points and every one it started with " +
       "still exists. Free points, built Catalysts, who controls the weapon and " +
@@ -906,10 +977,22 @@ add(
       "True when another live planet has an active base. With `boolean` false it " +
       "passes only if other planets exist and none of them has an active base.",
     WantCommanderOffPlanet:
-      "False whenever the personality disables commander danger responses.",
+      "False whenever the personality disables commander danger responses, or the " +
+      "AI has no Commander on this planet. True at once if the planet is being used " +
+      "as a weapon or is the target of one. Otherwise all of these must hold. The AI " +
+      "knows of another army here. The enemy's `AntiSurface` on the whole planet is " +
+      "more than that of the AI's own side. Another planet is safer: 1.25 times its " +
+      "threat, worked out in the same way, is less than the threat here, it is not a " +
+      "gas giant, a planet weapon, or a target of one, and it is not probably overrun " +
+      "(see the `SafePlanetWithoutPresence` note). It needs no base of the AI's. How " +
+      "close the enemy is to the Commander, the Commander's health, and the state of " +
+      "the main base are not read. Nothing is remembered, so it turns false as soon " +
+      "as one of these stops holding.",
     WantCommanderOffPlanetByTeleporter:
-      "The `WantCommanderOffPlanet` check, for evacuating the Commander by " +
-      "teleporter.",
+      "The `WantCommanderOffPlanet` note applies, with one more rule: the safer " +
+      "planet has a finished teleporter of the AI's. That rule does not apply when " +
+      "this planet is used as a weapon or is the target of one. It does not check for " +
+      "a teleporter on this planet.",
     PlanetCanBeUsedAsKineticWeapon:
       "True when all of these hold. The system gives the planet a required thrust " +
       "above 0. More than two planets are alive, counting this one, gas giants and " +
@@ -1021,11 +1104,14 @@ add(
       OTHER_PLANET,
     OtherPlanetCanReceiveLandUnitAssistance:
       "True when another live planet has an unfulfilled land-unit request and a " +
-      "teleporter.",
+      "finished teleporter. It passes if any planet qualifies, but the " +
+      "`TeleportLandToPlanet` task takes the request with the highest focus " +
+      "priority, which can be on a planet with no teleporter.",
     OtherPlanetCanProvideLandUnitAssistance:
       "True when another live planet can provide land units.",
     CanProvideLandUnitAssistance:
-      "True when this planet can provide land units.",
+      "True when this planet can provide land units: it has an active base and a " +
+      "finished teleporter. It says nothing about any other planet.",
     ThisPlanetNeedsLandUnitAssistance:
       "True while this planet has an open request for land units. " +
       HELP_REQUEST +
@@ -1189,10 +1275,10 @@ add(
   {
     BaseHasEmptyMetalSpotForBasic:
       "True when the base has an open metal spot for a basic extractor." +
-      MAIN_ONLY,
+      SPOT_RADIUS,
     BaseHasEmptyMetalSpotForAdvanced:
       "True when the base has an open metal spot for an advanced extractor." +
-      MAIN_ONLY,
+      SPOT_RADIUS,
   }
 );
 add(
@@ -1200,13 +1286,16 @@ add(
   { boolean: "expected", timing: "tick", scope: "base", usesBuilder: true },
   {
     CanFindMetalSpotToBuildBasic:
-      "True when the builder can path to one of the base's open basic metal spots. " +
+      "True when the builder can path close enough to one of the base's open basic " +
+      "metal spots to build there. " +
       "Fails if the builder does not move by pathing." +
-      MAIN_ONLY,
+      SPOT_RADIUS +
+      FROM_BUILDER,
     CanFindMetalSpotToBuildAdvanced:
-      "True when the builder can path to one of the base's open advanced metal " +
-      "spots. Fails if the builder does not move by pathing." +
-      MAIN_ONLY,
+      "True when the builder can path close enough to one of the base's open " +
+      "advanced metal spots to build there. Fails if the builder does not move by " +
+      "pathing." +
+      SPOT_RADIUS,
   }
 );
 
@@ -1263,7 +1352,7 @@ add(["AllMetalSpotsFull"], {
   note:
     "True when the main base and every active base have no open metal spot, basic " +
     "or advanced." +
-    MAIN_ONLY,
+    SPOT_RADIUS,
 });
 add(["CanFindPlaceToBuild"], {
   reads: ["string0"],
@@ -1310,6 +1399,9 @@ const NEED_FABBER =
   "them. The test passes while the AI's fabbers of the kind divided by its factories " +
   "of the kind is below the fabber-to-factory ratio, up to `max_basic_fabbers` or " +
   "`max_advanced_fabbers`.";
+const FACTORY_SHARES =
+  " The formula is in " +
+  "[the `percent_*` fields](ai-engine.md#the-percent_-fields).";
 // The room check of NeedBasic*Factory, NeedAdvanced*Factory and NeedOrbitalLauncher.
 const ROOM_CHECK =
   " Before the test passes, a base must have room for the factory. That check goes " +
@@ -1340,7 +1432,8 @@ const NEED_FACTORY =
   "ratio), and defers to another planet that has a fabber but no factory. With " +
   "`boolean` true it then applies the basic-to-advanced ratio, and last it compares " +
   "this kind's share of the factories of its tier with `percent_vehicle`, " +
-  "`percent_bot`, `percent_air` or `percent_naval`.";
+  "`percent_bot`, `percent_air` or `percent_naval`." +
+  FACTORY_SHARES;
 const NEED_ORBITAL =
   " There is no `boolean` ratio and no minimum-fabber step, but the test defers to " +
   "another planet that has a fabber but no factory, as the other factory tests do.";
@@ -1380,7 +1473,8 @@ add(
       " The name is `OrbitalLauncher`." +
       NEED_ORBITAL +
       " Last, it compares launchers divided by all basic factories with " +
-      "`percent_orbital`.",
+      "`percent_orbital`." +
+      FACTORY_SHARES,
     NeedOrbitalFactory:
       WANTS +
       " It counts orbital factories as `Orbital & Factory - Land`, and needs both " +
@@ -1388,7 +1482,8 @@ add(
       "check." +
       NEED_ORBITAL +
       " Last, it compares orbital factories divided by all advanced factories with " +
-      "`percent_orbital`.",
+      "`percent_orbital`." +
+      FACTORY_SHARES,
   }
 );
 add(
@@ -1451,13 +1546,12 @@ for (const name of Object.keys(TESTED)) {
   }
 }
 
-// Tests only the labs build has, so the whitelist holds them only when the vocabulary
-// was last extracted from that build: the energy-spot counterparts of the metal-spot tests,
-// each reading only `boolean`, from a map-making feature that has not been released. The
-// reference names them and gives no timing or scope, so they carry no entry; LABS_ONLY,
-// below, holds what build-contract.js checks for them instead. The validation follows
-// the labs build, so the data may use them. On any other build a condition that uses
-// one is an unknown test, which never passes.
+// Tests that came with build 124743, so the whitelist holds them only when the vocabulary
+// was last extracted from that build or a later one: the energy-spot counterparts of the
+// metal-spot tests, each reading only `boolean`. The reference names them and gives no
+// timing or scope, so they carry no entry; LABS_ONLY, below, holds what build-contract.js
+// checks for them instead. On an older build a condition that uses one is an unknown
+// test, which never passes.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
   "BaseHasEmptyEnergySpot",

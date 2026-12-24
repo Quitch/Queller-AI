@@ -43,15 +43,16 @@ npm run lint:js               # eslint .
 npm run format:check          # prettier --check .
 npm run format:write          # prettier --write .
 npm run validate              # all five validate:* checks below, in sequence
-npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads, empty placement rules
+npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads, malformed unit-type expressions, empty placement rules
 npm run validate:refs         # cross-references: to_build/builders/condition targets, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
 npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, placement rules that match no unit, shadow coverage - needs the base game, skips without it
-npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits and the threat table)
+npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits, the threat table and the match runner)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
 npm run threat-table -- <log> # per-unit threat values from an --ai-debug server log; nothing is written to the repo
+npm run match -- <AI> <AI> --map <name> # play AI against AI on a headless server; needs the base game, nothing is written to the repo
 npm run release               # on develop: refresh generated docs, stamp modinfo.json, verify
 npm run release:master        # build the next master commit from develop; pushes nothing
 ```
@@ -75,7 +76,9 @@ tell you about: every `to_build`, `builders` and unit-map-naming condition resol
 within its own tier; every `test_type`, `task_type`, `squad`, `base_sort`,
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
-every fabber and factory build entry has a list of builders; every placement rule in
+every fabber and factory build entry has a list of builders; every unit-type expression is
+well formed, since the PA dev team reports that a mistake in one stops the server on
+`main` (`docs/ai-engine.md`, "Mistakes in an expression"); every placement rule in
 `unit_count_rules` has a `unit_type_string` that is not empty, since the engine does not
 apply a rule on an empty one; no build entry sits at
 `priority` 0 unless `SWITCHED_OFF` in `scripts/validate/ai-schema.js` names it; every
@@ -94,14 +97,15 @@ of the engine source, not a test. One exception: the missile entries set an unre
 and kind of silo, so that two kinds of silo in one base do not share a stored result
 (`docs/ai-engine.md`, "How conditions are evaluated").
 
-The validation follows the Steam `labs` build that the install is on, not the default
-branch. So the data may use the energy-spot tests, which only the labs build has; the
-reference says only that each reads `boolean`, so the contract checks that, and refuses
-`CanFindEnergySpotToBuild` in a platoon build on the assumption that it reads the builder
-like its metal-spot twins (`LABS_ONLY` in `scripts/lib/condition-reference.js`). On
-the default branch such a condition is an unknown test and never passes, so the condition
-group that holds it never passes there (`docs/ai-engine.md`, "Which build a claim
-describes").
+The validation follows the Steam `labs` build that the install is on, not the Default
+Public Branch, so it accepts an engine feature before players have it. `docs/ai-engine.md`,
+"Which build a claim describes", says how to find the build that players have.
+
+The energy-spot tests came with build 124743. On an older build such a condition is an
+unknown test and never passes, so the condition group that holds it never passes there.
+The reference says only that each reads `boolean`, so the contract checks that, and
+refuses `CanFindEnergySpotToBuild` in a platoon build on the assumption that it reads the
+builder like its metal-spot twins (`LABS_ONLY` in `scripts/lib/condition-reference.js`).
 
 The validator is **stricter than the engine on purpose**, so that each name has one
 spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.
@@ -264,6 +268,12 @@ this in a throwaway copy of the mod: `validate:schema` rejects a `debug` left `t
 `--ai-debug` also logs what each unit is worth on every influence type, and
 `npm run threat-table` prints those lines as a table. Use it when setting or reviewing a
 threat threshold; `docs/ai-engine.md`, "What the influence types score", has the recipe.
+
+`npm run match` plays two AIs against each other with no client, with this checkout's
+`pa/` mounted. Use it to compare a tier with its last version, or with `--debug` to run a
+probe or get the threat lines. `docs/testing.md`, "Matches between two AIs", has the
+recipe and the limits. The server scripts that it copies from the install are PA Inc's:
+never commit one.
 
 ## Relationship to the base install
 
@@ -481,7 +491,7 @@ the one that matches the question rather than loading all of it:
 | `docs/engine-vocabulary.md` | Every legal enum value and its meaning.                  | yes       |
 | `docs/factions.md`          | How each faction's folder is written; its unit choices.  | no        |
 | `docs/releasing.md`         | How to cut a release; how `master` is built.             | no        |
-| `docs/testing.md`           | How to watch a condition's result in a running game.     | no        |
+| `docs/testing.md`           | How to watch a condition in game; AI against AI matches. | no        |
 | `docs/tier-inventory.md`    | What is in each tier; **every count**.                   | yes       |
 
 **Counts live only in `docs/tier-inventory.md`.** A number written into this file or any
@@ -523,8 +533,6 @@ shipped — checked against both this repo and the whole base install:
 - `starting_location_radius` (wiki) does not exist; the real field is
   `starting_location_evaluation_radius`, set to 400 on `Absurd` and inherited by every
   Queller tier.
-- `percent_land` — the wiki itself flags it as historical; present in a handful of base
-  files, unused here.
 - Fabber build spec `include_unsafe_bases` — no occurrences anywhere, and the PA dev
   team confirmed on 2026-12-01 that the engine has no such key. The `debug` flag on
   build conditions used to be listed here and does exist: see "Diagnostics".
@@ -539,6 +547,12 @@ shipped — checked against both this repo and the whole base install:
 Conversely, `cross_planet_shared_count` is used both here and in the base game's AI data
 (the base game's count is in `docs/engine-vocabulary.md`) but appears in no published
 documentation.
+
+`percent_land` is not absent either, and the wiki is wrong to call it "no longer used". The
+engine splits it 50-50 between vehicles and bots when `percent_vehicle` or `percent_bot` is
+missing, and stock Galactic War depends on that. Queller inherits both of those from
+`Absurd`, so `percent_land` would do nothing here. See `docs/ai-engine.md`, "The
+`percent_*` fields".
 
 The wiki's unit-type list is also incomplete. Base TITANS specs additionally use
 `UNITTYPE_Amphibious`, `Interplanetary`, `Radar`, `RadarJammer`, `TacticalDefense`,

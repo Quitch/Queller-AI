@@ -990,6 +990,7 @@ test("a parameter of the wrong JSON type is flagged", () => {
 });
 
 const {
+  expressionMistake,
   matchesExpression,
   requiresType,
 } = require("../scripts/lib/build-contract.js");
@@ -1047,6 +1048,128 @@ test("matchesExpression applies | last, and & and - left to right", () => {
       expression
     );
   }
+});
+
+// The mistakes in docs/ai-engine.md, "Mistakes in an expression", except an unknown type
+// name, which validate:base-install reports.
+test("expressionMistake names what is wrong with an expression", () => {
+  const cases = [
+    ["Land Tank", 'has nothing between "Land" and "Tank"'],
+    ["Land & Mobile Tank", 'has nothing between "Mobile" and "Tank"'],
+    ["Land (Tank | Bot)", 'has nothing between "Land" and "("'],
+    ["(Land) (Tank)", 'has nothing between ")" and "("'],
+    ["(Land & Tank", 'has a "(" that is never closed'],
+    ["Mobile - ((Land | Air) & Tank", 'has a "(" that is never closed'],
+    ["Land &", 'has no type after the last "&"'],
+    ["Land & (", 'has no type after the last "("'],
+    ["& Land", 'has no type before a "&"'],
+    ["Land & | Tank", 'has no type before a "|"'],
+    ["(Land -) & Tank", 'has no type before a ")"'],
+    ["Land & ()", 'has no type before a ")"'],
+    ["Land)", 'has a ")" that closes no bracket'],
+    ["(Land & Tank)) | (Air", 'has a ")" that closes no bracket'],
+    ["Land + Tank", 'has a "+", which is not part of any expression'],
+    ["Land, Tank", 'has a ",", which is not part of any expression'],
+  ];
+  for (const [expression, expected] of cases) {
+    assert.strictEqual(expressionMistake(expression), expected, expression);
+  }
+});
+
+test("expressionMistake accepts a well-formed expression", () => {
+  for (const expression of [
+    "Tank",
+    "Custom58",
+    "(Land & Mobile)",
+    "Land & Mobile - Fabber | Air",
+    "((Naval & Mobile) | (Naval & Custom1 & Mobile - Sub)) - Fabber",
+    "Commander - (Commander - (Commander - (Air | Land)))",
+    // Extra spaces were tested in a game and change nothing.
+    "Commander  &  Air",
+    // No type at all is another check's to report.
+    "",
+    "  ",
+  ]) {
+    assert.strictEqual(expressionMistake(expression), null, expression);
+  }
+});
+
+test("a malformed expression is reported in each field that holds one", () => {
+  const { checkExpressions } = require("../scripts/validate/ai-schema.js");
+  const errors = (expression) => {
+    const findings = new Findings("test");
+    const build = (file, name, entry) => ({ file, entry: { name, ...entry } });
+    checkExpressions(
+      {
+        name: "tier",
+        unitMap: new Map([
+          [
+            "Key",
+            { file: "unit_maps/a.json", entry: { unit_types: expression } },
+          ],
+          [
+            "Spec",
+            { file: "unit_maps/a.json", entry: { spec_id: "/pa/a.json" } },
+          ],
+        ]),
+        templates: new Map([
+          [
+            "Squads",
+            {
+              file: "platoon_templates/a.json",
+              definition: {
+                units: [{ unit_types: "Tank" }, { unit_types: expression }],
+              },
+            },
+          ],
+          // Other checks report the shapes below, so this one must get past them.
+          [
+            "Object",
+            { file: "platoon_templates/a.json", definition: { units: {} } },
+          ],
+        ]),
+        builds: [
+          { file: "fabber_builds/a.json", entry: null },
+          build("fabber_builds/a.json", "Rule", {
+            placement_rules: {
+              unit_count_rules: [null, { unit_type_string: expression }],
+            },
+          }),
+          build("platoon_builds/a.json", "Conditions", {
+            build_conditions: [
+              [{ test_type: "UnitCount", unit_type_string0: expression }],
+              // The engine has no such test, and the field is checked all the same.
+              [{ test_type: "NoSuchTest", unit_type_string1: expression }],
+              [{ test_type: "UnitCount", unit_type_string0: 5 }],
+            ],
+          }),
+        ],
+      },
+      findings
+    );
+    return findings.errors.map((e) => `${e.location}: ${e.message}`);
+  };
+  const everywhere = (expression, mistake) =>
+    [
+      ["unit_maps/a.json", "Key", "unit_types"],
+      ["platoon_templates/a.json", "Squads", "unit_types"],
+      ["fabber_builds/a.json", "Rule", "unit_type_string"],
+      ["platoon_builds/a.json", "Conditions", "unit_type_string0"],
+      ["platoon_builds/a.json", "Conditions", "unit_type_string1"],
+    ].map(
+      ([file, name, field]) =>
+        `tier/${file} ("${name}"): ${field} "${expression}" ${mistake}`
+    );
+  // Both passed every validator before this check.
+  assert.deepStrictEqual(
+    errors("Air Mobile"),
+    everywhere("Air Mobile", 'has nothing between "Air" and "Mobile"')
+  );
+  assert.deepStrictEqual(
+    errors("Air &"),
+    everywhere("Air &", 'has no type after the last "&"')
+  );
+  assert.deepStrictEqual(errors("Air & (Mobile | (Land - Tank))"), []);
 });
 
 test("an empty feature_requirements clears the one a base spec sets", () => {

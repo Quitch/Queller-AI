@@ -303,7 +303,7 @@ const ADJACENCY = {
   // one day: the PA dev team plans to remove that read and the key (issue #427). A
   // failure here on a new build is the sign that the build has the change. Do the
   // checks in that issue before you edit the section or these entries. The key run is
-  // that of the labs builds, which alone have `GeothermalPlant`.
+  // that of the builds that have `GeothermalPlant`.
   extractor_replacement_log: {
     protects: "A base's metal and energy spots",
     tracking: "#427",

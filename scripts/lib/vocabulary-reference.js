@@ -206,6 +206,11 @@ const DAMAGE_NOTE =
   "adds its weapon damage only if it is `Artillery & Basic` or `Tactical`.";
 const COUNT_NOTE = "A count, not a strength.";
 
+const OWN_DESTINATION =
+  "Picks its own destination after the platoon forms, and logs nothing when it finds " +
+  "none: see [where three platoon tasks " +
+  "go](ai-engine.md#where-three-platoon-tasks-go).";
+
 const NOTES = {
   test_type: {
     HasPersonalityTag:
@@ -345,6 +350,16 @@ const NOTES = {
       "by 100. The Commander is skipped. A planet with only mobile " +
       "producers can have `Economy` above zero while this stays at zero.",
   },
+  task_type: {
+    AreaBuild:
+      "Only for buildings that need a metal or energy spot: one fabber builds on " +
+      "every open spot of a base that it can reach. With any other building it does " +
+      "nothing. See [`AreaBuild` and the advanced " +
+      "extractor](ai-engine.md#areabuild-and-the-advanced-extractor).",
+    NavalAttack: OWN_DESTINATION,
+    TeleportLandToPlanet: OWN_DESTINATION,
+    UnitCannon: OWN_DESTINATION,
+  },
   base_sort: {
     FromMainBase:
       "The default. Per the PA dev team: the main base first, then the rest nearest " +
@@ -447,8 +462,8 @@ const CATEGORIES = [
         "The reference does not describe " +
         present.map((name) => "`" + name + "`").join(", ") +
         ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
-        "metal-spot tests, each reading only `boolean`, and exist only in Steam's " +
-        "`labs` build. On any other build a condition that uses one never passes."
+        "metal-spot tests, each reading only `boolean`, and came with build 124743. " +
+        "On an older build a condition that uses one never passes."
       );
     },
     source:
@@ -510,7 +525,8 @@ const CATEGORIES = [
       "The reference says its list may not be complete.",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
-      "per-value prose for these)",
+      "per-value prose for these); the four notes per the PA dev team's reading of " +
+      "build 124757 (2026-12-24)",
   },
   {
     key: "base_sort",
@@ -658,6 +674,9 @@ const CATEGORIES = [
     title: "Squad types",
     fields: ["`platoon_templates.<name>.units[].squad`"],
     summary: "The role a squad plays inside a platoon.",
+    extra:
+      "What each squad but `Transport` does once its platoon fights is in [the AI " +
+      "engine](ai-engine.md#what-each-squad-does-in-a-land-attack).",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
       "per-value prose for these)",
@@ -834,7 +853,22 @@ const NEED_SOURCE =
   "order of the unit list, the build-arm drain and its stock sum, the room check, " +
   "the order of the factory checks, the shares compared with `percent_*` and the " +
   "fabber ratio are also later: they are the dev team's two answers of 2026-12-03 " +
-  "to questions from Legion-Expansion issue #805. ";
+  "to questions from Legion-Expansion issue #805. In the note on " +
+  "`CanFindMetalSpotToBuildBasic`, the part on where the path starts and on the " +
+  "shared answer is their answer of 2026-12-23, read from `main` and the labs build " +
+  "124757. ";
+
+const LAND_HELP_SOURCE =
+  "In the note on `OtherPlanetCanReceiveLandUnitAssistance`, that the teleporter " +
+  "must be finished and which planet the task takes, and in the note on " +
+  "`CanProvideLandUnitAssistance`, what the planet must have, are their answer of " +
+  "2026-12-24, read from build 124757. ";
+
+const COMMANDER_OFF_PLANET_SOURCE =
+  "The notes on the two `WantCommanderOffPlanet` tests, but for the part on danger " +
+  "responses, and how close the builder must get in the notes on the two " +
+  "`CanFindMetalSpotToBuild` tests, are their answer of the same day, read from the " +
+  "same build. ";
 
 function sourceLine(generatedFrom) {
   const scanned =
@@ -897,9 +931,10 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       "four planet tests named in the source line, their answers of 2026-12-01 to " +
       "further questions, with the one exception the source line gives. It was read from " +
       "`main`, the engine's current development branch, and then checked by the dev " +
-      "team against the source of the public release: a note that says `main` only " +
-      "marks a place they differ. The dev team tested nothing in it in a running " +
-      "game - " +
+      "team against the source of the public release. They differed only in the " +
+      "metal-spot search, and the notes on the metal-spot tests and on " +
+      "`HaveFullPlanetIntel` name the builds. The dev team tested nothing in it in a " +
+      "running game - " +
       "see [which build a claim describes](ai-engine.md#which-build-a-claim-describes). " +
       "The correction of 2026-12-03 followed two games on the labs build that " +
       "disagreed with the notes on the two base counts and on the four " +
@@ -916,6 +951,8 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       "describe was seen in a game on the labs build. " +
       AIR_SUPPORT_SOURCE +
       NEED_SOURCE +
+      LAND_HELP_SOURCE +
+      COMMANDER_OFF_PLANET_SOURCE +
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",

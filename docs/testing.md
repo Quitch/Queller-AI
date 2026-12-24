@@ -1,16 +1,20 @@
 # Testing in game
 
 `npm run verify` checks the data. Only a running game shows what the engine does with
-it. This document is the recipe for watching one build condition's result, check by
-check, in the server log. [The AI engine](ai-engine.md#12-diagnostics) covers the launch
+it. This document has two recipes: watching one build condition's result, check by
+check, in the server log, and playing [matches between two
+AIs](#matches-between-two-ais) without the client. [The AI engine](ai-engine.md#12-diagnostics) covers the launch
 options, and [defaults and switched-off conditions](ai-engine.md#defaults-and-switched-off-conditions)
 covers the `debug` key.
 
-Every observation here was made with `--ai-log` and `--ai-debug` between 2026-12-01 and
-2026-12-09, on the public release (124731) or a labs build (124743 or later). None of
+Every observation about probes was made with `--ai-log` and `--ai-debug` between
+2026-12-01 and 2026-12-09, on the public release (124731) or a labs build (124743 or later). None of
 it is known to differ between those builds.
 
 ## Before the game
+
+These steps are for a game in the client. A probe also works in a [match between two
+AIs](#matches-between-two-ais) with `--debug`, which needs none of them.
 
 - Launch `PA.exe` with both `--ai-log` and `--ai-debug`. The local server gets the
   options too. With `--ai-log` alone the log has the `BuildItem ... returned false`
@@ -21,6 +25,10 @@ it is known to differ between those builds.
   `Loaded remote mod : com.pa.quitch.qQuellerAI-dev`. Without the restart the server
   ran the base install's Queller copy: the Queller armies played normally, and no probe
   printed.
+- `modinfo.json` needs an `author` that is not empty. With `"author": ""` Community Mods
+  listed the mod and let it be enabled, but the engine never mounted it, and nothing in
+  the lobby said so. The client log had `error parsing mod config` and `missing 'author'`
+  (build 124757, 2026-12-23).
 - A new file needs a client restart. An edit to a file the game has already loaded
   needs only a new lobby.
 - Never commit a probe. `npm run validate` rejects a `debug` that is left `true`.
@@ -113,6 +121,9 @@ state that ends before then.
 ## Fabber and factory entries
 
 - **A fabber entry is checked only when a fabber's search gets down to its priority.**
+  It also prints nothing while no idle fabber fits its `builders`, or while no base has
+  room for the unit ([which base an item is measured
+  against](ai-engine.md#which-base-an-item-is-measured-against)).
   No lines in one game is not evidence that an entry is dead. To find where searches
   stop, add a ladder: never-passing entries (`PlanetCount >= 50000`, a different value
   on each) with the same `builders`, `to_build`, and `placement_rules` as the real
@@ -128,3 +139,99 @@ state that ends before then.
   back by another build's `shared_instance_count` prints `... than shared instance count`
   instead. A pool probe (`UnitPoolCount`) shows only that a unit left the pool, not where
   it went.
+
+## Which resource holds an AI back
+
+Unit counts do not show whether an AI is short of metal or of energy. Two probes do: one on
+`MetalStorageFrac` and one on `EnergyStorageFrac`. The one that is nearly empty while the
+other fills up is the one that is short.
+
+- **Tested (build 124757, 2026-12-23):** Harrow, an AI under development, against the stock
+  Absurd AI on six maps. By its unit counts it was short of metal. Between 3:00 and 5:00 its
+  metal storage was above 25% in 58% to 76% of the checks, and its energy storage was above
+  10% in only 11% to 21%. It was short of power.
+- **Fabbers need more power for each metal than factories do.** From the build arms in the
+  TITANS unit specs, spending 1 metal takes 25 energy in a basic bot or vehicle factory, 40
+  in a naval one, and 45 in an air one. With a fabber it takes 64 for a vehicle, 75 for a
+  bot, and 89 for an air fabber. An Energy Plant makes 600 energy a second, so it carries 24
+  metal a second of bot or vehicle factory work, but only 7 to 9 of fabber work. The base
+  game's specs differ.
+
+## Matches between two AIs
+
+`npm run match` plays whole matches between two AIs on the game's own server, with no
+client and no window. Use it to see whether a change makes a tier stronger, or to watch a
+probe through a whole game. It needs the game install, on Windows, and writes nothing
+there. Run it without arguments for its options.
+
+```bash
+npm run match -- qUber Absurd --map Alloy --map Berg --games 4 --jobs 2 --mod ../AI-Bugfixes
+```
+
+- **The names are the keys in `new_game.js`** (`qUber`) and in the base game's `ai.js`
+  (`Absurd`).
+- **This checkout's `pa/` is always mounted,** with its uncommitted edits. Queller
+  requires AI Bugfixes, so give that mod with `--mod`: its folder, or the zip that
+  Community Mods keeps in PA's `download/` folder.
+- **The last zip mounted wins a file that two of them ship.** Tested 2026-12-24 on build
+  124757: two mods shipped one probe file, and the second one's probe printed in either
+  order.
+- **The two AIs change seats after each game on a map,** so that a better start position
+  helps both. Keep `--games` even.
+- The tool refuses a map with units already on it, because those units affect the result.
+- Every army is MLA, and only the stock systems can be named.
+
+Each game has a folder with the server's log and `samples.json`, the living units of each
+army by spec at every `--sample`. `results.json` has every game's result. With `--debug`
+the server runs with `--ai-debug`, so the log has the lines of a probe and those that
+`npm run threat-table` reads.
+
+### Comparing two versions of a tier
+
+Two AIs on one `ai_path` read the same files, so the older version needs a path of its
+own. Export it to one, and point the personality there:
+
+```bash
+before=$(mktemp -d)
+mkdir -p "$before/pa/ai_before"
+git archive origin/develop pa/ai_queller/q_uber | tar -x -C "$before/pa/ai_before" --strip-components=2
+npm run match -- qUber qUber=pa/ai_before/q_uber --map Alloy --mod ../AI-Bugfixes --mod "$before"
+```
+
+The log's `Loading unit map` lines name the path each army reads. Both armies take their
+personality from this checkout's `new_game.js`, so this compares only the files under
+`pa/`. A few games decide nothing between two versions that are close: in 100 games, a
+win rate moves by about 10 points either way by chance.
+
+### How far to trust a result
+
+- **A match at `--speed 20` gives the results of a real game, as far as one check
+  shows.** Q-Uber beat Absurd in 15 of 17 games, one on each of 17 maps (2026-12-23,
+  build 124757). The ratings from an earlier tournament in the client predict 87%, which
+  is 15 of 17.
+- `--speed` is a limit, not a promise: a busy PC runs the game slower. **`Open question.`**
+  Nobody has checked whether that changes a result, so do not run more games at once than
+  the PC can keep up with.
+- **Do not add the server's `--no-waiting`.** Its own description is "Run the server
+  without waiting for any players. (AI only.)", but with it the game also ran as fast as
+  the PC could, and the AIs fell behind. **`Inferred (behaviour).`** Provisional: after a
+  minute of an Absurd match against itself on Alloy, the armies had 4 and 5 units and
+  buildings with the option, against 8 and 8 without it at speeds 3, 10, and 20
+  (2026-12-23, build 124757). That is one game at each setting. Several matches on other
+  maps, with and without the option, would settle it.
+
+### How the tool works
+
+`server.exe --headless --state ai_match --scripturl <folder>/` starts the server in the
+state `states/ai_match.js` of the scripts in that folder. The tool copies the install's
+`server-script/` to a temp folder, adds `scripts/server-script/ai_match.js`, and deletes
+the copy at the end. Those scripts are PA Inc's: never commit one.
+
+`ai_match.js` hands the match to the same `landing` state a lobby uses, and [that state
+makes each AI](ai-engine.md#1-where-the-ai-lives) from its army's `personality`. Two traps
+for anyone who extends it:
+
+- `sim.units` holds only the units a script made, which here is the two Commanders. Count
+  an army with `army.unitsOfAnyType(["Mobile", "Structure"])`.
+- A server script sees a unit's spec and whether it is dead. It cannot see where the unit
+  is, or an army's metal and energy.

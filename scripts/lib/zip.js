@@ -70,6 +70,18 @@ function contents(data, entry) {
   throw new Error(`${entry.name}: compression method ${entry.method} not read`);
 }
 
+// The name of every file and folder in a zip.
+function entryNames(zipPath) {
+  try {
+    return Array.from(
+      directoryEntries(fs.readFileSync(zipPath)),
+      (entry) => entry.name
+    );
+  } catch (error) {
+    throw new UnreadableZip(`${zipPath} cannot be read: ${error.message}`);
+  }
+}
+
 const extracted = new Map(); // zip path -> folder
 let ending = false;
 
@@ -152,4 +164,4 @@ function extractUnitSpecs(zipPath) {
   return folder;
 }
 
-module.exports = { UnreadableZip, extractUnitSpecs };
+module.exports = { UnreadableZip, entryNames, extractUnitSpecs };

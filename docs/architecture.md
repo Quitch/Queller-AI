@@ -277,7 +277,9 @@ base game's data gates on those, and Queller supplies a complete tree of its own
 unused, because none of the `Need*Factory` / `Need*Fabber` conditions they drive appear
 anywhere in this repo. Queller drives its factory and fabber mix with explicit
 `UnitRatioOnPlanet` / `UnitCountOnPlanet` / `UnitCountPerPlanetRadius` conditions
-instead. **Changing a `percent_*` on a Queller personality will do almost nothing.**
+instead. **Changing a `percent_*` on a Queller personality will do almost nothing.** The
+one use left is through the `percent_open_*` fields, which copy them and can move an
+army's main base: see [the `percent_*` fields](ai-engine.md#the-percent_-fields).
 `min_basic_fabbers` and `min_advanced_fabbers` _are_ live, through
 `MetMinBasicFabberCount` and `MetMinAdvancedFabberCount`.
 
@@ -308,7 +310,7 @@ you can open.
 
 **1. The player picks Q-Uber.** `ui/mods/com.pa.quitch.qquellerai/new_game.js` has
 already registered `qUber` with `ai_path: "/pa/ai_queller/q_uber"`. The whole personality
-object travels to the sim unvalidated and reaches `createAIBrain`.
+object travels to the sim unvalidated, in the army descriptor.
 
 **2. The engine loads the tier.** `/pa/ai_queller/q_uber` resolves through the VFS to
 this repo's `pa/ai_queller/q_uber/`. Its five data directories are scanned recursively -
@@ -377,15 +379,19 @@ This is also one of the keys the engine looks up by name for its faction-replace
 pass, so it must exist in every tier.
 
 **7. Where does it go?** `base_sort: "FromBuilder"` takes the bases closest to the
-fabber first, rather than starting from the main base. `placement_rules` then rejects any site within 10 of
-50-or-more anti-surface threat. `CanFindMetalSpotToBuildBasic` already ran the same
-machinery speculatively in step 5, which is what stops the AI committing a fabber to a
-build it cannot place.
+fabber first, rather than starting from the main base. In step 5,
+`CanFindMetalSpotToBuildBasic` already asked whether this fabber can get to an open spot
+of the base, which is what stops the AI committing a fabber to a build it cannot place.
+The `threat` rule in `placement_rules` adds nothing here, because it does not apply to an
+extractor, and a `buffer` can hold the fabber up
+([the engine doc](ai-engine.md#placement-rules-on-an-extractor)).
 
 **8. How many at once?** `instance_count: 3` allows three of _this entry_ in flight, but
 `shared_instance_count: "BasicMetal"` puts it in a budget shared with every other entry
 declaring `BasicMetal` across the tier. That shared name, not the per-entry number, is
-what actually paces early expansion.
+what actually paces early expansion. One in flight is one fabber, not one extractor: with
+`AreaBuild` the fabber queues every open spot of the base that it can reach
+([the engine doc](ai-engine.md#areabuild-and-the-advanced-extractor)).
 
 ## 8. Worked example: a suicide-bomber platoon
 
@@ -470,11 +476,12 @@ the AI believes its own side is when the network decides - see
 
 ### Which squad a land unit joins
 
-A unit's squad sets how it fights. **`Inferred (behaviour).`** As the maintainer has seen
-in play, `Fast` units weave from side to side to dodge fire, `General` units turn round
-and drive straight away from the enemy, and `Close` units hold still and fire. Which
-squad a unit is in cannot be seen from outside the engine; a game that records one
-unit's path through a fight would settle it.
+A unit's squad sets how it fights: see [what each squad does in a land
+attack](ai-engine.md#what-each-squad-does-in-a-land-attack). That is the dev team's
+reading of the code, and it agrees with what the maintainer has seen in play: `Fast` units
+weave from side to side, `General` units drive straight away from an enemy that comes too
+close, and `Close` units stand and fire. Which squad a unit is in cannot be seen from
+outside the engine.
 
 Each unit that Queller builds for a land attack goes to the squad these rules give it,
 from its spec. The first rule that matches wins:
@@ -591,7 +598,7 @@ that each name has one spelling.
 
 | Check                   | Catches                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, what each build condition reads, a placement rule whose `unit_type_string` is empty, missing, or not a string, a unit-map key in two map files, and a build entry name used in two faction folders                                                                                                                                                                                                                                                                                                                                                                                          |
+| `validate:schema`       | shapes, unknown keys, bad enum values, duplicate JSON keys, `priority: 0`, what each build condition reads, a unit-type expression with a [mistake](ai-engine.md#mistakes-in-an-expression) other than an unknown name, a placement rule whose `unit_type_string` is empty, missing, or not a string, a unit-map key in two map files, and a build entry name used in two faction folders                                                                                                                                                                                                                                                                              |
 | `validate:refs`         | unresolvable `to_build` / `builders` / condition targets, undeclared tags, unit-map drift                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `validate:conditions`   | condition groups that cannot affect the outcome                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `validate:docs`         | a generated document gone stale, a broken cross-reference                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
