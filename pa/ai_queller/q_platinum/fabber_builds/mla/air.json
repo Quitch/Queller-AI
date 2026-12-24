@@ -571,7 +571,7 @@
             "boolean": true
           },
           {
-            "test_type": "OtherPlanetNeedsLandUnitAssistance",
+            "test_type": "OtherPlanetCanReceiveLandUnitAssistance",
             "boolean": false
           },
           {
