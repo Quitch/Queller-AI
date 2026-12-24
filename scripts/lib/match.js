@@ -34,7 +34,7 @@ const COLOURS = [
     [219, 217, 37],
   ],
 ];
-const RANDOM_OR_IDLE = /^Idle|Random/;
+const RANDOM_OR_IDLE = /(?:^Idle)|Random/;
 
 function positive(name, text, integer) {
   const value = Number(text);
