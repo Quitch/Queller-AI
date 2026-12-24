@@ -140,6 +140,23 @@ state that ends before then.
   instead. A pool probe (`UnitPoolCount`) shows only that a unit left the pool, not where
   it went.
 
+## Which resource holds an AI back
+
+Unit counts do not show whether an AI is short of metal or of energy. Two probes do: one on
+`MetalStorageFrac` and one on `EnergyStorageFrac`. The one that is nearly empty while the
+other fills up is the one that is short.
+
+- **Tested (build 124757, 2026-12-23):** Harrow, an AI under development, against the stock
+  Absurd AI on six maps. By its unit counts it was short of metal. Between 3:00 and 5:00 its
+  metal storage was above 25% in 58% to 76% of the checks, and its energy storage was above
+  10% in only 11% to 21%. It was short of power.
+- **Fabbers need more power for each metal than factories do.** From the build arms in the
+  TITANS unit specs, spending 1 metal takes 25 energy in a basic bot or vehicle factory, 40
+  in a naval one, and 45 in an air one. With a fabber it takes 64 for a vehicle, 75 for a
+  bot, and 89 for an air fabber. An Energy Plant makes 600 energy a second, so it carries 24
+  metal a second of bot or vehicle factory work, but only 7 to 9 of fabber work. The base
+  game's specs differ.
+
 ## Matches between two AIs
 
 `npm run match` plays whole matches between two AIs on the game's own server, with no

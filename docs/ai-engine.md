@@ -666,11 +666,18 @@ Three things follow:
   basic extractor, and the stock basic extractor lists the advanced one in
   `replaceable_units`. The Advanced tests are sized by the advanced extractor, which
   lists the basic one, so a spot with the AI's own basic extractor is open for them.
+- **An open spot can be out of a builder's reach.** `BaseHasEmptyMetalSpotForBasic` does
+  not read the builder, and `CanFindMetalSpotToBuildBasic` does. The first true and the
+  second false in one group of a fabber item means metal that this fabber cannot get to,
+  such as metal under water for a bot. That is a reason to build an air or naval fabber.
 - **`replaceable_units` is only a placement permission.** It lets the new building be
   placed over the listed one. Nothing the dev team read removes the old structure. In a
   save from the labs build 124751 (2026-12-13), 47 of the 49 finished advanced
-  extractors of a Q-Uber Legion army stood at the position of a finished basic one. The
-  income of such a pair was not measured.
+  extractors of a Q-Uber Legion army stood at the position of a finished basic one.
+- **`Inferred (behaviour).` Both of such a pair pay.** In 50 late stretches of Harrow's
+  games on build 124757 with at least 8 advanced extractors, a side spent 88% of its income
+  if both pay, and 114% if only the advanced one does. No side can go on spending more than
+  it earns. A reading of one army's metal income as an upgrade finishes would settle it.
 
 **Energy spots, from build 124743.** The build that the dev team read, 124754, uses one
 more key in the same way. `GeothermalPlant` decides whether energy spots count at all,
@@ -816,7 +823,7 @@ Each planet the AI holds has its own pool. Platoon builds draft from it, and
 - **Out.** A unit leaves when a platoon build drafts it, when a platoon borrows it as a
   transport, when a unit cannon fires it, or when it dies. And when a base is under
   threat, every mobile land and air unit that is not a scout is pulled out into
-  threat-response platoons.
+  threat-response platoons ([below](#the-base-threat-response)).
 - **Back.** Only when its platoon disbands; ending a task is not enough. A borrowed
   transport is the exception: it goes straight back once it has unloaded. The attack
   tasks, threat response and the moves to other planets disband when they finish.
@@ -853,6 +860,45 @@ structure and a mobile unit, with the platoon's position sampled, would settle i
 `titan_vehicle`) are `Mobile` and set `teleportable` to `null`, where their bases
 (`base_bot`, `base_vehicle`) set it to `{}`. So a teleport-to-planet template that must
 not draft a Titan needs `- Titan` as well.
+
+### The base threat response
+
+**Reported (dev team), 2026-12-24,** read from the code of build 124757 and not run.
+
+- **It takes the whole pool.** Once a second, every land unit in the pool that is not a
+  scout goes into one new platoon, and every such air unit into another. Nothing works
+  out how many would be enough. The land units go if the enemy at the base has land or
+  naval threat, and they can hurt surface targets. The air units go if they can hurt what
+  is there.
+- **Any base can call it.** The main base is served first, then the others by economy
+  value. At the main base, the main economy base, and bases near either, the units go even
+  if they are too weak to win. Farther away, they go only if they and the defence there
+  match the enemy's threat, and land units also need a route and must not be too far off.
+- **It ends when the AI sees no enemy surface threat inside the base's outer radius,**
+  which it checks every 5 seconds. Enemies in the [threat memory](#threat-memory) count,
+  so a response can outlast the enemy by minutes.
+- **Then the units come back at once.** The platoon is ordered to the planet's rally
+  point, and about a second later its units are in the pool, still on their way. They can
+  be taken again before they arrive.
+- **It goes before the platoon builds, but it runs less often:** once a second, where the
+  builds run in every update, ten a second. In the other nine updates a build can take
+  what has just come into the pool.
+- **It gets new units first.** A build waits until a unit has left its factory. On build
+  124757 the response does not wait. On `main` it does.
+
+**Tested (build 124757, 2026-12-24):** three 15-minute games of Harrow, an AI under
+development, against the stock Absurd AI, on Canyon, Haze, and Castle. Harrow had no land
+attack build, so no other platoon could take these units.
+
+- In 178 of the 201 readings with at least 20 land combat units on the planet, the pool
+  held none or one of them. In between, the whole army was in the pool.
+- In 155 of the readings `BaseThreatened` was false for the main base. In 135 of those the
+  pool still held none or one. That fits a threat at another base, but no reading says
+  which base it was.
+
+So a land attack build that waits for many units in the pool can seldom pass once the enemy
+raids, however large the army is. A count of the army on the planet, with `UnitCountOnPlanet`,
+does not have that problem, but the platoon can still take only what is in the pool.
 
 ### `to_build` spans two namespaces
 
@@ -995,7 +1041,7 @@ such route. The task gives up with no log line, the item passes again, and the f
 the same spot again. A nearer spot needs no route and gets its extractor. The dev team
 worked this out from the code and said that flying fabbers should not stall, which the
 games below agree with. Two ways round it are `AreaBuild` and flying builders. The dev team
-calls the stall a bug.
+calls the stall a bug (PA bug 2403).
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
@@ -1158,6 +1204,15 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   known enemy Commander opens it whatever the numbers.
 - At least one unit in the platoon must be able to teleport. The others are dropped
   ([the unit pool](#the-unit-pool)).
+- **The request can close while the enemy still holds the planet,** once the landed army is
+  strong enough against what the AI has seen there. The rest of the army then stays at home.
+- **A landed army can sit still.** **Tested (build 124757, 2026-12-23):** in a game of
+  Harrow against Q-Platinum on Hemlock, 80 to 120 landed units sat in the pool for four
+  minutes, while `CanAttackWithPoolUnitsLand` was true in at least 96% of its checks. The
+  attack build asked for one more thing, `EnemySurfacePresenceOnPlanet`.
+  **`Inferred (behaviour).`** That test held the build back, because the others passed.
+  Confidence is low: the first test needs a known enemy on the ground there, and one should
+  pass the second as well. A `debug` on the second in such a game would settle it.
 
 What the conditions say about it:
 
@@ -1240,6 +1295,48 @@ Fractured Islands, Riptide, Skaro, and Bayrange. Each warship was read every 25 
 the first 16 minutes. Of 3,762 readings more than 200 from its side's naval factories, 76
 (2%) had it standing still with no enemy on the surface within its longest weapon range.
 Nothing here shows what happens later, when only an inland base is left.
+
+**A land army cannot finish an enemy that is left on the water.** **Tested (build 124757,
+2026-12-23):** games of Harrow against Q-Platinum on Shard and Lost Temple. The enemy's land
+base was gone and it still had buildings worth 2,000 to 3,000 metal, while Harrow's land
+army, worth 70,000 to 260,000, went on for 5 to 10 minutes. One Shard game ended 30 seconds
+after Harrow's first dozen ships. Two others were lost, because the enemy came back with a
+navy. Where the enemy's Commander stood was not read. So an AI needs a build for ships that
+passes when it is well ahead on land and the enemy is still on the planet.
+
+### What each squad does in a land attack
+
+**Reported (dev team), 2026-12-24,** read from the code of build 124757 and not run.
+
+A `LandAttack` platoon travels as one group. Its squads matter once it fights, and then the
+style of the attack decides what they do ([`micro_type`](#micro_type)). Nearly every attack
+runs as micro, because of PA bug 1748: only those on the `Weakest` target class do not.
+
+In micro, positions are checked once a second:
+
+| Squad                  | What it does                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `General`, `Artillery` | Each holds at its own range. Too far from the target, it moves closer. Too close, it backs straight off.                               |
+| `Fast`                 | The same, but it also jumps left or right at random when it backs off.                                                                 |
+| `Close`, `Suicide`     | A plain attack order, with no distance kept. A platoon whose only attackers are `Suicide` never runs away.                             |
+| `Defense`              | Moves with the first squad present, in the order `General`, `Artillery`, `Fast`, `Close`, `Suicide`. It does not count as an attacker. |
+| `Escort`               | No fighting orders: it only finishes its last move. It does not count as an attacker.                                                  |
+
+- **A squad's own range** is 95% of the average of its units' longest surface weapon
+  ranges, measured from the squad's centre, and a little less for a big squad. So units
+  with a shorter range than the rest of their squad can stand too far away to fire.
+- **In the other two styles,** plain and `Range`: in plain, every attacker gets an attack
+  order, and `Defense` holds at the range of the squad it follows. In `Range`, every squad
+  holds at the average range of the whole platoon, so units with a shorter range can again
+  stand too far away (PA bug 1487).
+- **No squad stops to shoot.** The AI marks the target for all weapons, and each unit fires
+  on the move if it can.
+- **A platoon with only `Defense` or `Escort` units left disbands.**
+- **With every unit in `General`,** the platoon holds at one shared range, nothing charges
+  or sidesteps, and support units count as attackers, so the platoon does not disband when
+  only they are left. A squad name that the engine does not know also becomes `General`.
+- The [base threat response](#the-base-threat-response) puts every unit in `General` too,
+  but it gives the whole platoon a plain attack order.
 
 ### How a nuke picks its target
 
@@ -1767,9 +1864,11 @@ These read by reach:
   base's outer circle. The allied structures' figure that it compares them with is by
   position.
 - **`BaseThreat` and `BaseThreatRatio`**, over the base's outer circle.
-- **The base threat response.** It sizes the defenders from the enemy `Land`, `Naval`,
-  and `Air` in the base's outer circle against the allied `AntiSurface` and `AntiAir`
-  there, and orders bases by the allied `Economy` there. Its target pick takes the enemy
+- **The base threat response.** It compares the enemy `Land`, `Naval`, and `Air` in the
+  base's outer circle with the allied `AntiSurface` and `AntiAir` there, and orders bases
+  by the allied `Economy` there. At a base that is not near the main base or the main
+  economy base, the comparison, with the pool's own units counted, decides whether they go.
+  It never decides how many: [they all go](#the-base-threat-response). Its target pick takes the enemy
   `AntiSurface` units whose reach overlaps the base outer radius around the destination.
 - **The `threat` rule in `placement_rules`**, with the rule's own `radius` and
   `influence_type`, against enemies.
@@ -2160,6 +2259,7 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
   builds there even under threat; a rule on another threat type, such as `AntiAir`; and a
   threat that has just arrived or sits at the base's edge.
 - It never applies to metal extractors or control points.
+  Nor do count rules ([below](#placement-rules-on-an-extractor)).
 - It is used only if `radius` is above 0 and `compare_type` is a known name.
 - The filtered list of sites is rebuilt every five to six seconds, so it can be that old.
 - In a factory build `CanFindPlaceToBuild` always fails, so the rule never comes into
@@ -2293,6 +2393,25 @@ in the order that [section 8](#unit-type-expressions) settles, so they agree wit
 result. In turn, each matches the Commander in the other order it was built to test:
 `&` before `-`, `-` grouped from the right, and `|` first. So on their own they show
 nothing.
+
+### Placement rules on an extractor
+
+Neither the `threat` rule nor `unit_count_rules` keeps a fabber away from a metal spot, so
+only the item's conditions can. The first is the dev team's report, above.
+
+**Tested:** on Steam's `labs` build 124757, on 2026-12-24, in games of Harrow against the
+stock Absurd AI.
+
+- **`unit_count_rules` do nothing.** Every extractor item had a rule that asked for two
+  allied `Commander` units within 200, which no site can meet. After five minutes Harrow
+  had 14 extractors on Canyon, the same as in a game without the rule, and 7 on EVAK.
+- **A `buffer` can hold fabbers up.** With `buffer` 1 on its extractor items, there were
+  times when an item's conditions passed, no build started, and the fabber checked the item
+  again at once, hundreds of times a second. No item below it was reached meanwhile, and
+  the log had no line about it. In eight games on four maps with `buffer` 1, the item above
+  it was checked 21,800 times on average in the first eight minutes. In eight with `buffer`
+  0 it was 5,500 times. `CanFindMetalSpotToBuildBasic` passing at those moments suggests
+  that it does not read `buffer`. Which spots do this was not found.
 
 ---
 
@@ -3162,7 +3281,7 @@ target class has a plain, a `Range` and a `Micro` variant. Its limits:
   whose networks have no such outputs.
 - **A long-standing bug blunts it.** For every target class except `Weakest`, the plain
   and `Range` choices run the micro behaviour anyway, so the setting changes much less
-  than it should. The dev team has logged it.
+  than it should. The dev team has logged it (PA bug 1748).
 
 ### The stock roster
 
@@ -3310,8 +3429,11 @@ tested. The row on the opening is from its answers of 2026-12-22 and 2026-12-23,
 answers of 2026-12-24, read from build 124757; it calls all five PA bugs open, and none
 was reproduced. The rows on advanced extractors and on nukes are from its answers of the
 same day and build. [Tests here](#areabuild-and-the-advanced-extractor) agree with the
-first, and [others](#how-a-nuke-picks-its-target) with the row on lone Commanders. Data
-written around one of these needs revisiting when it is fixed.
+first, and [others](#how-a-nuke-picks-its-target) with the row on lone Commanders. It
+filed the first as PA bug 2403 and says that the release and `main` have it too. The bug
+number in the row on `micro_type` is from its answer of that day on
+[squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
+revisiting when it is fixed.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -3319,7 +3441,7 @@ written around one of these needs revisiting when it is fixed.
 | Base status    | A base in the Threatened band alternates between Threatened and Alerted on each check.                                                                                                  | yes         |
 | Unit pool      | A teleport-to-planet platoon drops units that cannot teleport, and they never return to the pool.                                                                                       | yes         |
 | Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own.                                                                                          | yes         |
-| `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour.                                                                                          | yes         |
+| `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour (PA bug 1748).                                                                            | yes         |
 | Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet.                                                                                  | no          |
 | Economy        | The desire flags never time out, and any economy build clears both resources.                                                                                                           | no          |
 | Economy        | The storage cushion in `CanAffordBuildDemand` appears to have the wrong sign, allowing an overdraw.                                                                                     | no          |
@@ -3338,7 +3460,7 @@ written around one of these needs revisiting when it is fixed.
 | Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                            | yes         |
 | Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                | yes         |
 | Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                      | yes         |
-| Fabber builds  | A ground fabber's plain build order for an advanced extractor gives up with no log line, again and again, on a spot that holds the AI's own basic one more than 1.5 base radii from it. | no          |
+| Fabber builds  | An advanced extractor item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a spot with the AI's own basic one (PA bug 2403). | yes         |
 | Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                         | yes         |
 | Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                      | yes         |
 | Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                         | yes         |

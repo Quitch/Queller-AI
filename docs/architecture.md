@@ -379,10 +379,12 @@ This is also one of the keys the engine looks up by name for its faction-replace
 pass, so it must exist in every tier.
 
 **7. Where does it go?** `base_sort: "FromBuilder"` takes the bases closest to the
-fabber first, rather than starting from the main base. `placement_rules` then rejects any site within 10 of
-50-or-more anti-surface threat. `CanFindMetalSpotToBuildBasic` already ran the same
-machinery speculatively in step 5, which is what stops the AI committing a fabber to a
-build it cannot place.
+fabber first, rather than starting from the main base. In step 5,
+`CanFindMetalSpotToBuildBasic` already asked whether this fabber can get to an open spot
+of the base, which is what stops the AI committing a fabber to a build it cannot place.
+The `threat` rule in `placement_rules` adds nothing here, because it does not apply to an
+extractor, and a `buffer` can hold the fabber up
+([the engine doc](ai-engine.md#placement-rules-on-an-extractor)).
 
 **8. How many at once?** `instance_count: 3` allows three of _this entry_ in flight, but
 `shared_instance_count: "BasicMetal"` puts it in a budget shared with every other entry
@@ -474,11 +476,12 @@ the AI believes its own side is when the network decides - see
 
 ### Which squad a land unit joins
 
-A unit's squad sets how it fights. **`Inferred (behaviour).`** As the maintainer has seen
-in play, `Fast` units weave from side to side to dodge fire, `General` units turn round
-and drive straight away from the enemy, and `Close` units hold still and fire. Which
-squad a unit is in cannot be seen from outside the engine; a game that records one
-unit's path through a fight would settle it.
+A unit's squad sets how it fights: see [what each squad does in a land
+attack](ai-engine.md#what-each-squad-does-in-a-land-attack). That is the dev team's
+reading of the code, and it agrees with what the maintainer has seen in play: `Fast` units
+weave from side to side, `General` units drive straight away from an enemy that comes too
+close, and `Close` units stand and fire. Which squad a unit is in cannot be seen from
+outside the engine.
 
 Each unit that Queller builds for a land attack goes to the squad these rules give it,
 from its spec. The first rule that matches wins:
