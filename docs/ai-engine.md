@@ -1100,6 +1100,114 @@ while the one made at orbital height was in transit 5 seconds after it was made.
 the human army's orbital fabber, still on the ground, also ignored a player's order to
 another planet, then went once a move on its own planet had lifted it into orbit.
 
+### Where three platoon tasks go
+
+`TeleportLandToPlanet`, `UnitCannon`, and `NavalAttack` each pick their own destination
+after the platoon has formed. What the item's conditions found is not passed on. So every
+condition can pass at every check while the platoon forms, finds nowhere to go, and
+disbands. None of the three writes a log line when it gives up or finds no target.
+
+**Reported (dev team).** All of this section but the paragraphs marked `Tested` is from
+the PA dev team's answers of 2026-12-24, read from the code of build 124757 and not run.
+`main` picks targets the same way.
+
+#### `TeleportLandToPlanet`
+
+- **It goes only to a planet with an open land-unit request.** With several, it takes the
+  one with the highest focus priority. If its own planet has a request too, only a planet
+  with a higher priority counts. The [note on
+  `ThisPlanetNeedsLandUnitAssistance`](engine-vocabulary.md#build-condition-types) says what opens a
+  request.
+- **It needs a finished teleporter on both planets,** but it picks the planet once, as the
+  platoon forms, without looking for one. If either is missing, the platoon disbands on its
+  first step. If both are there, it waits until they are linked and powered, with no time
+  limit (PA bug 1503).
+- **A finished teleporter makes its own planet ask late.** It scores its
+  [health](#health-types), 7000 for the stock one, as the AI's `Land` threat there, and
+  the request stays closed while that side is 3 or 10 times the enemy's (PA bug 1492). A
+  known enemy Commander opens it whatever the numbers.
+- At least one unit in the platoon must be able to teleport. The others are dropped
+  ([the unit pool](#the-unit-pool)).
+
+What the conditions say about it:
+
+| Condition                                 | Request open there | Teleporter there | Teleporter here |
+| ----------------------------------------- | ------------------ | ---------------- | --------------- |
+| `OtherPlanetNeedsLandUnitAssistance`      | yes                | no               | no              |
+| `OtherPlanetCanReceiveLandUnitAssistance` | yes                | yes              | no              |
+| `CanProvideLandUnitAssistance`            | no                 | no               | yes             |
+
+So an item with this task needs `OtherPlanetCanReceiveLandUnitAssistance`, and
+`CanProvideLandUnitAssistance` or a count of finished teleporters on its own planet. One
+gap stays: the first passes if any planet qualifies, but the task takes the request with
+the highest priority, which can be on a planet with no teleporter.
+
+**Tested (build 124757, 2026-12-24):** two games on Piratical System against an AI that
+builds nothing. On its home planet the AI under test had an entry with this task that asked
+for `PresenceOnOtherPlanet`, a finished teleporter, and 20 land units in the pool, but not
+for a request.
+
+- In one game every condition of that entry passed at about 3,900 checks between 240 and 630
+  seconds, and nothing crossed. For the last three minutes of that a second planet had a
+  finished teleporter too, and the home planet had at least 40 land units, then 100. The
+  second planet had fewer than 40, and factories of its own. It first asked for land units
+  at about 630 seconds, and by 690 seconds it had more than 100.
+- In the other game no planet asked in 14 minutes. Nothing crossed, although two planets had
+  finished teleporters from 600 seconds on and the home planet had more than 100 land units.
+
+#### `UnitCannon`
+
+The task checks every 10 seconds, and fires when all of this is true:
+
+- **The cannon is full:** 16 units in TITANS and 12 in the base game, all of them
+  finished. One that stops loading at 15 never fires.
+- **No other cannon in the platoon is nearly full.** One that is at least 55% full, and not
+  full, makes the full ones wait, unless there are more full ones than fired last time. So
+  after the first shot, one cannon that stops between 55% and full can hold back the rest.
+- **Some spot is a target.** The cannon can aim at any planet, its own included, with no
+  request, base, teleporter, or full intel there. The spot needs:
+  - a known enemy that surface weapons can hit;
+  - something of value: economy, nukes, anti-nukes, or a Commander. A spot with only army
+    or turrets counts only while the AI knows of no enemy economy on that planet;
+  - no known enemy within 200 that can shoot down the pods. In TITANS those are the
+    Umbrella and the Stingray, and in the base game also the Catapult and the Bluehawk;
+  - ground for the units to land on, within their weapon range of the spot;
+  - a rating of at least 0.5 from the `land_attack` network, which compares the loaded
+    units, scaled by [`neural_data_mod`](#neural_data_mod), with the known enemies there.
+
+Spots with a known enemy Commander come first, then the rest by value, and the best spot
+over all the planets wins. If none passes, the cannon stays loaded and tries again. So a
+loaded cannon that never fires has four possible causes: it is not quite full, it waits for
+another one, an Umbrella stands near the targets, or the network rates every spot too low.
+
+#### `NavalAttack`
+
+- **It searches again, from where the platoon is.** `CanAttackWithPoolUnits` searches from
+  a rally point, and from exactly that point the search skips two checks: that there is a
+  way to the spot, and that the weapons reach. So the condition can pass where the task
+  finds nothing, and the platoon then disbands.
+- **It uses strength, not a network.** Twice the known enemy `AntiSurface` and `AntiSub` at
+  the spot must not be more than what the platoon and its allies have there.
+- **It never picks a base far inland.** The planet is divided into spots 100 to 200 apart,
+  by its size, and a spot counts only with water within about 1.4 times that distance. So
+  an enemy more than about 140 to 280 from water is never a target, even if a ship could
+  shoot that far.
+- **It can stop out of range.** Where the water near a spot joins the naval rally point's,
+  the platoon sails there, and only whether it has a weapon for that layer is checked, not
+  how far the weapon reaches (PA bugs 1495 and 1769). Where the two waters do not join, the
+  search takes other water within the platoon's longest weapon range, and it can miss water
+  that would do (PA bug 1768).
+- On the way it attacks what it can reach from the water. A platoon that has stood still
+  for about 20 seconds with nothing in reach searches again. If the answer is the same
+  place, it disbands and goes back to the rally point, from where it can be sent there
+  again.
+
+**Tested (build 124757, 2026-12-23):** ships that stop out of reach were rare in eight
+recorded games between Harrow, an AI under development, and Queller's Platinum tier, on
+Fractured Islands, Riptide, Skaro, and Bayrange. Each warship was read every 25 seconds for
+the first 16 minutes. Of 3,762 readings more than 200 from its side's naval factories, 76
+(2%) had it standing still with no enemy on the surface within its longest weapon range.
+Nothing here shows what happens later, when only an inland base is left.
 ---
 
 ## 6. Build conditions
@@ -3126,8 +3234,9 @@ first two, whose fixes had not started, and was fixing the third. The row on fab
 is from [tests here](#no-usable-fabber-build) on the labs build 124757. The dev team
 found the cause in the code on 2026-12-23 and says that `main` has it too; the release was
 not tested. The row on the opening is from its answers of 2026-12-22 and 2026-12-23, read
-from `main` and the labs build 124757. Data written around one of these needs revisiting
-when it is fixed.
+from `main` and the labs build 124757. The rows on crossing and on naval attacks are from
+its answers of 2026-12-24, read from build 124757; it calls all five PA bugs open, and
+none was reproduced. Data written around one of these needs revisiting when it is fixed.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -3150,6 +3259,10 @@ when it is fixed.
 | Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
 | Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands (PA bug 2379).                                                   | yes         |
 | Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).              | yes         |
+| Crossing       | A finished teleporter counts as `Land` strength, so a planet that has one asks for land units late (PA bug 1492).                                                                       | yes         |
+| Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                            | yes         |
+| Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                | yes         |
+| Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                      | yes         |
 
 #### Missiles with 0 direct damage
 

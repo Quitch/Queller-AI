@@ -1058,11 +1058,14 @@ add(
       OTHER_PLANET,
     OtherPlanetCanReceiveLandUnitAssistance:
       "True when another live planet has an unfulfilled land-unit request and a " +
-      "teleporter.",
+      "finished teleporter. It passes if any planet qualifies, but the " +
+      "`TeleportLandToPlanet` task takes the request with the highest focus " +
+      "priority, which can be on a planet with no teleporter.",
     OtherPlanetCanProvideLandUnitAssistance:
       "True when another live planet can provide land units.",
     CanProvideLandUnitAssistance:
-      "True when this planet can provide land units.",
+      "True when this planet can provide land units: it has an active base and a " +
+      "finished teleporter. It says nothing about any other planet.",
     ThisPlanetNeedsLandUnitAssistance:
       "True while this planet has an open request for land units. " +
       HELP_REQUEST +
