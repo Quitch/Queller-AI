@@ -923,26 +923,27 @@ team's word.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, for the first two points.
 [Harrow](https://github.com/Quitch/Harrow-AI), an AI outside this repo, played an Idle AI
-for four minutes on Canyon and on Haze. Each version had one more item at the top of its
-fabber list: an advanced vehicle factory, with a builder that cannot build one, and one
-condition that always passes.
+for four minutes on Canyon and on Haze. Two of the three versions had one more item at the
+top of the fabber list: the advanced extractor, with bot fabbers as its builders, which
+cannot build one, and one condition that always passes. In each game Harrow had six or
+seven bot fabbers.
 
-| The item's builder and task   | Refused orders logged | Extractors at the end | Energy plants at the end |
-| ----------------------------- | --------------------- | --------------------- | ------------------------ |
-| No such item                  | 0 and 0               | 13 and 13             | 7 and 6                  |
-| Bot fabbers, no `task_type`   | 82 and 53             | 13 and 13             | 7 and 6                  |
-| The Commander, no `task_type` | 31 and 50             | 13 and 13             | 7 and 6                  |
-| Bot fabbers, `AreaBuild`      | 0 and 0               | 4 and 4               | 3 and 3                  |
-| The Commander, `AreaBuild`    | 0 and 0               | 9 and 7               | 6 and 7                  |
+| The item's task | Refused orders logged | Extractors at the end | Energy plants at the end |
+| --------------- | --------------------- | --------------------- | ------------------------ |
+| No such item    | 0 and 0               | 13 and 16             | 6 and 5                  |
+| No `task_type`  | 49 and 45             | 13 and 15             | 6 and 5                  |
+| `AreaBuild`     | 0 and 0               | 4 and 4               | 3 and 3                  |
 
 - **With no `task_type`, the builder goes on to the items below.** It does not skip the
   item silently: the server logs
   `FabberManager: Attempted to order a fabber [<fabber spec>] to build [<unit spec>], which it is not able to do.`
-  each time.
+  each time. In earlier games of the same day it did the same for an advanced vehicle
+  factory, with bot fabbers and with the Commander as the builder.
 - **With `AreaBuild`, the builder stops, and the log has no line about it.** That it stops
-  is read from the totals: the AI had six bot fabbers and a third of the extractors, and
-  its Commander and other fabbers can have built those. So a wrong builder on an
-  `AreaBuild` item is the harder mistake to find.
+  is read from the totals: the Commander and the other fabbers can have built those
+  extractors. So a wrong builder on an `AreaBuild` item is the harder mistake to find. The
+  same happens with a right builder and a building that needs no metal or energy spot
+  ([below](#areabuild-and-the-advanced-extractor)).
 - **`CanFindPlaceToBuild` does not catch it.** It passes for a unit that the builder
   cannot build.
 
@@ -974,23 +975,27 @@ target, except three [Bug Faction](factions.md#4-bug-faction) units:
 task ends at once, builds nothing, and logs nothing. `main` did not have the energy-spot
 part yet.
 
-|                       | No `task_type`                                                    | `AreaBuild`                                   |
-| --------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
-| Spots per task        | one, the nearest that the fabber can reach                        | every open spot of the base that it can reach |
-| Route                 | to a spot more than 1.5 base radii away, it asks for a safe route | none: the orders go straight to the fabber    |
-| The fabber is free    | after one building                                                | after the whole list                          |
-| Income it counts with | one building's                                                    | the whole list's at once                      |
+|                       | No `task_type`                                                 | `AreaBuild`                                   |
+| --------------------- | -------------------------------------------------------------- | --------------------------------------------- |
+| Spots per task        | one, the nearest that the fabber can reach                     | every open spot of the base that it can reach |
+| Route                 | to a spot more than 1.5 base radii from the fabber, a safe one | none: the orders go straight to the fabber    |
+| The fabber is free    | after one building                                             | after the whole list                          |
+| Income it counts with | one building's                                                 | the whole list's at once                      |
 
 Both use one fabber, and both find spots in the same way. An advanced extractor may
 replace the AI's own basic one with either, because its spec names it in
 `replaceable_units`.
 
-**An advanced extractor item with no `task_type` can stall on ground fabbers.** The route
-goes to the exact middle of the spot. The AI's own basic extractor stands there and blocks
-the ground, so there is no route. The task gives up with no log line, the item passes again,
-and the fabber picks the same spot again. The dev team worked this out from the code and
-said that flying fabbers should not stall, which the games below agree with. Two ways
-round it are `AreaBuild` and flying builders. The dev team calls the stall a bug.
+**An advanced extractor item with no `task_type` can stall on ground fabbers.** The search
+for a spot asks whether the fabber can get close enough to build there, so a spot that
+holds the AI's own basic extractor passes, and so do the item's conditions. If the spot is
+more than 1.5 base radii from the fabber, the task then asks for a route to the exact
+middle of the spot. The basic extractor stands there and blocks the ground, so there is no
+such route. The task gives up with no log line, the item passes again, and the fabber picks
+the same spot again. A nearer spot needs no route and gets its extractor. The dev team
+worked this out from the code and said that flying fabbers should not stall, which the
+games below agree with. Two ways round it are `AreaBuild` and flying builders. The dev team
+calls the stall a bug.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
@@ -1010,9 +1015,10 @@ builders of its `AdvancedMetalExtractor` item. A second item for the Commander, 
   without placement rules, with `buffer` 0, or without a `threat` rule. With `AreaBuild`
   it passed 18 times and gave 21.
 - **On another building it does nothing.** A radar item with `AreaBuild` passed 662 times
-  in one game. No radar was built, and the log had no line about it.
-- For a Commander it is the other way round, because it cannot carry out `AreaBuild`
-  ([above](#what-a-builder-can-carry-out)).
+  in one game. No radar was built, and the log had no line about it. An advanced vehicle
+  factory at the top of the list also stopped its builders, but they could not build one.
+- **An item for a Commander must have no `task_type`,** because a Commander cannot carry
+  out `AreaBuild` ([above](#what-a-builder-can-carry-out)).
 
 ### Settling another planet
 
@@ -1501,7 +1507,7 @@ What these documents say about the engine comes from more than one build of it.
 |                                | 2026-12-23 and 2026-12-24 on the teleport and naval attack tasks, on advanced  |
 |                                | extractors, on nuke targets, and on the `WantCommanderOffPlanet` tests, are    |
 |                                | from games on it.                                                              |
-| `main`, the development branch | Every `Reported (dev team)` claim.                                             |
+| `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
 These documents do not record which build players have now, because each PA update changes
 it. To find it, set Steam to the Default Public Branch and read `version.txt`, in the
@@ -3332,7 +3338,7 @@ written around one of these needs revisiting when it is fixed.
 | Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                            | yes         |
 | Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                | yes         |
 | Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                      | yes         |
-| Fabber builds  | A ground fabber's plain build order for an advanced extractor finds no route to a spot that holds the AI's own basic one, gives up with no log line, and picks the same spot again.     | no          |
+| Fabber builds  | A ground fabber's plain build order for an advanced extractor gives up with no log line, again and again, on a spot that holds the AI's own basic one more than 1.5 base radii from it. | no          |
 | Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                         | yes         |
 | Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                      | yes         |
 | Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                         | yes         |
@@ -3341,17 +3347,21 @@ written around one of these needs revisiting when it is fixed.
 
 **Reported (dev team), 2026-12-04**, from a server dump of a frozen game: the AI works out
 how many nuke missiles it needs to kill a Commander as the Commander's health divided by
-the missile's direct `damage`, scaled by its `armor_damage_map`, and with `damage` 0 the
-result is 0. The dev team did not say how a division by 0 comes out as 0. The nuke task
-then waits for ever with a loaded launcher and a target, and the sim waits on the AI. The
-sim stops, `server.exe` keeps about one core busy, and the server log goes silent. This is
-PA bug 1854.
+the missile's direct `damage`, and with `damage` 0 the result is 0. The dev team did not
+say how a division by 0 comes out as 0. The nuke task then waits for ever with a loaded
+launcher and a target, and the sim waits on the AI. The sim stops, `server.exe` keeps about
+one core busy, and the server log goes silent. This is PA bug 1854. Its answer of
+2026-12-24, read from build 124757, adds that the damage in this sum is the direct `damage`
+scaled by the ammo's `armor_damage_map`.
 
 `damage` 1 is enough to avoid it: in a game on 2026-12-04, two stock Absurd AIs loaded
 and fired faction missiles changed to `damage` 1, and the sim ran on. Health divided by 1
-asks for thousands of missiles, so there are never enough ready. **`Inferred`:** the AI then
-leaves the Commander out of the sum and fires one missile at a base that is worth it
-([how a nuke picks its target](#how-a-nuke-picks-its-target)).
+asks for thousands of missiles, so there are never enough ready.
+**`Inferred (behaviour).`** The AI then leaves the Commander out of the sum and fires one
+missile at a base that is worth it
+([how a nuke picks its target](#how-a-nuke-picks-its-target)). A game with several loaded
+launchers, a missile with `damage` 1, and a Commander in a base worth less than a quarter
+of a missile would settle it: no missile should go.
 
 In the same 2026-12-04 game, Bug Faction's launcher loaded itself with its missile entry
 at priority 0. Its spec (`bug_nuke.json`) sets `initial_build_spec` to the missile and

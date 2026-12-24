@@ -352,9 +352,9 @@ const NOTES = {
   },
   task_type: {
     AreaBuild:
-      "On a fabber entry only, and only for buildings that need a metal or energy " +
-      "spot: one fabber builds on every open spot of a base. With any other building " +
-      "it does nothing. See [`AreaBuild` and the advanced " +
+      "Only for buildings that need a metal or energy spot: one fabber builds on " +
+      "every open spot of a base that it can reach. With any other building it does " +
+      "nothing. See [`AreaBuild` and the advanced " +
       "extractor](ai-engine.md#areabuild-and-the-advanced-extractor).",
     NavalAttack: OWN_DESTINATION,
     TeleportLandToPlanet: OWN_DESTINATION,
@@ -863,7 +863,9 @@ const LAND_HELP_SOURCE =
 
 const COMMANDER_OFF_PLANET_SOURCE =
   "The notes on the two `WantCommanderOffPlanet` tests, but for the part on danger " +
-  "responses, are their answer of the same day, read from the same build. ";
+  "responses, and how close the builder must get in the notes on the two " +
+  "`CanFindMetalSpotToBuild` tests, are their answer of the same day, read from the " +
+  "same build. ";
 
 function sourceLine(generatedFrom) {
   const scanned =
