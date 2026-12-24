@@ -19,18 +19,32 @@ confidence marker - see [how to read these documents](README.md#confidence-marke
 UI. Build planning, base placement, platoon formation, threat evaluation and neural
 inference all happen inside `bin_x64/server.exe`.
 
-The entire JavaScript-to-AI surface is one call, in
-`media/server-script/states/playing.js`:
+The entire JavaScript-to-AI surface is a flag and one object. In a new game,
+`initArmyState` in `media/server-script/states/playing_shared.js` puts both in the army
+descriptor, and the engine makes the brain when that descriptor is added to the sim:
 
 ```js
-_.forEach(armies, function (army) {
-  var desc = army.desc;
-  if (desc.ai) army.sim.createAIBrain(desc.personality);
-});
+var armyDesc = {
+  // ...
+  ai: aiArmy,
+  personality: army.personality,
+  // ...
+};
+sim.armies.push(armyDesc);
 ```
+
+A game loaded from a replay or a save has its armies already, so `states/playing.js`
+makes the brains itself, with `army.sim.createAIBrain(desc.personality)`. That call never
+runs in a new game: both `createAIBrain` calls in that file are in the branch for a loaded
+game.
 
 That is it. A personality object goes in; nothing comes back out. Everything the AI
 subsequently does is decided by C++ reading JSON.
+
+**Tested:** on Steam's `labs` build 124757, on 2026-12-24, in a new game of two AIs on a
+headless server, the server log had each AI's first `Loading unit map` line one second
+after `Changing state from ... to landing`, and four seconds before
+`Changing state from landing to playing`. So an AI is running before the armies land.
 
 **The scriptable surface is therefore exactly:**
 
@@ -58,7 +72,7 @@ Every "Scope" cell rests on that outline plus the method names the binary carrie
 each class; nothing in the binary contradicts it, and nothing in the binary states it.
 
 ```text
-Game Server --createAIBrain--> AIBrain (one per AI army) <.. signals .. Army
+Game Server --makes--> AIBrain (one per AI army) <.. signals .. Army
                                |-- EconomyManager
                                |-- interplanetary request manager
                                `-- PlanetManager (one per planet)
@@ -121,9 +135,9 @@ These handle AI _plumbing_, not AI decisions:
 
 | Path                                     | Role                                                              |
 | ---------------------------------------- | ----------------------------------------------------------------- |
-| `server-script/states/playing.js`        | `createAIBrain(personality)` - the only entry point               |
+| `server-script/states/playing_shared.js` | puts `ai` and `personality` in the sim's army - the entry point   |
+| `server-script/states/playing.js`        | `createAIBrain(personality)`, for a game loaded from a file only  |
 | `server-script/states/lobby.js`          | owns `player.personality`, `setAIPersonality`, `landing_policy`   |
-| `server-script/states/playing_shared.js` | copies `army.personality` into the sim army descriptor            |
 | `server-script/states/landing.js`        | `selectAISpawnsAndStartGame()`, honours `landing_policy`          |
 | `server-script/ai_names_table.js`        | flavour names for AI players                                      |
 | `server-script/states/neural_net.js`     | the headless training state - see [section 9](#9-neural-networks) |
@@ -143,8 +157,11 @@ never converted on its way to the engine.
 4. `server-script/states/lobby.js` - `playerMsg_setAIPersonality` stores it verbatim as
    `self.personality`.
 5. `lobby.js` `finalize()` puts `personality` into the army descriptor.
-6. `server-script/states/playing_shared.js` copies it into `armyDesc.personality`.
-7. `server-script/states/playing.js` - `army.sim.createAIBrain(desc.personality)`.
+6. `server-script/states/playing_shared.js` `initArmyState` copies it into
+   `armyDesc.personality`.
+7. The same function passes that descriptor to `sim.armies.push`, and the engine makes the
+   brain. A game loaded from a replay or a save uses `createAIBrain` instead
+   ([section 1](#1-where-the-ai-lives)).
 8. C++ `AIPersonality::adjustPersonality` reads the fields it knows.
 
 **Nothing in that chain inspects the object.** Keys the engine does not recognise are
