@@ -674,6 +674,9 @@ const CATEGORIES = [
     title: "Squad types",
     fields: ["`platoon_templates.<name>.units[].squad`"],
     summary: "The role a squad plays inside a platoon.",
+    extra:
+      "What each squad but `Transport` does once its platoon fights is in [the AI " +
+      "engine](ai-engine.md#what-each-squad-does-in-a-land-attack).",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
       "per-value prose for these)",

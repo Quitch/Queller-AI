@@ -211,6 +211,11 @@ const COMMANDER_OFF_PLANET_TESTED =
   "true. Planet weapons were not tested.";
 
 const TESTED = {
+  PotentialEnergyEfficiency:
+    "On Steam's `labs` build 124757, on 2026-12-23, as the only rule for power plants " +
+    "in Harrow, an AI under development. On Skaro it had 9 plants and 6 extractors by " +
+    "4:37, with its energy storage full. A ratio of plants to extractors, with a check " +
+    "of the energy storage, did not do that.",
   WantCommanderOffPlanet: COMMANDER_OFF_PLANET_TESTED,
   WantCommanderOffPlanetByTeleporter:
     "See the note on `WantCommanderOffPlanet`.",

@@ -474,11 +474,12 @@ the AI believes its own side is when the network decides - see
 
 ### Which squad a land unit joins
 
-A unit's squad sets how it fights. **`Inferred (behaviour).`** As the maintainer has seen
-in play, `Fast` units weave from side to side to dodge fire, `General` units turn round
-and drive straight away from the enemy, and `Close` units hold still and fire. Which
-squad a unit is in cannot be seen from outside the engine; a game that records one
-unit's path through a fight would settle it.
+A unit's squad sets how it fights: see [what each squad does in a land
+attack](ai-engine.md#what-each-squad-does-in-a-land-attack). That is the dev team's
+reading of the code, and it agrees with what the maintainer has seen in play: `Fast` units
+weave from side to side, `General` units drive straight away from an enemy that comes too
+close, and `Close` units stand and fire. Which squad a unit is in cannot be seen from
+outside the engine.
 
 Each unit that Queller builds for a land attack goes to the squad these rules give it,
 from its spec. The first rule that matches wins:
