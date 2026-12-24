@@ -4,6 +4,7 @@
 // the server's config, and reading the results out of its log.
 
 const { parseArgs } = require("node:util");
+const { resolveSpecPath } = require("./base-install.js");
 
 const USAGE = `Usage: npm run match -- <AI> <AI> --map <name> [options]
 
@@ -37,7 +38,8 @@ const RANDOM_OR_IDLE = /^Idle|Random/;
 
 function positive(name, text, integer) {
   const value = Number(text);
-  if (!(value > 0) || (integer && !Number.isInteger(value))) {
+  const usable = integer ? Number.isInteger(value) : Number.isFinite(value);
+  if (!usable || value <= 0) {
     throw new Error(
       `--${name} needs a ${integer ? "whole " : ""}number above 0`
     );
@@ -100,12 +102,31 @@ function findPersonality(text, personalities) {
   return personality;
 }
 
+// An AI whose `ai_path` holds no unit map builds nothing, and the engine does not say why.
+// `files` names what the mods mount.
+function checkAiFiles(personality, files, mediaPath) {
+  const folder = `${personality.ai_path ?? "/pa/ai"}/unit_maps`;
+  if (
+    !files.some((name) => `/${name}`.startsWith(`${folder}/`)) &&
+    !resolveSpecPath(mediaPath, folder)
+  ) {
+    throw new Error(
+      `${personality.name}: no mounted mod has ${folder}, and neither has the game`
+    );
+  }
+}
+
 function findSystem(name, systems) {
   const system = systems.find((candidate) => candidate.name === name);
   if (!system) {
     const names = systems.map((candidate) => candidate.name);
     throw new Error(
       `No map is called ${name}. Choose from ${names.join(", ")}`
+    );
+  }
+  if (system.planets.some((planet) => planet.units?.length > 0)) {
+    throw new Error(
+      `${name} has units already on it, which would affect the result`
     );
   }
   return system;
@@ -240,6 +261,7 @@ function summary(results, ais) {
 
 module.exports = {
   USAGE,
+  checkAiFiles,
   describeGame,
   findPersonality,
   findSystem,

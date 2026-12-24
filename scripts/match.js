@@ -21,6 +21,7 @@ const { REPO_ROOT, toPosix, walk } = require("./lib/ai-data.js");
 const { findBaseInstall } = require("./lib/base-install.js");
 const {
   USAGE,
+  checkAiFiles,
   describeGame,
   findPersonality,
   findSystem,
@@ -32,6 +33,7 @@ const {
   winner,
 } = require("./lib/match.js");
 const { loadPersonalities } = require("./lib/personalities.js");
+const { entryNames } = require("./lib/zip.js");
 const { zip } = require("./lib/zip-writer.js");
 
 // A server that logs nothing for this long has stopped.
@@ -103,6 +105,10 @@ function runServer(command, args) {
     }, STALL_MS);
     readline.createInterface({ input: server.stdout }).on("line", (line) => {
       watchdog.refresh();
+      if (line.includes("Failed mounting zip file")) {
+        seen.fault = line.slice(line.indexOf("Failed"));
+        server.kill();
+      }
       const found = parseLogLine(line);
       if (found?.kind === "sample") {
         seen.samples.push(found.value);
@@ -184,12 +190,14 @@ async function playAll(games, setup) {
 
 async function main(args) {
   const options = parseCommandLine(args);
-  const mediaPath = findBaseInstall();
-  if (!mediaPath) {
+  const found = findBaseInstall();
+  if (!found) {
     throw new Error(
       "No PA install found. Set PA_MEDIA_PATH to its media folder."
     );
   }
+  // The server runs in its own folder, where a relative path would not be found.
+  const mediaPath = path.resolve(found);
   const server = findServer(mediaPath);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-match-"));
   cleanUpOnExit(temp);
@@ -201,14 +209,20 @@ async function main(args) {
     )
   );
   options.maps.forEach((map) => findSystem(map, systems));
+  const personalities = options.ais.map((ai) => findPersonality(ai, available));
+  const mods = [REPO_ROOT, ...options.mods].map((mod, index) =>
+    modZip(mod, temp, index)
+  );
+  const files = mods.flatMap(entryNames);
+  personalities.forEach((personality) =>
+    checkAiFiles(personality, files, mediaPath)
+  );
   const setup = {
     options,
     server,
     systems,
-    personalities: options.ais.map((ai) => findPersonality(ai, available)),
-    mods: [REPO_ROOT, ...options.mods].map((mod, index) =>
-      modZip(mod, temp, index)
-    ),
+    personalities,
+    mods,
     scripts: copyServerScripts(mediaPath, temp),
     out: path.resolve(
       options.out ?? fs.mkdtempSync(path.join(os.tmpdir(), "queller-games-"))

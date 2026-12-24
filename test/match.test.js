@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const {
+  checkAiFiles,
   describeGame,
   findPersonality,
   findSystem,
@@ -20,7 +21,11 @@ const {
   winner,
 } = require("../scripts/lib/match.js");
 const { loadPersonalities } = require("../scripts/lib/personalities.js");
-const { extractUnitSpecs } = require("../scripts/lib/zip.js");
+const {
+  UnreadableZip,
+  entryNames,
+  extractUnitSpecs,
+} = require("../scripts/lib/zip.js");
 const { zip } = require("../scripts/lib/zip-writer.js");
 
 const PERSONALITIES = {
@@ -29,7 +34,11 @@ const PERSONALITIES = {
   qUber: { name: "qUber", ai_path: "/pa/ai_queller/q_uber" },
   qUberRandom: { name: "qUberRandom" },
 };
-const SYSTEMS = [{ name: "Alloy", planets: [{}] }, { name: "Berg" }];
+const SYSTEMS = [
+  { name: "Alloy", planets: [{}] },
+  { name: "Berg", planets: [{}, { units: [] }] },
+  { name: "Coldbox", planets: [{}, { units: [{}] }] },
+];
 
 describe("parseCommandLine", () => {
   it("reads two AIs and a map, and fills in the rest", () => {
@@ -68,6 +77,7 @@ describe("parseCommandLine", () => {
     assert.throws(() => run("--speed", "fast"), /--speed needs a number/);
     assert.throws(() => run("--games", "0"), /--games needs a whole number/);
     assert.throws(() => run("--jobs", "1.5"), /--jobs needs a whole number/);
+    assert.throws(() => run("--draw", "Infinity"), /--draw needs a number/);
     assert.equal(run("--speed", "0.5").speed, 0.5);
   });
 });
@@ -100,10 +110,39 @@ describe("findPersonality", () => {
   });
 });
 
+describe("checkAiFiles", () => {
+  let media;
+  before(() => {
+    media = fs.mkdtempSync(path.join(os.tmpdir(), "queller-test-"));
+    fs.mkdirSync(path.join(media, "pa/ai/unit_maps"), { recursive: true });
+  });
+  after(() => fs.rmSync(media, { recursive: true, force: true }));
+
+  const files = ["pa/ai_x/q_uber/unit_maps/a.json", "pa/ai_y/q_uber/a.json"];
+  const check = (ai_path) => () =>
+    checkAiFiles({ name: "qUber", ai_path }, files, media);
+
+  it("accepts a path that a mod or the game has", () => {
+    assert.doesNotThrow(check("/pa/ai_x/q_uber"));
+    assert.doesNotThrow(check("/pa/ai"));
+    assert.doesNotThrow(check(undefined));
+  });
+
+  it("refuses a path with no unit maps", () => {
+    for (const aiPath of ["/pa/ai_x/q_ube", "/pa/ai_y/q_uber", "/pa", "/"]) {
+      assert.throws(check(aiPath), /qUber: no mounted mod has/);
+    }
+  });
+});
+
 describe("findSystem", () => {
   it("finds a map by its full name", () => {
     assert.equal(findSystem("Berg", SYSTEMS), SYSTEMS[1]);
     assert.throws(() => findSystem("berg", SYSTEMS), /Choose from Alloy, Berg/);
+  });
+
+  it("refuses a map with units already on it", () => {
+    assert.throws(() => findSystem("Coldbox", SYSTEMS), /units already on it/);
   });
 });
 
@@ -264,10 +303,16 @@ describe("zip", () => {
     ];
     const file = path.join(folder, "mod.zip");
     fs.writeFileSync(file, zip(files));
+    assert.deepEqual(
+      entryNames(file),
+      files.map(([name]) => name)
+    );
     const specs = extractUnitSpecs(file);
     for (const [name, bytes] of files) {
       assert.deepEqual(fs.readFileSync(path.join(specs, name)), bytes);
     }
+    fs.writeFileSync(file, zip(files).subarray(0, 200));
+    assert.throws(() => entryNames(file), UnreadableZip);
     fs.rmSync(folder, { recursive: true, force: true });
   });
 });

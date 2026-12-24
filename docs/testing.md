@@ -161,8 +161,7 @@ npm run match -- qUber Absurd --map Alloy --map Berg --games 4 --jobs 2 --mod ..
   order.
 - **The two AIs change seats after each game on a map,** so that a better start position
   helps both. Keep `--games` even.
-- Leave out maps with units already placed on them, because those units affect the
-  result. They are the systems in `default_systems.json` with a planet that has `units`.
+- The tool refuses a map with units already on it, because those units affect the result.
 - Every army is MLA, and only the stock systems can be named.
 
 Each game has a folder with the server's log and `samples.json`, the living units of each
