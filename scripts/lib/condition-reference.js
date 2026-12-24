@@ -74,6 +74,11 @@
 // CanProvideLandUnitAssistance, what the planet must have, are not from that reference
 // either. They are the dev team's answer of 2026-12-24, read from build 124757.
 //
+// The notes on WantCommanderOffPlanet and WantCommanderOffPlanetByTeleporter, but for the
+// part on danger responses, are not from that reference either. Nor is the part on how
+// close the builder must get in the notes on the two CanFindMetalSpotToBuild tests. They
+// are a second answer of 2026-12-24, read from the same build.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the
@@ -189,7 +194,26 @@ const UNIT_COUNT_BOOLEAN_SETUP =
   "could never be built, with `debug` on. They came in pairs that counted one " +
   "unit type with `< 0.99`, one with `boolean` true and one without.";
 
+const COMMANDER_OFF_PLANET_TESTED =
+  "On Steam's `labs` build 124757, on 2026-12-24, with probes that " +
+  "printed each check, in games of Harrow, an AI under development, against " +
+  "Queller's Uber tier. On Canyon, which has one planet, it was never true in " +
+  "10,889 checks, although `PlanetHighestEnemyArmyThreatRatio` was above 1 in 184 " +
+  "of them. On Hemlock, which has two, it was first true at about 480 seconds, " +
+  "and came and went with that ratio: true in 2,786 of the 3,215 checks with the " +
+  "ratio above 1, and in 48 of the other 3,489. On the second planet, where " +
+  "Harrow had no Commander, it was never true. The teleporter test gave the same " +
+  "answers. Harrow had finished its first teleporter at about 395 seconds and a " +
+  "second at about 543. Which planet each stood on was not read, so this does not " +
+  "test the rule on a teleporter on the safer planet. In two repeats, one stood " +
+  "finished on the second planet by the first check there, at 451 and 378 " +
+  "seconds. Harrow stayed the stronger side in both, and neither test was ever " +
+  "true. Planet weapons were not tested.";
+
 const TESTED = {
+  WantCommanderOffPlanet: COMMANDER_OFF_PLANET_TESTED,
+  WantCommanderOffPlanetByTeleporter:
+    "See the note on `WantCommanderOffPlanet`.",
   NeedBasicVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedAdvancedVehicleFactory: LAND_FACTORY_NEED_TESTED,
   NeedBasicBotFactory: LAND_FACTORY_NEED_TESTED,
@@ -948,10 +972,22 @@ add(
       "True when another live planet has an active base. With `boolean` false it " +
       "passes only if other planets exist and none of them has an active base.",
     WantCommanderOffPlanet:
-      "False whenever the personality disables commander danger responses.",
+      "False whenever the personality disables commander danger responses, or the " +
+      "AI has no Commander on this planet. True at once if the planet is being used " +
+      "as a weapon or is the target of one. Otherwise all of these must hold. The AI " +
+      "knows of another army here. The enemy's `AntiSurface` on the whole planet is " +
+      "more than that of the AI's own side. Another planet is safer: 1.25 times its " +
+      "threat, worked out in the same way, is less than the threat here, it is not a " +
+      "gas giant, a planet weapon, or a target of one, and it is not probably overrun " +
+      "(see the `SafePlanetWithoutPresence` note). It needs no base of the AI's. How " +
+      "close the enemy is to the Commander, the Commander's health, and the state of " +
+      "the main base are not read. Nothing is remembered, so it turns false as soon " +
+      "as one of these stops holding.",
     WantCommanderOffPlanetByTeleporter:
-      "The `WantCommanderOffPlanet` check, for evacuating the Commander by " +
-      "teleporter.",
+      "The `WantCommanderOffPlanet` note applies, with one more rule: the safer " +
+      "planet has a finished teleporter of the AI's. That rule does not apply when " +
+      "this planet is used as a weapon or is the target of one. It does not check for " +
+      "a teleporter on this planet.",
     PlanetCanBeUsedAsKineticWeapon:
       "True when all of these hold. The system gives the planet a required thrust " +
       "above 0. More than two planets are alive, counting this one, gas giants and " +
@@ -1245,13 +1281,15 @@ add(
   { boolean: "expected", timing: "tick", scope: "base", usesBuilder: true },
   {
     CanFindMetalSpotToBuildBasic:
-      "True when the builder can path to one of the base's open basic metal spots. " +
+      "True when the builder can path close enough to one of the base's open basic " +
+      "metal spots to build there. " +
       "Fails if the builder does not move by pathing." +
       SPOT_RADIUS +
       FROM_BUILDER,
     CanFindMetalSpotToBuildAdvanced:
-      "True when the builder can path to one of the base's open advanced metal " +
-      "spots. Fails if the builder does not move by pathing." +
+      "True when the builder can path close enough to one of the base's open " +
+      "advanced metal spots to build there. Fails if the builder does not move by " +
+      "pathing." +
       SPOT_RADIUS,
   }
 );

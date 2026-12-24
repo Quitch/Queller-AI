@@ -387,7 +387,9 @@ build it cannot place.
 **8. How many at once?** `instance_count: 3` allows three of _this entry_ in flight, but
 `shared_instance_count: "BasicMetal"` puts it in a budget shared with every other entry
 declaring `BasicMetal` across the tier. That shared name, not the per-entry number, is
-what actually paces early expansion.
+what actually paces early expansion. One in flight is one fabber, not one extractor: with
+`AreaBuild` the fabber queues every open spot of the base that it can reach
+([the engine doc](ai-engine.md#areabuild-and-the-advanced-extractor)).
 
 ## 8. Worked example: a suicide-bomber platoon
 
