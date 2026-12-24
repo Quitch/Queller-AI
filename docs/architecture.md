@@ -310,7 +310,7 @@ you can open.
 
 **1. The player picks Q-Uber.** `ui/mods/com.pa.quitch.qquellerai/new_game.js` has
 already registered `qUber` with `ai_path: "/pa/ai_queller/q_uber"`. The whole personality
-object travels to the sim unvalidated and reaches `createAIBrain`.
+object travels to the sim unvalidated, in the army descriptor.
 
 **2. The engine loads the tier.** `/pa/ai_queller/q_uber` resolves through the VFS to
 this repo's `pa/ai_queller/q_uber/`. Its five data directories are scanned recursively -
