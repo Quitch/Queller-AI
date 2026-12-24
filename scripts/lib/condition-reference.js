@@ -69,6 +69,11 @@
 // either. It is the dev team's answer of 2026-12-23 to questions on PA bug 389, read from
 // `main` and the labs build 124757.
 //
+// In the note on OtherPlanetCanReceiveLandUnitAssistance, that the teleporter must be
+// finished and which planet the task takes, and in the note on
+// CanProvideLandUnitAssistance, what the planet must have, are not from that reference
+// either. They are the dev team's answer of 2026-12-24, read from build 124757.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the
@@ -1058,11 +1063,14 @@ add(
       OTHER_PLANET,
     OtherPlanetCanReceiveLandUnitAssistance:
       "True when another live planet has an unfulfilled land-unit request and a " +
-      "teleporter.",
+      "finished teleporter. It passes if any planet qualifies, but the " +
+      "`TeleportLandToPlanet` task takes the request with the highest focus " +
+      "priority, which can be on a planet with no teleporter.",
     OtherPlanetCanProvideLandUnitAssistance:
       "True when another live planet can provide land units.",
     CanProvideLandUnitAssistance:
-      "True when this planet can provide land units.",
+      "True when this planet can provide land units: it has an active base and a " +
+      "finished teleporter. It says nothing about any other planet.",
     ThisPlanetNeedsLandUnitAssistance:
       "True while this planet has an open request for land units. " +
       HELP_REQUEST +

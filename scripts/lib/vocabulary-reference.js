@@ -206,6 +206,11 @@ const DAMAGE_NOTE =
   "adds its weapon damage only if it is `Artillery & Basic` or `Tactical`.";
 const COUNT_NOTE = "A count, not a strength.";
 
+const OWN_DESTINATION =
+  "Picks its own destination after the platoon forms, and logs nothing when it finds " +
+  "none: see [where three platoon tasks " +
+  "go](ai-engine.md#where-three-platoon-tasks-go).";
+
 const NOTES = {
   test_type: {
     HasPersonalityTag:
@@ -344,6 +349,11 @@ const NOTES = {
       "producing structures: the larger of the metal times 25 and the energy divided " +
       "by 100. The Commander is skipped. A planet with only mobile " +
       "producers can have `Economy` above zero while this stays at zero.",
+  },
+  task_type: {
+    NavalAttack: OWN_DESTINATION,
+    TeleportLandToPlanet: OWN_DESTINATION,
+    UnitCannon: OWN_DESTINATION,
   },
   base_sort: {
     FromMainBase:
@@ -510,7 +520,8 @@ const CATEGORIES = [
       "The reference says its list may not be complete.",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
-      "per-value prose for these)",
+      "per-value prose for these); the three notes per the PA dev team's reading of " +
+      "build 124757 (2026-12-24)",
   },
   {
     key: "base_sort",
@@ -839,6 +850,12 @@ const NEED_SOURCE =
   "shared answer is their answer of 2026-12-23, read from `main` and the labs build " +
   "124757. ";
 
+const LAND_HELP_SOURCE =
+  "In the note on `OtherPlanetCanReceiveLandUnitAssistance`, that the teleporter " +
+  "must be finished and which planet the task takes, and in the note on " +
+  "`CanProvideLandUnitAssistance`, what the planet must have, are their answer of " +
+  "2026-12-24, read from build 124757. ";
+
 function sourceLine(generatedFrom) {
   const scanned =
     generatedFrom.strings.toLocaleString("en-GB") + " strings scanned";
@@ -920,6 +937,7 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       "describe was seen in a game on the labs build. " +
       AIR_SUPPORT_SOURCE +
       NEED_SOURCE +
+      LAND_HELP_SOURCE +
       "Where it disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
