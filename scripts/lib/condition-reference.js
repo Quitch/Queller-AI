@@ -69,6 +69,11 @@
 // either. It is the dev team's answer of 2026-12-23 to questions on PA bug 389, read from
 // `main` and the labs build 124757.
 //
+// In the note on OtherPlanetCanReceiveLandUnitAssistance, that the teleporter must be
+// finished and which planet the task takes, and in the note on
+// CanProvideLandUnitAssistance, what the planet must have, are not from that reference
+// either. They are the dev team's answer of 2026-12-24, read from build 124757.
+//
 // TESTED, below, is not from the dev team at all. It holds what a running game showed
 // where that adds to a note or disagrees with it, and each entry names its build. The
 // document prints it after the note as **Tested:**, and where the two disagree the

@@ -1437,8 +1437,10 @@ What these documents say about the engine comes from more than one build of it.
 |                                | 2026-12-23 on a base's metal spots.                                            |
 | Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
 |                                | The dev team read its source, with that of 124755, for the answer of           |
-|                                | 2026-12-23 on a base's metal spots. The **Tested:** notes of 2026-12-23 on     |
-|                                | where an orbital fabber lands and on an AI with no usable fabber build are     |
+|                                | 2026-12-23 on a base's metal spots, and alone for its answers of 2026-12-24 on |
+|                                | where three platoon tasks go. The **Tested:** notes of 2026-12-23 on           |
+|                                | where an orbital fabber lands and on an AI with no usable fabber build, and    |
+|                                | those of 2026-12-23 and 2026-12-24 on the teleport and naval attack tasks, are |
 |                                | from games on it.                                                              |
 | `main`, the development branch | Every `Reported (dev team)` claim.                                             |
 
