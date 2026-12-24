@@ -48,10 +48,11 @@ npm run validate:refs         # cross-references: to_build/builders/condition ta
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
 npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, placement rules that match no unit, shadow coverage - needs the base game, skips without it
-npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits and the threat table)
+npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits, the threat table and the match runner)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
 npm run threat-table -- <log> # per-unit threat values from an --ai-debug server log; nothing is written to the repo
+npm run match -- <AI> <AI> --map <name> # play AI against AI on a headless server; needs the base game, nothing is written to the repo
 npm run release               # on develop: refresh generated docs, stamp modinfo.json, verify
 npm run release:master        # build the next master commit from develop; pushes nothing
 ```
@@ -267,6 +268,12 @@ this in a throwaway copy of the mod: `validate:schema` rejects a `debug` left `t
 `--ai-debug` also logs what each unit is worth on every influence type, and
 `npm run threat-table` prints those lines as a table. Use it when setting or reviewing a
 threat threshold; `docs/ai-engine.md`, "What the influence types score", has the recipe.
+
+`npm run match` plays two AIs against each other with no client, with this checkout's
+`pa/` mounted. Use it to compare a tier with its last version, or with `--debug` to run a
+probe or get the threat lines. `docs/testing.md`, "Matches between two AIs", has the
+recipe and the limits. The server scripts that it copies from the install are PA Inc's:
+never commit one.
 
 ## Relationship to the base install
 
@@ -484,7 +491,7 @@ the one that matches the question rather than loading all of it:
 | `docs/engine-vocabulary.md` | Every legal enum value and its meaning.                  | yes       |
 | `docs/factions.md`          | How each faction's folder is written; its unit choices.  | no        |
 | `docs/releasing.md`         | How to cut a release; how `master` is built.             | no        |
-| `docs/testing.md`           | How to watch a condition's result in a running game.     | no        |
+| `docs/testing.md`           | How to watch a condition in game; AI against AI matches. | no        |
 | `docs/tier-inventory.md`    | What is in each tier; **every count**.                   | yes       |
 
 **Counts live only in `docs/tier-inventory.md`.** A number written into this file or any

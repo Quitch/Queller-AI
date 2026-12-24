@@ -8,7 +8,7 @@ The generated documents are marked; the rest are written by hand.
 | [Queller architecture](architecture.md)   | How this mod is built, and how to change it.                 |
 | [Faction mods](factions.md)               | How Queller builds for each faction mod, and why.            |
 | [Releasing](releasing.md)                 | How to cut a release, and how `master` is built.             |
-| [Testing in game](testing.md)             | How to watch a build condition's result in a running game.   |
+| [Testing in game](testing.md)             | How to watch a condition in game, and play AI against AI.    |
 | [Engine vocabulary](engine-vocabulary.md) | Every legal enum value and what it means. _Generated._       |
 | [Tier inventory](tier-inventory.md)       | What is in each tier and how the tiers differ. _Generated._  |
 
@@ -32,6 +32,7 @@ One home per fact, so nothing is maintained twice.
 | A hazard that changes what an editor should do     | `CLAUDE.md`            |
 | How a release is cut; how `master` differs         | `releasing.md`         |
 | How to probe a condition in a running game         | `testing.md`           |
+| How to play a match between two AIs                | `testing.md`           |
 | Player-visible behaviour                           | `README.md`            |
 | What changed and when                              | `CHANGELOG.md`         |
 
