@@ -151,9 +151,11 @@ other fills up is the one that is short.
   metal storage was above 25% in 58% to 76% of the checks, and its energy storage was above
   10% in only 11% to 21%. It was short of power.
 - **Fabbers need more power for each metal than factories do.** From the build arms in the
-  unit specs, spending 1 metal takes 45 energy in a basic factory, 64 with a vehicle fabber,
-  75 with a bot fabber, and 89 with an air fabber. An Energy Plant makes 600 energy a second,
-  so it carries about 13 metal a second of factory work, but only 7 to 9 of fabber work.
+  TITANS unit specs, spending 1 metal takes 25 energy in a basic bot or vehicle factory, 40
+  in a naval one, and 45 in an air one. With a fabber it takes 64 for a vehicle, 75 for a
+  bot, and 89 for an air fabber. An Energy Plant makes 600 energy a second, so it carries 24
+  metal a second of bot or vehicle factory work, but only 7 to 9 of fabber work. The base
+  game's specs differ.
 
 ## Matches between two AIs
 

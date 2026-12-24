@@ -1206,11 +1206,13 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   ([the unit pool](#the-unit-pool)).
 - **The request can close while the enemy still holds the planet,** once the landed army is
   strong enough against what the AI has seen there. The rest of the army then stays at home.
-- **A landed army needs an attack build that can pass there.** `EnemySurfacePresenceOnPlanet`
-  stays false until something has seen the enemy on that planet. **Tested (build 124757,
-  2026-12-23):** in a game of Harrow against Q-Platinum on Hemlock, 80 to 120 landed units
-  sat in the pool for four minutes. `CanAttackWithPoolUnitsLand` was true in at least 96% of
-  its checks, but the build also asked for `EnemySurfacePresenceOnPlanet`.
+- **A landed army can sit still.** **Tested (build 124757, 2026-12-23):** in a game of
+  Harrow against Q-Platinum on Hemlock, 80 to 120 landed units sat in the pool for four
+  minutes, while `CanAttackWithPoolUnitsLand` was true in at least 96% of its checks. The
+  attack build asked for one more thing, `EnemySurfacePresenceOnPlanet`.
+  **`Inferred (behaviour).`** That test held the build back, because the others passed.
+  Confidence is low: the first test needs a known enemy on the ground there, and one should
+  pass the second as well. A `debug` on the second in such a game would settle it.
 
 What the conditions say about it:
 
@@ -1862,9 +1864,10 @@ These read by reach:
   base's outer circle. The allied structures' figure that it compares them with is by
   position.
 - **`BaseThreat` and `BaseThreatRatio`**, over the base's outer circle.
-- **The base threat response.** It sizes the defenders from the enemy `Land`, `Naval`,
-  and `Air` in the base's outer circle against the allied `AntiSurface` and `AntiAir`
-  there, and orders bases by the allied `Economy` there. Its target pick takes the enemy
+- **The base threat response.** It compares the enemy `Land`, `Naval`, and `Air` in the
+  base's outer circle with the allied `AntiSurface` and `AntiAir` there, and orders bases
+  by the allied `Economy` there. The comparison decides whether the pool's units go, not
+  how many: [they all go](#the-base-threat-response). Its target pick takes the enemy
   `AntiSurface` units whose reach overlaps the base outer radius around the destination.
 - **The `threat` rule in `placement_rules`**, with the rule's own `radius` and
   `influence_type`, against enemies.

@@ -379,10 +379,12 @@ This is also one of the keys the engine looks up by name for its faction-replace
 pass, so it must exist in every tier.
 
 **7. Where does it go?** `base_sort: "FromBuilder"` takes the bases closest to the
-fabber first, rather than starting from the main base. `placement_rules` then rejects any site within 10 of
-50-or-more anti-surface threat. `CanFindMetalSpotToBuildBasic` already ran the same
-machinery speculatively in step 5, which is what stops the AI committing a fabber to a
-build it cannot place.
+fabber first, rather than starting from the main base. In step 5,
+`CanFindMetalSpotToBuildBasic` already asked whether this fabber can get to an open spot
+of the base, which is what stops the AI committing a fabber to a build it cannot place.
+The `threat` rule in `placement_rules` adds nothing here, because it does not apply to an
+extractor, and a `buffer` can hold the fabber up
+([the engine doc](ai-engine.md#placement-rules-on-an-extractor)).
 
 **8. How many at once?** `instance_count: 3` allows three of _this entry_ in flight, but
 `shared_instance_count: "BasicMetal"` puts it in a budget shared with every other entry
