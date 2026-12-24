@@ -293,6 +293,8 @@ Traps in that table:
 - **`priority: 0` means the item is never selected.** It is not "lowest priority". A
   shipped entry at 0 is dead data, except that a fabber item at 0 still keeps the units
   that its `builders` name out of [the unit pool](#the-unit-pool).
+- **A factory item takes no `task_type`, `placement_rules` or `base_sort`.** No factory
+  item in the base game's data has one.
 - **An omitted `max_num_assisters` is `0`, not unlimited**, per the dev team: unless
   `min_num_assisters` is above `0`, no fabber assists the item. See
   [assisters](#assisters).
@@ -394,7 +396,14 @@ The last three sentences are **Reported (dev team), 2026-12-23**. Four things na
 bases are tried:
 
 - **Only Active bases.** A base that is Alerted, Threatened or Inactive is skipped.
-- **Only bases with room.** A base with no free spot for the unit's footprint is skipped.
+- **Only bases with room.** A base with no free spot for the unit's footprint is skipped,
+  before the item's conditions are read. So where no base has room, an item with `debug`
+  on prints nothing. **Tested:** on Steam's `labs` build 124757, on 2026-12-23, in a game
+  on Riptide, a map with much water. An AI's bot and vehicle factory items printed no
+  line for the first 180 seconds, while its air and naval factory items, with the same
+  builders, printed at every pass. The land items first printed in the pass that logged a
+  new base. `CanDeployLandFromBase` can be true all that time: it tests for a route, not
+  for room.
 - **A Commander tries the main base only, until the AI has seen the whole planet and knows
   of no enemy there.** This applies whatever `base_sort` says, and that try ignores the
   base's status. So a planet with no enemy also holds the Commander until the AI has seen
@@ -899,6 +908,11 @@ team's word.
 - **A Commander carries out only four kinds of item:** a normal build, `BuilderAssist`,
   `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
   such as `AreaBuild`, it does nothing and probably does not reach the items below.
+- **Each basic fabber can build only its own kind's advanced factory,** by the stock
+  `buildable_types`: the bot fabber the advanced bot factory, and so on. No stock
+  Commander can build one. An item that no idle builder fits prints nothing, so an AI
+  that has filled its fabber limit with one kind can wait for another kind's advanced
+  factory with nothing in the log.
 - **A Commander that no fabber item names gets no orders** from the behaviours that send
   it home and make it react to danger. They start only when a key in some fabber item's
   `builders` fits it, and then each Commander has its own.
@@ -906,6 +920,31 @@ team's word.
   `Teleport Commander To Planet`. A faction needs one for its own Commander: TITANS'
   `Commander` key asks for `Custom58`, which no Legion, Exiles, or Bug Faction Commander
   has.
+
+**Tested:** on Steam's `labs` build 124757, on 2026-12-24, for the first three points.
+[Harrow](https://github.com/Quitch/Harrow-AI), an AI outside this repo, played an Idle AI
+for four minutes on Canyon and on Haze. Each version had one more item at the top of its
+fabber list: an advanced vehicle factory, with a builder that cannot build one, and one
+condition that always passes.
+
+| The item's builder and task   | Refused orders logged | Extractors at the end | Energy plants at the end |
+| ----------------------------- | --------------------- | --------------------- | ------------------------ |
+| No such item                  | 0 and 0               | 13 and 13             | 7 and 6                  |
+| Bot fabbers, no `task_type`   | 82 and 53             | 13 and 13             | 7 and 6                  |
+| The Commander, no `task_type` | 31 and 50             | 13 and 13             | 7 and 6                  |
+| Bot fabbers, `AreaBuild`      | 0 and 0               | 4 and 4               | 3 and 3                  |
+| The Commander, `AreaBuild`    | 0 and 0               | 9 and 7               | 6 and 7                  |
+
+- **With no `task_type`, the builder goes on to the items below.** It does not skip the
+  item silently: the server logs
+  `FabberManager: Attempted to order a fabber [<fabber spec>] to build [<unit spec>], which it is not able to do.`
+  each time.
+- **With `AreaBuild`, the builder stops, and the log has no line about it.** That it stops
+  is read from the totals: the AI had six bot fabbers and a third of the extractors, and
+  its Commander and other fabbers can have built those. So a wrong builder on an
+  `AreaBuild` item is the harder mistake to find.
+- **`CanFindPlaceToBuild` does not catch it.** It passes for a unit that the builder
+  cannot build.
 
 In Queller's data, no item gives a Commander any other kind. Every tier but Casual has a
 teleport item for each faction's Commander; Casual has none, because its personality
@@ -916,6 +955,57 @@ target, except three [Bug Faction](factions.md#4-bug-faction) units:
   anything. No tier builds either.
 - `AnyBugFabberAdvanced` takes in the landed Bug Orbital Fab, which cannot build the
   advanced extractor. An orbital fab lands with a weapon that is set to `manual_fire`.
+
+### `AreaBuild` and the advanced extractor
+
+**Tested:** on Steam's `labs` build 124757, on 2026-12-23, in five 15-minute games of
+Harrow against an Idle AI on Canyon at economy 2. Harrow had an `AdvancedMetalExtractor`
+item for its advanced fabbers, with `CanFindMetalSpotToBuildAdvanced` in its condition
+group. Only that item changed between
+the games. A second item for the Commander, with no `task_type`, was the same in all five,
+and its extractors are in the counts.
+
+| The advanced fabbers' item        | Advanced extractors | Times its conditions passed |
+| --------------------------------- | ------------------- | --------------------------- |
+| No `task_type`                    | 7                   | 5,655                       |
+| No `task_type` or placement rules | 6                   | 5,199                       |
+| No `task_type`, `buffer` 0        | 8                   | 4,229                       |
+| No `task_type` or `threat` rule   | 9                   | 5,288                       |
+| `task_type` `AreaBuild`           | 21                  | 18                          |
+
+Without `AreaBuild` the item kept passing and few builds started, and the log had no line
+that said so. For a Commander it is the other way round, because it cannot carry out
+`AreaBuild` (above).
+
+**Open question.** What `AreaBuild` does, and why the advanced fabbers' item needs it. The
+spots had the AI's own basic extractor on them. The dev team can answer it from the code.
+
+### Settling another planet
+
+An AI needs five steps before it can build a land base on another planet: a launch pad, an
+orbital fabber, `OrbitalFabberMoveToPlanet`, a teleporter at each end, and
+`TeleportFabberToPlanet`. No single condition fits every step.
+
+**Tested:** on Steam's `labs` build 124757, on 2026-12-24, with probes in four games of
+Harrow: two on Basilica against an Idle AI, and one each on Basilica and Experiencia
+against Q-Platinum. Each map has three planets. The results are those of the AI's home
+planet:
+
+| Step                                                         | `PlanetWithoutPresence` | `PresenceOnOtherPlanet` | `PlanetWithoutFabberWithTeleporter` |
+| ------------------------------------------------------------ | ----------------------- | ----------------------- | ----------------------------------- |
+| A launch pad stands, and nothing has left                    | true                    | false                   | false                               |
+| An orbital fabber is on its way, or there with no teleporter | true                    | true                    | false                               |
+| It has finished a teleporter, and stays beside it            | true                    | true                    | true                                |
+| A land fabber is on its way to, or on, each other planet     | false                   | true                    | false                               |
+
+- **`PresenceOnOtherPlanet` passes from the moment that the orbital fabber sets off,** as
+  the move founds the base there before the fabber arrives. So it can start the teleporter
+  at home while the other one is not built yet.
+- **An orbital fabber counts for neither `WithoutPresence` nor `WithoutFabber`.** One
+  parked beside the new teleporter does not keep land fabbers from following. In one of
+  the games no item sent them, and the third row held until the game was stopped.
+- **`UnitCount` of `Teleporter`** counts the finished ones on every planet, so it also
+  tells the home planet that the other end is ready.
 
 ### A land unit on a planet-move task
 

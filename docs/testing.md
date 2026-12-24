@@ -21,6 +21,10 @@ it is known to differ between those builds.
   `Loaded remote mod : com.pa.quitch.qQuellerAI-dev`. Without the restart the server
   ran the base install's Queller copy: the Queller armies played normally, and no probe
   printed.
+- `modinfo.json` needs an `author` that is not empty. With `"author": ""` Community Mods
+  listed the mod and let it be enabled, but the engine never mounted it, and nothing in
+  the lobby said so. The client log had `error parsing mod config` and `missing 'author'`
+  (build 124757, 2026-12-23).
 - A new file needs a client restart. An edit to a file the game has already loaded
   needs only a new lobby.
 - Never commit a probe. `npm run validate` rejects a `debug` that is left `true`.
@@ -113,6 +117,9 @@ state that ends before then.
 ## Fabber and factory entries
 
 - **A fabber entry is checked only when a fabber's search gets down to its priority.**
+  It also prints nothing while no idle fabber fits its `builders`, or while no base has
+  room for the unit ([which base an item is measured
+  against](ai-engine.md#which-base-an-item-is-measured-against)).
   No lines in one game is not evidence that an entry is dead. To find where searches
   stop, add a ladder: never-passing entries (`PlanetCount >= 50000`, a different value
   on each) with the same `builders`, `to_build`, and `placement_rules` as the real
