@@ -210,6 +210,9 @@ const OWN_DESTINATION =
   "Picks its own destination after the platoon forms, and logs nothing when it finds " +
   "none: see [where three platoon tasks " +
   "go](ai-engine.md#where-three-platoon-tasks-go).";
+const ORBITAL_AWAY =
+  "What games showed is under [orbital units sent to another " +
+  "planet](ai-engine.md#orbital-units-sent-to-another-planet).";
 
 const NOTES = {
   test_type: {
@@ -333,7 +336,8 @@ const NOTES = {
       COUNT_NOTE,
     Commander:
       "A fixed 100000 for each unit with the `Commander` type, and 0 for everything " +
-      "else.",
+      "else. `PlanetThreat` can use it to ask where the enemy Commander is: see the note " +
+      "on that test.",
     Economy:
       "For a unit that is not a Commander: a build arm adds its metal demand times 20 " +
       "with the `Fabber` type and times 10 without, doubled for a unit cannon; " +
@@ -357,7 +361,13 @@ const NOTES = {
       "nothing. See [`AreaBuild` and the advanced " +
       "extractor](ai-engine.md#areabuild-and-the-advanced-extractor).",
     NavalAttack: OWN_DESTINATION,
+    OrbitalLaserAttack: ORBITAL_AWAY,
+    TeleportFabberToPlanet:
+      "Name only builders that can use a teleporter, so no aircraft: see " +
+      "[settling another planet](ai-engine.md#settling-another-planet).",
     TeleportLandToPlanet: OWN_DESTINATION,
+    TransferOrbitalToPlanet: ORBITAL_AWAY,
+    TransferReconToPlanet: ORBITAL_AWAY,
     UnitCannon: OWN_DESTINATION,
   },
   base_sort: {
@@ -525,8 +535,10 @@ const CATEGORIES = [
       "The reference says its list may not be complete.",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
-      "per-value prose for these); the four notes per the PA dev team's reading of " +
-      "build 124757 (2026-12-24)",
+      "per-value prose for these); the notes on `AreaBuild`, `NavalAttack`, " +
+      "`TeleportLandToPlanet`, and `UnitCannon` per the PA dev team's reading of build " +
+      "124757 (2026-12-24); the other notes point to what games on that build showed " +
+      "(2026-12-24 and 2026-12-25)",
   },
   {
     key: "base_sort",

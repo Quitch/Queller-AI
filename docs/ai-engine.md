@@ -404,6 +404,20 @@ bases are tried:
   builders, printed at every pass. The land items first printed in the pass that logged a
   new base. `CanDeployLandFromBase` can be true all that time: it tests for a route, not
   for room.
+
+  **The item's `buffer` is part of the room that it needs.** **Tested:** on the same build,
+  on 2026-12-24, on Pacific, with three naval factory items that differed only in `buffer`:
+  0, 2, and 5. In the Commander's first pick, only the items whose base had room were
+  logged. From one start point those were 0 and 2, in 2 of 2 games. From the mirrored one it
+  was only 5, in 4 of 4. So a larger clearance can have room where a smaller one has none.
+  With only one item, at 2 or at 5, the AI opened with an air factory from the start point
+  that the clearance did not suit, and the item could stay without room for over a minute.
+  So where the first factory matters, write its item two or three times, with different
+  clearances and one `shared_instance_count`. Their `CanFindPlaceToBuild` conditions can
+  [share a result](#how-conditions-are-evaluated). **`Open question.`** Why the larger
+  clearance fits where the smaller one does not. The dev team could say how the search for
+  room uses `buffer`.
+
 - **A Commander tries the main base only, until the AI has seen the whole planet and knows
   of no enemy there.** This applies whatever `base_sort` says, and that try ignores the
   base's status. So a planet with no enemy also holds the Commander until the AI has seen
@@ -861,9 +875,22 @@ structure and a mobile unit, with the platoon's position sampled, would settle i
 (`base_bot`, `base_vehicle`) set it to `{}`. So a teleport-to-planet template that must
 not draft a Titan needs `- Titan` as well.
 
+**A build that needs few units can starve one that needs more.** Seen on build 124757, on
+2026-12-24, with `debug` on, when Harrow, an AI under development, played Q-Uber on
+Basilica. From 400 to 900 seconds a teleporter stood on both planets, and
+`OtherPlanetCanReceiveLandUnitAssistance` was true at every check. The build that sends the
+army across also asked for eight units in the pool. That was true in none of 4,600 checks,
+though the army on the planet grew past 40, then 100. An attack build with a minimum of
+three took the units as they came, and nothing crossed in the whole game. So a build that
+should win units from another needs a higher priority, and a minimum that is no larger. A
+count of the units on the planet, not in the pool, can say whether there is an army to
+spare. The [base threat response](#the-base-threat-response) empties the pool too.
+
 ### The base threat response
 
-**Reported (dev team), 2026-12-24,** read from the code of build 124757 and not run.
+**Reported (dev team), 2026-12-24,** read from the code of build 124757 and not run. On
+`main` only the wait for new units differs, as the last point says. The rest works the same
+there.
 
 - **It takes the whole pool.** Once a second, every land unit in the pool that is not a
   scout goes into one new platoon, and every such air unit into another. Nothing works
@@ -899,6 +926,18 @@ attack build, so no other platoon could take these units.
 So a land attack build that waits for many units in the pool can seldom pass once the enemy
 raids, however large the army is. A count of the army on the planet, with `UnitCountOnPlanet`,
 does not have that problem, but the platoon can still take only what is in the pool.
+
+**An army takes minutes to cross a planet.** Measured on build 124757, on 2026-12-25, in
+seven recorded games of Harrow against Q-Uber on planets of radius 400 to 520, with a
+reading every 10 to 27 seconds:
+
+- **Land units that moved covered 6.5 to 8 a second at the median,** on both sides, though
+  their specs say 10 for tanks and 14 to 20 for bots. A platoon travels as one group, and
+  the way is longer than the straight line.
+- **An enemy teleporter on the far side of the home planet,** 700 to 950 away, therefore has
+  about two minutes before the army is there. Of 32 enemy teleporters on the planet of
+  Harrow's Commander, one was reached by eight of its land units within a minute. It stood
+  275 from the Commander.
 
 ### `to_build` spans two namespaces
 
@@ -1104,6 +1143,15 @@ planet:
   `UnitCount` of `Teleporter` counts finished ones on every planet, the home planet's
   included, and does not say where they are.
 
+**`TeleportFabberToPlanet` takes a fabber that cannot use a teleporter.** Seen on the same
+build and day, with `debug` on, in games of Harrow against Q-Uber on Basilica, Hemlock, and
+EVAK. The item passed all its tests, an air fabber took it, and the log said
+`PlatoonTeleportFabberToPlanetTask: Un-teleportable unit found.` This happened one to three
+times a game, always at once after the pass. Nothing crossed, and the item was free again a
+few seconds later. By the unit specs, only the base bot, the base vehicle, the Commander,
+the Colonel, and the Kaiju set `teleportable`, so no aircraft can cross. So name builders
+whose types include `Land`.
+
 ### A land unit on a planet-move task
 
 `OrbitalFabberMoveToPlanet` sends a builder of its item to another planet. Every stock and
@@ -1183,7 +1231,7 @@ condition can pass at every check while the platoon finds nowhere to go. A telep
 naval platoon then disbands. A `UnitCannon` platoon stays loaded and tries again. None of
 the three writes a log line when it gives up or finds no target.
 
-**Reported (dev team).** All of this section but the paragraphs marked `Tested` is from
+**Reported (dev team).** All of this section but what is marked `Tested` or `Seen` is from
 the PA dev team's answers of 2026-12-24, read from the code of build 124757 and not run.
 `main` picks targets the same way.
 
@@ -1198,12 +1246,20 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   platoon forms, without looking for one. If either is missing, the platoon disbands on its
   first step. If both are there, it waits until they are linked and powered, with no time
   limit (PA bug 1503).
+- **A teleporter has one link at a time, so one planet's army can wait behind another's.**
+  **Seen (build 124757, 2026-12-24 and 2026-12-25)** in recorded games of Harrow against
+  Q-Uber on Basilica and EVAK. In one of them 866 land units stood on a third planet for
+  minutes, because the teleporter at home stayed linked to another planet. A second
+  teleporter at home did not help: both armies still went for the one nearest the main base.
+  So on a system of three or more planets, do not let two planets send an army to the same
+  place at the same time.
 - **A finished teleporter makes its own planet ask late.** It scores its
   [health](#health-types), 7000 for the stock one, as the AI's `Land` threat there, and
   the request stays closed while that side is 3 or 10 times the enemy's (PA bug 1492). A
   known enemy Commander opens it whatever the numbers.
 - At least one unit in the platoon must be able to teleport. The others are dropped
-  ([the unit pool](#the-unit-pool)).
+  ([the unit pool](#the-unit-pool)). The same section shows how an attack build can take the
+  army before this one gets it.
 - **The request can close while the enemy still holds the planet,** once the landed army is
   strong enough against what the AI has seen there. The rest of the army then stays at home.
 - **A landed army can sit still.** **Tested (build 124757, 2026-12-23):** in a game of
@@ -1267,6 +1323,22 @@ one that rarely fires, none of them confirmed, are that it is not quite full, th
 waits for another one, that an Umbrella stands near the targets (a Stingray does the
 same), and that the network rates every spot too low.
 
+**Tested (build 124757, 2026-12-25):** games of Harrow against Q-Uber on six systems where
+each army has its own planet. A script put three cannons and 20 Jigs at Harrow's home at 290
+seconds, and Harrow's item put one cannon in each platoon. All three loads fired and landed:
+
+| Load       | Games in which the enemy Commander was dead by 900 seconds |
+| ---------- | ---------------------------------------------------------- |
+| 16 Sparks  | 3 of 6                                                     |
+| Slammers   | 0 of 6                                                     |
+| Dox        | 0 of 6                                                     |
+| No cannons | 1 of 6                                                     |
+
+- **With one cannon in each platoon,** no cannon waits for another.
+- **`FactorySlotsEmpty` passes for the first unit of each load only.**
+- **The raids do not replace an army.** In 21 whole games with three or six such cannons
+  Harrow won 6.
+
 #### `NavalAttack`
 
 - **It searches again, from where the platoon is.** `CanAttackWithPoolUnits` searches from
@@ -1303,6 +1375,65 @@ army, worth 70,000 to 260,000, went on for 5 to 10 minutes. One Shard game ended
 after Harrow's first dozen ships. Two others were lost, because the enemy came back with a
 navy. Where the enemy's Commander stood was not read. So an AI needs a build for ships that
 passes when it is well ahead on land and the enemy is still on the planet.
+
+### Orbital units sent to another planet
+
+What follows was seen in games of [Harrow](https://github.com/Quitch/Harrow-AI) on Steam's
+`labs` build 124757, and not read from the code. The notes on the assistance tests in
+[engine vocabulary](engine-vocabulary.md#build-condition-types) say what opens a request for
+orbital units or for recon.
+
+**A strike group can leave once an orbital fabber is on its way.** Seen on 2026-12-25, with
+`debug` on, against an Idle AI on Zaphod System, where each army has its own planet.
+`OtherPlanetNeedsOrbitalUnitAssistance` was false at home until Harrow had a unit on its way
+to another planet. Two orbital lasers then left by `TransferOrbitalToPlanet` and attacked by
+`OrbitalLaserAttack` 30 seconds later, and the enemy Commander was dead at 643 seconds. This
+fits two things said elsewhere: a planet asks only while the AI is on more than one, and
+[the trip founds the base there](#settling-another-planet). So an orbital fabber sent ahead
+with `OrbitalFabberMoveToPlanet` is enough to get a strike group to the enemy's planet.
+
+**Against an enemy that shoots, the group can hover there and not attack.** Seen on
+2026-12-25, against Q-Uber on six systems where each army has its own planet. A script put 12
+orbital lasers and 40 Avengers over the enemy's planet at 200 seconds:
+
+| What else Harrow had there                           | Games in which the enemy Commander died |
+| ---------------------------------------------------- | --------------------------------------- |
+| Nothing                                              | None of about 24                        |
+| Two land fabbers on the ground near the lasers       | 10 of 12, within 40 to 150 seconds      |
+| One orbital factory, an Anchor, or an orbital fabber | 0 to 3 of 6 each                        |
+
+- **With nothing else there,** the group formed and disbanded again and again,
+  `CanAttackWithPoolUnits` stayed false, and the units drifted. The enemy Commander, its
+  surface units, and its orbital units were all known.
+- **With the two land fabbers,** the Commander also died with three Umbrellas beside it.
+- **Another task did not help.** With `BomberAttack`, `LandAttack`, `NavalAttack`,
+  `Artillery`, or `ThreatResponse` in place of `OrbitalLaserAttack`, the Commander died in 0
+  or 1 of 6 games.
+- **Whole games show the same.** In them 20 to 40 lasers hover for 5 to 10 minutes, 200 to
+  1,300 from the enemy Commander, while enemy fighters shoot them.
+
+**`Inferred (behaviour).`** The group needs an active base of the AI's on that planet, and
+the land fabbers keep one active. Confidence is low. By the note on `PlanetWithoutPresence`,
+ten units of the kinds that platoons use, or a factory in an active base, also stop the AI
+from switching its bases off there for lack of presence. Yet the group itself had 52 units,
+and an orbital factory helped far less than the fabbers. A `debug` probe of
+`PresenceOnOtherPlanet` at home, on a system of two planets, would settle whether the base is
+active with the fabbers and not without them.
+
+**`Open question.`** What an orbital attack task needs before it picks a target, and why its
+group disbands. The dev team could read both from the code.
+
+**One scout satellite can spend a whole game between planets.** Seen on 2026-12-24, in six of
+eight recorded games against Q-Uber. Harrow had one Arkyd, and a build with
+`TransferReconToPlanet` that sends one whenever another planet asks. By the note on
+`ThisPlanetNeedsReconAssistance`, one is too few for a planet with a radius above 350, so
+there was always a planet that asked. The satellite was in space in most samples from about
+440 to 1,300 seconds. In the same games no request for land units was open on the planet with
+the enemy Commander. Whether the first causes the second is not shown.
+
+That is no advice to keep more satellites. In a series of whole games, Harrow won 13% fewer
+games, plus or minus 8, with three of them, sent only from the planet with its Commander,
+than without. With a planet asking all the time, the army left home in small groups.
 
 ### What each squad does in a land attack
 
@@ -1371,6 +1502,23 @@ In micro, positions are checked once a second:
   81 on Haze. Both Commanders lived. Whether they were in the blast was not seen.
 - **Two launchers in one platoon** did not wait for each other: the first missile to finish
   went by itself.
+
+**To fire two missiles at once, start them together, because a unit count does not see a
+finished one.** Seen on the same build, on 2026-12-25, in games of Harrow against Q-Uber:
+
+- **A finished missile in its launcher is not counted.** `UnitCountOnPlanet` with
+  `Mobile & Orbital & Interplanetary - Custom58`, the missile's own types, stayed below 1 in
+  12 games with two full launchers. The server's list of the army's units does not have the
+  missile either. The two slot tests read the launcher, but they are for factory builds.
+- **What worked:** the missile build also asks for two finished launchers, with
+  `UnitCountOnPlanet` on `Structure & Nuke` `>=` 2. Both missiles then start and finish
+  together, and the group fires both.
+- **What two missiles did:** with two launchers put at Harrow's home at 290 seconds, Q-Uber's
+  Commander was dead by 900 seconds in 6 of 12 games. In 10 of the 12 the first strike took
+  31 to 45 of its structures.
+- **In whole games it did not pay.** Harrow won 3 of the 21 in which it built the launchers
+  itself. The first one stood at 755 to 1,230 seconds, and by the first strike Q-Uber had an
+  anti-nuke in 18 of the 21.
 
 ---
 
@@ -1599,11 +1747,9 @@ What these documents say about the engine comes from more than one build of it.
 |                                | The dev team read its source, with that of 124755, for the answer of           |
 |                                | 2026-12-23 on a base's metal spots, and alone for its answers of 2026-12-24 on |
 |                                | where three platoon tasks go, on `AreaBuild`, on moving the Commander off a    |
-|                                | planet, and on nuke targets. The **Tested:** notes of 2026-12-23 on where an   |
-|                                | orbital fabber lands and on an AI with no usable fabber build, and those of    |
-|                                | 2026-12-23 and 2026-12-24 on the teleport and naval attack tasks, on advanced  |
-|                                | extractors, on nuke targets, and on the `WantCommanderOffPlanet` tests, are    |
-|                                | from games on it.                                                              |
+|                                | planet, and on nuke targets. Every **Tested:** note from 2026-12-23 to         |
+|                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
+|                                | it.                                                                            |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
 These documents do not record which build players have now, because each PA update changes
@@ -2236,7 +2382,7 @@ from these answers, not from the dev team's own table.
 | Key                | Meaning                                                                                                                          |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `placement_type`   | What the candidate sites are ordered from. The sites are always inside the base that passed. Optional.                           |
-| `buffer`           | Extra clearance around the footprint.                                                                                            |
+| `buffer`           | Extra clearance around the footprint. It also counts when a [base is checked for room](#which-base-an-item-is-measured-against). |
 | `threat`           | Rejects candidate sites where summed threat inside `radius` fails the comparison.                                                |
 | `unit_count_rules` | Each rule counts allied or enemy units of a type within `range` and rejects sites failing the comparison. `range` has a maximum. |
 

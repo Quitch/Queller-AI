@@ -381,7 +381,18 @@ const TESTED = {
     "units that were recorded (the Orca, a Charging Portal, and a land mine) in " +
     "`always_visible`, `usable: false`, and the `NoBuild` type. Not tried: a " +
     "base game unit with `always_visible`, such as a Catalyst or a Halley, and " +
-    "a `stun_huge` from a real Taser missile.",
+    "a `stun_huge` from a real Taser missile. " +
+    "On Steam's `labs` build 124757, on 2026-12-25, in games of Harrow, an AI under " +
+    "development, against Q-Uber: where the enemy lives on another planet, the test " +
+    "misses its orbital units, because they arrive from space. All of Harrow's Umbrella " +
+    "entries asked for `Orbital & Mobile & Offense`. On seven maps where each army starts " +
+    "on its own planet, Harrow built no Umbrella in any of 14 games, with up to 185 " +
+    "Avengers and 46 orbital lasers on the enemy's side at the end. On maps where both " +
+    "start on one planet it built them in all 47 games, because it sees the enemy's units " +
+    "leave. With `EnemyOrbitalPresenceOnPlanet` as a second condition group, it built " +
+    "them on the seven maps too, from about 300 seconds. So use this test alone only for " +
+    "what is built on the same planet, and add `EnemyOrbitalPresenceOnPlanet` for an " +
+    "answer to an enemy from orbit.",
   CanFindMetalSpotToBuildBasic:
     "On Steam's `labs` build, 124757, on 2026-12-23: 30 games between stock AIs on " +
     "Headwind, where the metal near the starts is under water, had `debug` on probe " +
@@ -391,6 +402,33 @@ const TESTED = {
     "spot. It did pass for the Commander and for air and naval fabbers. So metal under " +
     "water counts as an open spot of the base, and a land fabber cannot reach it. The " +
     "shared answer in the note was not tested.",
+  CanDeployNavalFromBase:
+    "On Steam's `labs` build 124757, on 2026-12-24: the answer can change while the first " +
+    "base is set up. Seen in logged openings of Harrow, an AI under development, on " +
+    "Pacific, a planet that is all water. From one of the two start points the test " +
+    "was true on the first two checks, false on the next four or so, and true again once " +
+    "the base stood. That was about 2.6 seconds of real time, in a game that runs at up " +
+    "to 20 times normal speed. It happened in all four games from that start point, in " +
+    "two runs of six games. An opening that waited for the test built an air factory " +
+    "first. The cause was not tested. It is probably that the route starts at the base's " +
+    "rally spot, which moves while the first base is set up. So do not put this test on " +
+    "the first naval factory. `CanDeployLandFromBase` false and `CanFindPlaceToBuild` for " +
+    "the naval factory were enough: with those, six of six games opened with a naval " +
+    "factory.",
+  PlanetThreat:
+    "On Steam's `labs` build 124757, on 2026-12-24: with `Commander` and `> 0` it says " +
+    "whether the enemy Commander is on this planet, as far as the AI knows. Seen on " +
+    "Basilica, which has three planets, with `debug` on, when Harrow, an AI under " +
+    "development, played Q-Uber. While the enemy Commander was known to be at home, the " +
+    "test was true on the home planet and false on the other two, and `SystemThreat` with " +
+    "`Commander` was above 0 on all three. In that time " +
+    "`OtherPlanetNeedsOrbitalUnitAssistance` was true on the other two at every check, " +
+    "about 1,200 a minute. From about 1,200 seconds both threats were at times 0 on every " +
+    "planet, because nobody had seen where the Commander went: see " +
+    "[threat memory](ai-engine.md#threat-memory). So a strike group can go to the enemy " +
+    "Commander's planet and attack only there, but it needs another rule for when the " +
+    "Commander is not known.",
+  SystemThreat: "For `Commander`, see the note on `PlanetThreat`.",
   PlanetWithoutPresence: PRESENCE_TESTED,
   PlanetWithoutFabberWithTeleporter:
     SETTLING_BUILD +
