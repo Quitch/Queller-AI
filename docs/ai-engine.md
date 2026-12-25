@@ -1412,13 +1412,22 @@ orbital lasers and 40 Avengers over the enemy's planet at 200 seconds:
 - **Whole games show the same.** In them 20 to 40 lasers hover for 5 to 10 minutes, 200 to
   1,300 from the enemy Commander, while enemy fighters shoot them.
 
-**`Inferred (behaviour).`** The group needs an active base of the AI's on that planet, and
-the land fabbers keep one active. Confidence is low. By the note on `PlanetWithoutPresence`,
-ten units of the kinds that platoons use, or a factory in an active base, also stop the AI
-from switching its bases off there for lack of presence. Yet the group itself had 52 units,
-and an orbital factory helped far less than the fabbers. A `debug` probe of
-`PresenceOnOtherPlanet` at home, on a system of two planets, would settle whether the base is
-active with the fabbers and not without them.
+**The base there is not the reason.** An earlier version of this section inferred that the
+group needs an active base on that planet, and that the fabbers keep one active. Later the
+same day the drop was repeated with 30 Avengers and `debug` on, on the same six systems:
+
+- **Fabbers helped less.** The Commander died in 9 of 24 games with the two land fabbers, and
+  in 3 of 30 with nothing.
+- **The base was Active.** 36 of these games logged `BaseThreatened` over the enemy's planet.
+  It is true for every status but Active. In the 28 of them in which the Commander lived, it
+  was true in 268 of 50,476 checks. No log has a base switched off for lack of presence after
+  the drop.
+- **`CanAttackWithPoolUnits` with `WL_AnySurface` hardly ever passed.** It passed for a moment
+  in all eight games in which the Commander died, and in eight of the other 28.
+- **The base was on the ground,** not at the planet's centre, where
+  [the AI can put one by mistake](#which-base-an-item-is-measured-against). In 12 of the
+  games `UnitCountAroundBase` found enemy structures from 200 to 550 away, in steps, on
+  planets with a radius of 250 to 510. From the centre they would all be one radius away.
 
 **`Open question.`** What an orbital attack task needs before it picks a target, and why its
 group disbands. The dev team could read both from the code.
