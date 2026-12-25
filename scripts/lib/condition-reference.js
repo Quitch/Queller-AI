@@ -413,8 +413,10 @@ const TESTED = {
     "first. The cause was not tested. It is probably that the route starts at the base's " +
     "rally spot, which moves while the first base is set up. So do not put this test on " +
     "the first naval factory. `CanDeployLandFromBase` false and `CanFindPlaceToBuild` for " +
-    "the naval factory were enough: with those, six of six games opened with a naval " +
-    "factory.",
+    "the naval factory were enough without it: with those, on three copies of the item " +
+    "with `buffer` 0, 2, and 5, six of six games opened with a naval factory. One copy is " +
+    "not enough, as [each start point has room for another " +
+    "clearance](ai-engine.md#which-base-an-item-is-measured-against).",
   PlanetThreat:
     "On Steam's `labs` build 124757, on 2026-12-24: with `Commander` and `> 0` it says " +
     "whether the enemy Commander is on this planet, as far as the AI knows. Seen on " +
