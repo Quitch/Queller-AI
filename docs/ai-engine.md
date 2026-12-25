@@ -1424,9 +1424,9 @@ same day the drop was repeated with 30 Avengers and `debug` on, on the same six 
 - **`CanAttackWithPoolUnits` with `WL_AnySurface` never passed** where the group hovered. In
   most games in which the Commander died it passed for a moment.
 - **The base was on the ground,** not at the planet's centre, where
-  [the AI can put one by mistake](#which-base-an-item-is-measured-against). `UnitCountAroundBase` found enemy
-  structures from 200 to 550 away, in steps, on planets with a radius of 250 to 510. From the
-  centre they would all be one radius away.
+  [the AI can put one by mistake](#which-base-an-item-is-measured-against). In 12 of the
+  games `UnitCountAroundBase` found enemy structures from 200 to 550 away, in steps, on
+  planets with a radius of 250 to 510. From the centre they would all be one radius away.
 
 **`Open question.`** What an orbital attack task needs before it picks a target, and why its
 group disbands. The dev team could read both from the code.
