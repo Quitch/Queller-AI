@@ -1418,11 +1418,12 @@ same day the drop was repeated with 30 Avengers and `debug` on, on the same six 
 
 - **Fabbers helped less.** The Commander died in 9 of 24 games with the two land fabbers, and
   in 3 of 30 with nothing.
-- **The base stayed on.** In the 36 of these games whose logs were read, no base was switched
-  off for lack of presence after the drop. 19 of the logs have
-  `Reactivating main base. Nowhere else to run`, after which the main base stays Active.
-- **`CanAttackWithPoolUnits` with `WL_AnySurface` never passed** where the group hovered. In
-  most games in which the Commander died it passed for a moment.
+- **The base was Active.** 36 of these games logged `BaseThreatened` over the enemy's planet.
+  It is true for every status but Active. In the 28 of them in which the Commander lived, it
+  was true in 268 of 50,476 checks. No log has a base switched off for lack of presence after
+  the drop.
+- **`CanAttackWithPoolUnits` with `WL_AnySurface` hardly ever passed.** It passed for a moment
+  in all eight games in which the Commander died, and in eight of the other 28.
 - **The base was on the ground,** not at the planet's centre, where
   [the AI can put one by mistake](#which-base-an-item-is-measured-against). In 12 of the
   games `UnitCountAroundBase` found enemy structures from 200 to 550 away, in steps, on
