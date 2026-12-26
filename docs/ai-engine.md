@@ -739,6 +739,11 @@ no base ever has a free energy spot: `BaseHasEmptyEnergySpot` and
 `CanFindEnergySpotToBuild` are false, and `AllEnergySpotsFull` is true. The release that
 the dev team compared has no energy-spot code.
 
+Energy spots are rare so far. On build 124758, three of the game's own systems have them:
+Nomad (2), Pier LE (4), and Shallows LE (2). **Reported (dev team), 2026-12-26:** generated
+planets will get one for every 30 metal spots, in no build yet. `AllEnergySpotsFull` will get
+the planned rule of `AllMetalSpotsFull` (PA bug 2459), with energy instead of metal.
+
 **What else reads the kept list.** Besides the spot conditions, three decisions:
 
 - **How full a base is**, which is the share of its kept spots that are taken. A base
@@ -1549,6 +1554,17 @@ seconds, and the games ran to 460.
 - **Piratical System was the exception.** Both games with fabbers and power plants failed
   there in the same way, although the power plants lived. The AI had no land rally point there
   (see above). Whether that is because the base had no free building space was not checked.
+
+**The dev team counts PA bug 1623 as confirmed by the paused games** (2026-12-26). They add,
+from the code:
+
+- **An orbital attack needs the land rally point the whole time.** If at an update the base has
+  no free building space, or nothing with economic value is close to the point, the point is
+  gone. The group then breaks up and goes back to the pool. That fits the last game above,
+  where the point came and went.
+- **Land and air groups use the same point,** so they could turn back as well when it goes. No
+  one has seen that in a game.
+- **With the planned fix, orbital groups won't need the point.** It is in no build yet.
 
 **A scout is enough, and a combat unit is not.** Seen on the same day, with Harrow against
 Q-Uber: 12 lasers and 40 Avengers at 200 seconds, with two units of one kind on the ground
