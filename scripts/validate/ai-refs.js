@@ -67,18 +67,23 @@ function checkBuilders(tier, at, name, entry, findings) {
   }
 }
 
+// A condition copied from another entry still resolves, but asks about that entry's unit.
+// With no `to_build`, or with one that names a platoon template, there is no unit to
+// compare it with.
 function checkConditionTargets(tier, at, name, entry, findings) {
+  const buildsUnit = tier.unitMap.has(entry.to_build);
   for (const condition of conditionsOf(entry)) {
     if (
-      UNIT_MAP_CONDITIONS.has(condition.test_type) &&
-      typeof condition.string0 === "string" &&
-      !tier.unitMap.has(condition.string0)
+      !UNIT_MAP_CONDITIONS.has(condition.test_type) ||
+      typeof condition.string0 !== "string"
     ) {
-      findings.error(
-        at,
-        `"${name}" has ${condition.test_type} naming "${condition.string0}", ` +
-          `which is not in ${tier.name}'s unit maps`
-      );
+      continue;
+    }
+    const has = `"${name}" has ${condition.test_type} naming "${condition.string0}", `;
+    if (!tier.unitMap.has(condition.string0)) {
+      findings.error(at, `${has}which is not in ${tier.name}'s unit maps`);
+    } else if (buildsUnit && condition.string0 !== entry.to_build) {
+      findings.error(at, `${has}but builds "${entry.to_build}"`);
     }
   }
 }
@@ -234,7 +239,7 @@ function run(findings) {
   return `${unitMapKeys} unit map keys, ${templates} templates, ${tagCount} personality tags`;
 }
 
-module.exports = { run };
+module.exports = { checkConditionTargets, run };
 
 if (require.main === module) {
   runAsScript("ai-refs", run);

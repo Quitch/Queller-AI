@@ -44,7 +44,7 @@ npm run format:check          # prettier --check .
 npm run format:write          # prettier --write .
 npm run validate              # all five validate:* checks below, in sequence
 npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum values, duplicate JSON keys, what each condition reads, malformed unit-type expressions, empty placement rules
-npm run validate:refs         # cross-references: to_build/builders/condition targets, tags, unit_map parity
+npm run validate:refs         # cross-references: to_build/builders/condition targets, conditions about another unit than the entry's, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
 npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, placement rules that match no unit, shadow coverage - needs the base game, skips without it
@@ -73,7 +73,8 @@ for what it is guarding against.
 
 `scripts/validate/*` reads the whole tier tree and checks the things the engine will not
 tell you about: every `to_build`, `builders` and unit-map-naming condition resolves
-within its own tier; every `test_type`, `task_type`, `squad`, `base_sort`,
+within its own tier; every `CanFindPlaceToBuild` and `CanAffordPotentialDrain` names the
+unit that its entry builds; every `test_type`, `task_type`, `squad`, `base_sort`,
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
 every fabber and factory build entry has a list of builders; every unit-type expression is
