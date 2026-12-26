@@ -569,6 +569,10 @@ planet. Nobody has looked at the places on the screen.
   does not count as presence, and it puts the teleporter where the placement test allows one. A
   transport sent after it still goes to the main base there, which the orbital fabber's move
   founded, perhaps above the same water.
+- **Why. Reported (dev team), 2026-12-26,** from the code, the same in the release of that day
+  (124755) and on `main`: the AI picks the landing place by metal and threat, and never checks whether the fabber
+  can stand there (PA bug 1493). A transport that can't unload waits forever, and until then the AI
+  counts its fabber as on the way and sends no other one to that planet (PA bug 1775).
 
 **An orbital fabber lands at an Alerted main base, but not at one that is Inactive for lack
 of presence. Tested:** on Steam's `labs` build 124757, on 2026-12-23, in sandbox games on
@@ -813,7 +817,10 @@ fabbers from other work, because only one or two spots are open at any time.
 site on another planet, the search for where to found a base, a planet's value, and the
 checks of whether the AI has intel on the whole planet count the planet's metal spots,
 not a base's list. The start location, the planet's value and the whole-planet intel
-checks count again at each call (2026-12-19). Scouting, the landing site and the search
+checks count again at each call (2026-12-19). `AloneOnPlanet` keeps one yes, though, from before
+any spot was counted: its note in
+[the vocabulary](engine-vocabulary.md#build-condition-types) says on which planets
+(2026-12-26). Scouting, the landing site and the search
 for where to found a base use a count of the spots at each intel point that is taken
 once, at the AI's first update, and never again; the search for a resource expansion
 skips a point whose count is zero. The dev team read this paragraph's counts on `main`
@@ -1510,8 +1517,20 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
 **Build conditions can't get around a missing rally point. Reported (dev team), 2026-12-26,**
 from the code of build 124757, the public release of that day (124755), and `main`. It blocks
 twice: `CanAttackWithPoolUnits` fails, and a platoon that forms without that test finds
-nowhere to go and disbands. The AI log doesn't write the rally point, so no log shows it
-directly.
+nowhere to go and disbands.
+
+**The server log shows the rally point when the game is paused**, with both `--ai-log` and
+`--ai-debug`: see [what a pause writes](#what-a-pause-writes). The games in the next table were
+played again that way on build 124758 (labs, 2026-12-26), with up to six pauses after the units
+arrived:
+
+- **Commander killed, 10 of the 24 games:** in nine, the AI had a land rally point on that
+  planet in at least one pause. In the tenth, the pauses showed none, and the log doesn't show
+  whether a group attacked or the waiting Omegas shot what came into range.
+- **Commander alive, 14 games:** in 13, no pause showed one. In the last, it was there in two
+  pauses of six, and the Omegas kept leaving the unit pool and coming back to it.
+- **Piratical System, the exception below:** no pause of its two games with fabbers and power
+  plants showed a land rally point. A naval one, as the lasers had there, doesn't help.
 
 **Tested (build 124757, 2026-12-25):** 24 games on six systems where each army starts on its
 own planet, against stock's Absurd. A test AI had two `OrbitalLaserAttack` entries: one
@@ -1528,8 +1547,8 @@ seconds, and the games ran to 460.
   `WL_AnySurface` was false in each of the 210 to 371 checks a game. The entry without that
   test had units in the pool each time, and still destroyed at most seven structures.
 - **Piratical System was the exception.** Both games with fabbers and power plants failed
-  there in the same way, although the power plants lived. Whether the base there had free
-  building space was not checked.
+  there in the same way, although the power plants lived. The AI had no land rally point there
+  (see above). Whether that is because the base had no free building space was not checked.
 
 **A scout is enough, and a combat unit is not.** Seen on the same day, with Harrow against
 Q-Uber: 12 lasers and 40 Avengers at 200 seconds, with two units of one kind on the ground
@@ -1871,13 +1890,15 @@ What these documents say about the engine comes from more than one build of it.
 |                                | on metal and energy spots.                                                     |
 | Steam `labs`, 124755           | The dev team read its source, with that of 124757, for the answer of           |
 |                                | 2026-12-23 on a base's metal spots.                                            |
-| Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The dev team read its source, with that of 124755, for the answer of           |
+| Steam `labs`, 124757           | The dev team read its source, with that of 124755, for the answer of           |
 |                                | 2026-12-23 on a base's metal spots, and alone for its answers of 2026-12-24 on |
 |                                | where three platoon tasks go, on `AreaBuild`, on moving the Commander off a    |
 |                                | planet, and on nuke targets. Every **Tested:** note from 2026-12-23 to         |
 |                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
 |                                | it.                                                                            |
+| Steam `labs`, 124758           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | Every **Tested:** note of 2026-12-26, and all that was seen or measured on     |
+|                                | that day, is from games on it.                                                 |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
 These documents do not record which build players have now, because each PA update changes
@@ -3429,7 +3450,7 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749, 124750, 124751, 124754, 124755, and 124757 it comes immediately
+On the labs builds 124749, 124750, 124751, 124754, 124755, 124757, and 124758 it comes immediately
 after, and that is the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
@@ -3689,6 +3710,26 @@ path, the unit's reach, and its value on every influence type - see
 [what the influence types score](#what-the-influence-types-score). Launch options given
 to `PA.exe` are passed on to the local server it starts.
 
+#### What a pause writes
+
+**With both flags, the server writes the state of every AI each time the game is paused.**
+**Reported (dev team), 2026-12-26,** and **tested** the same day on build 124758 (labs), in 24
+headless games paused up to seven times each. For each AI and planet the log then has:
+
+- **`rally points: land ... naval ... orbital ...`** as positions. All three numbers after `land`
+  are 0 where there is no land rally point. The AI updates them about every 10 seconds, so pause at
+  least that long after the units arrive.
+- **`base-radius ... outer-base-radius ... intel ... main ...`:** the base radii there, and a
+  position that is probably the main base's.
+- **`planetEnemyTotals`** and **`planetEnemyTotalsOnPlanet`:** what the AI knows of the enemy
+  there, for each influence type. A known enemy Commander adds 100,000 to `Commander`.
+- **One line for each place on the planet,** with its open metal spots and the known values of both
+  sides there.
+
+The log grows by some thousands of lines at each pause. A headless game has no picture, and the
+enemy AI's lines are a way to follow an army in one: they say how much of it that AI knows of, and
+on which planet.
+
 Error strings worth grepping a server log for:
 
 | String                                                  | Means                                            |
@@ -3736,7 +3777,9 @@ orbital attacks are from its answers of 2026-12-25, read from the same build, an
 [tests here](#orbital-units-sent-to-another-planet) agree with the first. The bug
 number in the row on `micro_type` is from its answer of that day on
 [squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
-revisiting when it is fixed.
+revisiting when it is fixed. The rows on transports and on conditions with `AllMetalSpotsFull`
+and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in the release of that day
+(124755) too.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -3768,6 +3811,9 @@ revisiting when it is fixed.
 | Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                      | yes         |
 | Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                         | yes         |
 | Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                   | yes         |
+| Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                         | yes         |
+| Conditions     | With the stock extractors, `AllMetalSpotsFull` stays false even when every spot in the AI's bases has its own advanced extractor (PA bug 2459).                                         | yes         |
+| Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                           | no          |
 | Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                       | yes         |
 
 #### Missiles with 0 direct damage
