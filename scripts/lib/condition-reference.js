@@ -911,8 +911,8 @@ add(
       "124758, in nine headless games, while the AI knew of no enemy and had not " +
       "seen the whole planet: true on arrival on planets with metal that are not " +
       "marked as starting planets, and false on starting planets and on two " +
-      "unmarked planets without metal. Add `HaveFullPlanetIntel` where an entry " +
-      "needs a planet that has been scouted.",
+      "unmarked planets without metal. `HaveFullPlanetIntel` asks for scouting, but " +
+      "it goes false again once the intel gets old.",
     EnemyPresenceOnPlanet: "Enemy land, air or naval presence." + PRESENCE,
   }
 );

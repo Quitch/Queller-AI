@@ -569,8 +569,8 @@ planet. Nobody has looked at the places on the screen.
   does not count as presence, and it puts the teleporter where the placement test allows one. A
   transport sent after it still goes to the main base there, which the orbital fabber's move
   founded, perhaps above the same water.
-- **Why. Reported (dev team), 2026-12-26,** from the code, the same in the release of that day (124755) and on
-  `main`: the AI picks the landing place by metal and threat, and never checks whether the fabber
+- **Why. Reported (dev team), 2026-12-26,** from the code, the same in the release of that day
+  (124755) and on `main`: the AI picks the landing place by metal and threat, and never checks whether the fabber
   can stand there (PA bug 1493). A transport that can't unload waits forever, and until then the AI
   counts its fabber as on the way and sends no other one to that planet (PA bug 1775).
 
@@ -817,9 +817,10 @@ fabbers from other work, because only one or two spots are open at any time.
 site on another planet, the search for where to found a base, a planet's value, and the
 checks of whether the AI has intel on the whole planet count the planet's metal spots,
 not a base's list. The start location, the planet's value and the whole-planet intel
-checks count again at each call (2026-12-19), except the one behind `AloneOnPlanet`, which the AI
-answers once in its first update and keeps
-(2026-12-26, [the vocabulary](engine-vocabulary.md#build-condition-types) has the consequence). Scouting, the landing site and the search
+checks count again at each call (2026-12-19). `AloneOnPlanet` keeps one yes, though, from before
+any spot was counted: its note in
+[the vocabulary](engine-vocabulary.md#build-condition-types) says on which planets
+(2026-12-26). Scouting, the landing site and the search
 for where to found a base use a count of the spots at each intel point that is taken
 once, at the AI's first update, and never again; the search for a resource expansion
 skips a point whose count is zero. The dev team read this paragraph's counts on `main`
@@ -1889,13 +1890,15 @@ What these documents say about the engine comes from more than one build of it.
 |                                | on metal and energy spots.                                                     |
 | Steam `labs`, 124755           | The dev team read its source, with that of 124757, for the answer of           |
 |                                | 2026-12-23 on a base's metal spots.                                            |
-| Steam `labs`, 124757           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The dev team read its source, with that of 124755, for the answer of           |
+| Steam `labs`, 124757           | The dev team read its source, with that of 124755, for the answer of           |
 |                                | 2026-12-23 on a base's metal spots, and alone for its answers of 2026-12-24 on |
 |                                | where three platoon tasks go, on `AreaBuild`, on moving the Commander off a    |
 |                                | planet, and on nuke targets. Every **Tested:** note from 2026-12-23 to         |
 |                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
 |                                | it.                                                                            |
+| Steam `labs`, 124758           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | Every **Tested:** note of 2026-12-26, and all that was seen or measured on     |
+|                                | that day, is from games on it.                                                 |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
 These documents do not record which build players have now, because each PA update changes
@@ -3447,7 +3450,7 @@ The binary's layout agrees: the literal `ai_path` sits next to a relative
 "Initializing new" messages are present. `npm run refresh:vocabulary` asserts all three.
 The order of the pair depends on the build. On Steam's `labs` build 124743, and on each
 build the refresh read before it, `ai_path` came immediately before `/neural_networks/`.
-On the labs builds 124749, 124750, 124751, 124754, 124755, and 124757 it comes immediately
+On the labs builds 124749, 124750, 124751, 124754, 124755, 124757, and 124758 it comes immediately
 after, and that is the order the refresh asserts. The public release, 124731, has not been read since.
 
 ### How they are produced
@@ -3775,7 +3778,8 @@ orbital attacks are from its answers of 2026-12-25, read from the same build, an
 number in the row on `micro_type` is from its answer of that day on
 [squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
 revisiting when it is fixed. The rows on transports and on conditions with `AllMetalSpotsFull`
-and `AloneOnPlanet` are from its answers of 2026-12-26 and in the release of that day (124755), labs, and `main`.
+and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in the release of that day
+(124755) too.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
