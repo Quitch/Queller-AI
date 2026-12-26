@@ -548,23 +548,27 @@ to another planet use `TeleportFabberToPlanet`.
 A teleporter does not use the landing spot. The AI links to the teleporter closest to the
 main base on the target planet, so that planet must have a teleporter already.
 
-**A transport can stop above water and never unload. Tested:** on Steam's `labs` build
-124758, on 2026-12-26, in eight games of 1,500 seconds with stock's Absurd on both sides and
-no server mod, two each on Demon's Den System, EVAK-TWO, Experiencia, and Piratical System.
-31 transports reached another planet with a fabber aboard. 25 were empty or gone within 60
-seconds, or the game ended before that. The other six stood still with the fabber aboard for 298 to 1,110 seconds, until
-the game ended or they were gone. On the four planets where ships were seen, those six places
-were 19 to 29 above sea level, most of them with a ship within 65 at some time. The fifth
-planet has lava. Nobody has looked at the places on the screen.
+**A transport can stop and never unload, most likely above water or lava. Tested:** on
+Steam's `labs` build 124758, on 2026-12-26, in eight games of 1,500 seconds with stock's
+Absurd on both sides and no server mod, two each on Demon's Den System, EVAK-TWO,
+Experiencia, and Piratical System. 31 transports reached another planet with a fabber aboard.
+25 were empty or gone within 60 seconds, or the game ended before that. The other six stood
+still with the fabber aboard for 298 to 1,110 seconds, until the game ended or they were gone,
+each at a place of its own. Five of them were on planets with ships in these games, 19 to 29
+above the height of the ships, and a ship came within 65 of four. The sixth was on a lava
+planet. Nobody has looked at the places on the screen.
 
-- **The same places fail again.** In one of those games, a second transport stopped where the
-  first had stood for 843 seconds. In 132 other recorded games, most of them with
-  [Harrow](https://github.com/Quitch/Harrow-AI) or this mod, both armies' transports went to
-  a few places on each planet, and a place that failed once failed every time.
+- **The same places fail again.** In one of those games, a seventh transport stopped where one
+  of the six had stood for 843 seconds, 11 seconds before the end. In 132 other recorded games,
+  most of them with [Harrow](https://github.com/Quitch/Harrow-AI) or this mod, both armies'
+  transports went to a few places on each planet, and a place that failed once failed every
+  time.
 - **It shuts the planet to the AI.** The loaded transport is presence there, so
   `PlanetWithoutPresence` and `SafePlanetWithoutPresence` stop passing for that planet.
-- **`Inferred`: an orbital fabber sent first avoids it,** because it does not count as presence
-  and puts its teleporter where the placement test allows one.
+- **`Inferred`: an orbital fabber avoids it, if the land fabbers then come by teleporter.** It
+  does not count as presence, and it puts the teleporter where the placement test allows one. A
+  transport sent after it still goes to the main base there, which the orbital fabber's move
+  founded, perhaps above the same water.
 
 **An orbital fabber lands at an Alerted main base, but not at one that is Inactive for lack
 of presence. Tested:** on Steam's `labs` build 124757, on 2026-12-23, in sandbox games on
