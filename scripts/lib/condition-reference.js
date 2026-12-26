@@ -903,7 +903,16 @@ add(
       "list. An army comes off at most every 30 seconds, while intel over the whole " +
       "planet is fresh, when it has nothing remembered with land, air or naval " +
       "value: mobile units, ground defences and teleporters. So an enemy left with " +
-      "only economy buildings and factories does not stop it.",
+      "only economy buildings and factories does not stop it. **Reported (dev " +
+      "team), 2026-12-26:** on a planet with metal that the army doesn't start on, " +
+      "the first of those two needs no scouting. The AI asks it once, in its first " +
+      "update, before it has counted any metal spot, and the yes stays for the " +
+      "whole game, in the release of that day (124755) too. **Tested** on build " +
+      "124758, in nine headless games, while the AI knew of no enemy and had not " +
+      "seen the whole planet: true on arrival on planets with metal that are not " +
+      "marked as starting planets, and false on starting planets and on two " +
+      "unmarked planets without metal. Add `HaveFullPlanetIntel` where an entry " +
+      "needs a planet that has been scouted.",
     EnemyPresenceOnPlanet: "Enemy land, air or naval presence." + PRESENCE,
   }
 );
@@ -1392,7 +1401,13 @@ add(["AllMetalSpotsFull"], {
   note:
     "True when the main base and every active base have no open metal spot, basic " +
     "or advanced." +
-    SPOT_RADIUS,
+    SPOT_RADIUS +
+    " **Reported (dev team), 2026-12-26:** with the stock extractors, a spot with " +
+    "the AI's own advanced extractor still counts as open here, because the basic " +
+    "one lists it in `replaceable_units`. So it stays false when every spot in " +
+    "those bases has one, in the release of that day (124755), labs, and `main` " +
+    "(PA bug 2459). With the planned fix, a spot with the AI's own extractor is " +
+    "open only if the army can build one there that makes more metal.",
 });
 add(["CanFindPlaceToBuild"], {
   reads: ["string0"],

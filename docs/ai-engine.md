@@ -569,7 +569,7 @@ planet. Nobody has looked at the places on the screen.
   does not count as presence, and it puts the teleporter where the placement test allows one. A
   transport sent after it still goes to the main base there, which the orbital fabber's move
   founded, perhaps above the same water.
-- **Why. Reported (dev team), 2026-12-26,** from the code, the same in the public release and on
+- **Why. Reported (dev team), 2026-12-26,** from the code, the same in the release of that day (124755) and on
   `main`: the AI picks the landing place by metal and threat, and never checks whether the fabber
   can stand there (PA bug 1493). A transport that can't unload waits forever, and until then the AI
   counts its fabber as on the way and sends no other one to that planet (PA bug 1775).
@@ -817,7 +817,9 @@ fabbers from other work, because only one or two spots are open at any time.
 site on another planet, the search for where to found a base, a planet's value, and the
 checks of whether the AI has intel on the whole planet count the planet's metal spots,
 not a base's list. The start location, the planet's value and the whole-planet intel
-checks count again at each call (2026-12-19). Scouting, the landing site and the search
+checks count again at each call (2026-12-19), except the one behind `AloneOnPlanet`, which the AI
+answers once in its first update and keeps
+(2026-12-26, [the vocabulary](engine-vocabulary.md#build-condition-types) has the consequence). Scouting, the landing site and the search
 for where to found a base use a count of the spots at each intel point that is taken
 once, at the AI's first update, and never again; the search for a resource expansion
 skips a point whose count is zero. The dev team read this paragraph's counts on `main`
@@ -3773,7 +3775,7 @@ orbital attacks are from its answers of 2026-12-25, read from the same build, an
 number in the row on `micro_type` is from its answer of that day on
 [squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
 revisiting when it is fixed. The rows on transports and on conditions with `AllMetalSpotsFull`
-and `AloneOnPlanet` are from its answers of 2026-12-26, read from the release, labs, and `main`.
+and `AloneOnPlanet` are from its answers of 2026-12-26 and in the release of that day (124755), labs, and `main`.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -3806,8 +3808,8 @@ and `AloneOnPlanet` are from its answers of 2026-12-26, read from the release, l
 | Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                         | yes         |
 | Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                   | yes         |
 | Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                         | yes         |
-| Conditions     | `AllMetalSpotsFull` stays false while the AI's bases have metal spots, even with its own advanced extractor on each (PA bug 2459).                                                      | yes         |
-| Conditions     | The AI asks once whether it has seen a planet, before it has counted any metal spot, so `AloneOnPlanet` can pass there without scouting.                                                | no          |
+| Conditions     | With the stock extractors, `AllMetalSpotsFull` stays false even when every spot in the AI's bases has its own advanced extractor (PA bug 2459).                                         | yes         |
+| Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                           | no          |
 | Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                       | yes         |
 
 #### Missiles with 0 direct damage
