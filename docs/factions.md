@@ -43,7 +43,7 @@ What changes:
   unit in the same role (section 4). An entry whose unit has no counterpart is left out.
   A builder with no counterpart is taken off the entry's list.
 - **The unit named by `CanFindPlaceToBuild` and `CanAffordPotentialDrain`.** Translated
-  the same way.
+  the same way: it is always the entry's `to_build`, which `validate:refs` checks.
 - **Names.** `<Faction> - <the faction unit's display name> - <the MLA entry's
 variant>`. `Exiles - Atropa - Base` is the Exiles twin of `Flak Cannon - Base`. An entry
   with no unit, such as `Fabber Assist`, keeps its name after the prefix. No faction entry

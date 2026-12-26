@@ -20,6 +20,7 @@ const {
   checkSwitchedOffUsed,
   checkTargetLayers,
 } = require("../scripts/validate/ai-schema.js");
+const { checkConditionTargets } = require("../scripts/validate/ai-refs.js");
 
 const VALIDATORS = [
   ["ai-schema", require("../scripts/validate/ai-schema.js")],
@@ -871,6 +872,63 @@ test("debug left on a build entry is flagged", () => {
     entryErrors("fabber_builds/a.json", { name: "Loud", debug: true })[0],
     /debug on/
   );
+});
+
+// No condition in the tree names another unit than its entry builds, so run() cannot show
+// this check fires.
+const targetErrors = (entry, keys, test_type = "CanFindPlaceToBuild") => {
+  const tier = {
+    name: "tier",
+    unitMap: new Map([
+      ["Wall", {}],
+      ["Gate", {}],
+    ]),
+  };
+  const build_conditions = keys.map((string0) => [{ test_type, string0 }]);
+  const findings = new Findings("test");
+  checkConditionTargets(
+    tier,
+    "tier/file.json",
+    "Copied",
+    { ...entry, build_conditions },
+    findings
+  );
+  return findings.errors.map((e) => e.message);
+};
+
+test("a condition about another unit than the entry builds is flagged", () => {
+  for (const test_type of ["CanFindPlaceToBuild", "CanAffordPotentialDrain"]) {
+    assert.deepStrictEqual(
+      targetErrors({ to_build: "Wall" }, ["Wall", "Gate"], test_type),
+      [`"Copied" has ${test_type} naming "Gate", but builds "Wall"`]
+    );
+  }
+});
+
+test("an AreaBuild entry's conditions are held to its unit too", () => {
+  const entry = { to_build: "Wall", task_type: "AreaBuild" };
+  assert.deepStrictEqual(targetErrors(entry, ["Wall"]), []);
+  assert.strictEqual(targetErrors(entry, ["Gate"]).length, 1);
+});
+
+test("a condition's unit is not compared where the entry builds none", () => {
+  const task = { task_type: "BuilderAssist" };
+  assert.deepStrictEqual(targetErrors(task, ["Gate"]), []);
+  const platoon = { to_build: "Patrol_Template" };
+  assert.deepStrictEqual(targetErrors(platoon, ["Gate"]), []);
+});
+
+test("string0 is not read as a unit on other conditions", () => {
+  assert.deepStrictEqual(
+    targetErrors({ to_build: "Wall" }, ["Gate"], "HasPersonalityTag"),
+    []
+  );
+});
+
+test("a condition that names no unit is not also reported as another unit", () => {
+  const errors = targetErrors({ to_build: "Wall" }, ["Gaet"]);
+  assert.strictEqual(errors.length, 1);
+  assert.match(errors[0], /not in tier's unit maps/);
 });
 
 test("CanFindPlaceToBuild may not name a unit that needs a map feature", () => {
