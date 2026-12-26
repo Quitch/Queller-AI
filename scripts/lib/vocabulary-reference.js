@@ -211,7 +211,7 @@ const OWN_DESTINATION =
   "none: see [where three platoon tasks " +
   "go](ai-engine.md#where-three-platoon-tasks-go).";
 const ORBITAL_AWAY =
-  "What games showed is under [orbital units sent to another " +
+  "What it needs, and what games showed, is under [orbital units sent to another " +
   "planet](ai-engine.md#orbital-units-sent-to-another-planet).";
 
 const NOTES = {
@@ -361,6 +361,7 @@ const NOTES = {
       "nothing. See [`AreaBuild` and the advanced " +
       "extractor](ai-engine.md#areabuild-and-the-advanced-extractor).",
     NavalAttack: OWN_DESTINATION,
+    OrbitalFighterAttack: ORBITAL_AWAY,
     OrbitalLaserAttack: ORBITAL_AWAY,
     TeleportFabberToPlanet:
       "Name only builders that can use a teleporter, so no aircraft: see " +
