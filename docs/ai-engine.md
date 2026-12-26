@@ -548,6 +548,24 @@ to another planet use `TeleportFabberToPlanet`.
 A teleporter does not use the landing spot. The AI links to the teleporter closest to the
 main base on the target planet, so that planet must have a teleporter already.
 
+**A transport can stop above water and never unload. Tested:** on Steam's `labs` build
+124758, on 2026-12-26, in eight games of 1,500 seconds with stock's Absurd on both sides and
+no server mod, two each on Demon's Den System, EVAK-TWO, Experiencia, and Piratical System.
+31 transports reached another planet with a fabber aboard. 25 were empty or gone within 60
+seconds, or the game ended before that. The other six stood still with the fabber aboard for 298 to 1,110 seconds, until
+the game ended or they were gone. On the four planets where ships were seen, those six places
+were 19 to 29 above sea level, most of them with a ship within 65 at some time. The fifth
+planet has lava. Nobody has looked at the places on the screen.
+
+- **The same places fail again.** In one of those games, a second transport stopped where the
+  first had stood for 843 seconds. In 132 other recorded games, most of them with
+  [Harrow](https://github.com/Quitch/Harrow-AI) or this mod, both armies' transports went to
+  a few places on each planet, and a place that failed once failed every time.
+- **It shuts the planet to the AI.** The loaded transport is presence there, so
+  `PlanetWithoutPresence` and `SafePlanetWithoutPresence` stop passing for that planet.
+- **`Inferred`: an orbital fabber sent first avoids it,** because it does not count as presence
+  and puts its teleporter where the placement test allows one.
+
 **An orbital fabber lands at an Alerted main base, but not at one that is Inactive for lack
 of presence. Tested:** on Steam's `labs` build 124757, on 2026-12-23, in sandbox games on
 two planets of Gaf System, each with a radius of 500. The AI, a stock Normal one, had its
@@ -771,6 +789,21 @@ under water.
 The first build check was logged only in the games with probes, and the other games are
 assumed to match them. The games repeat a few pairings of difficulty, so the counts are
 not rates. They do not show that the factory is what stopped the move.
+
+**One open metal spot can hold back every new base,** so give extractors a high priority.
+The AI wants a new base for metal only while no usable base has half of its metal spots free
+([`UnableToExpand`](engine-vocabulary.md#build-condition-types)), and a small base has one or
+two. Seen on 2026-12-25, on Steam's `labs` build 124757, in four games of
+[Harrow](https://github.com/Quitch/Harrow-AI) against Q-Uber on Gaf System and Zaphod System,
+with `debug` on. For one to three minutes between 200 and 450 seconds, one base of 15 to 19
+had an open spot (in one game, two to five bases). `CanFindMetalSpotToBuildBasic` passed for it
+at every check, no fabber built there, and the AI founded no base. The items for factories,
+power, and Umbrellas stood above the extractors and had all the fabbers.
+
+**Tested:** the same day, in 14 games each on seven systems. With the extractor item above
+everything except emergency power, Harrow had 38.7 extractors at 510 seconds, against 28.0
+before. The longest pause between two new bases fell from 142 to 72 seconds. It takes few
+fabbers from other work, because only one or two spots are open at any time.
 
 **What counts the planet's spots instead.** The start location, scouting, the landing
 site on another planet, the search for where to found a base, a planet's value, and the
@@ -1503,6 +1536,14 @@ the enemy Commander. Whether the first causes the second is not shown.
 That is no advice to keep more satellites. In a series of whole games, Harrow won 13% fewer
 games, plus or minus 8, with three of them, sent only from the planet with its Commander,
 than without. With a planet asking all the time, the army left home in small groups.
+
+**A strike group stays on the first planet that asks for it.** Seen on 2026-12-25, in six
+whole games to 1,700 seconds. Harrow's lasers left for a third planet as soon as it asked,
+before the enemy Commander's planet did, and stayed there for the rest of the game. Its item
+with `TransferOrbitalToPlanet` asked for ten lasers in the pool, and on the third planet the
+attack item also took them. What sent them on was a second such item for planets with neither
+Commander on them, which took a single laser and ranked above the attack item. Nearly all
+lasers then came to the enemy Commander's planet, which asked in 95 to 100% of the checks.
 
 ### What each squad does in a land attack
 
@@ -2419,6 +2460,33 @@ lists.
 - **After the launch.** The game fires that army's engines and sends the planet at the
   target. If the AI loses control of the thrust before impact is imminent, the game
   cancels the move. Both planets are destroyed on impact.
+
+**Tested:** on Steam's `labs` build 124758, on 2026-12-26, with stock's Absurd on both sides
+and no mod. A script gave one army the finished Halleys that a planet needs, at 300 seconds,
+or at 400 on the army's own home planet. In most games it also put two land scouts beside
+the enemy Commander 10 seconds later.
+
+| Planet with the engines, and what the army had seen               | Games                  | Enemy Commander dead             |
+| ----------------------------------------------------------------- | ---------------------- | -------------------------------- |
+| A third planet, enemy home scouted                                | 20 on five systems     | 17, up to 394 seconds later      |
+| A third planet, no scouts, stopped at 465 seconds                 | 5 on the same systems  | 1                                |
+| Its own home planet, with its Commander on it, enemy home scouted | 3 on three systems     | 3, from 276 to 443 seconds later |
+| A third planet, and both Commanders on one other planet           | 6 on EVAK-TWO and Styx | 1, after 962 seconds             |
+
+- **The AI launches by itself, and one hit wins the game.** No build item said when. The
+  engines, two power plants on the launched planet, and the enemy Commander were all gone in
+  the same reading, 5 to 20 seconds apart.
+- **It has to know the target.** Without scouts only one planet hit the enemy Commander. So a
+  build list that pays for engines also needs something that looks at the other planets.
+- **It waits for its own Commander.** All three home planets flew only after the Commander had
+  left, and it lived.
+- **The time in between** depends on the system: under 40 seconds on Demon's Den System, about
+  90 to 110 on Monday Night System, and 288 and 394 on Medea, where a third game was stopped
+  after 297 seconds with the engines still there.
+- **Not explained:** in two other games on Monday Night System the engines were gone within 40
+  seconds, and neither army lost anything else. On EVAK-TWO, where both Commanders shared a
+  planet, the engines were gone 117 to 487 seconds later in all three games, and both
+  Commanders lived.
 
 On a gas giant, `PlanetHasUseablePlanetWeapon` is false, because control points exist
 only on metal planets. `PlanetCanBeUsedAsKineticWeapon` follows the same rules as
