@@ -1452,7 +1452,7 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
   Fabbers, factories, extractors, power plants, scouts, and radar count. Orbital lasers,
   Avengers, and Anchors do not. The AI updates it about every 10 seconds. Whether an orbital
   fabber or an orbital factory counts is open: one of them helped little in the games above,
-  and the dev team's guess is that it was too far away. So send something that lands.
+  and the dev team's guess is that it was too far away. So send land fabbers with the group.
 - **Where the search looks:** over the whole planet. Places with a known enemy Commander come
   first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
   on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
