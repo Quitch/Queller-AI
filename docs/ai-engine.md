@@ -337,6 +337,19 @@ is assist work worth doing, so another item's minimum may be what starts the che
 game with only a `max_num_assisters` of `2` would show whether another item's minimum is
 needed, and the dev team could name what sends the fabbers.
 
+**Reported (dev team), 2026-12-25,** read from the code of build 124757 and not run.
+**Fabbers can help a factory with a unit, and a launcher with a missile.** It takes both of
+these:
+
+- **In the factory build,** a `max_num_assisters` above `0`, or a `min_num_assisters`, which
+  raises the maximum as above. Factory builds that still lack their minimum come first.
+- **In the fabber builds,** a `BuilderAssist` item whose conditions pass for that fabber. See
+  [items with no `to_build`](#items-with-no-to_build).
+
+A combat fabber can help with neither a missile nor a factory's unit. Its build arm sets
+`can_only_assist_with_buildable_items`, and what it can build is a few structures (stock unit
+specs, build 124757). A basic fabber works at half its rate on a factory or a launcher.
+
 ### `target_layers`
 
 **Reported (dev team).** The PA dev team's change #1952, 2026-12-07, which the public
@@ -1429,8 +1442,55 @@ same day the drop was repeated with 30 Avengers and `debug` on, on the same six 
   games `UnitCountAroundBase` found enemy structures from 200 to 550 away, in steps, on
   planets with a radius of 250 to 510. From the centre they would all be one radius away.
 
-**`Open question.`** What an orbital attack task needs before it picks a target, and why its
-group disbands. The dev team could read both from the code.
+**The group needs something of the AI's own on the ground.** **Reported (dev team),
+2026-12-25,** read from the code of build 124757 and not run. On a planet with ground, the
+search for a target starts from the base's land rally point, for orbital units too. Without
+one it finds nothing, and the platoon disbands (PA bug 1623).
+
+- **When there is a land rally point:** the base needs free building space on land, and
+  something of the AI's with economic value within 1.5 base radii of the rally point.
+  Fabbers, factories, extractors, power plants, scouts, and radar count. Orbital lasers,
+  Avengers, and Anchors do not. The AI updates it about every 10 seconds. Whether an orbital
+  fabber or an orbital factory counts is open: one of them helped little in the games above,
+  and the dev team's guess is that it was too far away. So send land fabbers with the group.
+- **Where the search looks:** over the whole planet. Places with a known enemy Commander come
+  first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
+  on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
+  starts from the land rally point and the task from the platoon, which makes no difference
+  for orbital units while there is a rally point.
+- **What it skips:** a place where twice the enemy's anti-orbital damage a second is more than
+  the platoon's health plus the AI's own anti-orbital damage there. No other threat counts.
+- **What the group shoots on the way,** in this order. Lasers: orbital defence and tactical
+  launchers, orbital factories, Commanders, nuke launchers, anti-nukes, extractors and power
+  plants, then other factories. Fighters: armed orbital units, transports, orbital extractors
+  and power plants, then the rest.
+- **When it disbands:** no place is left, it is already at the place found, or there is no
+  route. It then goes to the rally point, or without one to the main base.
+- **Avengers can hide targets from lasers.** Avengers that find no target in orbit mark the
+  place as free of ground enemies, and lasers then pass over it for up to about 20 seconds
+  (PA bug 1772).
+
+**Tested (build 124757, 2026-12-25):** 24 games on six systems where each army starts on its
+own planet, against stock's Absurd. A test AI had one group, with `OrbitalLaserAttack` and
+units in the pool as its only condition, and sent no land units to other planets. A script
+put the group about 500 from the enemy Commander at 200 seconds, and the games ran to 460.
+
+| Over the enemy's planet | Commander killed, nothing on the ground | With three fabbers and three power plants |
+| ----------------------- | --------------------------------------- | ----------------------------------------- |
+| 6 Omegas                | 1 of 6                                  | 5 of 6                                    |
+| 12 orbital lasers       | 0 of 6                                  | 5 of 6                                    |
+
+- **Where nothing was on the ground and the Commander lived,** `CanAttackWithPoolUnits` with
+  `WL_AnySurface` was false in each of the 210 to 371 checks a game.
+- **Piratical System was the exception.** Both games with fabbers and power plants failed
+  there in the same way, although the power plants lived. Whether the base there had free
+  building space was not checked.
+
+**A scout is enough, and a combat unit is not.** Seen on the same day, with Harrow against
+Q-Uber: 12 lasers and 40 Avengers at 200 seconds, with two units of one kind on the ground
+nearby, on the same six systems, to 520 seconds. The Commander died in 4 of 6 games with
+Skitters, 4 of 6 with land fabbers, 3 of 6 with power plants, 1 of 6 with Dox, and 1 of 6
+with nothing. Six games each is too few to rank the first three.
 
 **One scout satellite can spend a whole game between planets.** Seen on 2026-12-24, in six of
 eight recorded games against Q-Uber. Harrow had one Arkyd, and a build with
@@ -1512,8 +1572,14 @@ In micro, positions are checked once a second:
 - **Two launchers in one platoon** did not wait for each other: the first missile to finish
   went by itself.
 
-**To fire two missiles at once, start them together, because a unit count does not see a
-finished one.** Seen on the same build, on 2026-12-25, in games of Harrow against Q-Uber:
+**No platoon condition tells a loaded launcher from an empty one.** **Reported (dev team),
+2026-12-25,** read from the code of build 124757 and not run. A missile is a projectile and not
+a unit, so no unit count sees it, whatever types it names. A platoon fires with whatever is
+loaded as soon as it finds a target worth it, so a wait for two launchers in the pool does not
+help, and two nuke platoons on one planet merge.
+
+**To fire two missiles at once, start them together.** Seen on the same build, on 2026-12-25,
+in games of Harrow against Q-Uber:
 
 - **A finished missile in its launcher is not counted.** `UnitCountOnPlanet` with
   `Mobile & Orbital & Interplanetary - Custom58`, the missile's own types, stayed below 1 in
@@ -3585,7 +3651,9 @@ answers of 2026-12-24, read from build 124757; it calls all five PA bugs open, a
 was reproduced. The rows on advanced extractors and on nukes are from its answers of the
 same day and build. [Tests here](#areabuild-and-the-advanced-extractor) agree with the
 first, and [others](#how-a-nuke-picks-its-target) with the row on lone Commanders. It
-filed the first as PA bug 2403 and says that the release and `main` have it too. The bug
+filed the first as PA bug 2403 and says that the release and `main` have it too. The rows on
+orbital attacks are from its answers of 2026-12-25, read from the same build, and
+[tests here](#orbital-units-sent-to-another-planet) agree with the first. The bug
 number in the row on `micro_type` is from its answer of that day on
 [squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
 revisiting when it is fixed.
@@ -3619,6 +3687,8 @@ revisiting when it is fixed.
 | Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                         | yes         |
 | Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                      | yes         |
 | Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                         | yes         |
+| Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                   | yes         |
+| Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                       | yes         |
 
 #### Missiles with 0 direct damage
 
