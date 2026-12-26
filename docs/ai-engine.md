@@ -1507,10 +1507,16 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
   place as free of ground enemies, and lasers then pass over it for up to about 20 seconds
   (PA bug 1772).
 
+**Build conditions can't get around a missing rally point. Reported (dev team), 2026-12-26,**
+from the code of build 124757, the public release, and `main`. It blocks twice:
+`CanAttackWithPoolUnits` fails, and a platoon that forms without that test finds nowhere to
+go and disbands. The AI log doesn't write the rally point, so no log shows it directly.
+
 **Tested (build 124757, 2026-12-25):** 24 games on six systems where each army starts on its
-own planet, against stock's Absurd. A test AI had one group, with `OrbitalLaserAttack` and
-units in the pool as its only condition, and sent no land units to other planets. A script
-put the group about 500 from the enemy Commander at 200 seconds, and the games ran to 460.
+own planet, against stock's Absurd. A test AI had two `OrbitalLaserAttack` entries: one
+asked `CanAttackWithPoolUnits`, and the other only for units in the pool. It sent no land
+units to other planets. A script put the group about 500 from the enemy Commander at 200
+seconds, and the games ran to 460.
 
 | Over the enemy's planet | Commander killed, nothing on the ground | With three fabbers and three power plants |
 | ----------------------- | --------------------------------------- | ----------------------------------------- |
@@ -1518,7 +1524,8 @@ put the group about 500 from the enemy Commander at 200 seconds, and the games r
 | 12 orbital lasers       | 0 of 6                                  | 5 of 6                                    |
 
 - **Where nothing was on the ground and the Commander lived,** `CanAttackWithPoolUnits` with
-  `WL_AnySurface` was false in each of the 210 to 371 checks a game.
+  `WL_AnySurface` was false in each of the 210 to 371 checks a game. The entry without that
+  test had units in the pool each time, and still destroyed at most seven structures.
 - **Piratical System was the exception.** Both games with fabbers and power plants failed
   there in the same way, although the power plants lived. Whether the base there had free
   building space was not checked.
