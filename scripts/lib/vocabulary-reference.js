@@ -214,7 +214,8 @@ const ORBITAL_AWAY =
   "What games showed is under [orbital units sent to another " +
   "planet](ai-engine.md#orbital-units-sent-to-another-planet).";
 const ORBITAL_ATTACK =
-  "Finds a target only where the AI has something of its own on the ground: see " +
+  "On a planet with ground, finds a target only while the base there has a land rally point, " +
+  "which needs a unit or structure with economic value near it (Reported, dev team): see " +
   "[orbital units sent to another planet](ai-engine.md#orbital-units-sent-to-another-planet).";
 
 const NOTES = {

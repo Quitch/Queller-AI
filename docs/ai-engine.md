@@ -346,8 +346,9 @@ these:
 - **In the fabber builds,** a `BuilderAssist` item whose conditions pass for that fabber. See
   [items with no `to_build`](#items-with-no-to_build).
 
-Combat fabbers cannot help with a missile, and a basic fabber works at half its rate on a
-factory or a launcher.
+A combat fabber can help with neither a missile nor a factory's unit. Its build arm sets
+`can_only_assist_with_buildable_items`, and what it can build is a few structures (stock unit
+specs, build 124757). A basic fabber works at half its rate on a factory or a launcher.
 
 ### `target_layers`
 
@@ -1449,7 +1450,9 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
 - **When there is a land rally point:** the base needs free building space on land, and
   something of the AI's with economic value within 1.5 base radii of the rally point.
   Fabbers, factories, extractors, power plants, scouts, and radar count. Orbital lasers,
-  Avengers, and Anchors do not. The AI updates it about every 10 seconds.
+  Avengers, and Anchors do not. The AI updates it about every 10 seconds. Whether an orbital
+  fabber or an orbital factory counts is open: one of them helped little in the games above,
+  and the dev team's guess is that it was too far away. So send something that lands.
 - **Where the search looks:** over the whole planet. Places with a known enemy Commander come
   first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
   on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
