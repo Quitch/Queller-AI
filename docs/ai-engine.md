@@ -1508,9 +1508,10 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
   (PA bug 1772).
 
 **Build conditions can't get around a missing rally point. Reported (dev team), 2026-12-26,**
-from the code of build 124757, the public release, and `main`. It blocks twice:
-`CanAttackWithPoolUnits` fails, and a platoon that forms without that test finds nowhere to
-go and disbands. The AI log doesn't write the rally point, so no log shows it directly.
+from the code of build 124757, the public release of that day (124755), and `main`. It blocks
+twice: `CanAttackWithPoolUnits` fails, and a platoon that forms without that test finds
+nowhere to go and disbands. The AI log doesn't write the rally point, so no log shows it
+directly.
 
 **Tested (build 124757, 2026-12-25):** 24 games on six systems where each army starts on its
 own planet, against stock's Absurd. A test AI had two `OrbitalLaserAttack` entries: one
