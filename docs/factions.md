@@ -33,6 +33,43 @@ has an `mla.json` with the same keys, and it loads beside them until the base ga
 a new copy of this repo. The values are the same, so this changes nothing, and
 `validate:base-install` warns about each copy.
 
+### What each metal costs in energy
+
+**From the unit specs** (build 124758, Legion Expansion, Bug Faction, and Exiles as
+published on 2026-12-26): the energy that a builder uses for each metal that it spends.
+
+| Builder                       | MLA        | Legion     | Bugs              | Exiles     |
+| ----------------------------- | ---------- | ---------- | ----------------- | ---------- |
+| Basic vehicle and bot factory | 25         | 45         | 25, Swarm Hive 37 | 45         |
+| Advanced vehicle, bot factory | 33         | 33         | 33                | 21, 25     |
+| Basic and advanced air        | 45, 33     | 45, 33     | 45, 33            | 45, 33     |
+| Basic and advanced naval      | 40, 29     | 40, 29     | 40, 29            | 40, 60     |
+| Basic fabbers: land, air      | 64, 75; 89 | 65, 72; 80 | 67; 89            | 60, 83; 89 |
+
+A basic power plant costs 400 metal and gives 600 energy in all four. So power that is
+enough for MLA is not enough for Legion or the Exiles, whose basic land factories need
+nearly twice as much for the same army. For those two an advanced land factory saves
+power: one advanced Exiles vehicle factory spends as much metal as four basic ones, for
+1,250 energy a second against 2,700. For MLA's factories and the Basic Hive it is the
+other way round.
+
+Some units use energy all the time, whether they do anything or not:
+
+| Unit             | MLA   | Legion | Bugs  | Exiles     |
+| ---------------- | ----- | ------ | ----- | ---------- |
+| Basic radar      | 150   | 300    | 300   | 150        |
+| Advanced radar   | 4,000 | 4,000  | 6,000 | none       |
+| Meerkat, Tremble |       |        |       | 150, 1,200 |
+
+**Seen (build 124758, 2026-12-27)** in 249 headless games of the Exiles against the Exiles
+on eight maps with land and water, Q-Uber against Harrow (an AI under development): at 780
+seconds Harrow had 4.9 radars and 7.4 Meerkats, which use 1,850 energy a second together,
+a fifth of what its 17 power plants gave. Q-Uber had no radar, 1.8 Meerkats, and 16
+plants. On six of the maps Harrow spent 89 to 92% of its metal income from 540 seconds on,
+and Q-Uber 95% or more. In eight games with probes, Harrow's energy store was empty in half of the checks
+from 780 seconds on, while its metal store ran over in up to half of them. That the radars
+and the Meerkats are the reason is **`Inferred`**.
+
 ## 2. How a faction's builds are written
 
 Each tier's faction folder is a translation of that tier's own `mla/` folder: the same
@@ -695,6 +732,44 @@ enemy Tins were spawned about 70 from the Commander: within 2 seconds the probes
 Q-Uber's and for Gold's and Platinum's expressions passed, and the same expressions
 without the Tin stayed false for the rest of the game, also after the Tins died and left
 three dead Tins. No minesweeper was seen being built from a sighting.
+
+### What only mine vision sees
+
+Not only mines need mine vision. **From the unit specs** (Exiles as published on
+2026-12-26), these are on the mine layer too:
+
+- the Gremlin (`stalker`), an advanced hover tank for 1,000 metal
+- the Lice, the dead Tin, and the Ambush Turret
+- the mines that the Hail lays, 300 damage each
+- outside the Exiles, the Bugs' Stealth Turret
+
+| Faction | Units with mine vision, and its radius                                    |
+| ------- | ------------------------------------------------------------------------- |
+| MLA     | Skitter 200, Stitch and Mend 100, Barnacle 150                            |
+| Legion  | Investigator 150, Guardian 100, Remora 150, Infiltrator 300 (an aircraft) |
+| Bugs    | Runner 160, Forager 100                                                   |
+| Exiles  | Meerkat 150, Hyena 80, Tremble 150 (a structure)                          |
+
+**Tested (build 124758, 2026-12-26)** on a bench, where two groups are dropped close to
+each other on open ground and Harrow leads both. The Gremlins had half or a quarter of the
+other group's metal:
+
+- **Bolts:** the Gremlins won at both strengths.
+- **Bolts with 5% of the metal in Meerkats:** every Gremlin died, and the Bolts lost
+  nearly nothing.
+- **Tins with 10% in Meerkats:** the same.
+- **Cubs with 10% in Meerkats:** about even at half of the metal, so the Gremlins are
+  still the better buy against Cubs.
+
+So an army that meets the Exiles needs mine vision in its attack groups for the whole
+game, not only until the first mine is found. In the 249 games above, Gremlins and Hails
+were a third of the metal that Q-Uber's Exiles had in mobile land combat units at 780
+seconds.
+
+The Meerkat has no weapon that hits ground units, and its types include `Tank` and
+`Offense`. An attack template that takes `Tank & Offense` sends Meerkats out alone when
+nothing else is in the pool. The `Defense` squad follows the others and does not count as
+an attacker ([what each squad does](ai-engine.md#what-each-squad-does-in-a-land-attack)).
 
 ### The Lamya
 
