@@ -1166,7 +1166,7 @@ Commander drop the structure that it is building.
   together. The dev team's starting point is `Land` below 200 and `Air` below 200. By the
   logged values of build 124743, that alone still passes with one bomber, one Boom, or two
   Grenadiers near, each enough for Fight. `BaseThreatened` is true for all three, so the two
-  tests belong beside it, not in its place. Nobody has tested this in a game.
+  tests belong beside it, not in its place. Four games showed no gain from them (see below).
 
 The drop is PA bug 1782, and the structure that nobody finishes is PA bug 1500.
 
@@ -1181,14 +1181,20 @@ of a stock Commander's 12,500 health.
 
 **Tested:** on Steam's `labs` build 124758, on 2026-12-27, in four games of four stock Absurd
 AIs on Solitude, 900 seconds each, with no mods. The Commanders finished 37 Advanced Metal
-Extractors and lost 39 part-built ones.
+Extractors and lost 39 part-built ones. A 40th was left and still decaying at the end.
 
 - **Most were left, not shot.** 36 of the 39 had no damage when the builders stopped, and then
   decayed. No unit came back to any of the 39.
 - **The next one starts on the same spot.** The same army started another there after 35 of the
   39, and in 20 of those the first was still standing.
-- **`BaseThreatened` halves it.** With the test at `false` on that item, in four more games on
-  the same map, the Commanders finished 43 and lost 19.
+- **`BaseThreatened` cuts it by almost half.** With the test at `false` on that item, in eight
+  more games on the same map, from a server mod that changed only that item, the Commanders
+  finished 77 and left 44 part-built, counting those still decaying at the end. That is 5.5 a
+  game, against 10 without the test.
+- **`BaseThreat` beside it made no difference that we could see.** With `Land` below 200 and
+  `Air` below 200 added after `BaseThreatened`, in four games the Commanders finished 44 and
+  left 23, or 5.8 a game. The two tests refused the item at 10 checks, and `BaseThreatened` at
+  about 209. A few more or fewer a game would not show in so few games.
 - **`Inferred (behaviour)`: at least 11 of the 39 were Fight.** The server log does not say
   which check acted. In all 39, the Commander had 96% health or more, so neither health rule of
   Danger did. In 11, it had a new build target within 2 seconds and had moved 4 units at most,
