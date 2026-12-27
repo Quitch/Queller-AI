@@ -1163,17 +1163,17 @@ Commander drop the structure that it is building.
 - **A condition can prevent a start, but not a drop after it.** `BaseThreatened` reads only
   `AntiSurface`, so it misses aircraft with no weapon against the ground. `BaseThreat` reads
   one type in each condition, so several in one group come closer, but none can add types
-  together. The dev team's starting point, which nobody has tested, is `Land` below 200 and
-  `Air` below 200.
+  together. The dev team's starting point is `Land` below 200 and `Air` below 200. By the
+  logged values of build 124743, that alone still passes with one bomber, one Boom, or two
+  Grenadiers near, each enough for Fight. `BaseThreatened` is true for all three, so the two
+  tests belong beside it, not in its place. Nobody has tested this in a game.
 
 The drop is PA bug 1782, and the structure that nobody finishes is PA bug 1500.
 
-**`Inferred`: in TITANS, one basic tank is enough for Fight, and so are two fighters or one
-advanced extractor.** By the [scoring rules](#what-the-influence-types-score) and the TITANS
-specs of build 124758, a tank (`tank_light_laser`) counts 546, a fighter 200, and an advanced
-extractor 716. The dev team's own figures for the last two are higher, with 150 health for a
-fighter and about 1,200 for the extractor. They fit the Classic specs in `pa/`, which `pa_ex1/`
-replaces in TITANS. An `--ai-debug` log on that build would settle it.
+**In TITANS, one basic tank is enough for Fight, and so are two fighters or one advanced
+extractor.** By the [scoring rules](#what-the-influence-types-score) and the TITANS specs of
+build 124758, a tank (`tank_light_laser`) counts 546, a fighter counts 200, and an advanced
+extractor counts 716. The dev team gets the same figures (2026-12-27).
 
 **`Inferred (behaviour)`:** 6250 is not a fixed number. The dev team's answer of 2026-12-16
 compares the threat with [half the Commander's own `Land`](#what-reads-reach), and 6250 is half
