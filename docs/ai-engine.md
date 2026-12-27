@@ -1001,6 +1001,29 @@ reading every 10 to 27 seconds:
   Harrow's Commander, one was reached by eight of its land units within a minute. It stood
   275 from the Commander.
 
+### An army without scouts stays at home
+
+`CanAttackWithPoolUnitsLand` looks at places with enemies on the layer, and the AI has to
+know of them. An army that has seen nothing has nowhere to attack, however large it is.
+
+**Tested (build 124758, 2026-12-26):** Harrow, an AI under development, played the Bug
+Faction against Q-Uber on Castle. Its only scout entry was for aircraft, and the Bugs' air
+scout is `NoBuild`, so the army had no scout.
+
+- The test passed on about 3% of its checks, though `EnemySurfacePresenceOnPlanet` passed
+  on nearly all of them. Up to 419 units stood at home while groups of two to five enemy
+  units took the army's extractors.
+- `neural_data_mod` at 1.5, 2, and 3 changed nothing.
+- With two Runners, the Bugs' land scout, and no other change, the test passed on nearly
+  every check. Before, Harrow had won 22% of 61 games on six maps. After, it won 83% of
+  36 on the same maps.
+
+So give every army a scout that its factories can build, and a second kind for a base
+without room for that factory: on two island maps Harrow had no land factory, so no
+Runner, and its fleet stayed at home in the same way until two fighters scouted for it.
+When an army stays at home, look at its scouts first, then at the
+[base threat response](#the-base-threat-response).
+
 ### `to_build` spans two namespaces
 
 For a task that forms a platoon, `to_build` names a **platoon template**. For
@@ -1429,6 +1452,22 @@ Fractured Islands, Riptide, Skaro, and Bayrange. Each warship was read every 25 
 the first 16 minutes. Of 3,762 readings more than 200 from its side's naval factories, 76
 (2%) had it standing still with no enemy on the surface within its longest weapon range.
 Nothing here shows what happens later, when only an inland base is left.
+
+**One hovering ship can keep the whole fleet at home.** **Tested (build 124758,
+2026-12-26):** Harrow's Exiles against Q-Uber's on Skaro and Bayrange, with a naval
+template that takes `Naval & Offense & Mobile` and `debug` on the attack build.
+
+| Ships in the pool                                      | When `CanAttackWithPoolUnits` failed             |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| any mix with a Skipper (`Naval` and `Hover`)           | at every check, in all six games of 700 seconds  |
+| Fiends, Bricks, and one Hardtack in ten (`WaterHover`) | not at all in one game, 6 to 48 seconds in three |
+| Fiends and Bricks only                                 | hardly ever, in four games                       |
+
+The fleets of MLA, Legion, and the Bugs passed at every check on the same two maps, in two
+games each. The reason was not read. **`Inferred`.** A hovering ship's way over land and a
+ship's way over water may have no common start. Confidence is low: a pool of Skippers
+alone was not tried. So leave `Hover` out of a naval template
+(`Naval & Offense & Mobile - Hover`), and give hovering ships a template of their own.
 
 **A land army cannot finish an enemy that is left on the water.** **Tested (build 124757,
 2026-12-23):** games of Harrow against Q-Platinum on Shard and Lost Temple. The enemy's land
