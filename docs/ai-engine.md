@@ -1138,6 +1138,65 @@ target, except three [Bug Faction](factions.md#4-bug-faction) units:
 - `AnyBugFabberAdvanced` takes in the landed Bug Orbital Fab, which cannot build the
   advanced extractor. An orbital fab lands with a weapon that is set to `manual_fire`.
 
+### When a Commander drops its build
+
+**Reported (dev team), 2026-12-27,** in two answers from the code of build 124758; the first
+says that `main` works the same. Two checks, each made about once a second, can make a
+Commander drop the structure that it is building.
+
+| Check  | It drops the build when                                                                                                                                                              | Then it                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Fight  | The enemy threat near the rally point of the main economy base is 400 or more, and the Commander is near that base, above 50% health, and has charged its Uber Cannon at least once. | Attacks. If it finds nothing that it can attack, it goes straight on to a new build. |
+| Danger | The enemy `Land` and `Naval` near the Commander is 6250 or more, or its health is at 45% or less with any of that threat near, or at 35% or less in any case.                        | Moves back to the base, and picks no new build meanwhile.                            |
+
+- **400 is very little.** It adds up every influence type of every known enemy unit within the
+  radius, so health, damage, and economy, and then `Land` a second time. That second part also
+  counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
+  advanced extractor counts too, and the Commander can't pick it as a target.
+- **"Near" is a radius of 141 to 283,** by the size of the planet.
+- **The enemy can be long gone.** Both checks read the [threat memory](#threat-memory), which
+  keeps a mobile unit that the AI has lost sight of for up to five minutes.
+- **Nobody finishes the structure.** The AI forgets it. The fabbers that helped were assisting
+  the Commander, so they stop too. Nothing in the AI looks for its own part-built structures,
+  and a new order always starts a new one.
+- **Neither check reads the base's status or `enable_commander_danger_responses`.**
+- **A condition can prevent a start, but not a drop after it.** `BaseThreatened` reads only
+  `AntiSurface`, so it misses aircraft with no weapon against the ground. `BaseThreat` reads
+  one type in each condition, so several in one group come closer, but none can add types
+  together. The dev team's starting point is `Land` below 200 and `Air` below 200. By the
+  logged values of build 124743, that alone still passes with one bomber, one Boom, or two
+  Grenadiers near, each enough for Fight. `BaseThreatened` is true for all three, so the two
+  tests belong beside it, not in its place. Nobody has tested this in a game.
+
+The drop is PA bug 1782, and the structure that nobody finishes is PA bug 1500.
+
+**In TITANS, one basic tank is enough for Fight, and so are two fighters or one advanced
+extractor.** By the [scoring rules](#what-the-influence-types-score) and the TITANS specs of
+build 124758, a tank (`tank_light_laser`) counts 546, a fighter counts 200, and an advanced
+extractor counts 716. The dev team gets the same figures (2026-12-27).
+
+**`Inferred (behaviour)`:** 6250 is not a fixed number. The dev team's answer of 2026-12-16
+compares the threat with [half the Commander's own `Land`](#what-reads-reach), and 6250 is half
+of a stock Commander's 12,500 health.
+
+**Tested:** on Steam's `labs` build 124758, on 2026-12-27, in four games of four stock Absurd
+AIs on Solitude, 900 seconds each, with no mods. The Commanders finished 37 Advanced Metal
+Extractors and lost 39 part-built ones.
+
+- **Most were left, not shot.** 36 of the 39 had no damage when the builders stopped, and then
+  decayed. No unit came back to any of the 39.
+- **The next one starts on the same spot.** The same army started another there after 35 of the
+  39, and in 20 of those the first was still standing.
+- **`BaseThreatened` halves it.** With the test at `false` on that item, in four more games on
+  the same map, the Commanders finished 43 and lost 19.
+- **`Inferred (behaviour)`: at least 11 of the 39 were Fight.** The server log does not say
+  which check acted. In all 39, the Commander had 96% health or more, so neither health rule of
+  Danger did. In 11, it had a new build target within 2 seconds and had moved 4 units at most,
+  which fits Fight with nothing to attack. The other 28 can be Fight, or Danger at 6250.
+- **`enable_commander_danger_responses` changes nothing here.** In three Galactic War battles
+  on the same day, with that key `false` for every AI, Commanders still left 18 of them, at 89%
+  health or more.
+
 ### `AreaBuild` and the advanced extractor
 
 **Reported (dev team), 2026-12-24,** read from the code of build 124757 and not run.
@@ -2225,7 +2284,8 @@ These read by reach:
 - **The Commander's danger check.** The enemy `Land` and `Naval` within the base outer
   radius of the Commander are compared with half the Commander's own `Land`. At that
   much or more the Commander counts as in danger and keeps closer to its rally point.
-  Its attack decision at the rally point reads the enemy `Land` there.
+  Its attack decision at the rally point reads the enemy `Land` there. What each makes it do
+  is under [when a Commander drops its build](#when-a-commander-drops-its-build).
 - **Every platoon's path cost.** Each step of a planned route is charged for the threat
   whose reach overlaps it: `AntiSurface` for a land attack, `AntiAir` for bombers and
   fighters, and for fabbers and other builders the type that hits their movement layer,
@@ -2448,8 +2508,9 @@ updated about once a second per planet.
 Nearly everything that reads enemy threat reads this memory: `BaseThreat`,
 `PlanetThreat`, `SystemThreat`, `PlanetHighestEnemyArmyThreat`, the threat ratios, the
 `threat` rule in `placement_rules`, the enemy-presence tests, the land and orbital help
-requests, and the base status check. Which of them use a unit's reach is in
-[what reads reach](#what-reads-reach). Three consequences:
+requests, the base status check, and the two checks that make
+[a Commander drop its build](#when-a-commander-drops-its-build). Which of them use a unit's
+reach is in [what reads reach](#what-reads-reach). Three consequences:
 
 - **A base stays not-Active for about five minutes after mobile attackers vanish**, when
   nothing watches where they are, because any leftover amount counts. A remembered
@@ -3550,7 +3611,7 @@ is the cross-check that makes this table trustworthy. `ai_path` is read separate
 | `micro_type`                                                                        | `0` none, `1` platoon, `2` squad, as `ai.js` names them. Land attack platoons only - see below.                                          |
 | `go_for_the_kill`                                                                   | Commit to finishing rather than consolidating.                                                                                           |
 | `priority_scout_metal_spots`                                                        | Scouting prioritises metal spots.                                                                                                        |
-| `enable_commander_danger_responses`                                                 | Commander flees when threatened.                                                                                                         |
+| `enable_commander_danger_responses`                                                 | Whether `WantCommanderOffPlanet` and its teleporter twin can pass. _Reported (dev team), 2026-12-27._                                    |
 | `neural_data_mod`                                                                   | Multiplies the AI's own strength as the networks see it. `1.0` is neutral - see above.                                                   |
 | `adv_eco_mod`, `adv_eco_mod_alone`                                                  | How much economy before teching. Backs `HaveEcoForAdvanced`.                                                                             |
 | `factory_build_delay_min`, `factory_build_delay_max`                                | Random stall between factory builds - the main handicap dial.                                                                            |
@@ -3834,7 +3895,9 @@ number in the row on `micro_type` is from its answer of that day on
 [squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
 revisiting when it is fixed. The rows on transports and on conditions with `AllMetalSpotsFull`
 and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in the release of that day
-(124755) too.
+(124755) too. The rows on Commanders are from its answers of 2026-12-27, read from build 124758
+and `main`. [Tests here](#when-a-commander-drops-its-build) show both effects, but not the
+number 400. The answers do not say whether the release has them.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -3868,6 +3931,8 @@ and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in the rel
 | Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                   | yes         |
 | Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                         | yes         |
 | Conditions     | With the stock extractors, `AllMetalSpotsFull` stays false even when every spot in the AI's bases has its own advanced extractor (PA bug 2459).                                         | yes         |
+| Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                      | yes         |
+| Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                     | yes         |
 | Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                           | no          |
 | Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                       | yes         |
 
