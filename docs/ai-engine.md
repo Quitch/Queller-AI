@@ -1151,9 +1151,8 @@ Commander drop the structure that it is building.
 
 - **400 is very little.** It adds up every influence type of every known enemy unit within the
   radius, so health, damage, and economy, and then `Land` a second time. That second part also
-  counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. One
-  basic tank is enough, at about 540, and so are three fighters. So is one advanced extractor,
-  at about 1,200, which the Commander can't pick as a target.
+  counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
+  advanced extractor counts too, and the Commander can't pick it as a target.
 - **"Near" is a radius of 141 to 283,** by the size of the planet.
 - **The enemy can be long gone.** Both checks read the [threat memory](#threat-memory), which
   keeps a mobile unit that the AI has lost sight of for up to five minutes.
@@ -1168,6 +1167,13 @@ Commander drop the structure that it is building.
   `Air` below 200.
 
 The drop is PA bug 1782, and the structure that nobody finishes is PA bug 1500.
+
+**`Inferred`: in TITANS, one basic tank is enough for Fight, and so are two fighters or one
+advanced extractor.** By the [scoring rules](#what-the-influence-types-score) and the TITANS
+specs of build 124758, a tank (`tank_light_laser`) counts 546, a fighter 200, and an advanced
+extractor 716. The dev team's own figures for the last two are higher, with 150 health for a
+fighter and about 1,200 for the extractor. They fit the Classic specs in `pa/`, which `pa_ex1/`
+replaces in TITANS. An `--ai-debug` log on that build would settle it.
 
 **`Inferred (behaviour)`:** 6250 is not a fixed number. The dev team's answer of 2026-12-16
 compares the threat with [half the Commander's own `Land`](#what-reads-reach), and 6250 is half
