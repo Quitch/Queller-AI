@@ -263,16 +263,18 @@ keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_confi
   Unit Cannon. **Reported (dev team), 2026-12-28,** read from the code. They only replace what
   is lost. Scouts and orbital fabbers stop too, so AIs on separate planets may never find each
   other (PA bug 1499).
-- **What goes on: nuke launchers.** Each stored missile counts as a unit, so stored nukes
-  bring the AI to its cap sooner (PA bug 1774), also from the dev team. No unit count in a
-  condition sees them, see [how a nuke picks its target](#how-a-nuke-picks-its-target).
+- **What goes on: nuke launchers.** The cap's own count takes each stored missile as a unit,
+  so stored nukes bring the AI to its cap sooner (PA bug 1774), also from the dev team. A
+  count in a build condition does not see them.
   **Tested (build 124758, 2026-12-28):** a copy of Harrow with a cap of 150 had 165 to 167
   mobile units for 15 minutes and lost none. Two launchers were loaded about 340 seconds
   after their orders, against about 300 with a cap of 4,000.
 
-**So give every entry that builds army units without end a limit below the cap,** such as
-`UnitCountOnPlanet`. That keeps places free for scouts, fabbers, and transports. What it
-gains in won games was not measured.
+**So limit the entries that build army units without end.** The cap is for the whole army, on
+all planets and over all entries, so the limits together must stay below it. `UnitCount` on a
+type that takes in the whole army tests that directly. `UnitCountOnPlanet` sees one planet, so
+with it the limits of all planets and entries add up. That keeps places free for scouts,
+fabbers, and transports. What it gains in won games was not measured.
 
 ---
 
@@ -1788,7 +1790,8 @@ In micro, positions are checked once a second:
 
 **No platoon condition tells a loaded launcher from an empty one.** **Reported (dev team),
 2026-12-25,** read from the code of build 124757 and not run. A missile is a projectile and not
-a unit, so no unit count sees it, whatever types it names. A platoon fires with whatever is
+a unit, so no unit count sees it, whatever types it names. Only the unit cap's own count takes
+a stored one as a unit, see [section 4](#what-counts-and-what-stops). A platoon fires with whatever is
 loaded as soon as it finds a target worth it, so a wait for two launchers in the pool does not
 help, and two nuke platoons on one planet merge.
 
