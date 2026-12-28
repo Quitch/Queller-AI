@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The MLA and Legion Commanders do not start an Advanced Metal Extractor while their base is under threat, so they leave part-built ones less often
+- The MLA and Legion Commanders do not start an Advanced Metal Extractor while their base is under threat
 
 ## v5.30.2 - 2026-12-24
 
