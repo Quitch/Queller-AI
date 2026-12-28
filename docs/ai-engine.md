@@ -249,26 +249,28 @@ The whole of `media/pa/ai/ai_config.json`:
 { "unit_cap": 3000 }
 ```
 
-`unit_cap` is the only key the engine reads, and it caps how many units this AI army
-keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_config.json`.
+`unit_cap` is the only key the engine reads. Once this AI army has about that many mobile
+units, its factories stop building more. TITANS does not override the file - there is no
+`pa_ex1/ai/ai_config.json`.
 
 ### What counts, and what stops
 
 - **Mobile units count, structures do not.** Seen in games of Harrow, builds 124757 and
   124758: with a cap of 4,000 the mobile units stop at about 4,000, with 134 to 453
   structures on top.
-- **It is not sharp.** With a cap of 300, the mobile units moved between 290 and 404. Why is
-  not known.
+- **It is not sharp.** In a game of 2026-12-28 on build 124758 with a cap of 300, the mobile
+  units moved between 290 and 404. **Open question.** Why it goes over.
 - **What stops: every factory that builds units,** the Orbital Launcher among them, and the
-  Unit Cannon. **Reported (dev team), 2026-12-28,** read from the code. They only replace what
-  is lost. Scouts and orbital fabbers stop too, so AIs on separate planets may never find each
-  other (PA bug 1499).
+  Unit Cannon. **Reported (dev team), 2026-12-28,** read from the code. In the test below, 16
+  more units still came out, the last about 5 minutes after the cap was reached, and none in
+  the 14 minutes after that. Scouts and orbital fabbers stop too, so AIs on separate planets
+  may never find each other (PA bug 1499).
 - **What goes on: nuke launchers.** The cap's own count takes each stored missile as a unit,
   so stored nukes bring the AI to its cap sooner (PA bug 1774), also from the dev team. A
   count in a build condition does not see them.
   **Tested (build 124758, 2026-12-28):** a copy of Harrow with a cap of 150 had 165 to 167
-  mobile units for 15 minutes and lost none. Two launchers were loaded about 340 seconds
-  after their orders, against about 300 with a cap of 4,000.
+  mobile units for 15 minutes, and only two were lost. Two launchers were loaded about 340
+  seconds after their orders, against about 300 with a cap of 4,000.
 
 **So limit the entries that build army units without end.** The cap is for the whole army, on
 all planets and over all entries, so the limits together must stay below it. `UnitCount` on a
@@ -2042,7 +2044,7 @@ What these documents say about the engine comes from more than one build of it.
 |                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
 |                                | it.                                                                            |
 | Steam `labs`, 124758           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | Every **Tested:** note of 2026-12-26 and 2026-12-28, and all that was seen or  |
+|                                | Every **Tested:** note from 2026-12-26 to 2026-12-28, and all that was seen or |
 |                                | measured on those days, is from games on it.                                   |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
@@ -3928,7 +3930,8 @@ revisiting when it is fixed. The rows on transports and on conditions with `AllM
 and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in the release of that day
 (124755) too. The rows on Commanders are from its answers of 2026-12-27, read from build 124758
 and `main`. [Tests here](#when-a-commander-drops-its-build) show both effects, but not the
-number 400. The answers do not say whether the release has them.
+number 400. The answers do not say whether the release has them. The rows on the unit cap are
+from its answer of 2026-12-28, which does not name a build or say whether the release has them.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -3964,6 +3967,8 @@ number 400. The answers do not say whether the release has them.
 | Conditions     | With the stock extractors, `AllMetalSpotsFull` stays false even when every spot in the AI's bases has its own advanced extractor (PA bug 2459).                                         | yes         |
 | Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                      | yes         |
 | Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                     | yes         |
+| Unit cap       | At the cap the AI stops building scouts and orbital fabbers, so AIs on separate planets may never find each other (PA bug 1499).                                                        | yes         |
+| Unit cap       | Stored nuke missiles count toward the cap (PA bug 1774).                                                                                                                                | yes         |
 | Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                           | no          |
 | Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                       | yes         |
 
