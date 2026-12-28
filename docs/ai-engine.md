@@ -252,6 +252,28 @@ The whole of `media/pa/ai/ai_config.json`:
 `unit_cap` is the only key the engine reads, and it caps how many units this AI army
 keeps alive. TITANS does not override the file - there is no `pa_ex1/ai/ai_config.json`.
 
+### What counts, and what stops
+
+- **Mobile units count, structures do not.** Seen in games of Harrow, builds 124757 and
+  124758: with a cap of 4,000 the mobile units stop at about 4,000, with 134 to 453
+  structures on top.
+- **It is not sharp.** With a cap of 300, the mobile units moved between 290 and 404. Why is
+  not known.
+- **What stops: every factory that builds units,** the Orbital Launcher among them, and the
+  Unit Cannon. **Reported (dev team), 2026-12-28,** read from the code. They only replace what
+  is lost. Scouts and orbital fabbers stop too, so AIs on separate planets may never find each
+  other (PA bug 1499).
+- **What goes on: nuke launchers.** Each stored missile counts as a unit, so stored nukes
+  bring the AI to its cap sooner (PA bug 1774), also from the dev team. No unit count in a
+  condition sees them, see [how a nuke picks its target](#how-a-nuke-picks-its-target).
+  **Tested (build 124758, 2026-12-28):** a copy of Harrow with a cap of 150 had 165 to 167
+  mobile units for 15 minutes and lost none. Two launchers were loaded about 340 seconds
+  after their orders, against about 300 with a cap of 4,000.
+
+**So give every entry that builds army units without end a limit below the cap,** such as
+`UnitCountOnPlanet`. That keeps places free for scouts, fabbers, and transports. What it
+gains in won games was not measured.
+
 ---
 
 ## 5. Build lists
@@ -2017,8 +2039,8 @@ What these documents say about the engine comes from more than one build of it.
 |                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
 |                                | it.                                                                            |
 | Steam `labs`, 124758           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | Every **Tested:** note of 2026-12-26, and all that was seen or measured on     |
-|                                | that day, is from games on it.                                                 |
+|                                | Every **Tested:** note of 2026-12-26 and 2026-12-28, and all that was seen or  |
+|                                | measured on those days, is from games on it.                                   |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
 These documents do not record which build players have now, because each PA update changes
