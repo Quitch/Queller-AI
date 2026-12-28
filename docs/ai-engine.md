@@ -697,14 +697,16 @@ same answers, with a power plant as "anything else". Three things follow:
 
 - **The Basic tests ask only whether a spot is empty.** On an advanced extractor's entry
   they are false over the army's own basic extractors, though the advanced one can go
-  there. Give that entry the Advanced tests.
+  there. Give that entry the Advanced tests. **Reported (dev team), 2026-12-28:** that is
+  how the code is meant to work. The entry's building decides only whether it would fit on
+  the empty spot.
 - **The last row is a defect.** Nothing that the army can build there makes more metal.
   **Reported (dev team), 2026-12-26**, on the builds of that day: `AllMetalSpotsFull` counts
   such a spot as open because the stock basic extractor lists the advanced one in
   `replaceable_units` (PA bug 2459). With the planned fix, a spot with the AI's own extractor
-  is open only if the army can build one there that makes more.
-  **`Inferred (behaviour).`** The Advanced tests are true here for the same reason. They were
-  false on 124758.
+  is open only if the army can build one there that makes more. **Reported (dev team),
+  2026-12-28:** the Advanced tests run through the same code, and the fix covers them. They
+  were false here on 124758.
 - **An army with no advanced extractor in its unit list has nothing to upgrade to.** With
   its own basic extractors on every spot, all four tests were false and `AllMetalSpotsFull`
   was true, on every entry. On 124758 the Advanced tests were true and
@@ -4025,7 +4027,8 @@ and `main`. [Tests here](#when-a-commander-drops-its-build) show both effects, b
 number 400. The answers do not say whether the release has them. The rows on the unit cap are
 from its answer of 2026-12-28, which does not name a build or say whether the release has them.
 The row on the Advanced metal-spot tests, and what the row above it says of build 124761, are
-from [tests here](#a-bases-metal-and-energy-spots).
+from [tests here](#a-bases-metal-and-energy-spots). The bug number in the former is from the
+dev team's answer of the same day.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -4059,7 +4062,7 @@ from [tests here](#a-bases-metal-and-energy-spots).
 | Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                   | yes         |
 | Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                         | yes         |
 | Conditions     | `AllMetalSpotsFull` stays false when every spot has the AI's own advanced extractor (PA bug 2459). From build 124761, only on an entry for a building that needs no metal spot.         | yes         |
-| Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot.                                                        | no          |
+| Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot (PA bug 2459).                                          | yes         |
 | Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                      | yes         |
 | Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                     | yes         |
 | Unit cap       | At the cap the AI stops building scouts and orbital fabbers, so AIs on separate planets may never find each other (PA bug 1499).                                                        | yes         |

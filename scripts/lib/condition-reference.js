@@ -227,7 +227,8 @@ const SPOT_ADVANCED =
   SPOT_BUILDS +
   "a spot with only the AI's own basic extractor was open to this test, but on 124761 not " +
   "on an entry for the basic extractor. One with its own advanced extractor was not, but " +
-  "on 124761 it was open on an entry for a building that needs no metal spot. " +
+  "on 124761 it was open on an entry for a building that needs no metal spot (PA bug " +
+  "2459). " +
   NO_EXTRACTOR +
   SPOT_LINK;
 const SPOT_BUILDER =
