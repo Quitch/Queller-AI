@@ -3285,13 +3285,15 @@ reading of the source. The third is tested, below:
   log line, for `Comander`. From build 124761 it stops the server instead: see
   [mistakes in an expression](#mistakes-in-an-expression).
 - **A blank expression is the empty set.**
-- **Before build 124761, a top-level `& X` on a type that no unit in the unit list carries
-  empties the whole expression**, also the part after a later `|` (PA bug 2237). The top
-  level is outside brackets and before the first `|`. Inside brackets, or after a `|`,
-  such an `&` only makes its own part empty. So `A & B | C` matches nothing in a game
-  where no unit has `B`, and `(A & B) | C` matches `C` there. A faction tag such as
-  `Custom1` is a type of that kind in a game without the faction's mod. Put brackets
-  round each side of a `|`. From build 124761, only the part with the `&` is empty.
+- **Before build 124761, a top-level `& X` on a type that no unit on the army's unit list
+  carries empties the whole expression**, also the part after a later `|` (PA bug 2237).
+  The top level is outside brackets and before the first `|`. Inside brackets, or after a
+  `|`, such an `&` only makes its own part empty. So `A & B | C` matches nothing for an
+  army with no unit that has `B`, and `(A & B) | C` matches `C` there. A faction tag such
+  as `Custom1` is a type of that kind in a game without the faction's mod. In Galactic War
+  each army has a unit list of its own, so another army's units do not help: a Legion army
+  has no `Custom58` unit, even against an MLA army. Put brackets round each side of a `|`.
+  From build 124761, only the part with the `&` is empty.
 
 On 2026-12-16 no expression in `pa/ai_queller/**`, or in the base game's `pa/ai` and
 `pa_ex1/ai`, had a top-level `&` before a top-level `|`, so the third detail changes
