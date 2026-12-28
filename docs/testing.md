@@ -140,6 +140,24 @@ state that ends before then.
   instead. A pool probe (`UnitPoolCount`) shows only that a unit left the pool, not where
   it went.
 
+## Spot conditions
+
+Traps met while testing [a base's metal and energy
+spots](ai-engine.md#a-bases-metal-and-energy-spots) on a headless server with its own state
+script, on builds 124758 and 124761 (2026-12-28). A system with few spots, set in the lobby
+data, and structures made at set times gave one known base and a known answer.
+
+- **The probe's `to_build` matters** from build 124761, because it decides which spots are
+  open. The entry's `builders` must be able to build it, or the entry is never checked.
+  With `--ai-log` the log then says `Attempted to order a fabber`.
+- **An empty `metal_spots` list does not mean no metal.** The server then generates metal, and
+  still puts some at the landing zones with `metalDensity` and `metalClusters` at 0. It did
+  not when `energy_spots` had an entry. To test a planet with no metal in reach, give it one
+  spot at the enemy's start. The log line `distribute...SpotsOnPlanet` shows a generated planet.
+- **A new base is not always centred on the structure that caused it.** One spot 20 to 35 from
+  that structure was often not on the new base's list. Nine spots around it, 50 apart, were.
+- **A unit made in the first seconds can die in the landing.** From about 8 seconds on, none did.
+
 ## Which resource holds an AI back
 
 Unit counts do not show whether an AI is short of metal or of energy. Two probes do: one on
