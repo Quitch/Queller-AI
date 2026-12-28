@@ -148,8 +148,9 @@ describe("the build-condition reference", () => {
       generatedFrom,
     }).split("\n");
     for (const name of NOT_IN_REFERENCE) {
-      const row = rows.find((line) => line.startsWith("| `" + name + "`"));
-      if (row) {
+      if (whitelisted.includes(name)) {
+        const row = rows.find((line) => line.startsWith("| `" + name + "`"));
+        assert.ok(row, `${name} has no row`);
         assert.ok(LABS_ONLY[name].tested, `${name} has no tested note`);
         assert.ok(row.includes("**Tested:** " + LABS_ONLY[name].tested));
       }

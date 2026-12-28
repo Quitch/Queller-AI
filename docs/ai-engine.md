@@ -698,11 +698,13 @@ same answers, with a power plant as "anything else". Three things follow:
 - **The Basic tests ask only whether a spot is empty.** On an advanced extractor's entry
   they are false over the army's own basic extractors, though the advanced one can go
   there. Give that entry the Advanced tests.
-- **The last row is a defect.** The stock basic extractor lists the advanced one in
-  `replaceable_units`, so the spot counts as open, though the basic one makes less metal.
-  With the fix planned for `AllMetalSpotsFull` (PA bug 2459), a spot with the AI's own
-  extractor is open only if the army can build one there that makes more. On 124758
-  `AllMetalSpotsFull` had this defect too, and the Advanced tests did not: they were false.
+- **The last row is a defect.** Nothing that the army can build there makes more metal.
+  **Reported (dev team), 2026-12-26**, on the builds of that day: `AllMetalSpotsFull` counts
+  such a spot as open because the stock basic extractor lists the advanced one in
+  `replaceable_units` (PA bug 2459). With the planned fix, a spot with the AI's own extractor
+  is open only if the army can build one there that makes more.
+  **`Inferred (behaviour).`** The Advanced tests are true here for the same reason. They were
+  false on 124758.
 - **An army with no advanced extractor in its unit list has nothing to upgrade to.** With
   its own basic extractors on every spot, all four tests were false and `AllMetalSpotsFull`
   was true, on every entry. On 124758 the Advanced tests were true and
@@ -775,8 +777,10 @@ then what the AI's army knows of each one. **Reported (dev team)**, read on `mai
   is a structure it has seen before. A structure the army has never seen blocks only
   while it is on radar.
 - One of the AI's own structures does not block if the unit that the spot is judged with
-  lists it in `replaceable_units`. A structure of any other army blocks, ally or enemy,
-  finished or not. So does one of the AI's own reservations.
+  lists it in `replaceable_units`. From build 124761 that no longer opens a spot with the AI's
+  own advanced extractor to the basic one (the second row of the table above). A structure of
+  any other army blocks, ally or enemy, finished or not. So does one of the AI's own
+  reservations.
 
 Four things follow:
 

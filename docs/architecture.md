@@ -392,8 +392,8 @@ template - the two-namespace rule from
 "BasicMetalExtractor": { "spec_id": "/pa/units/land/metal_extractor/metal_extractor.json" }
 ```
 
-This is also one of the keys the engine looks up by name for its faction-replacement
-pass, so it must exist in every tier.
+Before build 124761 the engine also looks this key up by name, to judge
+[metal spots](ai-engine.md#a-bases-metal-and-energy-spots), so it must exist in every tier.
 
 **7. Where does it go?** `base_sort: "FromBuilder"` takes the bases closest to the
 fabber first, rather than starting from the main base. In step 5,

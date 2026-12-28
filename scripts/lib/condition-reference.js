@@ -216,20 +216,29 @@ const SPOT_BUILDS =
 const SPOT_LINK =
   "[A base's metal and energy spots](ai-engine.md#a-bases-metal-and-energy-spots) has " +
   "the results.";
-const SPOT_JUDGED =
+const NO_EXTRACTOR = "An army that can build no extractor gets false there. ";
+const SPOT_BASIC =
   SPOT_BUILDS +
-  "on 124758 the entry's own building made no difference. On 124761 it decides which " +
-  "spots are open, and an army that can build no extractor gets false. " +
+  "on 124758 a spot with only the AI's own advanced extractor was open to this test. On " +
+  "124761 only an empty spot was, whatever the entry built. " +
+  NO_EXTRACTOR +
+  SPOT_LINK;
+const SPOT_ADVANCED =
+  SPOT_BUILDS +
+  "a spot with only the AI's own basic extractor was open to this test, but on 124761 not " +
+  "on an entry for the basic extractor. One with its own advanced extractor was not, but " +
+  "on 124761 it was open on an entry for a building that needs no metal spot. " +
+  NO_EXTRACTOR +
   SPOT_LINK;
 const SPOT_BUILDER =
   " An orbital, an advanced air, and an advanced bot fabber and the Commander all passed " +
-  "it on open ground, on both builds, so an orbital fabber is not refused.";
+  "it on open ground, on both builds, so the test does not refuse an orbital fabber.";
 const NO_PLATOON = " In a platoon build it stopped the server on both builds.";
 
 const TESTED = {
-  BaseHasEmptyMetalSpotForBasic: SPOT_JUDGED,
-  BaseHasEmptyMetalSpotForAdvanced: SPOT_JUDGED,
-  CanFindMetalSpotToBuildAdvanced: SPOT_JUDGED,
+  BaseHasEmptyMetalSpotForBasic: SPOT_BASIC,
+  BaseHasEmptyMetalSpotForAdvanced: SPOT_ADVANCED,
+  CanFindMetalSpotToBuildAdvanced: SPOT_ADVANCED,
   AllMetalSpotsFull:
     SPOT_BUILDS +
     "with the AI's own advanced extractor on every spot, it was false on an Advanced Air " +
@@ -445,7 +454,7 @@ const TESTED = {
     "what is built on the same planet, and add `EnemyOrbitalPresenceOnPlanet` for an " +
     "answer to an enemy from orbit.",
   CanFindMetalSpotToBuildBasic:
-    SPOT_JUDGED +
+    SPOT_BASIC +
     SPOT_BUILDER +
     NO_PLATOON +
     " On Steam's `labs` build, 124757, on 2026-12-23: 30 games between stock AIs on " +
@@ -1003,7 +1012,8 @@ add(
       "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
       "In build 124755 and later, a metal spot counts for a point only if its centre " +
       "is inside that radius; build 124743 and older count spots up to about 1.7 base " +
-      "radii away.",
+      "radii away. From build 124761, energy spots count like metal spots " +
+      "(**Reported (dev team), 2026-12-28**).",
     PlanetHasUseablePlanetWeapon:
       "True when the planet has control points and every one it started with " +
       "still exists. Free points, built Catalysts, who controls the weapon and " +
