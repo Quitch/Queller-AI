@@ -53,6 +53,10 @@
       "build_conditions": [
         [
           {
+            "test_type": "BaseThreatened",
+            "boolean": false
+          },
+          {
             "test_type": "PotentialMetalEfficiency",
             "compare0": "<",
             "value0": 1
@@ -63,6 +67,10 @@
           }
         ],
         [
+          {
+            "test_type": "BaseThreatened",
+            "boolean": false
+          },
           {
             "test_type": "DesireMetal"
           },

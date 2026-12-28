@@ -203,6 +203,23 @@ orders for the disabled units, and the factory builds Guardians, Shanks, Mauls o
 whenever none of its other entries above 97 passes. The Deathmark, Earthshaker and Havoc
 entries pass at times.
 
+### The Commander's advanced extractor entries
+
+In every tier, the MLA and Legion entries that let a Commander build an advanced extractor
+(`Advanced Metal Extractor - Commander` and `Advanced Mass Extractor - Commander`) begin
+each condition group with `BaseThreatened` at `false`. A Commander can drop a part-built
+structure when an enemy is near its base, and no unit finishes it
+([the engine doc](ai-engine.md#when-a-commander-drops-its-build)). The test prevents a start
+while the base is under threat, but not a drop after the start. Until the threat has gone,
+that base gets no new advanced extractor: an ordinary fabber build tries Active bases only
+([the engine doc](ai-engine.md#which-base-an-item-is-measured-against)).
+
+**Tested:** on build 124758, on 2026-12-28, in four games on Solitude with four Q-Uber MLA
+armies each and without the tests. Commanders left 11 of the 12 that they started while the
+base was under threat, and 3 of the 6 that they started while it was not.
+
+Remove the tests from both groups when a PA build has the fixes for bugs 1782 and 1500.
+
 ## 5. The faction split
 
 Both factions' build data sits side by side under one `ai_path` with **no gating
