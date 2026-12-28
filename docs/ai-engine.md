@@ -548,9 +548,12 @@ code; the dev team also reproduced the crash. It described two ways in which the
 its first base on a planet:
 
 - **A new unit appears where the AI has no base.** The AI looks for a spot that is not
-  under more enemy than allied threat. If there is none, it puts the base at the planet's
-  centre by mistake. The AI plays badly there from then on, and the server crashes if the
-  AI has an orbital radar there.
+  under more enemy than allied threat. If there is none, from build 124761 it puts the
+  base where the unit is: on the surface below a unit in orbit or in the air, and at the
+  unit's own position on a gas giant. The dev team said so on 2026-12-28, from its own
+  tests, and has not confirmed it in a full game. Before that build, the base goes to the
+  planet's centre by mistake. The AI plays badly there from then on, and the server crashes
+  if the AI has an orbital radar there.
 - **A unit is sent from another planet.** An orbital fabber, or a transport that carries
   a fabber or the Commander, picks its landing spot first, and gives up the move if it
   finds none. Only then does the AI create the base, at that spot. So the base exists
@@ -566,9 +569,9 @@ code, not run. Exactly three moves pick a landing spot:
 If the AI has a main base on the planet, all three land at it, and nothing checks the
 threat there. So a unit can be sent to a main base that is under threat, and at worst the
 AI loses its Commander there. The one exception that the dev team gave is a main base that
-is at the planet's centre by mistake: the move gives up. The games below found another,
-for an orbital fabber: a main base that is Inactive because the AI has no presence on the
-planet. No item in this mod gives a Commander `TransportToPlanet`: the items that send one
+is at the planet's centre by mistake, before build 124761: the move gives up. The games
+below found another, for an orbital fabber: a main base that is Inactive because the AI has
+no presence on the planet. No item in this mod gives a Commander `TransportToPlanet`: the items that send one
 to another planet use `TeleportFabberToPlanet`.
 
 A teleporter does not use the landing spot. The AI links to the teleporter closest to the
@@ -3924,7 +3927,8 @@ dev team's answers of 2026-12-16, read from the labs build 124754 and `main`. Th
 answers do not say whether the release has these defects. The rows on the first base, on
 landing, and on a changed lobby system are from its messages of 2026-12-22, which say that
 `main` and the release of that day, 124755, have all three. It had reproduced the first
-two, whose fixes had not started, and was fixing the third. The row on fabber builds is
+two, whose fixes had not started, and was fixing the third. It said on 2026-12-28 that build
+124761 has the fix for the first. The row on fabber builds is
 from [tests here](#no-usable-fabber-build) on the labs builds 124757, 124758, and 124761. The
 dev team found the cause in the code on 2026-12-23; the release was not tested. The row on
 the opening is from its answers of 2026-12-22 and 2026-12-23, read from
@@ -3961,7 +3965,7 @@ from its answer of 2026-12-28, which does not name a build or say whether the re
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                                                                                                               | no          |
 | Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                        | yes         |
 | Threat memory  | On `main`, a unit first known as a radar contact is missed by reach queries more than about 5 beyond their circle after it is identified. Fixed on the labs build 124754 (PA bug 1843). | yes         |
-| First base     | For a new unit on a planet with no AI base, if every spot is under more enemy than allied threat, the base goes to the planet's centre. An orbital radar there then crashes the server. | no          |
+| First base     | If every spot on a planet with no AI base is under more enemy than allied threat, the first base goes to its centre. An orbital radar there crashes the server. Fixed in build 124761.  | no          |
 | Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | no          |
 | Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
 | Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands. Fixed in build 124761 (PA bug 2379).                            | yes         |
@@ -4073,7 +4077,8 @@ Not tested: the release on Steam's Default Public Branch, 124755.
 five with no fabber entry at all, and two for each of the other ways to have none that
 resolves. On 124758 the server stopped in all 13, and on 124761 in none. Four more games on
 124761 ran on for five minutes. The log of 124761 still has no line for a key that is not in
-the unit map. A key whose unit file is missing gives `Error opening struct UnitSpec spec`, and
+the unit map: the AI skips such an entry without a word (dev team, 2026-12-28, from the
+code). A key whose unit file is missing gives `Error opening struct UnitSpec spec`, and
 one whose types match no unit gives `did not resolve to a singlular spec`.
 
 **Reported (dev team), 2026-12-23**, from the code: the AI keeps a set of the units that
