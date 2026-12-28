@@ -819,7 +819,12 @@ builds and for energy spots as for metal:
 
 So `BaseHasEmpty` can also be the false one of the two. With the deep spots, the army with
 only a land fabber founded four more bases in about a minute, and no spot was open to it at
-any of them.
+any of them. **Reported (dev team), 2026-12-28**, for builds 124758 and 124761 and `main`: the
+AI picks the place for a base by the number of spots there, and looks at water only once the
+base exists. With only land fabbers the new base then counts as full at once, so the AI goes
+on to found the next one. The same answer names two known faults of the water rule. Amphibious
+and hover fabbers don't count as able to reach water (PA bug 2138), and spots on land count as
+free when the army has only naval fabbers (PA bug 2137).
 
 **Energy spots.** Build 124743 is the first one known to have the energy-spot tests, and
 from 124761 the AI uses and counts energy spots like metal ones (**Reported (dev team),
@@ -4028,7 +4033,8 @@ number 400. The answers do not say whether the release has them. The rows on the
 from its answer of 2026-12-28, which does not name a build or say whether the release has them.
 The row on the Advanced metal-spot tests, and what the row above it says of build 124761, are
 from [tests here](#a-bases-metal-and-energy-spots). The bug number in the former is from the
-dev team's answer of the same day.
+dev team's answer of the same day, and so are the three rows after it, on spots under water and
+on naval fabbers.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -4063,6 +4069,9 @@ dev team's answer of the same day.
 | Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                         | yes         |
 | Conditions     | `AllMetalSpotsFull` stays false when every spot has the AI's own advanced extractor (PA bug 2459). From build 124761, only on an entry for a building that needs no metal spot.         | yes         |
 | Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot (PA bug 2459).                                          | yes         |
+| Expansion      | The place for a base is picked by its spots, water ones too. With only land fabbers such a base is full at once, so the AI founds one base after the other.                             | no          |
+| Conditions     | Amphibious and hover fabbers don't count as able to reach a spot under water (PA bug 2138).                                                                                             | yes         |
+| Conditions     | Spots on land count as free when the army has only naval fabbers (PA bug 2137).                                                                                                         | yes         |
 | Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                      | yes         |
 | Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                     | yes         |
 | Unit cap       | At the cap the AI stops building scouts and orbital fabbers, so AIs on separate planets may never find each other (PA bug 1499).                                                        | yes         |
