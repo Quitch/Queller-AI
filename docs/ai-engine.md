@@ -189,20 +189,19 @@ The order is fixed:
 6. `<ai_path>/factory_builds`
 7. `<ai_path>/platoon_builds`
 
-followed by a pass that settles which unit-map keys stand for the basic and the advanced
-metal extractor. They are `BasicMetalExtractor` and `AdvancedMetalExtractor`, unless the
-army's Commander spec names others, and then the server log has a
-`Found faction replacement` line for each: see
+Before build 124761, a pass follows that settles which unit-map keys stand for the basic
+and the advanced metal extractor. They are `BasicMetalExtractor` and
+`AdvancedMetalExtractor`, unless the army's Commander spec names others, and then the server
+log has a `Found faction replacement` line for each: see
 [a base's metal and energy spots](#a-bases-metal-and-energy-spots).
 
 The evidence is a contiguous run of strings in `server.exe`, in exactly that order:
 `/ai_config.json`, `Failed to load AI Config file!`, `land_attack`, `bomber_attack`,
 `fighter_attack`, `/unit_maps`, `Loading unit map %s`, `/platoon_templates`,
-`/fabber_builds`, `/factory_builds`, `/platoon_builds`, then the two
-`Found faction replacement '...MetalExtractor' => '` messages. `npm run refresh:vocabulary`
-asserts the run in two parts, so a PA patch that reorders it fails the refresh rather
-than silently invalidating this section. The part with the two messages is expected to
-fail when the engine stops reading those keys by name (issue #427).
+`/fabber_builds`, `/factory_builds`, `/platoon_builds`. `npm run refresh:vocabulary`
+asserts the run, so a PA patch that reorders it fails the refresh rather than silently
+invalidating this section. In the builds before 124761 that were read, the two
+`Found faction replacement '...MetalExtractor' => '` messages came straight after it.
 
 ### Three consequences worth internalising
 
@@ -666,18 +665,63 @@ their conditions for a planet where the AI had only three tanks and an energy pl
 
 ### A base's metal and energy spots
 
-**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-16,
-2026-12-17 and 2026-12-19, not run. Where a paragraph names no build, the dev team said
-it holds for the public release, the labs build 124754 and `main`. The answers of
-2026-12-19 were read on `main` and an unreleased branch. They call the release they read
-124717; the public build that these documents name elsewhere is 124731, and the answers
-do not say how the two relate. The dev team plans to change most of what this subsection
-describes. Issue #427 has the planned behaviour, and how to tell that a build has it.
+Two things decide what an AI knows about metal and energy: which spots each of its bases
+keeps, and which building a spot is judged with. Build 124761 changed both. Where a
+paragraph here names no build, it holds for that build.
 
-**The two extractor keys.** The engine reads the unit-map keys `BasicMetalExtractor` and
-`AdvancedMetalExtractor` by name, and sizes every metal-spot check by the two units they
-name, whatever the build entry builds. A Commander spec can name two other keys. Legion
-Expansion's base Commander does:
+**Reported (dev team)** in this subsection is the dev team's reading of the engine source,
+2026-12-16 to 2026-12-28. **Tested** is from headless games on 2026-12-28, on Steam's
+`labs` builds 124758 and 124761, with one game for each set-up on each build.
+[Testing in game](testing.md#spot-conditions) has the method and its traps.
+
+**The building that a spot is judged with.** A spot condition judges each spot with the
+building that its entry builds. If that building does not go on that kind of spot, as a
+factory does not, any building that the army can put there counts. **Reported (dev team),
+2026-12-26**, and **Tested:** one base, with the army's own finished extractors on all of
+its metal spots, and an advanced fabber as the builder:
+
+| The entry builds       | On every spot | Basic tests | Advanced tests | `AllMetalSpotsFull` |
+| ---------------------- | ------------- | ----------- | -------------- | ------------------- |
+| The basic extractor    | Own basic     | false       | false          | true                |
+| The basic extractor    | Own advanced  | false       | false          | true                |
+| The advanced extractor | Own basic     | false       | true           | false               |
+| The advanced extractor | Own advanced  | false       | false          | true                |
+| Anything else          | Own basic     | false       | true           | false               |
+| Anything else          | Own advanced  | false       | true           | false               |
+
+The Basic tests are `BaseHasEmptyMetalSpotForBasic` and `CanFindMetalSpotToBuildBasic`, and
+the Advanced tests are their twins. "Anything else" was a Geothermal Plant, a power plant,
+and an Advanced Air Factory. While every spot was empty, the four tests were true and
+`AllMetalSpotsFull` was false on each entry. Legion's own extractors gave a Legion army the
+same answers, with a power plant as "anything else". Three things follow:
+
+- **The Basic tests ask only whether a spot is empty.** On an advanced extractor's entry
+  they are false over the army's own basic extractors, though the advanced one can go
+  there. Give that entry the Advanced tests. **Reported (dev team), 2026-12-28:** that is
+  how the code is meant to work. The entry's building decides only whether it would fit on
+  the empty spot.
+- **The last row is a defect.** Nothing that the army can build there makes more metal.
+  **Reported (dev team), 2026-12-26**, on the builds of that day: `AllMetalSpotsFull` counts
+  such a spot as open because the stock basic extractor lists the advanced one in
+  `replaceable_units` (PA bug 2459). With the planned fix, a spot with the AI's own extractor
+  is open only if the army can build one there that makes more. **Reported (dev team),
+  2026-12-28:** the Advanced tests run through the same code, and the fix covers them. They
+  were false here on 124758.
+- **An army with no advanced extractor in its unit list has nothing to upgrade to.** With
+  its own basic extractors on every spot, all four tests were false and `AllMetalSpotsFull`
+  was true, on every entry. On 124758 the Advanced tests were true and
+  `AllMetalSpotsFull` was false.
+
+**Before build 124761, the entry's building made no difference.** The engine read the
+unit-map keys `BasicMetalExtractor` and `AdvancedMetalExtractor` by name and judged every
+metal spot with the two units they name, and read `GeothermalPlant` in the same way for
+energy spots. **Tested** on 124758: every entry above gave the same answers. Over the
+army's own basic extractors the Basic tests were false and the Advanced ones true. Over its
+own advanced extractors it was the other way round. `AllMetalSpotsFull` was false in both
+cases.
+
+On those builds a Commander spec can name two other keys, as Legion Expansion's base
+Commander does:
 
 ```json
 "ai_metal_extractor_names": {
@@ -686,68 +730,66 @@ Expansion's base Commander does:
 }
 ```
 
-The engine then looks those keys up in the AI's unit map and uses their units in place
-of the stock pair's. The server log has one line for each key, such as
+The server log then has a line for each key, such as
 `Found faction replacement 'BasicMetalExtractor' => 'LegionEcoBasicMetalExtractor'`.
-The lines were seen in the server logs of Legion AI games on the labs build 124743
-(2026-12-03) and of a Bugs and Exiles AI game on the labs build 124751 (2026-12-10). No
-stock spec sets the key. GW-AI-Overhaul writes it onto the Commanders of its faction armies. In
-`server.exe` the key sits immediately before `basic` and `advanced`, and the three
-unit-map keys sit in one run; `npm run refresh:vocabulary` asserts both, and the log
-messages.
+Build 124761 ignores `ai_metal_extractor_names` (**Reported (dev team), 2026-12-26**), and
+its `server.exe` holds neither that name nor the message. **Tested:** a Legion army under
+the stock Absurd AI and one under Q-Uber both built basic and advanced extractors there,
+with no such line in the log. No stock spec sets the key. A mod must keep it while players
+can have an older build.
 
-What the names change in play has not been isolated. In games where the Commander spec
-lacked them, a stock Absurd AI still built its faction's metal-spot buildings: Legion
-extractors on the labs build 124749 on 2026-12-07, and Replicate's metal-spot factories
-on the labs build 124753 on 2026-12-15, at the same count as in a game with the names.
-**Inferred (behaviour).** The checks in those games were sized by the stock extractors:
-the stock unit map's two keys name them, and both mods' unit lists hold the stock
-units. No game compared the two sizings on one map.
+**A key that names no unit** stops only the entries that use it. **Tested:** an
+`AdvancedMetalExtractor` key named a spec that does not exist, in a four-minute game of
+Absurd against Hard. On 124761 each army had 5 basic extractors. On 124758 neither had any,
+and the log had 1,410 lines of
+`One or both metal extractor names did not resolved to a spec. This is bad!`. Before build
+124761, a base keeps no metal spots at all when either key resolves to no spec. That is
+about the spec, not about what the army can build: on the labs build 124754, on
+2026-12-16, two armies whose unit list lacked the unit, but whose key named a spec that
+existed, had 7 and 6 extractors after 6 minutes 20 seconds.
 
-**A key that names no unit.** If either key resolves to no spec, the base keeps no metal
-spots at all, so the AI builds no extractor of either tier, and the server log has
-`One or both metal extractor names did not resolved to a spec. This is bad!` at each
-retry. The dev team read this on the labs build 124754 and said the release has the same
-path in an older form. In `server.exe` the message sits immediately after
-`BaseManager::updateSpotData`. **Tested:** on the labs build 124754, on 2026-12-16, in
-one Galactic War battle for each arm, under GW-AI-Overhaul. In the first, the
-`AdvancedMetalExtractor` key of two allied armies named a spec that no file supplied.
-Each had no basic extractor and one factory after 9 minutes 40 seconds of game time,
-and each logged the message about 14,000 times a minute. In the second, the spec
-existed and the armies' unit list lacked the unit. The two armies had 7 and 6
-extractors at 6 minutes 20 seconds. So a key fails when its spec does not exist, not
-when the army cannot build the unit.
+**An army that can build nothing on a kind of spot keeps no spots of that kind.** For metal,
+the four tests are then false and `AllMetalSpotsFull` is true. For energy,
+`BaseHasEmptyEnergySpot` and `CanFindEnergySpotToBuild` are false and `AllEnergySpotsFull`
+is true. **Tested** with unit lists that lacked the extractors or the Geothermal Plant, with
+extractors whose `feature_requirements` is `none`, and with a Legion army, whose unit list
+holds the plant though no Legion unit can build it. On 124758 only the extractors with no
+requirement gave this answer. The rest of these armies had their spots.
 
-**The kept list.** Each base keeps its own list of metal spots. Of the spots in the
-base's range ([which build a claim describes](#which-build-a-claim-describes) says which
-those are), it keeps the ones where the basic extractor passes the terrain check,
-whether or not the army can build that extractor. That is the unit the
-`BasicMetalExtractor` key names, or the one the Commander's `ai_metal_extractor_names`
-gives. It drops any spot where the advanced extractor would overlap a control point
-(2026-12-19).
+**What an army can build follows the units that it has.** **Reported (dev team),
+2026-12-26:** that includes what it can reach through its factories and fabbers, and the
+list shrinks when the only unit that could reach a building dies. **Tested:** the energy
+tests of the Legion army turned round when it got one MLA Advanced Air Fabber, and turned
+back when that fabber died.
 
-**When a spot is open.** The check asks the game which structures stand on the spot's
-box, then what the AI's army knows of each one. The dev team read this on `main`.
+**The kept list.** Each base keeps its own list of the spots in its range
+([which build a claim describes](#which-build-a-claim-describes) says which those are) where
+the building that would go there passes the terrain check (**Reported (dev team),
+2026-12-28**). Before build 124761 the basic extractor decided that, whether or not the army
+could build it. **Reported (dev team), 2026-12-19:** a base also dropped any spot where the
+advanced extractor would overlap a control point. Whether build 124761 still does that has
+not been said.
+
+**When a spot is open.** The check asks the game which structures stand on the spot's box,
+then what the AI's army knows of each one. **Reported (dev team)**, read on `main` before
+124761:
 
 - A dead unit, which is a wreck, does not block.
 - A structure blocks if the army has it in sight, as a radar blip, or as a ghost, which
   is a structure it has seen before. A structure the army has never seen blocks only
   while it is on radar.
-- One of the AI's own structures does not block if the unit that sizes the check lists
-  it in `replaceable_units`. A structure of any other army blocks, ally or enemy,
-  finished or not. So does one of the AI's own reservations.
+- One of the AI's own structures does not block if the unit that the spot is judged with
+  lists it in `replaceable_units`. From build 124761 that no longer opens a spot with the AI's
+  own advanced extractor to the basic one (the second row of the table above). A structure of
+  any other army blocks, ally or enemy, finished or not. So does one of the AI's own
+  reservations.
 
-Three things follow:
+Four things follow:
 
 - **A structure the AI saw once blocks its spot for as long as it stands, with no time
   limit.** The check reads the structures that stand and the army's state for each. It
   does not read the [threat memory](#threat-memory). The dev team inferred, and did not
   trace, that a structure destroyed out of sight stops blocking at once (2026-12-19).
-- **The Basic tests pass on a spot that holds only the AI's own advanced extractor.**
-  `BaseHasEmptyMetalSpotForBasic` and `CanFindMetalSpotToBuildBasic` are sized by the
-  basic extractor, and the stock basic extractor lists the advanced one in
-  `replaceable_units`. The Advanced tests are sized by the advanced extractor, which
-  lists the basic one, so a spot with the AI's own basic extractor is open for them.
 - **An open spot can be out of a builder's reach.** `BaseHasEmptyMetalSpotForBasic` does
   not read the builder, and `CanFindMetalSpotToBuildBasic` does. The first true and the
   second false in one group of a fabber item means metal that this fabber cannot get to,
@@ -761,53 +803,80 @@ Three things follow:
   if both pay, and 114% if only the advanced one does. No side can go on spending more than
   it earns. A reading of one army's metal income as an upgrade finishes would settle it.
 
-**Energy spots, from build 124743.** The build that the dev team read, 124754, uses one
-more key in the same way. `GeothermalPlant` decides whether energy spots count at all,
-and sizes every energy-spot check, whatever the entry builds. If it resolves to no spec,
-no base ever has a free energy spot: `BaseHasEmptyEnergySpot` and
-`CanFindEnergySpotToBuild` are false, and `AllEnergySpotsFull` is true. The release that
-the dev team compared has no energy-spot code.
+**A spot under water counts as taken for an army of land fabbers.** **Reported (dev team),
+2026-12-19 and 2026-12-23:** away from the main base, that is so once the army has a
+finished fabber on the planet and none that is air or naval. The rule is in the
+`BaseHasEmpty` tests and in the count of how full a base is, not in the `CanFind` tests.
+**Tested** on Headwind, at a base that was not the main one, with the same answers on both
+builds and for energy spots as for metal:
 
-Energy spots are rare so far. On build 124758, three of the game's own systems have them:
-Nomad (2), Pier LE (4), and Shallows LE (2). **Reported (dev team), 2026-12-26:** generated
-planets will get one for every 30 metal spots, in no build yet. `AllEnergySpotsFull` will get
-the planned rule of `AllMetalSpotsFull` (PA bug 2459), with energy instead of metal.
+| The army's fabbers | The spot                        | `BaseHasEmpty` test | `CanFind` test  |
+| ------------------ | ------------------------------- | ------------------- | --------------- |
+| Land               | In deep water                   | false               | false           |
+| Land               | In water, 8 from a landing zone | false               | true            |
+| Land and air       | In deep water                   | true                | false, for land |
+| Air                | In deep water                   | true                | true            |
+
+So `BaseHasEmpty` can also be the false one of the two. With the deep spots, the army with
+only a land fabber founded four more bases in about a minute, and no spot was open to it at
+any of them. **Reported (dev team), 2026-12-28**, for builds 124758 and 124761 and `main`: the
+AI picks the place for a base by the number of spots there, and looks at water only once the
+base exists. With only land fabbers the new base then counts as full at once, so the AI goes
+on to found the next one. The same answer names two known faults of the water rule. Amphibious
+and hover fabbers don't count as able to reach water (PA bug 2138), and spots on land count as
+free when the army has only naval fabbers (PA bug 2137).
+
+**Energy spots.** Build 124743 is the first one known to have the energy-spot tests, and
+from 124761 the AI uses and counts energy spots like metal ones (**Reported (dev team),
+2026-12-28**). Three of the game's own systems have them placed by hand: Nomad (2), Pier LE
+(4), and Shallows LE (2). Generated planets have them from 124761. **Tested:** each of 31
+planets in nine generated systems got one for every full 30 metal spots, without counting
+the metal spots at its landing zones. A planet with mirrored metal was not among them. On
+124758, the five planets of two of those systems got none. With every third metal spot of
+Duat turned into an energy spot, a stock Absurd and a Q-Uber army each had one Geothermal
+Plant after five minutes, on both builds.
 
 **What else reads the kept list.** Besides the spot conditions, three decisions:
 
 - **How full a base is**, which is the share of its kept spots that are taken. A base
-  with no kept spots counts as full. With the stock extractors, a spot that holds only
-  the AI's own advanced extractor counts as taken here (2026-12-19), while the Basic
-  tests read it as open (2026-12-17). The dev team says that split comes from the
-  content, not the code: the stock basic extractor lists the advanced one in
-  `replaceable_units`, and not the other way round. They infer that extractors with
-  other lists behave differently. The AI's wish to found a base for metal reads this
-  figure; the note on `UnableToExpand` in
-  [engine vocabulary](engine-vocabulary.md#build-condition-types) has that rule.
-- **A move of the main base for spots.** While the army has no factory and no metal
-  production on the planet, and the main base has no open kept spot, the AI moves the
-  main base to the nearest base that has one. Here, and in the next decision, a spot
-  that holds only the AI's own advanced extractor counts as open, with the stock
-  extractors (2026-12-19). If no base has one, the main base stays.
-  While this holds, the two factory reasons for a move are not tried: that the main
-  base cannot build the first factory, or any starting factory. This move is separate
-  from the move of an Inactive main base under
-  [which base an item is measured against](#which-base-an-item-is-measured-against).
-- **A new base as the main base.** A new base becomes the main base when the army has
-  no factory on the planet, and the main base has no open kept spot or cannot build a
-  starting factory. Neither the new base's own spots nor the army's metal production is
-  checked. A second rule makes a new base the main base for the first-factory reason.
+  with no kept spots counts as full. A spot that holds only the AI's own advanced extractor
+  counts as taken here (**Reported (dev team), 2026-12-19**). The AI's wish to found a base
+  for resources reads this figure; the note on `UnableToExpand` in
+  [engine vocabulary](engine-vocabulary.md#build-condition-types) has that rule. A kind of
+  spot counts only for an army that can build on it. **Tested** with four armies, on a flat
+  map whose only spots were four of one kind, far from both starts. With metal, the army
+  with every building and the one without the Geothermal Plant founded a base in the first
+  minute. The one without extractors and the one with neither did not. With energy, it was
+  the army with every building and the one without extractors. On 124758 all four founded
+  one, for either kind.
+- **A move of the main base for spots.** **Reported (dev team).** While the army has no
+  factory and no metal production on the planet, and the main base has no open kept spot,
+  the AI moves the main base to the nearest base that has an empty one. If no base has one,
+  the main base stays. Before build 124761, a spot that holds only the AI's own advanced
+  extractor counted as open here. This move is separate from the move of an Inactive main
+  base under [which base an item is measured against](#which-base-an-item-is-measured-against).
+- **A new base as the main base.** **Tested** with a Commander that had no factory, and
+  three new bases one after the other, far from the start and from each other:
 
-So on a planet with no metal spots, an army with no factory and no metal production
-there does not move its main base, for spots or for a factory, and each new base it
-founds becomes the main base until it has a factory.
+  | The spots, and the army                       | Became the main base on 124758 | On 124761  |
+  | --------------------------------------------- | ------------------------------ | ---------- |
+  | At the first new base                         | The first                      | The first  |
+  | At the second                                 | The first, then the second     | The second |
+  | At none of the three                          | Each of the three              | None       |
+  | At the second, of a kind the army can't use   | The first, then the second     | None       |
+  | At the second, and no basic factory is listed | Each of the three              | Each       |
 
-Three more points on the moves are from the dev team's answer of 2026-12-23, read from
-`main` and the labs build of that day. An open energy spot counts like an open metal spot
-for them on the labs build. Once an army has a finished fabber and none that is air or
-naval, it ignores metal under water at every base but the main one. And nothing stops the
-main base from going back and forth: in a game on Headwind on the labs build 124757, a
-Q-Uber 1v1 army's main base went through bases 0, 8, 0, 9, 0, 25, 0, and 8.
+  So from 124761 a new base takes over for its spots only if it has an open one that the
+  army can use. The second row was the same with metal and with energy. In the last row the
+  AI's build list had no entry for a basic factory. **Reported (dev team), 2026-12-22:** an
+  army with no factory also makes a new base the main one when the main base cannot build
+  any of the four basic factories, and that check reads the build list, not what the army's
+  builders can make.
+
+Two more points on the moves are from the dev team's answer of 2026-12-23. An open energy
+spot counts like an open metal spot for them. And nothing stops the main base from going
+back and forth: in a game on Headwind on the labs build 124757, a Q-Uber 1v1 army's main
+base went through bases 0, 8, 0, 9, 0, 25, 0, and 8.
 
 **An army whose main base has no open spot when its first factory starts can go without
 metal.** The move for spots needs an army with no factory, and a Commander on a shared
@@ -847,7 +916,10 @@ everything except emergency power, Harrow had 38.7 extractors at 510 seconds, ag
 before. The longest pause between two new bases fell from 142 to 72 seconds. It takes few
 fabbers from other work, because only one or two spots are open at any time.
 
-**What counts the planet's spots instead.** The start location, scouting, the landing
+**What counts the planet's spots instead.** From build 124761, energy spots count here as
+metal spots do (**Reported (dev team), 2026-12-28**), and a planet's metal adds nothing to its
+value for an army that can't build on it (**Reported (dev team), 2026-12-26**). The rest of
+this paragraph was read before that build. The start location, scouting, the landing
 site on another planet, the search for where to found a base, a planet's value, and the
 checks of whether the AI has intel on the whole planet count the planet's metal spots,
 not a base's list. The start location, the planet's value and the whole-planet intel
@@ -2046,11 +2118,12 @@ What these documents say about the engine comes from more than one build of it.
 |                                | planet, and on nuke targets. Every **Tested:** note from 2026-12-23 to         |
 |                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
 |                                | it.                                                                            |
-| Steam `labs`, 124758           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | Every **Tested:** note from 2026-12-26 to 2026-12-28 that names no other       |
+| Steam `labs`, 124758           | Every **Tested:** note from 2026-12-26 to 2026-12-28 that names no other       |
 |                                | build, and all that was seen or measured on those days, is from games on it.   |
-| Steam `labs`, 124761           | The **Tested:** notes of 2026-12-28 on unit-type expressions and on an AI with |
-|                                | no usable fabber build are from games on it and on 124758.                     |
+| Steam `labs`, 124761           | The build the whitelists, layout claims and error strings were last read from. |
+|                                | The **Tested:** notes of 2026-12-28 on unit-type expressions, on an AI with no |
+|                                | usable fabber build, on metal and energy spots, and on placement rules for an  |
+|                                | extractor are from games on it and on 124758.                                  |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
 These documents do not record which build players have now, because each PA update changes
@@ -2063,7 +2136,7 @@ Steam's own number, not the PA build number.
 
 **Reported (dev team).** The dev team said on 2026-12-01 that their answers were read
 from `main`, then checked the build-condition reference against the source of the public
-release. For build conditions, the builds of that day differed in these ways:
+release. For build conditions, the builds of that day differed in the first two of these ways:
 
 - **Metal spots, on `main` that day and in build 124755 and later.** These builds put a
   metal spot on a base's [kept list](#a-bases-metal-and-energy-spots) only if its centre
@@ -2078,8 +2151,9 @@ release. For build conditions, the builds of that day differed in these ways:
   energy-spot tests, and the others of that day did not: `AllEnergySpotsFull`,
   `BaseHasEmptyEnergySpot` and `CanFindEnergySpotToBuild`. Every later build that
   `npm run refresh:vocabulary` has read has them too. On a build without them, a
-  condition that uses one is an unrecognised test, so it never passes. What sizes them is
-  under
+  condition that uses one is an unrecognised test, so it never passes.
+- **The metal and energy tests, from build 124761.** They judge a spot with the building
+  that the entry builds, and an army has only the kinds of spot that it can build on. See
   [a base's metal and energy spots](#a-bases-metal-and-energy-spots).
 
 Two more differences on `main` change what the AI gets to see, not how a condition works.
@@ -2889,6 +2963,15 @@ stock Absurd AI.
   0 it was 5,500 times. `CanFindMetalSpotToBuildBasic` passing at those moments suggests
   that it does not read `buffer`. Which spots do this was not found.
 
+**An extractor that needs no metal spot follows both rules.** **Tested:** on the labs builds
+124758 and 124761, on 2026-12-28, with one item for the Commander and a bot fabber, on a flat
+map with three metal spots at the start. The basic extractor had `feature_requirements`
+`none`, as GW-AI-Overhaul's Planetary Excavation Commander gives it, and the item had
+`CanFindPlaceToBuild` for its only condition. In 90 seconds the army had 14 or 15 extractors.
+With a `threat` rule that no site meets it had none, and with such a `unit_count_rules` rule
+it had none. The stock extractor, on `CanFindMetalSpotToBuildBasic`, went on all three spots
+in each case.
+
 ---
 
 ## 8. Unit maps
@@ -2929,10 +3012,10 @@ resolves: the server crashes when it lands (see
 [no usable fabber build](#no-usable-fabber-build)).
 
 Some keys are **required by the engine**, because C++ looks them up by name:
-`BasicMetalExtractor` and `AdvancedMetalExtractor`, which size every metal-spot check,
-and on a build with energy spots `GeothermalPlant`, which does the same for them (see
-[a base's metal and energy spots](#a-bases-metal-and-energy-spots)), plus
-`ControlModule` and the basic factory and launcher keys.
+`ControlModule` and the basic factory and launcher keys. Before build 124761,
+`BasicMetalExtractor` and `AdvancedMetalExtractor` are too, since every metal spot is judged
+with the units they name, and `GeothermalPlant` is for energy spots (see
+[a base's metal and energy spots](#a-bases-metal-and-energy-spots)).
 
 ### Unit-type expressions
 
@@ -3911,8 +3994,8 @@ Error strings worth grepping a server log for:
 | `PlatoonTemplateSpecList: No units specified for `      | a template with an empty or missing `units`      |
 | `active count higher than instance count`               | an `instance_count` was exceeded                 |
 
-Note the engine's own typos - `singlular`, and `did not resolved` in the metal-extractor
-message, `One or both metal extractor names did not resolved to a spec. This is bad!`
+Note the engine's own typos - `singlular`, and `did not resolved` in a message of the builds
+before 124761, `One or both metal extractor names did not resolved to a spec. This is bad!`
 (see [a base's metal and energy spots](#a-bases-metal-and-energy-spots)). Grep for them
 as spelled.
 
@@ -3948,6 +4031,10 @@ and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in the rel
 and `main`. [Tests here](#when-a-commander-drops-its-build) show both effects, but not the
 number 400. The answers do not say whether the release has them. The rows on the unit cap are
 from its answer of 2026-12-28, which does not name a build or say whether the release has them.
+The row on the Advanced metal-spot tests, and what the row above it says of build 124761, are
+from [tests here](#a-bases-metal-and-energy-spots). The bug number in the former is from the
+dev team's answer of the same day, and so are the three rows after it, on spots under water and
+on naval fabbers.
 
 | Area           | Defect                                                                                                                                                                                  | Said logged |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -3980,7 +4067,11 @@ from its answer of 2026-12-28, which does not name a build or say whether the re
 | Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                         | yes         |
 | Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                   | yes         |
 | Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                         | yes         |
-| Conditions     | With the stock extractors, `AllMetalSpotsFull` stays false even when every spot in the AI's bases has its own advanced extractor (PA bug 2459).                                         | yes         |
+| Conditions     | `AllMetalSpotsFull` stays false when every spot has the AI's own advanced extractor (PA bug 2459). From build 124761, only on an entry for a building that needs no metal spot.         | yes         |
+| Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot (PA bug 2459).                                          | yes         |
+| Expansion      | The place for a base is picked by its spots, water ones too. With only land fabbers such a base is full at once, so the AI founds one base after the other.                             | no          |
+| Conditions     | Amphibious and hover fabbers don't count as able to reach a spot under water (PA bug 2138).                                                                                             | yes         |
+| Conditions     | Spots on land count as free when the army has only naval fabbers (PA bug 2137).                                                                                                         | yes         |
 | Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                      | yes         |
 | Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                     | yes         |
 | Unit cap       | At the cap the AI stops building scouts and orbital fabbers, so AIs on separate planets may never find each other (PA bug 1499).                                                        | yes         |

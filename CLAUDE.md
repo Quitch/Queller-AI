@@ -105,8 +105,10 @@ Public Branch, so it accepts an engine feature before players have it. `docs/ai-
 The energy-spot tests came with build 124743. On an older build such a condition is an
 unknown test and never passes, so the condition group that holds it never passes there.
 The reference says only that each reads `boolean`, so the contract checks that, and
-refuses `CanFindEnergySpotToBuild` in a platoon build on the assumption that it reads the
-builder like its metal-spot twins (`LABS_ONLY` in `scripts/lib/condition-reference.js`).
+refuses `CanFindEnergySpotToBuild` in a platoon build, where it stops the server
+(`LABS_ONLY` in `scripts/lib/condition-reference.js`). From build 124761 a metal or energy
+spot test judges the spots with the building that its entry builds, so the same test can
+give two entries different answers (`docs/ai-engine.md`, "A base's metal and energy spots").
 
 The validator is **stricter than the engine on purpose**, so that each name has one
 spelling for greps, for GW-AI-Overhaul's by-name operations and for diffs between tiers.
@@ -140,7 +142,7 @@ such as a function name, passes. So the refresh lists, by category, each value f
 binary that it adds to the snapshot on disk or removes from it. Read that list from the
 first refresh after a patch: the next refresh compares with this one's output and lists
 nothing. The anchors are those of Steam's `labs` builds 124750, 124751, 124754, 124755,
-124757, and 124758.
+124757, 124758, and 124761.
 
 The same command also writes **`docs/engine-vocabulary.md`** — the human-readable half.
 Every whitelist, the JSON keys it governs, how often the base game's own AI data uses
@@ -639,8 +641,10 @@ without new evidence and a new ruling.
   look dead. But GW-AI-Overhaul's Planetary Excavation Commander
   (`ui/main/game/galactic_war/cards/nem_start_planetary.js` in that repo) turns those
   entries into ordinary placed structures gated by `CanFindPlaceToBuild`, which reads the
-  entry's `placement_rules`. So the rules probably apply in Galactic War; this is
-  inferred, not tested in game. Ruled 2026-12-01. The card selects the entries by
+  entry's `placement_rules`. A `threat` rule does stop an extractor that needs no metal
+  spot, which is what the card makes of them. That was tested on 2026-12-28 with a spec
+  edited in the same way, not with the card (section 7). Ruled 2026-12-01. The card selects
+  the entries by
   `to_build` (`BasicMetalExtractor`, `AdvancedMetalExtractor`). It removes a metal-spot
   test only where the whole test object matches,
   `{ "test_type": "CanFindMetalSpotToBuildBasic", "boolean": true }` (or `...Advanced`),

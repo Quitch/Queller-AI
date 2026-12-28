@@ -297,44 +297,6 @@ const ADJACENCY = {
     protects: "Defaults and switched-off conditions",
     contains: "BuildCondition: Unknown alliance type %s",
   },
-  // docs/ai-engine.md "A base's metal and energy spots" - the strings behind the
-  // engine's read of the extractor and Geothermal Plant keys by name, and behind the
-  // commander key that renames the extractors. These four entries are expected to fail
-  // one day: the PA dev team plans to remove that read and the key (issue #427). A
-  // failure here on a new build is the sign that the build has the change. Do the
-  // checks in that issue before you edit the section or these entries. The key run is
-  // that of the builds that have `GeothermalPlant`.
-  extractor_replacement_log: {
-    protects: "A base's metal and energy spots",
-    tracking: "#427",
-    sequence: [
-      "/platoon_builds",
-      "Found faction replacement 'BasicMetalExtractor' => '",
-      "Found faction replacement 'AdvancedMetalExtractor' => '",
-    ],
-  },
-  extractor_unresolved_log: {
-    protects: "A base's metal and energy spots",
-    tracking: "#427",
-    sequence: [
-      "BaseManager::updateSpotData",
-      "One or both metal extractor names did not resolved to a spec. This is bad!",
-    ],
-  },
-  extractor_names_key: {
-    protects: "A base's metal and energy spots",
-    tracking: "#427",
-    sequence: ["ai_metal_extractor_names", "basic", "advanced"],
-  },
-  spot_keys_read_by_name: {
-    protects: "A base's metal and energy spots",
-    tracking: "#427",
-    sequence: [
-      "BasicMetalExtractor",
-      "AdvancedMetalExtractor",
-      "GeothermalPlant",
-    ],
-  },
 };
 
 function splitPlacementRun(run, observed) {

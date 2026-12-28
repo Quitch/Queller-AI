@@ -210,7 +210,68 @@ const COMMANDER_OFF_PLANET_TESTED =
   "seconds. Harrow stayed the stronger side in both, and neither test was ever " +
   "true. Planet weapons were not tested.";
 
+// The metal and energy spot tests, on both builds, on 2026-12-28 (issue #427).
+const SPOT_BUILDS =
+  "On Steam's `labs` builds 124758 and 124761, on 2026-12-28: ";
+const SPOT_LINK =
+  "[A base's metal and energy spots](ai-engine.md#a-bases-metal-and-energy-spots) has " +
+  "the results.";
+const NO_EXTRACTOR = "An army that can build no extractor gets false there. ";
+const SPOT_BASIC =
+  SPOT_BUILDS +
+  "on 124758 a spot with only the AI's own advanced extractor was open to this test. On " +
+  "124761 only an empty spot was, whatever the entry built. " +
+  NO_EXTRACTOR +
+  SPOT_LINK;
+const SPOT_ADVANCED =
+  SPOT_BUILDS +
+  "a spot with only the AI's own basic extractor was open to this test, but on 124761 not " +
+  "on an entry for the basic extractor. One with its own advanced extractor was not, but " +
+  "on 124761 it was open on an entry for a building that needs no metal spot (PA bug " +
+  "2459). " +
+  NO_EXTRACTOR +
+  SPOT_LINK;
+const SPOT_BUILDER =
+  " An orbital, an advanced air, and an advanced bot fabber and the Commander all passed " +
+  "it on open ground, on both builds, so the test does not refuse an orbital fabber.";
+const NO_PLATOON = " In a platoon build it stopped the server on both builds.";
+
 const TESTED = {
+  BaseHasEmptyMetalSpotForBasic: SPOT_BASIC,
+  BaseHasEmptyMetalSpotForAdvanced: SPOT_ADVANCED,
+  CanFindMetalSpotToBuildAdvanced: SPOT_ADVANCED,
+  AllMetalSpotsFull:
+    SPOT_BUILDS +
+    "with the AI's own advanced extractor on every spot, it was false on an Advanced Air " +
+    "Factory's entry on both builds, and true on an extractor's entry on 124761. An army " +
+    "that can build no extractor gets true on 124761. " +
+    SPOT_LINK,
+  BaseHasEmptyEnergySpot:
+    SPOT_BUILDS +
+    "true while one of a base's two energy spots was free, and false with the AI's own " +
+    "Geothermal Plant on both. On 124761 an army that can't build the plant gets false. " +
+    "It worked in a platoon build. " +
+    SPOT_LINK,
+  CanFindEnergySpotToBuild:
+    SPOT_BUILDS +
+    "as `BaseHasEmptyEnergySpot`, but it reads the builder: at a spot in deep water it was " +
+    "false for a land fabber and true for an air fabber." +
+    SPOT_BUILDER +
+    NO_PLATOON +
+    " " +
+    SPOT_LINK,
+  AllEnergySpotsFull:
+    SPOT_BUILDS +
+    "false while one of a base's two energy spots was free, and true with the AI's own " +
+    "Geothermal Plant on both. On 124761 an army that can't build the plant gets true. " +
+    "It worked in a platoon build. " +
+    SPOT_LINK,
+  UnableToExpand:
+    "The bases that an AI founds, not the test itself. " +
+    SPOT_BUILDS +
+    "on 124761 an AI founded a base for metal or energy only if its army could build on " +
+    "that kind of spot. On 124758 each army founded one. " +
+    SPOT_LINK,
   PotentialEnergyEfficiency:
     "On Steam's `labs` build 124757, on 2026-12-23, as the only rule for power plants " +
     "in Harrow, an AI under development. On Skaro it had 9 plants and 6 extractors by " +
@@ -394,7 +455,10 @@ const TESTED = {
     "what is built on the same planet, and add `EnemyOrbitalPresenceOnPlanet` for an " +
     "answer to an enemy from orbit.",
   CanFindMetalSpotToBuildBasic:
-    "On Steam's `labs` build, 124757, on 2026-12-23: 30 games between stock AIs on " +
+    SPOT_BASIC +
+    SPOT_BUILDER +
+    NO_PLATOON +
+    " On Steam's `labs` build, 124757, on 2026-12-23: 30 games between stock AIs on " +
     "Headwind, where the metal near the starts is under water, had `debug` on probe " +
     "entries for this test and `BaseHasEmptyMetalSpotForBasic`. In some of them the " +
     "starts were moved closer to the metal. The test never passed for a bot or vehicle " +
@@ -949,7 +1013,8 @@ add(
       "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
       "In build 124755 and later, a metal spot counts for a point only if its centre " +
       "is inside that radius; build 124743 and older count spots up to about 1.7 base " +
-      "radii away.",
+      "radii away. From build 124761, energy spots count like metal spots " +
+      "(**Reported (dev team), 2026-12-28**).",
     PlanetHasUseablePlanetWeapon:
       "True when the planet has control points and every one it started with " +
       "still exists. Free points, built Catalysts, who controls the weapon and " +
@@ -1405,8 +1470,8 @@ add(["AllMetalSpotsFull"], {
     " **Reported (dev team), 2026-12-26:** with the stock extractors, a spot with " +
     "the AI's own advanced extractor still counts as open here, because the basic " +
     "one lists it in `replaceable_units`. So it stays false when every spot in " +
-    "those bases has one, in the release of that day (124755), labs, and `main` " +
-    "(PA bug 2459). With the planned fix, a spot with the AI's own extractor is " +
+    "those bases has one, in the release of that day (124755), build 124758, and " +
+    "`main` (PA bug 2459). With the planned fix, a spot with the AI's own extractor is " +
     "open only if the army can build one there that makes more metal.",
 });
 add(["CanFindPlaceToBuild"], {
@@ -1592,26 +1657,27 @@ add(["HasPersonalityTag"], {
   note: "The tag is matched case-insensitively.",
 });
 
-// A tested note for a name that no add() call lists would never be printed.
-for (const name of Object.keys(TESTED)) {
-  if (!TEST_TYPE_REFERENCE[name]) {
-    throw new Error(
-      `condition-reference: TESTED names ${name}, which has no entry`
-    );
-  }
-}
-
 // Tests that came with build 124743, so the whitelist holds them only when the vocabulary
 // was last extracted from that build or a later one: the energy-spot counterparts of the
 // metal-spot tests, each reading only `boolean`. The reference names them and gives no
 // timing or scope, so they carry no entry; LABS_ONLY, below, holds what build-contract.js
-// checks for them instead. On an older build a condition that uses one is an unknown
-// test, which never passes.
+// checks for them instead, and what a game showed. On an older build a condition that uses
+// one is an unknown test, which never passes.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
   "BaseHasEmptyEnergySpot",
   "CanFindEnergySpotToBuild",
 ];
+
+// A tested note for a name that neither an add() call nor
+// NOT_IN_REFERENCE lists would never be printed.
+for (const name of Object.keys(TESTED)) {
+  if (!TEST_TYPE_REFERENCE[name] && !NOT_IN_REFERENCE.includes(name)) {
+    throw new Error(
+      `condition-reference: TESTED names ${name}, which has no entry`
+    );
+  }
+}
 
 // Task names `OnTaskType` accepts that the task-type whitelist lacks. The reference
 // lists `Commander` for that test, and the dev team confirmed the public release accepts
@@ -1620,10 +1686,8 @@ const NOT_IN_REFERENCE = [
 const ON_TASK_TYPE_ONLY = ["Commander"];
 
 // What the build contract checks for the tests in NOT_IN_REFERENCE, in the shape of a
-// TEST_TYPE_REFERENCE entry without timing or scope. CanFindEnergySpotToBuild is the
-// counterpart of the metal-spot tests that read the builder, so it is taken to read the
-// builder too, which no source states: the check that follows from it, an error in a
-// platoon build, is the stricter one.
+// TEST_TYPE_REFERENCE entry without timing or scope. Games showed that
+// CanFindEnergySpotToBuild reads the builder: see its TESTED note.
 const LABS_ONLY = Object.fromEntries(
   NOT_IN_REFERENCE.map((name) => [
     name,
@@ -1632,6 +1696,7 @@ const LABS_ONLY = Object.fromEntries(
       boolean: "expected",
       separators: [],
       usesBuilder: name === "CanFindEnergySpotToBuild",
+      tested: TESTED[name],
     },
   ])
 );

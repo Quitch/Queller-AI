@@ -763,7 +763,9 @@ function noteCell(category, notes, value) {
     parts.push(notes[value]);
   }
   const reference =
-    category.key === "test_type" ? TEST_TYPE_REFERENCE[value] : null;
+    category.key === "test_type"
+      ? TEST_TYPE_REFERENCE[value] || LABS_ONLY[value]
+      : null;
   if (reference && reference.note) {
     parts.push("**Reference:** " + reference.note);
   }
@@ -950,8 +952,9 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       "`main`, the engine's current development branch, and then checked by the dev " +
       "team against the source of the public release. They differed only in the " +
       "metal-spot search, and the notes on the metal-spot tests and on " +
-      "`HaveFullPlanetIntel` name the builds. The dev team tested nothing in it in a " +
-      "running game - " +
+      "`HaveFullPlanetIntel` name the builds. Build 124761 changed how the metal-spot " +
+      "tests judge a spot: their Tested notes say how. The dev team tested nothing in " +
+      "the reference in a running game - " +
       "see [which build a claim describes](ai-engine.md#which-build-a-claim-describes). " +
       "The correction of 2026-12-03 followed two games on the labs build that " +
       "disagreed with the notes on the two base counts and on the four " +

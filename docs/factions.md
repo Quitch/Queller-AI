@@ -163,9 +163,9 @@ No Exiles twin, so the entries are left out: Unit Cannon, Stryker, Mend, Colonel
 Catapult, Locusts, Icarus, Horsefly, Atlas, Zeus, Kaiju, Barnacle, Stinger, Single Laser
 Defense Tower, Pelter, Stingray, Bluehawk and Inferno. The Geothermal Plant has no Exiles
 twin either. The MLA orbital fabber can build it, so its `mla/` entry lists an Exiles
-army's orbital fabber as a builder. Untested: the metal-spot tests fail for a builder that
-does not move by pathing, and if `CanFindEnergySpotToBuild` does the same, an orbital
-fabber never passes it.
+army's orbital fabber as a builder. `CanFindEnergySpotToBuild` passes for an orbital fabber:
+see its note in [engine vocabulary](engine-vocabulary.md#build-condition-types). No Exiles
+army was tested.
 
 - **Stinger:** the Exiles mod has no basic anti-air bot.
 - **Single Laser Defense Tower:** the Exiles mod has one basic laser turret, which the
