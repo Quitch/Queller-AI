@@ -644,8 +644,8 @@ the AI has an active base there. The games leave three things open:
 To repeat them, make the fabber at orbital height, and read its position when it arrives,
 not where it comes to rest. Give each structure an `orientation` that is upright at its
 `location`, or `create_unit` can put it somewhere else. To keep the AI from building, add a
-condition that never passes to each stock entry. An empty `build_list` in every stock
-fabber file crashes the server at landing instead (see
+condition that never passes to each stock entry. Before build 124761, an empty
+`build_list` in every stock fabber file crashes the server at landing instead (see
 [no usable fabber build](#no-usable-fabber-build)).
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
@@ -2044,8 +2044,10 @@ What these documents say about the engine comes from more than one build of it.
 |                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
 |                                | it.                                                                            |
 | Steam `labs`, 124758           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | Every **Tested:** note from 2026-12-26 to 2026-12-28, and all that was seen or |
-|                                | measured on those days, is from games on it.                                   |
+|                                | Every **Tested:** note from 2026-12-26 to 2026-12-28 that names no other       |
+|                                | build, and all that was seen or measured on those days, is from games on it.   |
+| Steam `labs`, 124761           | The **Tested:** notes of 2026-12-28 on unit-type expressions and on an AI with |
+|                                | no usable fabber build are from games on it and on 124758.                     |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
 
 These documents do not record which build players have now, because each PA update changes
@@ -2919,8 +2921,9 @@ one file only; `validate:schema` rejects a tier with a key in two.
 That indirection is what lets one build list serve multiple factions. It is also what
 lets a faction be _absent_ without breaking anything: an unresolvable `spec_id` and a
 `unit_types` expression matching nothing both just mean the builds that used them never
-fire. The exception is an AI left with no fabber entry that resolves: the server crashes
-when it lands (see [no usable fabber build](#no-usable-fabber-build)).
+fire. The exception, before build 124761, is an AI left with no fabber entry that
+resolves: the server crashes when it lands (see
+[no usable fabber build](#no-usable-fabber-build)).
 
 Some keys are **required by the engine**, because C++ looks them up by name:
 `BasicMetalExtractor` and `AdvancedMetalExtractor`, which size every metal-spot check,
@@ -3276,26 +3279,32 @@ The stock networks' `outputToTypes` do depend on the order, as in
 probe is known for `outputToTypes`, as no build entry holds them.
 
 **Reported (dev team), 2026-12-16.** Three more details of the parser, from the same
-reading of the source and not tested:
+reading of the source. The third is tested, below:
 
 - **An unknown type name logs an error and counts as the empty set.** Section 7 has the
-  log line, for `Comander`. On `main` this has changed since: see
+  log line, for `Comander`. From build 124761 it stops the server instead: see
   [mistakes in an expression](#mistakes-in-an-expression).
 - **A blank expression is the empty set.**
-- **At the top level, `& X` on a type that no unit in the unit list carries empties the
-  whole expression**, also the part after a later `|`. The top level is outside brackets
-  and before the first `|`. Inside brackets, or after a `|`, such an `&` only makes its
-  own part empty. So `A & B | C` matches nothing in a game where no unit has `B`, and
-  `(A & B) | C` matches `C` there. A faction tag such as `Custom1` is a type of that
-  kind in a game without the faction's mod. Put brackets round each side of a `|`.
+- **Before build 124761, a top-level `& X` on a type that no unit in the unit list carries
+  empties the whole expression**, also the part after a later `|` (PA bug 2237). The top
+  level is outside brackets and before the first `|`. Inside brackets, or after a `|`,
+  such an `&` only makes its own part empty. So `A & B | C` matches nothing in a game
+  where no unit has `B`, and `(A & B) | C` matches `C` there. A faction tag such as
+  `Custom1` is a type of that kind in a game without the faction's mod. Put brackets
+  round each side of a `|`. From build 124761, only the part with the `&` is empty.
 
 On 2026-12-16 no expression in `pa/ai_queller/**`, or in the base game's `pa/ai` and
 `pa_ex1/ai`, had a top-level `&` before a top-level `|`, so the third detail changes
 nothing there. The base game's fabber `buildable_types` have that shape, as in
 `Land & Structure & Basic | Factory & Basic`, on types that stock units always carry. No
-validator checks for the shape. A game without Legion would test it: a `debug`
-`UnitCountOnPlanet` condition with `> 0` on `Commander & Custom1 | Commander` should be
-false at every check, beside one on `(Commander & Custom1) | Commander` that is true.
+validator checks for the shape.
+
+**Tested:** on 2026-12-28, in headless games of two AIs without Legion. A
+`UnitCountOnPlanet` condition with `> 0` on `Commander & Custom1 | Commander` was false at
+every check on build 124758, and true on 124761, in two games for each build. On
+`(Commander & Custom1) | Commander` it was true on both, in one game for each. The same day,
+in a Galactic War battle with Legion, four `buildable_types` of this shape gave their units
+an empty build list on 124758 and the expected one on 124761.
 
 **Faction tags are just unit types.** `Custom58` marks MLA/base-game units; `Custom1`
 marks Legion units. Gating content by faction is done by adding the tag to the unit
@@ -3303,10 +3312,11 @@ map's `unit_types` entries, not by adding conditions to build lists.
 
 #### Mistakes in an expression
 
-**Reported (dev team), 2026-12-23,** and not tested. On `main`, a mistake in a unit-type
-expression stops the server as soon as an AI reads the file. The server log names the
-file, the field, and the type. That day, neither Steam's `labs` branch nor the Default
-Public Branch had this change. These are mistakes:
+**From build 124761,** a mistake in a unit-type expression stops the server as soon as it
+reads the file, before the game starts. The dev team reported this on 2026-12-23, when no
+published build had it. **Tested:** on Steam's `labs` build 124761, on 2026-12-28, in a unit
+map, one headless start for each example below. Each one stopped the server. These are
+mistakes:
 
 | Mistake                                   | Example           |
 | ----------------------------------------- | ----------------- |
@@ -3315,8 +3325,16 @@ Public Branch had this change. These are mistakes:
 | A missing closing bracket                 | `(Land & Tank`    |
 | Something else missing or extra           | `Land &`, `Land)` |
 
+The server log names the file, the field, and the mistake. For `Land &` it has
+`Error decoding struct UnitMapSpec spec "/pa/ai/unit_maps/ai_unit_map.json": field "unit_types": missing term in "Land &"`.
+
+**A mistake in a unit or weapon spec stops the server too.** `Land &` and `Comander` in the
+`buildable_types` of a stock fabber did, and `Mobile &` in the `target_priorities` of a
+stock weapon, in one start each. So a unit mod can stop a game that way without any AI file.
+
 A build without the change reads `Land Tank` as `Land | Tank`, and an unknown name as the
-empty set. The dev team did not say what it does with the other two. To test the
+empty set. The dev team did not say what it does with the other two. On 124758 the server
+ran on with `Comander`, `(Land & Tank`, and `Land &`. To test the
 `Land Tank` reading on such a build, put `debug` `UnitCountOnPlanet` conditions with
 `> 0` on `Air Commander` and `Commander Air`: both should be true while the AI has its
 Commander and no air unit.
@@ -3324,21 +3342,13 @@ Commander and no air unit.
 The dev team found none of these mistakes in the stock AI files or in Queller's. A scan of
 both here on the same day agreed.
 
-**`Inferred (behaviour).`** Two things are not mistakes:
+Two things are not mistakes. On build 124761 the server ran on with both:
 
 - **A faction's type in a game without its mod.** The engine's own list of type names, in
   `server.exe`, has `Shield` and `Custom1` to `Custom58`, so it knows them whether or not a
-  unit carries them. In section 7's games without a `Custom1` unit, `Custom1` logged no
-  error. Queller's files use both types, and the dev team found no mistake in them.
-- **A blank entry in a network's `outputToTypes`.** The stock networks have them, and the
-  dev team found no mistake there.
-
-Confidence is high for both. A game without Legion, on the first build with the change,
-would settle them.
-
-**`Open question.`** Whether a mistake in a unit spec, such as in `buildable_types`, also
-stops the server: the dev team spoke only of files that an AI reads. A test unit with
-`Land &` there, on a build with the change, would settle it.
+  unit carries them.
+- **A blank expression,** in a unit map, in `buildable_types`, or in a network's
+  `outputToTypes`. The stock networks have blank entries.
 
 `validate:base-install` reports an unknown name in Queller's data. Its rule is stricter
 than the engine's: a base-game spec must carry the name, or a faction mod in
@@ -3913,9 +3923,9 @@ answers do not say whether the release has these defects. The rows on the first 
 landing, and on a changed lobby system are from its messages of 2026-12-22, which say that
 `main` and the release of that day, 124755, have all three. It had reproduced the first
 two, whose fixes had not started, and was fixing the third. The row on fabber builds is
-from [tests here](#no-usable-fabber-build) on the labs build 124757. The dev team found
-the cause in the code on 2026-12-23 and says that `main` has it too; the release was not
-tested. The row on the opening is from its answers of 2026-12-22 and 2026-12-23, read from
+from [tests here](#no-usable-fabber-build) on the labs builds 124757, 124758, and 124761. The
+dev team found the cause in the code on 2026-12-23; the release was not tested. The row on
+the opening is from its answers of 2026-12-22 and 2026-12-23, read from
 `main` and the labs build 124757. The rows on crossing and on naval attacks are from its
 answers of 2026-12-24, read from build 124757; it calls all five PA bugs open, and none
 was reproduced. The rows on advanced extractors and on nukes are from its answers of the
@@ -3952,7 +3962,7 @@ from its answer of 2026-12-28, which does not name a build or say whether the re
 | First base     | For a new unit on a planet with no AI base, if every spot is under more enemy than allied threat, the base goes to the planet's centre. An orbital radar there then crashes the server. | no          |
 | Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | no          |
 | Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
-| Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands (PA bug 2379).                                                   | yes         |
+| Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands. Fixed in build 124761 (PA bug 2379).                            | yes         |
 | Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).              | yes         |
 | Crossing       | A finished teleporter counts as `Land` strength, so a planet that has one asks for land units late (PA bug 1492).                                                                       | yes         |
 | Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                            | yes         |
@@ -4031,7 +4041,8 @@ whether 0 crashes in 3 holds.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-23, with changed copies of the
 stock AI data. If an AI has a unit map but no fabber entry whose `to_build` resolves to a
-unit, the server stops with an access violation when that AI lands. Its log has no line
+unit, the server stops with an access violation when that AI lands. Build 124761 has a
+fix, as this section says further down. The log has no line
 that names the cause, although every game ran with `--ai-log`. All 3 games in the client
 stopped, and the headless games of two AIs went as follows:
 
@@ -4056,11 +4067,18 @@ stopped, and the headless games of two AIs went as follows:
 
 Not tested: the release on Steam's Default Public Branch, 124755.
 
+**Fixed in build 124761. Tested:** on 2026-12-28, headless, with 13 starts for each build:
+five with no fabber entry at all, and two for each of the other ways to have none that
+resolves. On 124758 the server stopped in all 13, and on 124761 in none. Four more games on
+124761 ran on for five minutes. The log of 124761 still has no line for a key that is not in
+the unit map. A key whose unit file is missing gives `Error opening struct UnitSpec spec`, and
+one whose types match no unit gives `did not resolve to a singlular spec`.
+
 **Reported (dev team), 2026-12-23**, from the code: the AI keeps a set of the units that
 its fabbers can build, and connects it to the game's unit data only when it adds the first
 entry with a valid `to_build`. When it sets up its first base, it asks that set for a
 vehicle factory, and with no connection the server reads through an empty pointer. This is
-PA bug 2379, and `main` has it too. **`Open question.`** Why an AI with no unit map
+PA bug 2379. **`Open question.`** Why an AI with no unit map
 escapes. The dev team says that it has no vehicle factory to ask for, but the games
 without the factory keys stopped too. Games that remove more of the map's keys, half at a
 time, would settle it.
