@@ -78,8 +78,8 @@ unit that its entry builds; every `test_type`, `task_type`, `squad`, `base_sort`
 `placement_type`, world layer, influence type and comparison operator is one the engine
 recognises; every object key is one the engine reads; no JSON object has a duplicate key;
 every fabber and factory build entry has a list of builders; every unit-type expression is
-well formed, since the PA dev team reports that a mistake in one stops the server on
-`main` (`docs/ai-engine.md`, "Mistakes in an expression"); every placement rule in
+well formed, since a mistake in one stops the server from build 124761
+(`docs/ai-engine.md`, "Mistakes in an expression"); every placement rule in
 `unit_count_rules` has a `unit_type_string` that is not empty, since the engine does not
 apply a rule on an empty one; no build entry sits at
 `priority` 0 unless `SWITCHED_OFF` in `scripts/validate/ai-schema.js` names it; every
