@@ -10,12 +10,19 @@ const os = require("node:os");
 const path = require("node:path");
 const { REPO_ROOT } = require("../scripts/lib/ai-data.js");
 const { readBuild } = require("../scripts/lib/base-install.js");
-const { sourceLine } = require("../scripts/lib/vocabulary-reference.js");
 const {
+  renderMarkdown,
+  sourceLine,
+} = require("../scripts/lib/vocabulary-reference.js");
+const {
+  LABS_ONLY,
   NOT_IN_REFERENCE,
   TEST_TYPE_REFERENCE,
 } = require("../scripts/lib/condition-reference.js");
-const { vocabulary } = require("../scripts/lib/engine-vocabulary.json");
+const {
+  generatedFrom,
+  vocabulary,
+} = require("../scripts/lib/engine-vocabulary.json");
 
 function withInstall(buildText, check) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-build-"));
@@ -130,6 +137,23 @@ describe("the build-condition reference", () => {
       NOT_IN_REFERENCE.filter((name) => TEST_TYPE_REFERENCE[name]),
       []
     );
+  });
+
+  it("prints what a game showed of a test that it does not describe", () => {
+    const rows = renderMarkdown({
+      vocabulary,
+      baseCounts: Object.fromEntries(
+        Object.keys(vocabulary).map((key) => [key, {}])
+      ),
+      generatedFrom,
+    }).split("\n");
+    for (const name of NOT_IN_REFERENCE) {
+      const row = rows.find((line) => line.startsWith("| `" + name + "`"));
+      if (row) {
+        assert.ok(LABS_ONLY[name].tested, `${name} has no tested note`);
+        assert.ok(row.includes("**Tested:** " + LABS_ONLY[name].tested));
+      }
+    }
   });
 
   it("uses only condition keys and known kinds", () => {

@@ -763,7 +763,9 @@ function noteCell(category, notes, value) {
     parts.push(notes[value]);
   }
   const reference =
-    category.key === "test_type" ? TEST_TYPE_REFERENCE[value] : null;
+    category.key === "test_type"
+      ? TEST_TYPE_REFERENCE[value] || LABS_ONLY[value]
+      : null;
   if (reference && reference.note) {
     parts.push("**Reference:** " + reference.note);
   }
