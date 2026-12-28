@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- The MLA and Legion Commanders do not start an Advanced Metal Extractor while their base is under threat
+
 ## v5.30.2 - 2026-12-24
 
 - Every difficulty sends land units to another planet only once a planet that needs them has a teleporter
