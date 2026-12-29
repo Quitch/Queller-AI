@@ -25,6 +25,9 @@
     "new_game": ["coui://ui/mods/com.pa.quitch.qquellerai/new_game.js"]
   },
   "titansOnly": true,
-  "dependencies": ["com.pa.quitch.AIBugfixEnhancement"],
+  "dependencies": [
+    "com.pa.quitch.AIBugfixEnhancement",
+    "com.pa.quitch.mod-changelogs"
+  ],
   "github": "https://github.com/Quitch/Queller-AI"
 }
