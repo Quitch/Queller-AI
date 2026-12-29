@@ -1090,6 +1090,30 @@ So a land attack build that waits for many units in the pool can seldom pass onc
 raids, however large the army is. A count of the army on the planet, with `UnitCountOnPlanet`,
 does not have that problem, but the platoon can still take only what is in the pool.
 
+**`Inferred (behaviour).` Enemy ships near a base hold the whole land army at home.** The
+response goes for naval threat too, and what is known of it above has no test for whether
+land units can reach a ship. Seen on build 124758, on 2026-12-28, in two games on Moment,
+Harrow against Q-Uber, both with Exiles armies:
+
+- In a game recorded with positions, Harrow had 9,800 metal of land units against 1,600 at
+  505 seconds. They stood at home until the game was lost, with enemy ships within reach
+  of a base in 90% of the readings.
+- In a game with `debug` on, the land attack entries failed on `UnitPoolCount` in nearly
+  every check. The units were not in the pool.
+
+In 863 games of the same two sides, most of them on maps with water, Harrow scored 74 to
+78% with at least 1.25 times the enemy's land army at 600 seconds when the enemy had fewer
+ships than Harrow or hardly any. It scored 39% when the enemy had up to twice as many, and
+16% beyond that. That is a link, and a side that loses at sea can be losing for other
+reasons.
+
+Not known is whether land units that cannot reach a ship stay for as long as it is there.
+A game with `debug` on would settle it, with a fleet parked in reach of a base and out of
+reach of land units, and no other enemy near.
+
+On a map with water, warships of your own therefore also free the land army.
+`PlanetHighestEnemyArmyThreatRatio` with `Naval` for both strings compares the two fleets.
+
 **An army takes minutes to cross a planet.** Measured on build 124757, on 2026-12-25, in
 seven recorded games of Harrow against Q-Uber on planets of radius 400 to 520, with a
 reading every 10 to 27 seconds:
