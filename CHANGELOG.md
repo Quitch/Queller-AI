@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The MLA and Legion Commanders do not start an Advanced Metal Extractor while their base is under threat
+- Requires Mod Changelogs, which Community Mods installs with this mod
 
 ## v5.30.2 - 2026-12-24
 
