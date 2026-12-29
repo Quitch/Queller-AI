@@ -1104,20 +1104,22 @@ Q-Uber, both with Exiles armies:
 - In a game with `debug` on, the land attack entries failed on `UnitPoolCount` in nearly
   every check. The units were not in the pool.
 
-Neither game rules out that enemy land or air units near a base did a part of it. In 863
-games of the same two sides, most of them on maps with water, Harrow scored 74 to 78% with
-at least 1.25 times the enemy's land army at 600 seconds when the enemy had fewer ships
-than Harrow or hardly any. With the same lead on land it scored 39% when the enemy had up
-to twice as many ships, and 16% beyond that. That is a link, and a side that loses at sea
-can be losing for other reasons.
+The readings do not say which of Harrow's bases the ships could reach, and neither game
+rules out that enemy land or air units near a base did a part of it. In 863 games of the
+same two sides, most of them on maps with water, Harrow scored 74 to 78% with at least
+1.25 times the enemy's land army at 600 seconds when the enemy had fewer ships than Harrow
+or hardly any. With the same lead on land it scored 39% when the enemy had up to twice as
+many ships, and 16% beyond that. That is a link, and a side that loses at sea can be
+losing for other reasons.
 
 Not known is whether the platoon ends early when it finds no way to a ship. A game with
 `debug` on would settle it, with a fleet parked in reach of the main base and out of reach
-of land units, and no other enemy near. The same game shows whether warships of one's own
-free the land army, which this makes likely. `PlanetHighestEnemyArmyThreatRatio` with
-`Naval` for both strings compares the strongest enemy army's surface ships with one's own.
-It gives 2 to a side without any, however large the enemy's fleet is, and submarines do
-not count, because they score on `Sub` only.
+of land units, and no other enemy near. Sending warships of one's own to destroy that
+fleet later in the same game shows whether they free the land army, which this makes
+likely. `PlanetHighestEnemyArmyThreatRatio` with `Naval` for both strings compares the
+strongest enemy army's surface ships with one's own. To a side without any it gives 2 as
+soon as the enemy has one, however large the enemy's fleet is, and 0 when neither has any.
+Submarines do not count, because they score on `Sub` only.
 
 **An army takes minutes to cross a planet.** Measured on build 124757, on 2026-12-25, in
 seven recorded games of Harrow against Q-Uber on planets of radius 400 to 520, with a
