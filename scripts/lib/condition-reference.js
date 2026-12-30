@@ -1487,7 +1487,7 @@ add(["CanFindPlaceToBuild"], {
     "a metal spot, or the condition switches off. Fails if the planet's build " +
     "restrictions forbid the unit. It works in fabber builds only: in a factory " +
     "build it always fails, because a factory cannot path, and in a platoon build " +
-    "there is no builder, which can take the server down. Identical conditions are shared, so entries with " +
+    "there is no builder, so it must not be used there. Identical conditions are shared, so entries with " +
     "different `placement_rules` can reuse each other's result within one tick at " +
     "the same base.",
 });
