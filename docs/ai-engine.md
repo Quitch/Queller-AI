@@ -543,7 +543,7 @@ not from a game of their own:
   and the missing fabber checks, not measured.
 
 **A planet's first base. Reported (dev team), 2026-12-22 and 2026-12-23,** read from the
-code; the dev team also reproduced the crash. It described two ways in which the AI makes
+code. It described two ways in which the AI makes
 its first base on a planet:
 
 - **A new unit appears where the AI has no base.** The AI looks for a spot that is not
@@ -551,8 +551,7 @@ its first base on a planet:
   base where the unit is: on the surface below a unit in orbit or in the air, and at the
   unit's own position on a gas giant. The dev team said so on 2026-12-28, from its own
   tests, and has not confirmed it in a full game. Before that build, the base goes to the
-  planet's centre by mistake. The AI plays badly there from then on, and the server crashes
-  if the AI has an orbital radar there.
+  planet's centre by mistake. The AI plays badly there from then on.
 - **A unit is sent from another planet.** An orbital fabber, or a transport that carries
   a fabber or the Commander, picks its landing spot first, and gives up the move if it
   finds none. Only then does the AI create the base, at that spot. So the base exists
@@ -646,9 +645,8 @@ the AI has an active base there. The games leave three things open:
 To repeat them, make the fabber at orbital height, and read its position when it arrives,
 not where it comes to rest. Give each structure an `orientation` that is upright at its
 `location`, or `create_unit` can put it somewhere else. To keep the AI from building, add a
-condition that never passes to each stock entry. Before build 124761, an empty
-`build_list` in every stock fabber file crashes the server at landing instead (see
-[no usable fabber build](#no-usable-fabber-build)).
+condition that never passes to each stock entry. Do not empty every `build_list` instead: an
+AI needs [one usable fabber entry](#one-usable-fabber-entry).
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
@@ -657,7 +655,7 @@ charge of it, and stays with that base. Factories build whatever their base's st
 **Platoon builds.** Every condition is measured against the planet's current main base.
 There is no builder, so the tests marked "uses the builder" in
 [engine vocabulary](engine-vocabulary.md#build-condition-types) must not be used in a
-platoon build: they have no unit to look at and can take the game server down. The
+platoon build: they have no unit to look at. The
 entries are checked on every planet where the AI has units in its unit pool; nothing
 requires a base or a fabber there, and the code does not say whether that is meant (dev
 team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
@@ -3038,9 +3036,8 @@ one file only; `validate:schema` rejects a tier with a key in two.
 That indirection is what lets one build list serve multiple factions. It is also what
 lets a faction be _absent_ without breaking anything: an unresolvable `spec_id` and a
 `unit_types` expression matching nothing both just mean the builds that used them never
-fire. The exception, before build 124761, is an AI left with no fabber entry that
-resolves: the server crashes when it lands (see
-[no usable fabber build](#no-usable-fabber-build)).
+fire. The exception is that an AI must keep at least one fabber entry that resolves (see
+[one usable fabber entry](#one-usable-fabber-entry)).
 
 Some keys are **required by the engine**, because C++ looks them up by name:
 `ControlModule` and the basic factory and launcher keys. Before build 124761,
@@ -4038,13 +4035,7 @@ Steam's Default Public Branch. "Said logged" means the dev team said in chat tha
 recorded the defect; its written reference describes the defects of 2026-12-01 as possible
 bugs, not yet checked or filed. The rows with PA bugs 1741, 1840, and 1843 are from the
 dev team's answers of 2026-12-16, read from the labs build 124754 and `main`. Those
-answers do not say whether the release has these defects. The rows on the first base and on
-a changed lobby system are from its messages of 2026-12-22, which say that `main` and the
-release of that day, 124755, have both. It had reproduced the first, whose fix had not
-started, and was fixing the second. It said on 2026-12-28 that build 124761 has the fix for
-the first. The row on fabber builds is
-from [tests here](#no-usable-fabber-build) on the labs builds 124757, 124758, and 124761. The
-dev team found the cause in the code on 2026-12-23; the release was not tested. The row on
+answers do not say whether the release has these defects. The row on
 the opening is from its answers of 2026-12-22 and 2026-12-23, read from
 `main` and the labs build 124757. The rows on crossing and on naval attacks are from its
 answers of 2026-12-24, read from build 124757; it calls all five PA bugs open, and none
@@ -4081,9 +4072,6 @@ on naval fabbers.
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                                                                                                               | no          |
 | Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                        | yes         |
 | Threat memory  | On `main`, a unit first known as a radar contact is missed by reach queries more than about 5 beyond their circle after it is identified. Fixed on the labs build 124754 (PA bug 1843). | yes         |
-| First base     | If every spot on a planet with no AI base is under more enemy than allied threat, the first base goes to its centre. An orbital radar there crashes the server. Fixed in build 124761.  | no          |
-| Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
-| Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands. Fixed in build 124761 (PA bug 2379).                            | yes         |
 | Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).              | yes         |
 | Crossing       | A finished teleporter counts as `Land` strength, so a planet that has one asks for land units late (PA bug 1492).                                                                       | yes         |
 | Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                            | yes         |
@@ -4133,81 +4121,22 @@ at priority 0. Its spec (`bug_nuke.json`) sets `initial_build_spec` to the missi
 does not stop it. [Faction mods](factions.md) says how Queller avoids the hang with
 these missiles.
 
-**From build 124753** (tested on 124753, labs, 2026-12-15): the hang no longer occurs,
-but a missile with `damage` 0 **and** 0 for each damage radius (`splash_radius`,
-`full_damage_splash_radius`, and `burn_radius`) can make `server.exe` stop with an
-access violation instead. The server log has no line for it. The games were on Duelist,
-with two Absurd AIs at economy 10, missile launchers spawned next to an AI Commander, and
-the missile cost cut to 300 by a test mod:
+**From build 124753** (tested on 124753, labs, 2026-12-15): the hang no longer occurs. Still
+give each missile a direct `damage` of at least 1. In four games on Duelist, with two Absurd
+AIs at economy 10, the Bug Faction AI fired the Scourge Toxin Impactor of Bug Faction 1.40,
+which has `damage` 0, whenever it had launchers.
 
-| Missile                                                                         | Games | Server stopped |
-| ------------------------------------------------------------------------------- | ----- | -------------- |
-| Exiles NI-2, as the mod ships it (`damage` 0, radii 0)                          | 4     | 3              |
-| Exiles NI-2 with `damage` 1                                                     | 3     | 0              |
-| Stock nuke with `damage`, `splash_damage`, `burn_damage`, and every radius at 0 | 3     | 2              |
-| Stock nuke with the same damage values at 0 and its stock radii                 | 3     | 0              |
-| Scourge Toxin Impactor, as Bug Faction 1.40 ships it (`damage` 0, radii not 0)  | 4     | 0              |
+#### One usable fabber entry
 
-In none of these games did the sim stop with the server still running, and the Bug
-Faction AI fired its impactor in every game it had launchers. Not tested: the Exiles
-NI-1, whose `splash_damage` is 100, and the public build.
+**Give every AI that has a unit map at least one fabber entry whose `to_build` resolves to a
+unit.** One is enough, even if its conditions never pass or its `builders` key does not exist
+(tested on Steam's `labs` build 124757, on 2026-12-23). An entry with no `to_build`, or whose
+key is not in the unit map, or whose key names or matches no unit, does not count.
 
-**Reported (dev team), 2026-12-15:** the crash is not in the AI. It happens while the
-server sends a unit's rotation history to a viewer, a crash the dev team already tracks
-as PA bug 1049. The dev team tested the labs build only.
-
-In these games, `damage` 1 avoided both the hang and the crash. [Faction mods](factions.md)
-says how Queller uses that. **`Open question.`** Why a missile's `damage` or radii change
-a crash that the dev team places in sending history to a viewer. The dev team's reading
-of the dumps for PA bug 1049 would settle it. More NI-2 games at `damage` 1 would show
-whether 0 crashes in 3 holds.
-
-#### No usable fabber build
-
-**Tested:** on Steam's `labs` build 124757, on 2026-12-23, with changed copies of the
-stock AI data. If an AI has a unit map but no fabber entry whose `to_build` resolves to a
-unit, the server stops with an access violation when that AI lands. Build 124761 has a
-fix, as this section says further down. The log has no line
-that names the cause, although every game ran with `--ai-log`. All 3 games in the client
-stopped, and the headless games of two AIs went as follows:
-
-| The AI's fabber entries                                                 | Games | Server stopped |
-| ----------------------------------------------------------------------- | ----- | -------------- |
-| None: every `build_list` empty, or an `ai_path` with no `fabber_builds` | 11    | 11             |
-| Only entries with a `task_type` and no `to_build`                       | 8     | 8              |
-| Only entries whose `to_build` key is not in the unit map                | 5     | 5              |
-| Only an entry whose key is in the unit map but names or matches no unit | 4     | 4              |
-| At least one entry whose `to_build` resolves to a unit                  | 33    | 0              |
-
-- **One such entry is enough**, even if its conditions never pass or its `builders` key
-  does not exist.
-- **One AI is enough to stop the game** for every army in it.
-- **Factory and platoon lists do not matter.** With every factory list empty, or every
-  platoon list, the server ran on in 3 games each.
-- **An AI with no unit map at all** did not stop the server, in 5 games.
-- **Taking keys out of the map did not prevent it.** With every fabber list empty, the
-  server also stopped in 14 of 14 games whose unit map lacked `BasicVehicleFactory`,
-  `BasicBotFactory`, every basic factory key, every factory key, one of the two metal
-  extractor keys, or `ControlModule`.
-
-Not tested: the release on Steam's Default Public Branch, 124755.
-
-**Fixed in build 124761. Tested:** on 2026-12-28, headless, with 13 starts for each build:
-five with no fabber entry at all, and two for each of the other ways to have none that
-resolves. On 124758 the server stopped in all 13, and on 124761 in none. Four more games on
-124761 ran on for five minutes. The log of 124761 still has no line for a key that is not in
-the unit map: the AI skips such an entry without a word (dev team, 2026-12-28, from the
-code). A key whose unit file is missing gives `Error opening struct UnitSpec spec`, and
-one whose types match no unit gives `did not resolve to a singlular spec`.
-
-**Reported (dev team), 2026-12-23**, from the code: the AI keeps a set of the units that
-its fabbers can build, and connects it to the game's unit data only when it adds the first
-entry with a valid `to_build`. When it sets up its first base, it asks that set for a
-vehicle factory, and with no connection the server reads through an empty pointer. This is
-PA bug 2379. **`Open question.`** Why an AI with no unit map
-escapes. The dev team says that it has no vehicle factory to ask for, but the games
-without the factory keys stopped too. Games that remove more of the map's keys, half at a
-time, would settle it.
+The log has no line for a key that is not in the unit map: the AI skips such an entry without
+a word (dev team, 2026-12-28, from the code of build 124761). A key whose unit file is missing
+gives `Error opening struct UnitSpec spec`, and one whose types match no unit gives
+`did not resolve to a singlular spec`.
 
 ---
 

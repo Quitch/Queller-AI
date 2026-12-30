@@ -359,12 +359,10 @@ Queller does not build").
 The NI-2 and NI-3 missiles each get the MLA nuke missile entries at the same priority,
 as the Exiles mod's AI does. The NI-2 has 0 direct damage, and an AI that loads it
 divides by that damage and hangs the sim (PA bug 1854). From build 124753 the sim no
-longer hangs, but the NI-2 also has 0 for each damage radius, and a game in which an AI
-builds NI-2 missiles can crash the server instead (PA bug 1049;
-[the AI engine](ai-engine.md#missiles-with-0-direct-damage) has the tests). AI
-Bugfixes gives it 1 direct damage, which avoids both, so Queller lists AI Bugfixes in
-`dependencies` (maintainer's ruling). The dependency stays until a public build fixes
-both (maintainer's ruling, 2026-12-15).
+longer hangs, but a missile should still have at least 1 direct damage
+([the AI engine](ai-engine.md#missiles-with-0-direct-damage)). AI Bugfixes gives the NI-2
+that, so Queller lists AI Bugfixes in `dependencies` (maintainer's ruling). The dependency
+stays until no public build needs it (maintainer's ruling, 2026-12-15).
 
 ### The titans
 
@@ -1237,8 +1235,7 @@ Boomer and the Alpha Boomer.
 
 Up to Bug Faction 1.40, the Scourge Toxin Impactor had 0 direct damage, and an AI that
 loads one divides by that damage and hangs the sim (PA bug 1854). From build 124753 the
-sim no longer hangs, and the impactor, whose damage radii are not 0, did not crash the
-server in testing ([the AI engine](ai-engine.md#missiles-with-0-direct-damage)).
+sim no longer hangs ([the AI engine](ai-engine.md#missiles-with-0-direct-damage)).
 Switching off the missile entry would not have been enough: the launcher's
 `initial_build_spec` is the impactor and its build stance is `Continuous`, so a launcher
 loads itself. AI Bugfixes gave the impactor 1 direct damage, and Bug Faction 1.41 does

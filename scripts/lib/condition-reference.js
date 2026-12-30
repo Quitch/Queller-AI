@@ -234,7 +234,8 @@ const SPOT_ADVANCED =
 const SPOT_BUILDER =
   " An orbital, an advanced air, and an advanced bot fabber and the Commander all passed " +
   "it on open ground, on both builds, so the test does not refuse an orbital fabber.";
-const NO_PLATOON = " In a platoon build it stopped the server on both builds.";
+const NO_PLATOON =
+  " Do not use it in a platoon build: there is no builder for it to read.";
 
 const TESTED = {
   BaseHasEmptyMetalSpotForBasic: SPOT_BASIC,
@@ -1487,7 +1488,7 @@ add(["CanFindPlaceToBuild"], {
     "a metal spot, or the condition switches off. Fails if the planet's build " +
     "restrictions forbid the unit. It works in fabber builds only: in a factory " +
     "build it always fails, because a factory cannot path, and in a platoon build " +
-    "there is no builder, which can take the server down. Identical conditions are shared, so entries with " +
+    "there is no builder, so it must not be used there. Identical conditions are shared, so entries with " +
     "different `placement_rules` can reuse each other's result within one tick at " +
     "the same base.",
 });

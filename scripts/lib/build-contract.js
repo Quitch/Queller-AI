@@ -183,10 +183,7 @@ const SPECIFIC = {
 
 function checkKind(report, condition, reference, kind) {
   if (reference.usesBuilder && kind === "platoon_builds") {
-    report(
-      "reads the builder, and a platoon build has none - the PA dev team " +
-        "reports it can take the server down"
-    );
+    report("reads the builder, and a platoon build has none");
   }
   if (
     condition.test_type === "CanFindPlaceToBuild" &&

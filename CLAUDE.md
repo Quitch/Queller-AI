@@ -105,7 +105,7 @@ Public Branch, so it accepts an engine feature before players have it. `docs/ai-
 The energy-spot tests came with build 124743. On an older build such a condition is an
 unknown test and never passes, so the condition group that holds it never passes there.
 The reference says only that each reads `boolean`, so the contract checks that, and
-refuses `CanFindEnergySpotToBuild` in a platoon build, where it stops the server
+refuses `CanFindEnergySpotToBuild` in a platoon build, where it has no builder to read
 (`LABS_ONLY` in `scripts/lib/condition-reference.js`). From build 124761 a metal or energy
 spot test judges the spots with the building that its entry builds, so the same test can
 give two entries different answers (`docs/ai-engine.md`, "A base's metal and energy spots").
