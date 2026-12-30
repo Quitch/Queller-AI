@@ -4038,11 +4038,11 @@ Steam's Default Public Branch. "Said logged" means the dev team said in chat tha
 recorded the defect; its written reference describes the defects of 2026-12-01 as possible
 bugs, not yet checked or filed. The rows with PA bugs 1741, 1840, and 1843 are from the
 dev team's answers of 2026-12-16, read from the labs build 124754 and `main`. Those
-answers do not say whether the release has these defects. The rows on the first base, on
-landing, and on a changed lobby system are from its messages of 2026-12-22, which say that
-`main` and the release of that day, 124755, have all three. It had reproduced the first
-two, whose fixes had not started, and was fixing the third. It said on 2026-12-28 that build
-124761 has the fix for the first. The row on fabber builds is
+answers do not say whether the release has these defects. The rows on the first base and on
+a changed lobby system are from its messages of 2026-12-22, which say that `main` and the
+release of that day, 124755, have both. It had reproduced the first, whose fix had not
+started, and was fixing the second. It said on 2026-12-28 that build 124761 has the fix for
+the first. The row on fabber builds is
 from [tests here](#no-usable-fabber-build) on the labs builds 124757, 124758, and 124761. The
 dev team found the cause in the code on 2026-12-23; the release was not tested. The row on
 the opening is from its answers of 2026-12-22 and 2026-12-23, read from
@@ -4076,15 +4076,12 @@ on naval fabbers.
 | `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour (PA bug 1748).                                                                            | yes         |
 | Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet.                                                                                  | no          |
 | Economy        | The desire flags never time out, and any economy build clears both resources.                                                                                                           | no          |
-| Economy        | The storage cushion in `CanAffordBuildDemand` appears to have the wrong sign, allowing an overdraw.                                                                                     | no          |
 | Assisting      | A Commander's assist is dropped as soon as it is recorded, so `max_num_assisters` undercounts.                                                                                          | no          |
-| Neural network | The unit cannon reads the land network without checking that it loaded.                                                                                                                 | no          |
 | Neural network | A file with mismatched weight counts loads as a random network that counts as trained.                                                                                                  | no          |
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                                                                                                               | no          |
 | Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                        | yes         |
 | Threat memory  | On `main`, a unit first known as a radar contact is missed by reach queries more than about 5 beyond their circle after it is identified. Fixed on the labs build 124754 (PA bug 1843). | yes         |
 | First base     | If every spot on a planet with no AI base is under more enemy than allied threat, the first base goes to its centre. An orbital radar there crashes the server. Fixed in build 124761.  | no          |
-| Landing        | If every landing zone that an AI may use is on a destroyed planet, it still picks one there, and the server crashes.                                                                    | no          |
 | Neural network | If the lobby's system is changed after it has loaded once, the new game's networks write to the discarded game's memory. The server can crash at the start or the end.                  | no          |
 | Fabber builds  | If an AI has a unit map but no fabber entry whose `to_build` resolves to a unit, the server crashes when that AI lands. Fixed in build 124761 (PA bug 2379).                            | yes         |
 | Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).              | yes         |
