@@ -2419,8 +2419,9 @@ together.
 
 - **On its way** the platoon looks around once a second. If it meets a surface enemy, the
   network decides. It compares every allied unit in range, not only the platoon, with
-  every enemy in range, aircraft and orbital units too. The range is half the platoon's
-  width plus its longest weapon or sight range, whichever is longer.
+  every enemy in range, aircraft and orbital units too. The range is the larger of two
+  distances: the one between two [intel points](#intel-points), and a quarter of the
+  platoon's width plus its longest weapon or sight range.
 - **It holds a decision for 8 seconds.** If the target dies or goes out of sight before
   that, the same outputs pick another one.
 - **It runs** only when its best attack output is below 0.5 and below the `RunAway` output
@@ -2486,11 +2487,16 @@ of it was run. It covers `BomberAttack` and `FighterAttack`.
   for an open [air-support request](#air-support-requests) first, and then for a place
   with enemy aircraft. The place must have an enemy on a layer that the platoon's weapons
   can hit, for bombers within the entry's [`target_layers`](#target_layers).
+- **Both need the planet's land rally point for this search,** although they fly. Without
+  one the search finds no place and the attack conditions fail, so the AI sends no bomber
+  platoons, and fighters only to an air-support request. The rally point exists only while
+  the AI has a base with something of economic value [close to
+  it](#orbital-units-sent-to-another-planet).
 - **Several bomber platoons can go to one place.** They don't mark the place that they are
   heading for, as land and fighter platoons do. So a platoon doesn't turn round when
   another one has cleared its place, and one big platoon loses less by this than several
   small ones.
-- **With no place** it flies to the land rally point, or to the main base if there is
+- **With no place left** it flies to the land rally point, or to the main base if there is
   none, and disbands there.
 - **The way.** Only the half of the way nearer to the target bends round known enemy
   `AntiAir`. The first half is a straight line, or the first three base radii if that is
@@ -3930,8 +3936,10 @@ fixed](#three-consequences-worth-internalising). So define a key in one file onl
 - An entry can hold both. The key then stands for the `spec_id` unit and every unit that
   fits `unit_types`.
 - Where the engine needs one unit, a set that holds exactly one works as well. A set with
-  none or several does not, and the log says so only with `--ai-log`. A key that no map
-  defines gives [no line at all](#one-usable-fabber-entry). Keys are case-sensitive.
+  none or several does not, and the log says so only with `--ai-log`. A key in `to_build`
+  or `builders` that no map defines gives [no line at all](#one-usable-fabber-entry). A
+  missing `ControlModule` does give one: see the [error strings](#12-diagnostics). Keys
+  are case-sensitive.
 - An entry whose `spec_id` file does not exist does not take the name, so a second file
   can still define the key.
 - A type expression, here or in a count, matches only units that `unit_list.json` names.
@@ -4648,12 +4656,18 @@ nothing, and a search that changed one input after the other to push the answer 
 
 | Network           | Lowest best attack output found | Best output, over the random sets                        |
 | ----------------- | ------------------------------- | -------------------------------------------------------- |
-| TITANS land       | 0.52                            | `Attack Closest`, always                                 |
+| TITANS land       | 0.52                            | `Attack Closest Micro`, always                           |
 | TITANS bomber     | 0.52                            | `Attack Closest` mostly, else `Attack Highest DPS`       |
 | TITANS fighter    | 0.59                            | `Attack Highest DPS`, always                             |
-| Base game land    | 0.505                           | `Attack Highest Value`, always                           |
+| Base game land    | 0.505                           | `Attack Highest Value Range`, always                     |
 | Base game bomber  | 0.52                            | `Attack Highest DPS` mostly, else `Attack Teleporter`    |
 | Base game fighter | 0.61                            | `Attack Highest Value` mostly, else `Attack Highest DPS` |
+
+The two land rows take in every output, as the search for a place does. When a land
+platoon meets an enemy, [`micro_type`](#micro_type) can strike some off. At 0 and at 1 the
+best TITANS output is then the plain `Attack Closest`, and 0.52 stays the lowest. In the
+base game, 1 changes nothing, and at 0 the best is the plain `Attack Highest Value`. Its
+lowest was 0.496, still above the `RunAway` output, so the platoon goes on.
 
 A network says no only below 0.5. So, as far as this shows:
 
@@ -4705,8 +4719,10 @@ equivalent) under `--ai-log`; that AI uses the random network for the rest of th
 in the build conditions too.
 
 **A file whose counts do not match its node counts switches its network off** for the
-whole match, and nothing replaces it (`Read (source)`). It loads with random weights near
-0 and blank entries, and the log has
+whole match, and nothing replaces it, if the node counts themselves are the ones that the
+engine expects (`Read (source)`). If they are wrong too, the first attack platoon replaces
+it with a random one: see [a network of your own](#a-network-of-your-own). It loads with
+random weights near 0 and blank entries, and the log has
 `Amount of neural network data does not match the expected amount given the number of nodes.`
 Its outputs stay far below 0.5: over 40 such networks of each kind, computed and not seen
 in a game, the best was 0.22. So the attack conditions that use it never pass. A tree with
@@ -5154,35 +5170,35 @@ on which planet.
 Error strings worth grepping a server log for (the second and third columns are
 `Read (source)`):
 
-| String                                                     | Means                                                                                                                          | Without `--ai-log` |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| `Failed to load AI Config file!`                           | no `ai_config.json` at this `ai_path`                                                                                          | nothing            |
-| `AIBuildSpecList: Invalid format in `                      | the file is not a JSON object; a `build_list` that is not a list gives no line                                                 | written            |
-| `AIBuildSpec ...: unknown target layer`                    | a bad name in `target_layers`                                                                                                  | not checked        |
-| `AIPlacementSpec: Unit count rule range above max of: 200` | a placement rule's `range` is above 200 and is lowered to that                                                                 | not checked        |
-| `BuildCondition: Unknown condition type: %s`               | a `test_type` typo                                                                                                             | the general line   |
-| `BuildCondition: Unknown comparison type: %s`              | a bad `compare0`/`compare1`                                                                                                    | the general line   |
-| `BuildCondition: Unknown influence type %s`                | a bad threat layer name                                                                                                        | nothing            |
-| `BuildCondition: Unknown alliance type %s`                 | a bad `string0` on `UnitCountAroundBase`; a placement rule logs nothing                                                        | not checked        |
-| `Friendly name %s did not resolve to a singlular spec.`    | a unit-map key that leads to no unit, or to more than one, where one is needed                                                 | nothing            |
-| `PlatoonManager: Unknown task type %s.`                    | a bad `task_type` in a platoon item, or a bad `string0` on `OnTaskType`; a fabber item logs nothing and runs as a normal build | not checked        |
-| `UnitMapSpec: invalid item found for`                      | a unit-map entry that is not an object                                                                                         | not checked        |
-| `PlatoonTemplateSpecList: invalid format!`                 | a malformed `platoon_templates` file                                                                                           | written            |
-| `PlatoonTemplateSpecList: invalid item found for `         | a template that is not an object; slots inside a template are not checked                                                      | written            |
-| `PlatoonTemplateSpecList: No units specified for `         | a template whose `units` is missing or is not a list; an empty list gives no line                                              | written            |
-| `file is not valid JSON`                                   | a build list, a template file, or a unit map that is not JSON: all of the file is skipped                                      | written            |
-| `active count higher than instance count`                  | no error: an item with `debug` true has reached its `instance_count`                                                           | nothing            |
+| String                                                         | Means                                                                                                                          | Without `--ai-log` |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| `Failed to load AI Config file!`                               | no `ai_config.json` at this `ai_path`                                                                                          | nothing            |
+| `AIBuildSpecList: Invalid format in `                          | the file is not a JSON object; a `build_list` that is not a list gives no line                                                 | written            |
+| `AIBuildSpec ...: unknown target layer`                        | a bad name in `target_layers`                                                                                                  | written            |
+| `AIPlacementSpec: Unit count rule range above max of: 200`     | a placement rule's `range` is above 200 and is lowered to that                                                                 | written            |
+| `BuildCondition: Unknown condition type: %s`                   | a `test_type` typo                                                                                                             | the general line   |
+| `BuildCondition: Unknown comparison type: %s`                  | a bad `compare0`/`compare1`                                                                                                    | the general line   |
+| `BuildCondition: Unknown influence type %s`                    | a bad threat layer name                                                                                                        | nothing            |
+| `BuildCondition: Unknown alliance type %s`                     | a bad `string0` on `UnitCountAroundBase`; a placement rule logs nothing                                                        | nothing            |
+| `Control module name did not resolved to a spec. This is bad!` | the unit map has no `ControlModule`, or that key leads to no unit                                                              | the general line   |
+| `Friendly name %s did not resolve to a singlular spec.`        | a unit-map key that leads to no unit, or to more than one, where one is needed                                                 | nothing            |
+| `PlatoonManager: Unknown task type %s.`                        | a bad `task_type` in a platoon item, or a bad `string0` on `OnTaskType`; a fabber item logs nothing and runs as a normal build | nothing            |
+| `UnitMapSpec: invalid item found for`                          | a unit-map entry that is not an object                                                                                         | written            |
+| `PlatoonTemplateSpecList: invalid format!`                     | a malformed `platoon_templates` file                                                                                           | written            |
+| `PlatoonTemplateSpecList: invalid item found for `             | a template that is not an object; slots inside a template are not checked                                                      | written            |
+| `PlatoonTemplateSpecList: No units specified for `             | a template whose `units` is missing or is not a list; an empty list gives no line                                              | written            |
+| `file is not valid JSON`                                       | a build list, a template file, or a unit map that is not JSON: all of the file is skipped                                      | written            |
+| `active count higher than instance count`                      | no error: an item with `debug` true has reached its `instance_count`                                                           | nothing            |
 
 "The general line" is one line for each AI, once, whatever goes wrong first:
 `The AI has ancountered an error. Please enable AI logging to see more information.` A
 [factory order that the factory can't carry out](#which-item-a-factory-builds) gives it
 too.
 
-Note the engine's own typos - `singlular`, `ancountered`, and `did not resolved` in a
-message of the builds before 124761,
+Note the engine's own typos - `singlular`, `ancountered`, and `did not resolved`. Grep for
+them as spelled. The builds before 124761 have one more message with the last one:
 `One or both metal extractor names did not resolved to a spec. This is bad!` (see [a
-base's metal and energy spots](#a-bases-metal-and-energy-spots)). Grep for them as
-spelled.
+base's metal and energy spots](#a-bases-metal-and-energy-spots)).
 
 ### Defects the dev team has reported
 
@@ -5218,51 +5234,52 @@ water and on naval fabbers. A row with "read here" in the last column is `Read (
 from builds 124756 and 124762, and the dev team has not said whether it is logged, unless
 the row names a PA bug.
 
-| Area           | Defect                                                                                                                                                                                                | Said logged |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `base_sort`    | `FromPerimeter` inherits the previous item's order unless it is the first sort for that fabber (PA bug 1744).                                                                                         | yes         |
-| Base status    | A base in the Threatened band alternates between Threatened and Alerted on each check (PA bug 1745).                                                                                                  | yes         |
-| Unit pool      | A teleport-to-planet platoon drops units that cannot teleport, and they never return to the pool (PA bug 1746).                                                                                       | yes         |
-| Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own. On a planet that orbits the sun, only its moons count, so without a moon it is always 0 (PA bug 1747). | yes         |
-| `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour (PA bug 1748).                                                                                          | yes         |
-| Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet (PA bug 2613).                                                                                  | yes         |
-| Economy        | The desire flags never time out, and any economy build clears both resources (PA bug 2614).                                                                                                           | yes         |
-| Assisting      | A Commander's assist is dropped as soon as it is recorded, so `max_num_assisters` undercounts (PA bug 2615).                                                                                          | yes         |
-| Neural network | A file with mismatched weight counts loads as a random network that counts as trained, so [nothing replaces it](#where-the-networks-load-from) (PA bug 2610).                                         | yes         |
-| Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones (PA bug 2611).                                                                                                               | yes         |
-| Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                                      | yes         |
-| Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).                            | yes         |
-| Crossing       | A finished teleporter counts as `Land` strength, so a planet that has one asks for land units late (PA bug 1492).                                                                                     | yes         |
-| Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                                          | yes         |
-| Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                              | yes         |
-| Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                                    | yes         |
-| Fabber builds  | An advanced extractor item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a spot with the AI's own basic one (PA bug 2403).               | yes         |
-| Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore.                                                                   | read here   |
-| Crossing       | A fabber whose move to another planet finds no planet or no landing place as it starts gets no further work.                                                                                          | read here   |
-| Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                                       | yes         |
-| Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                                    | yes         |
-| Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                                       | yes         |
-| Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                                 | yes         |
-| Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                                       | yes         |
-| Conditions     | `AllMetalSpotsFull` stays false when every spot has the AI's own advanced extractor (PA bug 2459). From build 124761, only on an entry for a building that needs no metal spot.                       | yes         |
-| Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot (PA bug 2459).                                                        | yes         |
-| Expansion      | The place for a base is picked by its spots, water ones too. With only land fabbers such a base is full at once, so the AI founds one base after the other.                                           | no          |
-| Conditions     | Amphibious and hover fabbers don't count as able to reach a spot under water (PA bug 2138).                                                                                                           | yes         |
-| Conditions     | Spots on land count as free when the army has only naval fabbers (PA bug 2137).                                                                                                                       | yes         |
-| Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                                    | yes         |
-| Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                                   | yes         |
-| Unit cap       | At the cap the AI stops building scouts and orbital fabbers, so AIs on separate planets may never find each other (PA bug 1499).                                                                      | yes         |
-| Unit cap       | Stored nuke missiles count toward the cap (PA bug 1774). The source that was read here [does not agree](#4-ai_configjson).                                                                            | yes         |
-| Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                                         | no          |
-| Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                                     | yes         |
-| Conditions     | `NeedAdvancedBotFactory` compares with `min_basic_fabbers`, where the other advanced tests use `min_advanced_fabbers` (PA bug 1784).                                                                  | read here   |
-| Conditions     | An AI that can build vehicles or bots but not both adds the missing one's share to every kind of factory, [not only to the land one](#the-percent_-fields).                                           | read here   |
-| Platoons       | The engine means to send at most 5 platoons of one kind to the place of an enemy Commander, but the limit asks for far more places to attack than a planet has, so it never applies.                  | read here   |
-| Platoons       | Bomber platoons [don't mark the place](#what-a-bomber-or-fighter-platoon-does) that they are heading for, as land and fighter platoons do (PA bug 1973).                                              | read here   |
-| Neural network | In the pick of a place, the lowest enemy speed becomes 0 as soon as one neighbouring place [has no known units](#what-the-networks-see).                                                              | read here   |
-| Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way.                                                                                                  | read here   |
-| Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool.                                                      | read here   |
-| Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                                            | read here   |
+| Area           | Defect                                                                                                                                                                                                                                   | Said logged |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `base_sort`    | `FromPerimeter` inherits the previous item's order unless it is the first sort for that fabber (PA bug 1744).                                                                                                                            | yes         |
+| Base status    | A base in the Threatened band alternates between Threatened and Alerted on each check (PA bug 1745).                                                                                                                                     | yes         |
+| Unit pool      | A teleport-to-planet platoon drops units that cannot teleport, and they never return to the pool (PA bug 1746).                                                                                                                          | yes         |
+| Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own. On a planet that orbits the sun, only its moons count, so without a moon it is always 0 (PA bug 1747).                                    | yes         |
+| `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour (PA bug 1748).                                                                                                                             | yes         |
+| Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet (PA bug 2613).                                                                                                                     | yes         |
+| Crossing       | The rule that a planet is probably overrun counts from the last check for full intel, not from the last time the AI had it. So it [never applies](engine-vocabulary.md#build-condition-types) on a planet with a radius above about 110. | read here   |
+| Economy        | The desire flags never time out, and any economy build clears both resources (PA bug 2614).                                                                                                                                              | yes         |
+| Assisting      | A Commander's assist is dropped as soon as it is recorded, so `max_num_assisters` undercounts (PA bug 2615).                                                                                                                             | yes         |
+| Neural network | A file with mismatched weight counts loads as a random network that counts as trained, so [nothing replaces it](#where-the-networks-load-from) (PA bug 2610).                                                                            | yes         |
+| Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones (PA bug 2611).                                                                                                                                                  | yes         |
+| Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                                                                         | yes         |
+| Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).                                                               | yes         |
+| Crossing       | A finished teleporter counts as `Land` strength, so a planet that has one asks for land units late (PA bug 1492).                                                                                                                        | yes         |
+| Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                                                                             | yes         |
+| Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                                                                 | yes         |
+| Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                                                                       | yes         |
+| Fabber builds  | An advanced extractor item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a spot with the AI's own basic one (PA bug 2403).                                                  | yes         |
+| Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore.                                                                                                      | read here   |
+| Crossing       | A fabber whose move to another planet finds no planet or no landing place as it starts gets no further work.                                                                                                                             | read here   |
+| Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                                                                          | yes         |
+| Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                                                                       | yes         |
+| Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                                                                          | yes         |
+| Orbital attack | Orbital units find no target on a planet with ground where the AI has no land rally point, so they stay where they are (PA bug 1623).                                                                                                    | yes         |
+| Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                                                                          | yes         |
+| Conditions     | `AllMetalSpotsFull` stays false when every spot has the AI's own advanced extractor (PA bug 2459). From build 124761, only on an entry for a building that needs no metal spot.                                                          | yes         |
+| Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot (PA bug 2459).                                                                                           | yes         |
+| Expansion      | The place for a base is picked by its spots, water ones too. With only land fabbers such a base is full at once, so the AI founds one base after the other.                                                                              | no          |
+| Conditions     | Amphibious and hover fabbers don't count as able to reach a spot under water (PA bug 2138).                                                                                                                                              | yes         |
+| Conditions     | Spots on land count as free when the army has only naval fabbers (PA bug 2137).                                                                                                                                                          | yes         |
+| Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                                                                       | yes         |
+| Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                                                                      | yes         |
+| Unit cap       | At the cap the AI stops building scouts and orbital fabbers, so AIs on separate planets may never find each other (PA bug 1499).                                                                                                         | yes         |
+| Unit cap       | Stored nuke missiles count toward the cap (PA bug 1774). The source that was read here [does not agree](#4-ai_configjson).                                                                                                               | yes         |
+| Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                                                                            | no          |
+| Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                                                                        | yes         |
+| Conditions     | `NeedAdvancedBotFactory` compares with `min_basic_fabbers`, where the other advanced tests use `min_advanced_fabbers` (PA bug 1784).                                                                                                     | read here   |
+| Conditions     | An AI that can build vehicles or bots but not both adds the missing one's share to every kind of factory, [not only to the land one](#the-percent_-fields).                                                                              | read here   |
+| Platoons       | The engine means to send at most 5 platoons of one kind to the place of an enemy Commander, but the limit asks for far more places to attack than a planet has, so it never applies.                                                     | read here   |
+| Platoons       | Bomber platoons [don't mark the place](#what-a-bomber-or-fighter-platoon-does) that they are heading for, as land and fighter platoons do (PA bug 1973).                                                                                 | read here   |
+| Neural network | In the pick of a place, the lowest enemy speed becomes 0 as soon as one neighbouring place [has no known units](#what-the-networks-see).                                                                                                 | read here   |
+| Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way.                                                                                                                                     | read here   |
+| Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool.                                                                                         | read here   |
+| Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                                                                               | read here   |
 
 #### Missiles with 0 direct damage
 

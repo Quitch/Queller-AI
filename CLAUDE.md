@@ -262,8 +262,8 @@ says what it could not load, but only if asked. Launch PA (or a dedicated server
 `--ai-log` is the tool that found the missing `ai_config.json`. Reach for it before
 concluding that a build entry "works" because the AI did not visibly break. It names the
 files that the AI could not load, and the unit-map keys that lead to no unit, or to more
-than one, where one is needed. It says nothing about a key that is not in the unit map at
-all, so for those `validate:refs` is the check (see "Data integrity").
+than one, where one is needed. It says nothing about a `to_build` or `builders` name that
+is not in the unit map, so for those `validate:refs` is the check (see "Data integrity").
 
 To watch one condition, set `"debug": true` on it and on its build entry and run with both
 `--ai-log` and `--ai-debug`: the server log prints the condition's result at every check.
