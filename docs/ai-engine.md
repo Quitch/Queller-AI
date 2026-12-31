@@ -3772,23 +3772,28 @@ the enemy Commander 10 seconds later.
   gone 117 to 487 seconds later in all three games, both Commanders lived, and two planets were
   destroyed about 0.2 seconds apart. The logs don't say which planet the AI had picked.
 
-**A launched planet can hit the AI's own home.** A planet in flight collides with every planet
-or moon that overlaps its course. The AI doesn't check the course before a launch, and it never
-cancels the move, as a player can. This mod's maintainer and other players have seen it happen in
-their games. **Tested** on Steam's `labs` build 124761, on 2026-12-31, in 112 whole games of
-Harrow against Q-Uber on seven systems: in 3 of 19 launches Harrow lost its Commander, 82 to 90
-extractors, and 7 to 25 Umbrellas in the last 18 seconds or less of the game. Q-Uber, which had
-no engines, lost next to nothing.
+**A launched planet can hit the AI's own home.** This mod's maintainer and other players have
+seen that in their games. Seen again on Steam's `labs` build 124761, on 2026-12-31, in 112 whole
+games of Harrow against Q-Uber on seven systems: in 3 of 19 launches Harrow lost its Commander,
+82 to 90 extractors, and 7 to 25 Umbrellas in the last 18 seconds or less of the game. Q-Uber,
+which had no engines, lost next to nothing.
 
 - **On Pax,** 2 of 8 launches ended like that. The moon with the engines and both homes circle
   the same gas giant. In one of the two games the log shows the moon and Harrow's own home
   destroyed in the same millisecond, while Q-Uber lived on another planet.
 - **On Monday Night System,** it was 1 of 5. There the enemy's home circles Harrow's.
 
-The wait for the Commander looks only at the launched planet and the target. No build test looks
-at the course, so where the AI's own home can lie between the engines and the enemy, the only way
-to rule this out is not to build engines there. The other launches on Pax and Monday Night System
-won the game, so that has a price too. It was not tried with the stock AI's own files.
+**`Inferred (behaviour).`** A planet in flight collides with every planet or moon that overlaps
+its course, and the AI neither checks the course before a launch nor cancels the move, as a
+player can. The evidence is the launches above, and what players have seen the AI do. A recording
+of such a launch that shows where the planets are, with the AI's own home on the course from the
+start, would settle whether the AI looks at it at all.
+
+The wait for the Commander looks only at the launched planet and the target, and none of the
+[build condition types](engine-vocabulary.md#build-condition-types) names the course. So where the
+AI's own home can lie between the engines and the enemy, a build list can only rule this out by
+not building engines there. The other launches on Pax and Monday Night System won the game, so
+that has a price too. It was not tried with the stock AI's own files.
 
 **Finished engines may never fire.** Seen in two of the same games of Harrow, with all the engines of a
 planet finished: on Zaphod System for 1,500 seconds, to the end, and on Monday Night System
