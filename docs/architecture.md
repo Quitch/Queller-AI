@@ -195,12 +195,13 @@ War, so only a unit restriction reaches their entries. Bronze and Uber are; whet
 Galactic War army can hold one of these advanced factories without the higher units was
 not checked.
 
-That an advanced factory goes down to these entries is the engine's rule for [every
-factory](ai-engine.md#which-item-a-factory-builds). In a game with the Scorpion and the
-Panzer disabled in the unit restrictions, the server log has a line for each time that the
-advanced vehicle factory passes one of them over, and the factory builds Guardians,
-Shanks, Mauls or Stokes whenever none of its other entries above 97 passes. The Deathmark,
-Earthshaker and Havoc entries pass at times.
+**`Read (source).`** An advanced factory goes down to these entries, because that is the
+engine's rule for [every factory](ai-engine.md#which-item-a-factory-builds). It was not
+played with these entries. A skirmish with the Scorpion and the Panzer disabled in the
+unit restrictions should show it: a line in the server log for each time that the advanced
+vehicle factory passes one of them over, and Guardians, Shanks, Mauls, or Stokes from that
+factory whenever none of its other entries above 97 passes. The Deathmark, Earthshaker,
+and Havoc entries pass at times.
 
 ### The Commander's advanced extractor entries
 
@@ -382,10 +383,9 @@ on this planet, and a basic metal spot is available. `AloneOnPlanet` is the fork
 splits nearly every Queller opening into an uncontested and a contested branch - here it
 is the _uncontested_ variant, which is why it can afford `priority: 600`.
 
-**6. What gets built?** `to_build` is `BasicMetalExtractor`. Because `task_type` is
-`AreaBuild` rather than a platoon-forming task, this name is a **unit-map key**, not a
-template - the two-namespace rule from
-[the engine doc](ai-engine.md#to_build-spans-two-namespaces). It resolves to:
+**6. What gets built?** `to_build` is `BasicMetalExtractor`. Because the item is in
+`fabber_builds`, this name is a **unit-map key**, not a template - the two-namespace rule
+from [the engine doc](ai-engine.md#to_build-spans-two-namespaces). It resolves to:
 
 ```json
 "BasicMetalExtractor": { "spec_id": "/pa/units/land/metal_extractor/metal_extractor.json" }
