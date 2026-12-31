@@ -1338,8 +1338,10 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   up, and sends no help unless some is already on its way. Both have no teleporter. One
   has no factory and no metal or energy production. The other faces more than three times
   the `AntiSurface` of the structures there, the AI's and its allies', and more than that
-  of everything allied there. The main base is an exception: if a smaller threat called
-  for help first, that call stays, and units still go.
+  of everything allied there. The main base is an exception while every other base on the
+  planet is Inactive, or there is none: a call that it made earlier stays, and units still
+  go. Otherwise one of the others becomes the main base, and the old one is given up like
+  any other.
 - **The main base is served first, then the others by economy value.** At bases within two
   outer radii of the main base or the main economy base, those two included, the units go
   even if they are too weak to win. Farther away, they go only if they and the defence
@@ -1349,11 +1351,13 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   rally point.
 - **It can take platoons that are out on an attack.** When the pool is not enough, it adds
   `LandAttack`, `BomberAttack`, `FighterAttack`, and `NavalAttack` platoons within two
-  outer radii of the base that have a route, unless one is more than four times as strong
-  as what is missing. A land, bomber, or fighter platoon is left alone while it attacks or
-  runs away, and can be taken before that and after it. A naval platoon can be taken at
-  any time, out of a fight too. Such a platoon loses its task, and its units go to the
-  pool afterwards, not back to the attack.
+  outer radii of the base that have a route. It leaves out one whose `AntiSurface` or
+  `AntiAir` is more than four times what is missing of that kind. So when no `AntiAir` is
+  missing, a platoon with even one anti-air unit stays out, and the same goes for
+  `AntiSurface`. A land, bomber, or fighter platoon is left alone while it attacks or runs
+  away, and can be taken before that and after it. A naval platoon can be taken at any
+  time, out of a fight too. Such a platoon loses its task, and its units go to the pool
+  afterwards, not back to the attack.
 - **All the land units go into one platoon, whatever they are.** If [they can't travel
   together](#units-that-cannot-travel-together), as with an Atlas or an Ares among tanks,
   it goes to a base only if it already stands within 1.5 base radii of it. Otherwise it
@@ -1514,8 +1518,8 @@ economy-dump valve is the clearest example:
 ### What a builder can carry out
 
 **Reported (dev team).** The PA dev team's reading of the AI code, 2026-12-23, the same on
-`main` and in a build with unit capture. It was not run in a game. Two parts of the first
-two points are from the review's own reading, marked `Read (source)`.
+`main` and in a build with unit capture. It was not run in a game. Parts of the first
+three points are from the review's own reading, marked `Read (source)`.
 
 - **A fabber or Commander skips an item whose unit it can't build, and tries the next
   one.** The unit must be on the army's unit list and allowed by the builder's
@@ -1528,7 +1532,7 @@ two points are from the review's own reading, marked `Read (source)`.
 - **A Commander carries out only four kinds of item:** a normal build, `BuilderAssist`,
   `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
   such as `AreaBuild`, it does nothing for that second, starts over, and does not reach
-  the items below.
+  the items below (`Read (source)`).
 - **Each basic fabber can build only its own kind's advanced factory,** by the stock
   `buildable_types`: the bot fabber the advanced bot factory, and so on. No Commander
   that a player can pick can build one; the Avatar can. An item that no idle builder fits prints nothing, so an AI
@@ -1805,8 +1809,8 @@ different rules can pass and find no planet, or go to one that the test did not 
 - **Where a unit lands without a main base there:** at a place with no known enemy
   anti-orbital weapon within a base radius. A place gains 50 for each metal or energy spot
   that the AI can use, and loses the enemy's lead in `AntiSurface` and `AntiAir`. The AI
-  takes one of the best at random. If every place has such a weapon near, an orbital
-  fabber does not go.
+  takes one of the best at random. If every place has such a weapon near, neither an
+  orbital fabber nor a transport goes.
 - **`instance_count` counts for each planet,** and a unit that goes to another planet
   takes its count with it: at departure for `OrbitalFabberMoveToPlanet`,
   `TransportToPlanet`, `TransferReconToPlanet`, and `TransferOrbitalToPlanet`, and on
@@ -1921,9 +1925,10 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   `ThisPlanetNeedsLandUnitAssistance`](engine-vocabulary.md#build-condition-types) says what opens a
   request.
 - **It needs a finished teleporter on both planets,** but it picks the planet once, as the
-  platoon forms, without looking for one. If either is missing, the platoon disbands on its
-  first step. If both are there, it waits until they are linked and powered, with no time
-  limit (PA bug 1503).
+  platoon forms, without looking for one. If either is missing, the platoon disbands on
+  its first step. If both are there, it waits until they are linked and powered, with no
+  time limit (PA bug 1503). `Read (source).` If the teleporter that it uses is lost, or
+  the other planet has none left, the platoon disbands at whatever step it is.
 - **It uses the teleporter nearest to the army,** and at the other end the one nearest to
   the other planet's main base. A link stays open while anyone on either side waits for
   that pair of planets, and then goes to the one that has waited longest. A Commander does
@@ -2182,9 +2187,12 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
   are made on a planet without a base of the AI's, as by the script in the games above, it
   does not put the base under them, but at the nearest place where it knows of no stronger
   enemy ground or air threat. Near an enemy Commander that can be out of their range.
-  Units that travel there found the base [where they land](#settling-another-planet).
   **`Inferred (behaviour).`** That is why one of them helped little in the games above. So
-  send land fabbers with the group.
+  send land fabbers with the group. An orbital fabber that flies to a planet by itself,
+  and a fabber or Commander in a transport, found the base [where they
+  land](#settling-another-planet). Orbital combat units found none:
+  `TransferOrbitalToPlanet` needs a main base there first (the last two sentences:
+  `Read (source)`).
 - **Where the search looks:** over the whole planet. Places with a known enemy Commander come
   first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
   on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
@@ -2337,7 +2345,7 @@ It gives a target only to a unit whose spec has `navigation`, so not to a struct
 stock Holkins, Pelter, and Catapult get none from the AI, and only their weapons' own
 aiming is left. For a mobile unit it looks for a target within the unit's longest weapon
 range, once a second while it has none and every 5 seconds while it has one. Enemies known
-only from radar or memory count. By preference it takes artillery, tactical, and nuke
+only from radar or as ghosts count. By preference it takes artillery, tactical, and nuke
 structures, then anti-nukes, metal and energy structures, other structures but walls, and
 mobile units. The task ends only when the unit dies.
 
@@ -3648,8 +3656,9 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It is used only if `radius` is above 0 and `compare_type` is a known name.
 - The filtered list of sites is rebuilt when a fabber asks for it and it is at least five
   to six seconds old. If the entry has `unit_count_rules` it can be older, because only
-  one such list on a planet is rebuilt in each sim tick (`Read (source)`). Threat and unit
-  counts are not read again between rebuilds, nor when the site is taken.
+  one such list on a planet is rebuilt in each sim tick. Threat and unit counts are not
+  read again between rebuilds, nor when the site is taken (all of this point:
+  `Read (source)`).
 - In a factory build `CanFindPlaceToBuild` always fails, so the rule never comes into
   play there.
 
