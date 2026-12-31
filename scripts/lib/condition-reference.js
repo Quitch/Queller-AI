@@ -15,8 +15,13 @@
 //  - The dev team tested nothing in it in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //
+// On 2026-12-30 this mod's maintainers checked these notes against the engine source of
+// builds 124756 and 124762, and corrected or extended many of them. The sentences that
+// changed carry no mark of their own: docs/engine-vocabulary.md says so where it explains
+// **Reference:**.
+//
 // The notes on PlanetHasUseablePlanetWeapon, PlanetCanBeUsedAsKineticWeapon,
-// HaveThrustToMovePlanet and NoWhereToRun, and the last sentence on UnableToExpand, are
+// HaveThrustToMovePlanet and NoWhereToRun are
 // not from that reference. They are worded from the dev team's answers of the same day
 // to the questions in issue #231, which the same limits apply to. The one exception is
 // the last sentence on PlanetCanBeUsedAsKineticWeapon, on a destroyed body, which is
@@ -983,7 +988,9 @@ add(["HaveSeenEnemyUnits"], {
   note:
     "True when the AI has ever seen units of those types on this planet. It " +
     "is a permanent record, not current memory. A unit first known from " +
-    "radar is recorded when the AI first sees it. A unit that the AI already " +
+    "radar is recorded when the AI first sees it. In build 124731 and older it never " +
+    "was, and a game on that build [showed it]" +
+    "(factions.md#what-the-atropa-waits-for). A unit that the AI already " +
     "had in sight when it arrived is missed, until the AI forgets it and " +
     "then sees it again on the planet. That is every unit that comes through " +
     "space while the AI or an ally has a living Commander, because such an " +
@@ -1429,7 +1436,8 @@ add(["CanAttackWithPoolUnits"], {
     "aircraft, and `AntiOrbital` for orbital units. A group that holds only `hover`, " +
     "`hover-large`, `amphibious-large`, or `water-hover` units is not weighed: it " +
     "passes at any place that it can hit, however strong the enemy is. In stock " +
-    "that is an Atlas, a Manhattan, or an Ares in a template of its own. " +
+    "that is a template with nothing but Drifters, Locusts, Kaijus, Piranhas, an " +
+    "Atlas, a Manhattan, or an Ares. " +
     RALLY,
 });
 add(

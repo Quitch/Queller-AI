@@ -527,9 +527,10 @@ Ties have no fixed order, and a missing or unknown `base_sort` means `FromMainBa
 point of the main economy base on its planet, if it is more than three quarters of a base
 radius from it. This holds whether or not there is an enemy on the planet, and is separate
 from the main-base rule for builds above. A fabber that finds nothing to do goes to the
-planet's land rally point. A fabber tries again after five seconds, a Commander after one,
-and a factory at every update, ten times a second. So the number of log lines for an item
-says little about how long it waited, unless you know the builder.
+planet's rally point: the naval one for a naval fabber, and the land one for any other. A
+fabber tries again after five seconds, a Commander after one, and a factory at every
+update, ten times a second. So the number of log lines for an item says little about how
+long it waited, unless you know the builder.
 
 **Base status.** Every base starts Active. Every five seconds - every thirty when the AI
 has no base on the planet that is not Inactive - each base is checked for enemy
@@ -937,21 +938,25 @@ Absurd and a Q-Uber army each had one Geothermal Plant after five minutes, on bo
 - **A move of the main base for spots.** **Reported (dev team).** While the army has no
   factory and no metal production on the planet, and the main base has no open kept spot,
   the AI moves the main base to the nearest base that has an empty one. If no base has
-  one, the main base stays, unless the next rule moves it. **`Read (source).`** The AI
-  judges this once a second, but only when it wants no new base, or has just looked for a
-  place for one and found none. So it is not judged while `per_expansion_delay` runs. A
-  factory or an extractor that is still under construction already counts, and only a base
-  that is Active or Alerted can take over. Before build 124761, a spot that holds only the
-  AI's own advanced extractor counted as open here. This move is separate from the move of
-  an Inactive main base under [which base an item is measured
-  against](#which-base-an-item-is-measured-against).
+  one, the main base stays, unless the next rule moves it, which it can do only from build 124761.
+  **`Read (source).`** The AI judges this once a second, but only when it wants no new
+  base, or has just looked for a place for one and found none. So it is not judged while
+  `per_expansion_delay` runs. A factory or an extractor that is still under construction
+  already counts, and only a base that is Active or Alerted can take over. Before build
+  124761, a spot that holds only the AI's own advanced extractor counted as open here.
+  This move is separate from the move of an Inactive main base under [which base an item
+  is measured against](#which-base-an-item-is-measured-against).
 - **A move of the main base for factories. `Read (source).`** At any time in the game, if
   the main base can't take any of the four basic factories, it moves to the nearest Active
   or Alerted base that can, also when the army already has factories. If the AI has not
   built its chosen first factory yet, and the main base can't take that kind, it moves to
   the nearest base that can. So a main base that fills up loses its place to one with
   room, and items that ask for `IsMainBase` move with it. This is judged in the same
-  seconds as the move for spots, and after it.
+  seconds as the move for spots. From build 124761 it is judged whenever that rule finds
+  no base. In builds 124755 to 124758 it is judged only while that rule does not apply. So
+  there, an army with no factory and no metal production, whose main base has no open
+  spot, keeps a main base that can't take a factory, as long as no other base has an open
+  spot.
 - **A new base as the main base.** **Tested** with a Commander that had no factory, and
   three new bases one after the other, far from the start and from each other:
 
@@ -3301,8 +3306,10 @@ log when the numbers are needed.
 **`Read (source).`** All of this section, except where it says otherwise. The PA dev team
 gave most of it first, in its answers of 2026-12-01, 2026-12-16, and 2026-12-17. The
 source of builds 124756 and 124762 corrects those answers on where a hidden unit counts,
-on unfinished units, on hidden submarines and orbital units, and on units first known from
-radar. None of it was run in a game.
+on unfinished units, and on hidden submarines and orbital units. It also differs from the
+answers on units first known from radar, because those answers describe builds before 124755.
+Only one part was run in a game: on build 124731 [a unit first known from
+radar](factions.md#what-the-atropa-waits-for) never got into the record of seen units.
 
 The AI's picture of enemy threat is what it has seen, not only what is there now. It has
 one picture for each planet, updated about once a second, with one record for each unit
@@ -3406,8 +3413,8 @@ arrived, from space or from another planet.
 
 **`Read (source).`** The AI covers each planet with a fixed set of points, spread evenly,
 one [base radius](#when-the-ai-founds-a-new-base) apart. A planet of radius 300 has about
-114 of them, one of 477 about 290, one of 1200 about 450, and those from 500 to 980 about 300. On a gas giant they are at orbital height. Four things read them: scouts, attacks,
-the search for a new base, and the two tests that ask whether the AI has seen the
+114 of them, one of 477 about 290, one of 1200 about 450, and those between them (500 to 980) about 300. On a gas giant they are at orbital height. Four things read them: scouts,
+attacks, the search for a new base, and the two tests that ask whether the AI has seen the
 planet.
 
 - **Sight and radar are noted once a second**, for each point, at that exact place. The
