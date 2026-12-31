@@ -3765,22 +3765,35 @@ the enemy Commander 10 seconds later.
 - **The time in between** depends on the system: under 40 seconds on Demon's Den System, about
   90 to 110 on Monday Night System, and 288 and 394 on Medea, where a third game was stopped
   after 297 seconds with the engines still there.
-- **Not explained:** in two other games on Monday Night System the engines were gone within 40
-  seconds, and neither army lost anything else. On EVAK-TWO, where both Commanders shared a
-  planet, the engines were gone 117 to 487 seconds later in all three games, and both
-  Commanders lived.
+- **The launched planet can hit something else.** In two other games on Monday Night System the
+  engines were gone within 40 seconds, and neither army lost anything else. The logs show the
+  moon with the engines, Bacon, and Money Ball, the planet that it circles, destroyed about a
+  tenth of a second apart. On EVAK-TWO, where both Commanders shared a planet, the engines were
+  gone 117 to 487 seconds later in all three games, both Commanders lived, and two planets were
+  destroyed about 0.2 seconds apart. The logs don't say which planet the AI had picked.
 
-**A launched planet may hit the AI's own home.** Seen on Steam's `labs` build 124761, on
-2026-12-31, in 112 whole games of Harrow against Q-Uber on seven systems. In 3 of 20 launches
-Harrow lost its Commander, about 90 extractors, and about 25 Umbrellas between two readings 20
-seconds apart. Q-Uber, which had no engines, lost next to nothing. Two were on Pax, where the
-two homes circle each other closely. One was on Monday Night System, where the moon that flew
-circles Harrow's home. **`Inferred (behaviour).`** The planet hit Harrow's home on its way to
-the target. The wait for the Commander looks only at the launched planet and the target, and
-nothing is known that looks at the planets in between. The log of a headless game doesn't show
-the path, so a launch on one of these systems that is recorded with positions would settle it.
-Whether the stock AI does this to itself was not tried. Until it is settled, engines on a body
-that circles close to the AI's own home are a risk.
+**A launched planet can hit the AI's own home.** This mod's maintainer and other players have
+seen that in their games. Seen again on Steam's `labs` build 124761, on 2026-12-31, in 112 whole
+games of Harrow against Q-Uber on seven systems: in 3 of 19 launches Harrow lost its Commander,
+82 to 90 extractors, and 7 to 25 Umbrellas in the last 18 seconds or less of the game. Q-Uber,
+which had no engines, lost next to nothing.
+
+- **On Pax,** 2 of 8 launches ended like that. The moon with the engines and both homes circle
+  the same gas giant. In one of the two games the log shows the moon and Harrow's own home
+  destroyed in the same millisecond, while Q-Uber lived on another planet.
+- **On Monday Night System,** it was 1 of 5. There the enemy's home circles Harrow's.
+
+**`Inferred (behaviour).`** A planet in flight collides with every planet or moon that overlaps
+its course, and the AI neither checks the course before a launch nor cancels the move, as a
+player can. The evidence is the launches above, and what players have seen the AI do. A recording
+of such a launch that shows where the planets are, with the AI's own home on the course from the
+start, would settle whether the AI looks at it at all.
+
+The wait for the Commander looks only at the launched planet and the target, and none of the
+[build condition types](engine-vocabulary.md#build-condition-types) names the course. So where the
+AI's own home can lie between the engines and the enemy, a build list can only rule this out by
+not building engines there. The other launches on Pax and Monday Night System won the game, so
+that has a price too. It was not tried with the stock AI's own files.
 
 **Finished engines may never fire.** Seen in two of the same games of Harrow, with all the engines of a
 planet finished: on Zaphod System for 1,500 seconds, to the end, and on Monday Night System
