@@ -1803,9 +1803,9 @@ different rules can pass and find no planet, or go to one that the test did not 
 - **The planet with the highest score wins.** It starts at 1000 and loses the known enemy
   `AntiOrbital` there, and the known enemy `AntiSurface` too if it has ground. It also
   loses 50 for each engine that it needs to move, in a system with more than two planets.
-  If the AI knows of another army there it loses up to about 60 more: 2 for each second
-  since the AI's last check for full intel, and that check comes at least every 30 seconds
-  (`Read (source)`). Metal, size, and distance play no part.
+  If the AI knows of an army there that is not an ally it loses up to about 60 more: 2 for
+  each second since the AI's last check for full intel, and that check comes at least
+  every 30 seconds (`Read (source)`). Metal, size, and distance play no part.
 - **Where a unit lands without a main base there:** at a place with no known enemy
   anti-orbital weapon within a base radius. A place gains 50 for each metal or energy spot
   that the AI can use, and loses the enemy's lead in `AntiSurface` and `AntiAir`. The AI
@@ -2847,13 +2847,14 @@ network loading, and the planet weapon and planet launch were each confirmed the
 the release; the first answers, on the area `BaseThreat` covers, `PlanetIsMainEcoBase` and
 what `Economy` and `EconomyProduction` score, were read from `main` and not compared, as
 was the answer of 2026-12-11 on [assisters](#assisters). **`Read (source).`** Builds
-124756 and 124762 are the same in all of these, apart from [when the main base
-moves](#a-bases-metal-and-energy-spots). That does not make each answer right: where the
-source corrects one, the section on its subject says so, and [threat
-memory](#threat-memory) has the most corrections. And the labs binary is the source of
-every whitelist only because the install behind `npm run refresh:vocabulary` was on that
-branch, so a whitelist can hold a value that the Default Public Branch does not have yet.
-The energy-spot tests were such a case until 124755 reached that branch on 2026-12-17.
+124756 and 124762 are the same in nearly all of these. [When the main base
+moves](#a-bases-metal-and-energy-spots) is one point that differs. That does not make each
+answer right: where the source corrects one, the section on its subject says so, and
+[threat memory](#threat-memory) has the most corrections. And the labs binary is the
+source of every whitelist only because the install behind `npm run refresh:vocabulary` was
+on that branch, so a whitelist can hold a value that the Default Public Branch does not
+have yet. The energy-spot tests were such a case until 124755 reached that branch on
+2026-12-17.
 
 ### Filtering a faction's platoon builds
 
