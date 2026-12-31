@@ -243,6 +243,12 @@ const NO_PLATOON =
   " Do not use it in a platoon build: there is no builder for it to read.";
 
 const TESTED = {
+  FocusTargetThreat:
+    "On Steam's `labs` build 124763, on 2026-12-31, with `AntiNuke`, `<=`, and 0, for an " +
+    "AI with `go_for_the_kill` true and two enemy armies. The AI saw the Anti-Nuke " +
+    "Launcher of the richer one all the time. The answer changed at every pick, between " +
+    "true and false. With the field false it stayed false after the first pick. " +
+    "[`go_for_the_kill`](ai-engine.md#go_for_the_kill) has the test.",
   BaseHasEmptyMetalSpotForBasic: SPOT_BASIC,
   BaseHasEmptyMetalSpotForAdvanced: SPOT_ADVANCED,
   CanFindMetalSpotToBuildAdvanced: SPOT_ADVANCED,
@@ -914,10 +920,12 @@ add(
       "5 minutes while it has a base on the planet that is not Inactive, and at " +
       "once when that army is defeated or becomes an ally. It takes the army with " +
       "the most known `Economy` there, counted up to double for a near one, " +
-      "and a quarter more for the present target. With `go_for_the_kill`, an " +
-      "army with less than 65% of the average is taken instead. Up to build " +
-      "124758 it can pick a neutral army of the map, whose damage types then " +
-      "read as 0.",
+      "and a quarter more for the present target. With `go_for_the_kill`, it " +
+      "goes for an army with less than 65% of the average, or none there at " +
+      "all, but a stronger one takes the focus back at the next pick. So the " +
+      "answer can change every 5 minutes although nothing on the planet did " +
+      "([`go_for_the_kill`](ai-engine.md#go_for_the_kill)). Before build 124761 it can " +
+      "pick a neutral army of the map, whose damage types then read as 0.",
     PlanetHighestEnemyArmyThreat:
       "The highest threat of any single enemy army on this planet. A neutral " +
       "army doesn't count here, though it does in `PlanetThreat`.",
