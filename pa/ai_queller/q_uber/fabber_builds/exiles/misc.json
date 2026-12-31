@@ -141,10 +141,8 @@
       "builders": [
         "ExilesBasicBotFabber",
         "ExilesBasicVehicleFabber",
-        "ExilesBasicAirFabber",
         "ExilesAdvancedBotFabber",
-        "ExilesAdvancedVehicleFabber",
-        "ExilesAdvancedAirFabber"
+        "ExilesAdvancedVehicleFabber"
       ],
       "build_conditions": [
         [

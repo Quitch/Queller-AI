@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- No difficulty sends air fabbers to another planet by orbital transport, which the game cannot pick up again after a missed pickup
 - The MLA and Legion Commanders do not start an Advanced Metal Extractor while their base is under threat
 - Requires Mod Changelogs, which Community Mods installs with this mod
 

@@ -147,10 +147,8 @@
       "builders": [
         "LegionBotBasicFabber",
         "LegionVehicleBasicFabber",
-        "LegionAirBasicFabber",
         "LegionBotAdvancedFabber",
         "LegionVehicleAdvancedFabber",
-        "LegionAirAdvancedFabber",
         "LegionBotAdvancedSupportCommander"
       ],
       "build_conditions": [
