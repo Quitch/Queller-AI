@@ -389,9 +389,9 @@ specific to this repo:
 - `task_type` is documented as a platoon-build field, but Queller also puts it on
   **fabber** build specs — `AreaBuild` on the metal-extractor entries in
   `q_uber/fabber_builds/{mla,legion}/economy.json`.
-- For a `task_type` that forms a platoon, `to_build` names a **platoon template**; for
-  `AreaBuild` it names a **unit map key**. Both namespaces are in play on the same field,
-  which is why `validate:refs` accepts a hit in either.
+- In `platoon_builds`, `to_build` names a **platoon template**; in `fabber_builds` and
+  `factory_builds` it names a **unit map key**, for `AreaBuild` too. Both namespaces are
+  in play on the same field, which is why `validate:refs` accepts a hit in either.
 
 ### Build conditions
 

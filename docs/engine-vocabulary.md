@@ -299,7 +299,7 @@ Every key the engine reads from a build list entry.
 
 **Governs:** `build_list[].task_type`
 
-What the thing being built is then told to do. On a platoon build, `to_build` names a platoon template; on `AreaBuild` it names a unit map key instead.
+What the thing being built is then told to do. In `platoon_builds`, `to_build` names a platoon template; in `fabber_builds` and `factory_builds` it names a unit map key, whatever the task.
 
 The PA dev team's build-condition reference (2026-12-01) lists the task names `OnTaskType` accepts: this table's values plus `Commander`, which the dev team confirmed the public release accepts. `Commander` is not in the binary's run, and nothing says a build entry may carry it as its own `task_type`, so it is not in this whitelist; `validate:schema` accepts it as the argument of `OnTaskType` only. The reference says its list may not be complete.
 
