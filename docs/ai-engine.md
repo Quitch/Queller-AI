@@ -3396,20 +3396,22 @@ The AI's picture of enemy threat is what it has seen, not only what is there now
 one picture for each planet, updated about once a second, with one record for each unit
 that it knows of there. The record follows what the AI's army knows of the unit:
 
-| State                    | The record                                                                                                                                                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visible, or a radar blip | Moves with the unit, in steps of 4 or more. Full weight, with no timer. A unit that goes from sight to radar stays tracked.                                                                                                                     |
-| Hidden, mobile           | Stays at the last place where the AI had the unit. Full weight for 240 seconds from the first update that finds it hidden, then a fade to nothing over 60. Dropped at once if the sight or radar of the AI or an ally covers that place.        |
-| Hidden, a structure      | Never fades, even if the structure was destroyed in the meantime. Dropped when sight or radar covers its place. Only a structure whose spec leaves no ghost gets this state.                                                                    |
-| Ghost                    | No timer and no fade. Dropped when the sim clears the ghost, which it does when the army's sight covers the place and the unit is not there; when a ghost that was also a blip loses the blip under radar cover; or when the unit is seen dead. |
+| State                    | The record                                                                                                                                                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visible, or a radar blip | Moves with the unit, in steps of 4 or more. Full weight, with no timer. A unit that goes from sight to radar stays tracked.                                                                                                                                                                             |
+| Hidden, mobile           | Stays at the last place where the AI had the unit. Full weight for 240 seconds from the first update that finds it hidden, then a fade to nothing over 60. Dropped at once if the sight or radar of the AI or an ally covers that place.                                                                |
+| Hidden, a structure      | Never fades, even if the structure was destroyed in the meantime. Dropped when sight or radar covers its place. A structure gets this state if its spec leaves no ghost, or if the AI only ever had it on radar. In the second case the record keeps the placeholder values of a radar contact (below). |
+| Ghost                    | No timer and no fade. Dropped when the sim clears the ghost, which it does when the army's sight covers the place and the unit is not there; when a ghost that was also a blip loses the blip under radar cover; or when the unit is seen dead.                                                         |
 
 A ghost is a unit that the army saw and that has since left its sight. Only a unit whose
 spec sets `show_ghost` in its `recon` block leaves one. In the stock game `base_structure`
 and `base_orbital_structure` set it, and no mobile unit does. The sim also keeps a ghost
 with a place, which is what a player is shown. The AI does not read that one. It reads the
-state in three places: this memory; the target search of the land, bomber, and fighter
-platoons, which skip a unit that is not visible, a ghost, or a blip; and the check of [a
-base's metal and energy spots](#a-bases-metal-and-energy-spots).
+state for this memory, and wherever it looks at the units themselves: the target search of
+the land, bomber, and fighter platoons, the check of [a base's metal and energy
+spots](#a-bases-metal-and-energy-spots), the placement rules in `unit_count_rules`, and
+conditions such as `UnitCountAroundBase`. There, an enemy unit counts only while it is
+visible, a ghost, or a blip.
 
 What the AI knows, and what it misses:
 
@@ -3495,9 +3497,9 @@ arrived, from space or from another planet.
 **`Read (source).`** The AI covers each planet with a fixed set of points, spread evenly,
 one [base radius](#when-the-ai-founds-a-new-base) apart. A planet of radius 300 has about
 114 of them, one of 477 about 290, one of 1200 about 450, and all from 500 to 980 about
-300 points. On a gas giant they are at orbital height. Four things read them: scouts,
-attacks, the search for a new base, and the two tests that ask whether the AI has seen the
-planet.
+300 points. On a gas giant they are at orbital height. Scouts, attacks, nukes, the Unit
+Cannon, the search for a new base, the landing place on another planet, and the two tests
+that ask whether the AI has seen the planet all read them.
 
 - **Sight and radar are noted once a second**, for each point, at that exact place. The
   AI's allies count.
