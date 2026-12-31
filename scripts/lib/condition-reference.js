@@ -630,8 +630,9 @@ add(["CanAffordPotentialDrain"], {
     "Passes if energy and metal efficiency are both at or above the " +
     "personality's `energy_drain_check` and `metal_drain_check` with that " +
     "unit added to what is already planned, as if it were finished. What is " +
-    "added is the drain of its own build arm at full rate and its running " +
-    "cost, not the cost to build it or what it will produce. So for a " +
+    "added is its running cost and the drain of its own build arm, at 78% of its " +
+    "rate for a mobile unit, 85% for an air unit, and 90% for a structure. The " +
+    "cost to build it and what it will produce are not. So for a " +
     "building with no build arm and no upkeep, the test only asks whether " +
     "the present plans can be paid for. The unit map key is case-sensitive, " +
     "and the check is on what it resolves to: a type expression that matches " +
@@ -882,8 +883,8 @@ add(
       "The focus-target army's threat on this planet. The AI picks its first " +
       "focus target about 5 minutes into the game, so until then this test " +
       "passes, without reading `string0` or comparing. It picks again every " +
-      "5 minutes, and at once when that army is defeated, but only while it " +
-      "has a base on the planet that is not Inactive. It takes the army with " +
+      "5 minutes while it has a base on the planet that is not Inactive, and at " +
+      "once when that army is defeated or becomes an ally. It takes the army with " +
       "the most known `Economy` there, counted up to double for a near one, " +
       "and a quarter more for the present target. With `go_for_the_kill`, an " +
       "army with less than 65% of the average is taken instead. Up to build " +
@@ -992,11 +993,13 @@ add(["HaveSeenEnemyUnits"], {
     "was, and a game on that build [showed it]" +
     "(factions.md#what-the-atropa-waits-for). A unit that the AI already " +
     "had in sight when it arrived is missed, until the AI forgets it and " +
-    "then sees it again on the planet. That is every unit that comes through " +
-    "space while the AI or an ally has a living Commander, because such an " +
-    "army [sees everything in space](ai-engine.md#threat-memory). It is also " +
-    "a unit that comes through a teleporter from a planet where the AI had " +
-    "it in sight. A unit that is always visible, such as a Helios or a " +
+    "then sees it again on the planet. That is a unit that flies in through " +
+    "space by itself while the AI or an ally has a living Commander, because " +
+    "such an army [sees everything in space](ai-engine.md#threat-memory). It " +
+    "is also a unit that comes out of a teleporter, or that a transport puts " +
+    "down, where the AI or an ally has sight. One that comes out or is put " +
+    "down unseen is recorded when the AI first sees it. A unit that is " +
+    "always visible, such as a Helios or a " +
     "Ragnarok, is never recorded. The test does not check whose unit it is, " +
     "so the dev team expects an ally's units to be recorded too. The types " +
     "are looked up against every army's units. An empty expression is never " +
@@ -1132,11 +1135,11 @@ const OTHER_PLANET_SEARCH =
   "unless it has a teleporter.";
 const PROBABLY_OVERRUN =
   "a planet that is probably overrun is not one to occupy: the AI has seen " +
-  "another army there, has no active base there, and has not had full intel of " +
-  "it for longer than its surface area divided by 5000, in seconds. On a planet " +
-  "marked as a starting planet, every other army counts as seen from the start of " +
-  "the game. The time runs from the last full intel, or from the first other army " +
-  "there if that is later. Current threat is not checked.";
+  "an army there that is not an ally, has no active base there, and has not had " +
+  "full intel of it for longer than its surface area divided by 5000, in seconds. " +
+  "On a planet marked as a starting planet, every army that is not an ally counts " +
+  "as seen from the start of the game. The time runs from the last full intel, or " +
+  "from the first such army there if that is later. Current threat is not checked.";
 
 add(
   [
