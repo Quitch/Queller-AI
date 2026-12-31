@@ -2536,6 +2536,9 @@ times. The first place that passes all of this is the target:
 So several small platoons spread over several places, and only a Commander draws them
 together.
 
+With the stock TITANS network, the last test never said no, not even to a few Ants against
+40 advanced laser towers: see [what was tested](#what-the-land-network-answered-in-games).
+
 ### When a land attack stops, runs, or goes home
 
 **`Read (source).`** All of this section.
@@ -4852,9 +4855,11 @@ apply to `CanProvideAirSupportWithPoolUnits`.
 ### What the stock networks answer
 
 Computed on 2026-12-30 and 2026-12-31 from the files of the TITANS install (labs build
-124762), with the engine's own formula (`Read (source)`). **Not seen in a game.** Each
-network got more than 3,000 random sets of inputs, a set of zeros, which is an own side of
-nothing, and a search that changed one input after the other to push the answer down.
+124762), with the engine's own formula (`Read (source)`). The TITANS land network was then
+[tested in games](#what-the-land-network-answered-in-games). **The answers of the others
+have not been seen in a game.** Each network got more than 3,000 random sets of inputs, a
+set of zeros, which is an own side of nothing, and a search that changed one input after
+the other to push the answer down.
 
 | Network           | Lowest best attack output found | Best output, over the random sets                        |
 | ----------------- | ------------------------------- | -------------------------------------------------------- |
@@ -4884,9 +4889,9 @@ A network says no only below 0.5. So, as far as this shows:
   passes. That would explain [the game here in which it never
   passed](#unit-type-expressions).
 
-A search is not a proof, and for land and bombers the margin is small. A cheap game check:
-with `--ai-log` and `debug` on an attack condition, `neural_data_mod` 0.01 and 2.0 should
-both pass at the same places.
+A search is not a proof, and for land and bombers the margin is small. A cheap game check
+for the bombers: with `--ai-log` and `debug` on an attack condition, `neural_data_mod` 0.01
+and 2.0 should both pass at the same places. For the land network they did.
 
 **To make a network that refuses a fight,** every attack output must go below 0.5. That
 stops the attack conditions and the pick of a place. For a platoon that is already in a
@@ -4894,6 +4899,50 @@ fight, every attack output with a target in range must also be below `RunAway`, 
 that output at 0.5 or more. The strength inputs that show numbers are the counts and
 totals: 8, 26, 29, 36, 43, and 44 for mobile units, in [the order of the
 inputs](#a-network-of-your-own).
+
+### What the land network answered in games
+
+**Tested** on 2026-12-31 on build 124762, on a headless server, with the stock TITANS land
+network and the Normal personality, on a smooth moon of radius 400. Every test ran three
+times, and all three runs agreed.
+
+**Strength did not stop an attack.** A group waited in the pool. The enemy base had a
+Commander or a radar in the middle and advanced laser towers around it.
+`CanAttackWithPoolUnits`, which weighs threat and uses no network, looked at the same units
+for comparison. The Ants met both kinds of base, the Levelers and the Dox only the one with
+a Commander.
+
+| Group       | Advanced towers | `CanAttackWithPoolUnitsLand` | `CanAttackWithPoolUnits` |
+| ----------- | --------------- | ---------------------------- | ------------------------ |
+| 5 Ants      | 0 or 2          | passed                       | passed                   |
+| 5 Ants      | 5, 10, or 40    | passed                       | failed                   |
+| 20 Levelers | 0               | passed                       | passed                   |
+| 20 Levelers | 40              | passed                       | failed                   |
+| 1 Dox       | 40              | passed                       | failed                   |
+
+- With 40 towers, a `neural_data_mod` of 0.01 and one of 2.0 passed too.
+- With a changed network that refuses everything, the first condition failed in all six
+  runs. So it does go by the network's answer.
+
+**Groups left an easy target alone.** Four groups of 5 Ants had an enemy base on one side
+and an outpost on the other, each as far from the AI's Commander. The outpost had 6 energy
+storages, 1 Dox, and no towers.
+
+| What the AI knew                                     | Ants lost | Enemy losses                                      |
+| ---------------------------------------------------- | --------- | ------------------------------------------------- |
+| Base with a Commander and 40 towers, and the outpost | all 20    | none                                              |
+| Base with a radar and 40 towers, and the outpost     | all 20    | none                                              |
+| Base with a Commander and no towers, and the outpost | all 20    | the Commander, its 1 Dox, and 2 of 3 power plants |
+| Only the outpost                                     | none      | all 6 storages and the Dox                        |
+
+So going for the Commander first can win a game when its base is weak. The last 12 Ants of
+the third test died in the same 10 seconds as the Commander.
+
+**Not tested:** how often a group attacks a base that is too strong for it in a full game,
+and which route it takes. In eight 15-minute games of the stock AI against itself,
+`CanAttackWithPoolUnitsLand` passed at every check at which `CanAttackWithPoolUnits` did.
+That doesn't settle it, because the second one passes as soon as one weak place is in
+reach.
 
 ### Where the networks load from
 
