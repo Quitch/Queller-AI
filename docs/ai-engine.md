@@ -2922,8 +2922,9 @@ network loading, and the planet weapon and planet launch were each confirmed the
 the release; the first answers, on the area `BaseThreat` covers, `PlanetIsMainEcoBase` and
 what `Economy` and `EconomyProduction` score, were read from `main` and not compared, as
 was the answer of 2026-12-11 on [assisters](#assisters). **`Read (source).`** Builds
-124756 and 124762 are the same in all of these. That does not make each answer right:
-where the source corrects one, the section on its subject says so, and [threat
+124756 and 124762 are the same in all of these, apart from [when the main base
+moves](#a-bases-metal-and-energy-spots). That does not make each answer right: where the
+source corrects one, the section on its subject says so, and [threat
 memory](#threat-memory) has the most corrections. And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
 branch, so a whitelist can hold a value that the Default Public Branch does not have yet.
