@@ -4902,9 +4902,9 @@ inputs](#a-network-of-your-own).
 
 ### What the land network answered in games
 
-**Tested** on 2026-12-31 on build 124762, on a headless server, with the stock TITANS land
-network and the Normal personality, on a smooth moon of radius 400. Every test ran three
-times, and all three runs agreed.
+**Tested** on 2026-12-31 on a headless server, with the stock TITANS land network and the
+Normal personality, on a smooth moon of radius 400. The first table is from build 124762,
+the second from 124763. Every test ran three times, and all three runs agreed.
 
 **Strength did not stop an attack.** A group waited in the pool. The enemy base had a
 Commander or a radar in the middle and advanced laser towers around it.
@@ -4924,19 +4924,25 @@ a Commander.
 - With a changed network that refuses everything, the first condition failed in all six
   runs. So it does go by the network's answer.
 
-**Groups left an easy target alone.** Four groups of 5 Ants had an enemy base on one side
-and an outpost on the other, each as far from the AI's Commander. The outpost had 6 energy
-storages, 1 Dox, and no towers.
+**A base with a Commander came first, then undefended economy.** Four groups of 5 Ants had
+an enemy base on one side and an outpost on the other, each as far from the AI's
+Commander. The base also had 3 power plants and 1 Dox, the outpost 1 Dox and no towers.
+The Ants appeared at 100 seconds, when the AI knew both places.
 
-| What the AI knew                                     | Ants lost | Enemy losses                                      |
-| ---------------------------------------------------- | --------- | ------------------------------------------------- |
-| Base with a Commander and 40 towers, and the outpost | all 20    | none                                              |
-| Base with a radar and 40 towers, and the outpost     | all 20    | none                                              |
-| Base with a Commander and no towers, and the outpost | all 20    | the Commander, its 1 Dox, and 2 of 3 power plants |
-| Only the outpost                                     | none      | all 6 storages and the Dox                        |
+| Base                 | Outpost                         | What the groups did                                                     |
+| -------------------- | ------------------------------- | ----------------------------------------------------------------------- |
+| Commander, 40 towers | 6 extractors                    | All 20 Ants died at the base, which lost nothing                        |
+| Commander, no towers | 6 extractors                    | Killed the Commander and 2 of 3 power plants, and all 20 died there     |
+| Radar, 40 towers     | 6 extractors, or 3 power plants | Destroyed the outpost, then all 20 died at the base, which lost nothing |
+| Radar, no towers     | 6 extractors                    | Destroyed the outpost, then the base, and lost no Ant                   |
+| Radar, 40 towers     | 6 energy storages               | All 20 died at the base. The outpost lost nothing                       |
 
-So going for the Commander first can win a game when its base is weak. The last 12 Ants of
-the third test died in the same 10 seconds as the Commander.
+- With a Commander in the base, the outpost lost nothing. So a weak group leaves easy
+  targets alone and dies at a strong base, but it can also win the game when that base is
+  weak.
+- Energy storages have no [`Economy`](#economy-types), so they are no target [while the AI
+  knows of any other enemy economy](#an-army-without-scouts-stays-at-home).
+- With the outpost gone, the groups went on to the 40 towers.
 
 **Not tested:** how often a group attacks a base that is too strong for it in a full game,
 and which route it takes. In eight 15-minute games of the stock AI against itself,
