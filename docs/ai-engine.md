@@ -4924,6 +4924,17 @@ a Commander.
 - With a changed network that refuses everything, the first condition failed in all six
   runs. So it does go by the network's answer.
 
+**The network hardly sees towers. `Read (source)`, and computed.** It gets only the group's
+own share of each figure, and [never the enemy's](#what-the-networks-see). A land group has
+no structures, so its inputs for structures are 0, whether the enemy has no tower or 40.
+Only the share of the total number of units changes. Against a group equal to its own, 40
+towers lower the best attack output from 0.692 to 0.685, and the network says no only below
+0.5.
+
+An item that asks `CanAttackWithPoolUnits` instead does not cure this. The group then forms
+when some place is weak enough, but its `LandAttack` task picks the target with the network
+all the same (`Read (source)`).
+
 **A base with a Commander came first, then undefended economy.** Four groups of 5 Ants had
 an enemy base on one side and an outpost on the other, each as far from the AI's
 Commander. The base also had 3 power plants and 1 Dox, the outpost 1 Dox and no towers.
