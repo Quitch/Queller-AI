@@ -575,7 +575,9 @@ const POTENTIAL =
   "Commander, busy or idle, at 85% of its build-arm rate for air units and 78% for " +
   "the rest; every finished factory at 90%, but only on planets where the AI has " +
   "enemies or could send land units to a planet that asked; and the energy of each " +
-  "pair of finished teleporters, so a single one adds nothing. " +
+  "pair of finished teleporters, so a single one adds nothing. The energy that " +
+  "other finished units use all the time, such as radars, radar jammers, and radar " +
+  "satellites, is not in it. With no potential drain the value is 2, and with no production it is 0. " +
   "It is then adjusted for builds assigned but not finished: a pending structure " +
   "adds its production and subtracts its upkeep and build arm.";
 const CURRENT =
@@ -588,7 +590,8 @@ const DESIRE =
   "The desire is one flag for the whole AI, not a reading of the economy. A failed " +
   "`CanAffordPotentialDrain` sets it for the resource that was short, and a failed " +
   "`CanAffordBuildDemand` can. Only one thing clears it: assigning a build that " +
-  "changes the economy, which clears both resources whatever was built. It never " +
+  "changes the economy, which clears both resources whatever was built. A " +
+  "factory's order for a unit with a build arm, such as a fabber, does it too. It never " +
   "times out. So which entries run those two checks, and in what order, decides " +
   "whether it ever turns on.";
 
@@ -679,7 +682,9 @@ const ECO_FIRST =
   "`construction_demand.metal`, not its build cost. In a normal game every army of " +
   "every faction uses that one list, so the result does not depend on the AI's " +
   "faction. In the stock list the two are the Advanced Air Factory and the Advanced " +
-  "Fabrication Aircraft, 45 + 54 = 99 metal per second. A mod changes the sum by " +
+  "Fabrication Aircraft, 45 + 54 = 99 metal per second. With the engine's default " +
+  "multipliers the test then needs about 129 metal per second, or about 84 when " +
+  "alone. Energy is not tested. A mod changes the sum by " +
   "changing which unit comes first in the list, for example by reordering it, or " +
   "by changing those units' build arms.";
 add(["HaveEcoForAdvanced"], {
@@ -1491,7 +1496,9 @@ add(["CanProvideAirSupportWithPoolUnits"], {
     "that no other fighter group is already answering, it selects the hostile units " +
     "of those types that the AI can see or holds as a ghost or radar blip. They are " +
     "the network's enemy input. An empty expression counts none, so the network " +
-    "sees an empty enemy side; whether it can still pass is not established. The " +
+    "sees an empty enemy side. Every figure of the fighters that is above 0 then " +
+    "reads 1, and the stock fighter networks give about 0.9 for that (computed), so " +
+    "it passes whenever a request is open. The " +
     "condition passes if the network's best output is at least 0.5, with a blank " +
     "best output struck off once, and the platoon that opened the request must " +
     "still exist. Only a land " +
@@ -1676,8 +1683,11 @@ const NEED_FABBER =
   " The kinds are unit types: `Fabber & Tank`, `Fabber & Bot` or `Fabber & Air`, " +
   "with `Basic` or `Advanced`, so a modded fabber counts if its `unit_types` have " +
   "them. The test passes while the AI's fabbers of the kind divided by its factories " +
-  "of the kind is below the fabber-to-factory ratio, up to `max_basic_fabbers` or " +
-  "`max_advanced_fabbers`.";
+  "of the kind is below the fabber-to-factory ratio, both on this planet and with " +
+  "unfinished ones. It fails while the planet has no factory of the kind. " +
+  "`max_basic_fabbers` or `max_advanced_fabbers` limits the vehicle, bot, and air " +
+  "fabbers of the tier together, not each kind. The first fabber of each kind may go " +
+  "over it.";
 const FACTORY_SHARES =
   " The formula is in " +
   "[the `percent_*` fields](ai-engine.md#the-percent_-fields).";
@@ -1696,6 +1706,11 @@ const ROOM_CHECK =
   "The spot itself is chosen later, with the entry's own unit, by " +
   "`CanFindPlaceToBuild`. The check counts as passed until the base's first " +
   "placement scan for that footprint finishes.";
+// The step on other planets, in the factory tests and in the two orbital ones.
+const DEFER =
+  "while this planet has both a factory and a fabber, no other planet may have a base " +
+  "of the AI and a fabber but no factory (a Commander counts as a fabber here, an " +
+  "orbital fabber does not, and missile launchers are not factories)";
 const NEED_FACTORY =
   " The kinds are unit types: `(Factory & Construction & Tank & Basic) - Orbital` " +
   "for a basic vehicle factory (`Tank`, not `Vehicle`), the same with `Bot` for a " +
@@ -1704,22 +1719,39 @@ const NEED_FACTORY =
   "`unit_types` have them." +
   ROOM_CHECK +
   " The names are `BasicVehicleFactory`, `BasicBotFactory`, `BasicAirFactory` and " +
-  "`BasicNavalFactory`, and the advanced tests use the basic names. Apart from the " +
-  "room check, whose place in the order is not known, the test waits until the AI " +
-  "has its minimum fabbers " +
-  "(`min_basic_fabbers` or `min_advanced_fabbers`, against the fabber-to-factory " +
-  "ratio), and defers to another planet that has a fabber but no factory. With " +
-  "`boolean` true it then applies the basic-to-advanced ratio, and last it compares " +
-  "this kind's share of the factories of its tier with `percent_vehicle`, " +
-  "`percent_bot`, `percent_air` or `percent_naval`." +
+  "`BasicNavalFactory`, and the advanced tests use the basic names. Room is not " +
+  "enough for two kinds: a vehicle factory needs a base with room that land units " +
+  "can leave, and a naval factory one that ships can leave, as " +
+  "`CanDeployLandFromBase` and `CanDeployNavalFromBase` judge it. Without a finished " +
+  "naval or air fabber on the planet, the main base must also have room for the " +
+  "naval factory. The main base is judged whatever its status. Another base counts " +
+  "only while it is Active and the AI has a finished fabber on the planet, and a " +
+  "Commander is not one. All of these steps must pass, in this order: " +
+  DEFER +
+  "; the minimum fabbers; with `boolean` true, the basic-to-advanced ratio; the room " +
+  "check; and this kind's share of the factories of its tier against " +
+  "`percent_vehicle`, `percent_bot`, `percent_air` or `percent_naval`. The " +
+  "minimum-fabber step is not in the two naval tests, and never refuses the first " +
+  "factory of a kind on a planet. After that it refuses one while two things are " +
+  "true. The AI's vehicle, bot, and air fabbers of the tier on the planet, counted " +
+  "together and with unfinished ones, are fewer than `min_basic_fabbers` or " +
+  "`min_advanced_fabbers`. And that number divided by the factories of the kind is " +
+  "below the fabber-to-factory ratio. `NeedAdvancedBotFactory` compares with " +
+  "`min_basic_fabbers`, which looks like a slip." +
   FACTORY_SHARES;
 const NEED_ORBITAL =
-  " There is no `boolean` ratio and no minimum-fabber step, but the test defers to " +
-  "another planet that has a fabber but no factory, as the other factory tests do.";
+  " There is no `boolean` ratio and no minimum-fabber step, but the test has the " +
+  "same step for other planets as the other factory tests: " +
+  DEFER +
+  ".";
 const FACTORY_RATIO =
   " `boolean` does not invert the result: true also applies the personality's " +
   "basic-to-advanced factory ratio, which refuses a basic factory once the ratio is " +
-  "above the personality's value and an advanced one while it is below.";
+  "above the personality's value and an advanced one while it is below. The ratio is " +
+  "the basic factories on the planet divided by the advanced ones, missile launchers " +
+  "left out, or the number of basic ones while there is no advanced one. With the " +
+  "engine's default of 0, true refuses every basic factory after the first on a " +
+  "planet, and never an advanced one.";
 
 add(
   [

@@ -259,14 +259,17 @@ says what it could not load, but only if asked. Launch PA (or a dedicated server
 
 (Descriptions are the engine's own, from `bin_x64/server.exe` and `bin_x64/PA.exe`.)
 
-`--ai-log` is the tool that found the missing `ai_config.json`, and it is the right first
-step whenever a name might not resolve (see "Data integrity"). Reach for it before
-concluding that a build entry "works" because the AI did not visibly break.
+`--ai-log` is the tool that found the missing `ai_config.json`. Reach for it before
+concluding that a build entry "works" because the AI did not visibly break. It names the
+files that the AI could not load, and the unit-map keys that lead to no unit, or to more
+than one, where one is needed. It says nothing about a `to_build` or `builders` name that
+is not in the unit map, so for those `validate:refs` is the check (see "Data integrity").
 
-To watch one condition, set `"debug": true` on it and on its build entry and run with
-`--ai-debug`: the server log prints the condition's result at every check.
-`docs/ai-engine.md`, "Defaults and switched-off conditions", has the line formats. Do
-this in a throwaway copy of the mod: `validate:schema` rejects a `debug` left `true`.
+To watch one condition, set `"debug": true` on it and on its build entry and run with both
+`--ai-log` and `--ai-debug`: the server log prints the condition's result at every check.
+With `--ai-debug` alone it prints nothing. `docs/ai-engine.md`, "Defaults and switched-off
+conditions", has the line formats. Do this in a throwaway copy of the mod:
+`validate:schema` rejects a `debug` left `true`.
 
 `--ai-debug` also logs what each unit is worth on every influence type, and
 `npm run threat-table` prints those lines as a table. Use it when setting or reviewing a
@@ -345,21 +348,21 @@ convention, not an engine concept — the engine scans an `ai_path` recursively 
 every `.json` it finds. So a new filename **adds**, and a filename matching a base-game
 file **replaces**.
 
-`neural_networks/` is the one exception. Queller ships none, and the three attack
-networks exist only at the base game's `/pa/ai/neural_networks/`. Per the PA dev team
-(2026-12-01), the engine looks for a `neural_networks` folder under the `ai_path` and
-falls back to that fixed path when there is none, so Queller runs on the trained stock
-networks. The fallback is for the folder, not for each file: a tree that ships the
-folder with a file missing gets an untrained network of that kind. Do not add the folder
-without all three files. See `docs/ai-engine.md`, "Where the networks load from";
-`npm run refresh:vocabulary` asserts the binary layout that agrees with it. Queller
-otherwise influences the networks only through the per-personality `neural_data_mod`
-scalar. **`1.0` is neutral, not the bottom of a difficulty ramp** — above it handicaps,
-below it makes the AI more conservative with its forces, and every tier from Uber up
-sits at exactly `1.0`. The lone exception, qUberFFA's `0.85`, is a deliberate FFA
-behaviour choice rather than a strength increase. `docs/ai-engine.md`,
-"`neural_data_mod`", has what the dev team says the scalar multiplies; that is a reading
-of the source, so test a change to it in game.
+`neural_networks/` is the one exception. Queller ships none, and the three attack networks
+exist only at the base game's `/pa/ai/neural_networks/`. Per the PA dev team (2026-12-01),
+the engine looks for a `neural_networks` folder under the `ai_path` and falls back to that
+fixed path when there is none, so Queller runs on the trained stock networks. The fallback
+is for the folder, not for each file: a tree that ships the folder with a file missing
+gets an untrained network of that kind. Do not add the folder without all three files. See
+`docs/ai-engine.md`, "Where the networks load from"; `npm run refresh:vocabulary` asserts
+the binary layout that agrees with it. Queller otherwise influences the networks only
+through the per-personality `neural_data_mod` scalar. **`1.0` is neutral, not the bottom
+of a difficulty ramp** — above it handicaps, below it makes the AI more conservative with
+its forces, and every tier from Uber up sits at exactly `1.0`. The lone exception,
+qUberFFA's `0.85`, is a deliberate FFA behaviour choice rather than a strength increase.
+`docs/ai-engine.md`, "`neural_data_mod`", has what the scalar multiplies, from the source.
+"What the stock networks answer", there, computes that with the stock networks it changes
+next to nothing. So test a change to it in game before relying on it.
 
 ### The unit map is the indirection layer
 
@@ -417,10 +420,10 @@ squad roles and personality tags per tier; grep `pa/ai_queller` for anything els
 
 ### Platoon templates
 
-`{"platoon_templates": {Name: {"units": [ {unit_types, min_count, max_count | percent,
-squad} ]}}}`. `units` is the only key any template uses; `target_priorities` is documented
-and supported by the engine but appears nowhere in this repo or in the base game's AI
-data.
+`{"platoon_templates": {Name: {"units": [ {unit_types, min_count, max_count | percent, squad} ]}}}`.
+`units` is the only key any template uses, and those five are the only keys that the
+engine reads in a slot. The wiki also has `target_priorities`, which does nothing here:
+the AI never reads it.
 
 Template names are the contract between `platoon_templates/` and `platoon_builds/`;
 they are plain strings the engine does not validate, so a rename in one place and not
@@ -521,9 +524,11 @@ Three sources, in decreasing order of currency. Where they disagree, the game fi
    category, platoon task types with their default target priorities, platoon/squad types,
    unit-type strings, unit types, world layers, recon types, tool types. Fetch pages with
    `curl` and strip the HTML; `action=raw` 404s on this wiki.
-3. `media/ui/main/game/new_game/js/ai.js` — its opening comment block is the
-   authoritative personality schema, and its `paAI` object is the authoritative default
-   values for `Easy` … `Absurd`.
+3. `media/ui/main/game/new_game/js/ai.js` — the stock difficulties: its `paAI` object has
+   the values of `Easy` … `Absurd`. Its opening comment block describes most personality
+   fields and leaves ten out, and a field that a personality leaves out takes the engine's
+   own default, not a value from this file. `docs/ai-engine.md`, "Field schema", has every
+   field with its default.
 
 ### Documented but absent
 
@@ -539,8 +544,9 @@ shipped — checked against both this repo and the whole base install:
 - Fabber build spec `include_unsafe_bases` — no occurrences anywhere, and the PA dev
   team confirmed on 2026-12-01 that the engine has no such key. The `debug` flag on
   build conditions used to be listed here and does exist: see "Diagnostics".
-- Platoon template `target_priorities` — supported per the docs, used by neither Queller
-  nor the base game's AI data.
+- Platoon template `target_priorities` — supported per the wiki, used by neither Queller
+  nor the base game's AI data, and not read by the AI in builds 124756 and 124762. A
+  weapon's `target_priorities` is another key, and the game does read that one.
 - The `ai_config.json` fallback to `/pa/ai/` for an AI tree that does not ship one. It
   was intended but never implemented, so a tier without one just runs uncapped. The
   engine does report it — the missing file shows up in the server log under `--ai-log`
@@ -586,12 +592,12 @@ surviving personality tags declared by some personality.
 That sweep is now `npm run validate` (see "Validating the AI data"), so it runs on every
 push rather than when someone thinks to do it. All seven rows above are in the class it
 catches. One of them was never an engine break: the PA dev team's reference (2026-12-01)
-says the engine matches `test_type` without regard to case, so `UnitCountonPlanet`
-worked. The validator still rejects it, as a second spelling of a name. Run it after any
-rename. `--ai-log` (see "Diagnostics") remains
-the authoritative version of the same question and is worth reaching for when the answer
-matters, since it sees the engine's actual resolution rather than a reimplementation of
-it.
+says the engine matches `test_type` without regard to case, so `UnitCountonPlanet` worked.
+The validator still rejects it, as a second spelling of a name. Run it after any rename.
+`--ai-log` (see "Diagnostics") is no second check of this: it says nothing about a
+`to_build` or `builders` name that is not in the unit map. What it adds is the engine's
+own view of the rest: the files that did not load, and the keys that lead to no unit, or
+to more than one where one is needed.
 
 **Templates defined but never built used to be normal here** and no longer are. Each
 tier's `platoon_templates/` was a superset it drew from, heaviest in the lower tiers —
