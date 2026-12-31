@@ -385,8 +385,10 @@ others:
 - **A `BuilderAssist` item should be the lowest item of its builders.** When it passes and
   there is nobody to help, the fabber picks it again at once and never gets to the items
   below.
-- **Its `instance_count` does not limit the number of helpers.** Only `max_num_assisters`
-  on the helped builds does.
+- **Give it an `instance_count` of `-1`.** For fabbers the count does not limit the number
+  of helpers: only `max_num_assisters` on the helped builds does. A Commander is the other
+  way round. While it helps, it takes one of this item's count, so with a count of `1` no
+  fabber gets the item, and `max_num_assisters` does not count it.
 - **A helper looks again every 10 seconds,** and leaves for any item above that passes.
 
 **Reported (dev team), 2026-12-25,** read from the code of build 124757 and not run.
@@ -643,10 +645,12 @@ planet's [intel points](#when-the-ai-founds-a-new-base):
 
 **A fabber can be lost to the AI when its move fails at the start. `Read (source).`** If
 `TransportToPlanet`, `TeleportFabberToPlanet`, or `OrbitalFabberMoveToPlanet` begins and
-finds no planet, or no landing place, a fabber that stands still gets no further work.
-With the first two, the item also goes on counting it, so an `instance_count` of `1` stays
-used up on that planet while the fabber lives. Give each move the condition that [asks the
-same question](#settling-another-planet). No condition reads the landing place.
+finds no planet, or no landing place, a fabber that stands still gets no further work. The
+same goes for `TeleportFabberToPlanet` when the fabber can't use a teleporter, or the
+other planet has none. With the first two, the item also goes on counting it, so an
+`instance_count` of `1` stays used up on that planet while the fabber lives. Give each
+move the condition that [asks the same question](#settling-another-planet). No condition
+reads the landing place.
 
 **A transport can stop and never unload, most likely above water or lava. Tested:** on
 Steam's `labs` build 124758, on 2026-12-26, in eight games of 1,500 seconds with stock's
@@ -948,15 +952,17 @@ Absurd and a Q-Uber army each had one Geothermal Plant after five minutes, on bo
   is measured against](#which-base-an-item-is-measured-against).
 - **A move of the main base for factories. `Read (source).`** At any time in the game, if
   the main base can't take any of the four basic factories, it moves to the nearest Active
-  or Alerted base that can, also when the army already has factories. If the AI has not
-  built its chosen first factory yet, and the main base can't take that kind, it moves to
-  the nearest base that can. So a main base that fills up loses its place to one with
-  room, and items that ask for `IsMainBase` move with it. This is judged in the same
-  seconds as the move for spots. From build 124761 it is judged whenever that rule finds
-  no base. In builds 124755 to 124758 it is judged only while that rule does not apply. So
-  there, an army with no factory and no metal production, whose main base has no open
-  spot, keeps a main base that can't take a factory, as long as no other base has an open
-  spot.
+  or Alerted base that can, also when the army already has factories. While the army has
+  no factory of its chosen first kind on the planet, finished or not, that kind is judged
+  first and in place of this rule: if the main base can't take it, it moves to the nearest
+  base that can, or stays if there is none. This also goes for each later planet, and
+  again after the last such factory is lost. So a main base that fills up loses its place
+  to one with room, and items that ask for `IsMainBase` move with it. This is judged in
+  the same seconds as the move for spots. From build 124761 it is judged whenever that
+  rule finds no base. In builds 124755 to 124758 it is judged only while that rule does
+  not apply. So there, an army with no factory and no metal production, whose main base
+  has no open spot, keeps a main base that can't take a factory, as long as no other base
+  has an open spot.
 - **A new base as the main base.** **Tested** with a Commander that had no factory, and
   three new bases one after the other, far from the start and from each other:
 
@@ -1331,7 +1337,9 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   the ground, and scouts, don't once the AI has seen them. The AI gives two kinds of base
   up, and sends no help unless some is already on its way. Both have no teleporter. One
   has no factory and no metal or energy production. The other faces more than three times
-  what its own structures have, and more than everything allied there has.
+  the `AntiSurface` of the structures there, the AI's and its allies', and more than that
+  of everything allied there. The main base is an exception: if a smaller threat called
+  for help first, that call stays, and units still go.
 - **The main base is served first, then the others by economy value.** At bases within two
   outer radii of the main base or the main economy base, those two included, the units go
   even if they are too weak to win. Farther away, they go only if they and the defence
@@ -1341,9 +1349,11 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   rally point.
 - **It can take platoons that are out on an attack.** When the pool is not enough, it adds
   `LandAttack`, `BomberAttack`, `FighterAttack`, and `NavalAttack` platoons within two
-  outer radii of the base that have met no enemy yet and have a route, unless one is more
-  than four times as strong as what is missing. Such a platoon loses its task, and its
-  units go to the pool afterwards, not back to the attack.
+  outer radii of the base that have a route, unless one is more than four times as strong
+  as what is missing. A land, bomber, or fighter platoon is left alone while it attacks or
+  runs away, and can be taken before that and after it. A naval platoon can be taken at
+  any time, out of a fight too. Such a platoon loses its task, and its units go to the
+  pool afterwards, not back to the attack.
 - **All the land units go into one platoon, whatever they are.** If [they can't travel
   together](#units-that-cannot-travel-together), as with an Atlas or an Ares among tanks,
   it goes to a base only if it already stands within 1.5 base radii of it. Otherwise it
@@ -1351,7 +1361,8 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
 - **It ends when the AI knows of no enemy `AntiSurface` inside the base's outer radius,**
   which it checks every 5 seconds, or every 30 while no base on the planet is active.
   Enemies in the [threat memory](#threat-memory) count, so a response can outlast the
-  enemy by minutes.
+  enemy by minutes. But the army gets orders only against enemies that the AI sees, has on
+  radar, or holds as ghosts.
 - **Then the units come back within seconds:** about 3 if the platoon was still on its
   way, and about 8 if it was at the base. It is ordered to the planet's rally point, and
   its units are in the pool while they are still walking. They can be taken again before
@@ -1503,16 +1514,17 @@ economy-dump valve is the clearest example:
 ### What a builder can carry out
 
 **Reported (dev team).** The PA dev team's reading of the AI code, 2026-12-23, the same on
-`main` and in a build with unit capture. It was not run in a game.
+`main` and in a build with unit capture. It was not run in a game. Two parts of the first
+two points are from the review's own reading, marked `Read (source)`.
 
 - **A fabber or Commander skips an item whose unit it can't build, and tries the next
   one.** The unit must be on the army's unit list and allowed by the builder's
   `buildable_types`. A [factory](#which-item-a-factory-builds) does the same. Each writes
-  a line to the server log for an item that it passes over in this way.
+  a line to the server log for an item that it passes over in this way (`Read (source)`).
 - **`AreaBuild` is the exception for a fabber: the engine does not check the builder when
   it picks the item.** The build is refused afterwards, and the fabber picks the same item
-  again at once, so it never reaches the items below. Name only builders that can build
-  the target.
+  again at once (`Read (source)`), so it never reaches the items below. Name only builders
+  that can build the target.
 - **A Commander carries out only four kinds of item:** a normal build, `BuilderAssist`,
   `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
   such as `AreaBuild`, it does nothing for that second, starts over, and does not reach
@@ -1596,10 +1608,12 @@ Commander drop the structure that it is building.
   reads reach](#what-reads-reach)). `Read (source).`
 - **A Commander that is alone on the planet goes on building at any health,** by the last
   rule for Danger. `Read (source).`
-- **In a fight it goes for the nearest unit of the first class that is there:** fabbers on
-  the ground, then a Commander, then other units that don't fly, then structures but
-  walls. It looks again every 5 seconds, and stops when nothing is left or when it is more
-  than 1.2 outer radii from the base. `Read (source).`
+- **In a fight it prefers, in this order:** fabbers on the ground, a Commander, other
+  units that don't fly, and structures but walls. It is a preference, as [for orbital
+  units](#orbital-units-sent-to-another-planet): a unit of a better class takes the place
+  of the current choice only if it is nearer too, so a near tank can come before a farther
+  fabber. It looks again every 5 seconds, and stops when nothing is left or when it is
+  more than 1.2 outer radii from the base. `Read (source).`
 - **400 is very little.** It adds up every influence type of every known enemy unit within the
   radius, so health, damage, and economy, and then `Land` a second time. That second part also
   counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
@@ -1799,14 +1813,14 @@ different rules can pass and find no planet, or go to one that the test did not 
 
 What each task takes, and when it gives up:
 
-| Task                        | Units                                           | When it gives up                                                                                                                   |
-| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `OrbitalFabberMoveToPlanet` | any fabber                                      | As it starts, without a planet or a landing place. Never after that.                                                               |
-| `TransportToPlanet`         | one, which a transport can carry                | As it starts, without an empty `Orbital & Transport & Interplanetary` unit in the pool. It waits without limit to load and unload. |
-| `TeleportFabberToPlanet`    | one, `teleportable`                             | When either teleporter is lost, or after 20 seconds of standing still once the link is open. It waits for the link without limit.  |
-| `TeleportLandToPlanet`      | any; those that can't use a teleporter are lost | At its first step without both teleporters, or after 20 seconds in which nobody crosses or moves.                                  |
-| `TransferOrbitalToPlanet`   | any number                                      | As it starts, without a request or a main base there.                                                                              |
-| `TransferReconToPlanet`     | one, `Orbital`, that can move                   | As it starts, without a request.                                                                                                   |
+| Task                        | Units                                           | When it gives up                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OrbitalFabberMoveToPlanet` | any fabber                                      | As it starts, without a planet or a landing place. Never after that.                                                                                             |
+| `TransportToPlanet`         | one, which a transport can carry                | As it starts, without a planet, a landing place, or an empty `Orbital & Transport & Interplanetary` unit in the pool. It waits without limit to load and unload. |
+| `TeleportFabberToPlanet`    | one, `teleportable`                             | When either teleporter is lost, or after 20 seconds of standing still once the link is open. It waits for the link without limit.                                |
+| `TeleportLandToPlanet`      | any; those that can't use a teleporter are lost | When either teleporter is missing or lost, or after 20 seconds in which nobody crosses or moves once the link is open. It waits for the link without limit.      |
+| `TransferOrbitalToPlanet`   | any number                                      | As it starts, without a request or a main base there.                                                                                                            |
+| `TransferReconToPlanet`     | one, `Orbital`, that can move                   | As it starts, without a request.                                                                                                                                 |
 
 Their log lines for a wrong unit are `This task currently only supports 1 unit per task.`,
 `Un-transportable unit found.`, `Un-teleportable unit found.`, and
@@ -2162,10 +2176,12 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
 - **Orbital fabbers and orbital factories count too. `Read (source).`** Every builder has
   economic value, and the distance is measured along the ground, so their height does not
   matter. But they must be within the 1.5 base radii, which is not a given. Where units
-  arrive on a planet without a base of the AI's, it does not put the base under them, but
-  at the nearest place where it knows of no stronger enemy ground or air threat. Near an
-  enemy Commander that can be out of their range. **`Inferred (behaviour).`** That is why
-  one of them helped little in the games above. So send land fabbers with the group.
+  are made on a planet without a base of the AI's, as by the script in the games above, it
+  does not put the base under them, but at the nearest place where it knows of no stronger
+  enemy ground or air threat. Near an enemy Commander that can be out of their range.
+  Units that travel there found the base [where they land](#settling-another-planet).
+  **`Inferred (behaviour).`** That is why one of them helped little in the games above. So
+  send land fabbers with the group.
 - **Where the search looks:** over the whole planet. Places with a known enemy Commander come
   first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
   on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
@@ -2288,9 +2304,9 @@ A `Scout` platoon never ends and never gives its units back.
   in full, and the wait since the last sight counts half. A place near the AI's own bases
   counts up to twice as much, and a place that it has never seen counts double. With
   `priority_scout_metal_spots`, a place that it has never seen and where an enemy start is
-  likely counts four times. The other places that it has never seen then count less when
-  they have fewer than five spots that the AI can use: a fifth for each spot, and a tenth
-  with none.
+  likely counts four times. Every place that it has never seen, such a start too, then
+  counts less when it has fewer than five spots that the AI can use: a fifth for each
+  spot, and a tenth with none.
 - **So radar near home sends scouts farther out.** Without it, they keep going back to
   places that the AI can already see.
 - **It does not fight or flee.** It goes on when it is within 20 of the place, or as soon
@@ -2314,11 +2330,13 @@ The platoon must hold exactly one unit, of any type, so its template needs a `ma
 of 1. With more it logs
 `PlatoonArtilleryTask: This task currently only supports 1 unit per task.` and ends, and
 [its units are lost to the AI](#the-unit-pool). The task never moves the unit to a place.
-It looks for a target within the unit's longest weapon range, once a second while it has
-none and every 5 seconds while it has one. Enemies known only from radar or memory count.
-By preference it takes artillery, tactical, and nuke structures, then anti-nukes, metal
-and energy structures, other structures but walls, and mobile units. The task ends only
-when the unit dies.
+It gives a target only to a unit whose spec has `navigation`, so not to a structure: the
+stock Holkins, Pelter, and Catapult get none from the AI, and only their weapons' own
+aiming is left. For a mobile unit it looks for a target within the unit's longest weapon
+range, once a second while it has none and every 5 seconds while it has one. Enemies known
+only from radar or memory count. By preference it takes artillery, tactical, and nuke
+structures, then anti-nukes, metal and energy structures, other structures but walls, and
+mobile units. The task ends only when the unit dies.
 
 #### `GiveUp`
 
@@ -2327,8 +2345,8 @@ attack, whatever the threat there, then to the enemy economy unit within 100 of 
 with the most `Economy` around it, and self-destructs near it. A platoon with more than
 one unit logs `PlatoonGiveUpTask: Unable to find a singular unit.` and ends, and its units
 are lost to the AI. The unit needs a weapon that can hit the surface, because without one
-the search finds no place. So for an unarmed fabber, and that is every stock one, the item
-does nothing. No stock or Queller item uses the task.
+the search finds no place. So for an unarmed fabber, and that is every stock one but the
+Colonel, the item does nothing. No stock or Queller item uses the task.
 
 ### How a land attack chooses where to go
 
@@ -2356,7 +2374,8 @@ times. The first place that passes all of this is the target:
 - no other platoon that travels the same way is on its way there for the same layers. A
   new group that is closer than three quarters of that platoon's distance goes all the
   same, and places with an enemy Commander have no such limit;
-- the best output of the `land_attack` network for it is an attack, and at least 0.5.
+- the best attack output of the `land_attack` network for it is at least 0.5, even if
+  `RunAway` is higher.
 
 So several small platoons spread over several places, and only a Commander draws them
 together.
@@ -3556,9 +3575,10 @@ ignored.
 A site must pass the `threat` rule and every count rule. The order of the count rules in
 the file does not matter.
 
-A `range` above the maximum is lowered to 200, and the rule still works. The server log
-then has `AIPlacementSpec: Unit count rule range above max of: 200`. No rule in the stock
-AI or in Queller goes above it.
+The maximum of 200 is a dev team report of 2026-12-01 (**Reported (dev team)**), and the
+source has it too. A `range` above it is lowered to 200, and the rule still works. The
+server log then has `AIPlacementSpec: Unit count rule range above max of: 200`. No rule in
+the stock AI or in Queller goes above it.
 
 ### How a site is chosen
 
@@ -3570,7 +3590,7 @@ AI or in Queller goes above it.
   footprint, plus `buffer`. For a building 10 wide at a base of radius 150 that is 2,401
   places with `buffer` 0, and 729 with `buffer` 5.
 - **Some places are dropped for good:** those on unsuitable ground, on a control point, or
-  on a metal or energy spot. For orbital buildings only control points are.
+  on a metal or energy spot. For orbital buildings no place is dropped.
 - **The AI scans the rest in turn,** at most two lists for a base at a time, each base
   about every two seconds, and each list again every 30 seconds. An Inactive base is not
   scanned. A list is empty until its first scan, so an item with a new footprint or
@@ -3606,7 +3626,7 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It is checked at each candidate site, separately from the Active-base check. It adds up
   every remembered enemy whose [reach](#what-reads-reach) for that type overlaps a circle
   of `radius` around the site. Each counts at its full value, also when the unit stands
-  far outside the circle.
+  far outside the circle (both sentences: `Read (source)`).
 - It can name any influence type.
 - With the stock values - `AntiSurface`, radius 10, less than 50 - it rarely changes
   anything for an ordinary fabber, whose base had no `AntiSurface` threat seconds ago.
@@ -3618,8 +3638,8 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It is used only if `radius` is above 0 and `compare_type` is a known name.
 - The filtered list of sites is rebuilt when a fabber asks for it and it is at least five
   to six seconds old. If the entry has `unit_count_rules` it can be older, because only
-  one such list on a planet is rebuilt in each sim tick. Threat and unit counts are not
-  read again between rebuilds, nor when the site is taken.
+  one such list on a planet is rebuilt in each sim tick (`Read (source)`). Threat and unit
+  counts are not read again between rebuilds, nor when the site is taken.
 - In a factory build `CanFindPlaceToBuild` always fails, so the rule never comes into
   play there.
 
@@ -4791,20 +4811,20 @@ on which planet.
 
 Error strings worth grepping a server log for:
 
-| String                                                  | Means                                            |
-| ------------------------------------------------------- | ------------------------------------------------ |
-| `Failed to load AI Config file!`                        | no `ai_config.json` at this `ai_path`            |
-| `AIBuildSpecList: Invalid format in `                   | a malformed build list                           |
-| `BuildCondition: Unknown condition type: %s`            | a `test_type` typo                               |
-| `BuildCondition: Unknown comparison type: %s`           | a bad `compare0`/`compare1`                      |
-| `BuildCondition: Unknown influence type %s`             | a bad threat layer name                          |
-| `BuildCondition: Unknown alliance type %s`              | a bad `alliance` in a placement rule             |
-| `Friendly name %s did not resolve to a singlular spec.` | a `unit_types` set used where one spec is needed |
-| `PlatoonManager: Unknown task type %s.`                 | a bad `task_type`                                |
-| `PlatoonTemplateSpecList: invalid format!`              | a malformed `platoon_templates` file             |
-| `PlatoonTemplateSpecList: invalid item found for `      | a malformed slot inside a template               |
-| `PlatoonTemplateSpecList: No units specified for `      | a template with an empty or missing `units`      |
-| `active count higher than instance count`               | an `instance_count` was exceeded                 |
+| String                                                  | Means                                                                                               |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Failed to load AI Config file!`                        | no `ai_config.json` at this `ai_path`                                                               |
+| `AIBuildSpecList: Invalid format in `                   | a malformed build list                                                                              |
+| `BuildCondition: Unknown condition type: %s`            | a `test_type` typo                                                                                  |
+| `BuildCondition: Unknown comparison type: %s`           | a bad `compare0`/`compare1`                                                                         |
+| `BuildCondition: Unknown influence type %s`             | a bad threat layer name                                                                             |
+| `BuildCondition: Unknown alliance type %s`              | a bad `string0` on `UnitCountAroundBase`; a placement rule logs nothing                             |
+| `Friendly name %s did not resolve to a singlular spec.` | a `unit_types` set used where one spec is needed                                                    |
+| `PlatoonManager: Unknown task type %s.`                 | a bad `task_type` in a platoon item, or a bad `string0` on `OnTaskType`; a fabber item logs nothing |
+| `PlatoonTemplateSpecList: invalid format!`              | a malformed `platoon_templates` file                                                                |
+| `PlatoonTemplateSpecList: invalid item found for `      | a malformed slot inside a template                                                                  |
+| `PlatoonTemplateSpecList: No units specified for `      | a template with an empty or missing `units`                                                         |
+| `active count higher than instance count`               | an `instance_count` was exceeded                                                                    |
 
 Note the engine's own typos - `singlular`, and `did not resolved` in a message of the builds
 before 124761, `One or both metal extractor names did not resolved to a spec. This is bad!`

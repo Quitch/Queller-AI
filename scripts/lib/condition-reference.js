@@ -1280,16 +1280,20 @@ const OTHER_PLANET =
   "part. The test checks nothing about whether this planet can help, so the other " +
   "conditions in the group must.";
 const FOCUS =
-  "the open request from the planet with the highest focus priority. From the top: " +
-  "(1) a Commander of the AI's or an ally's is there, and the enemy's `Land` plus " +
-  "a tenth of its non-orbital `Economy` is more than the `Land` of the AI's side; " +
-  "(2) an enemy Commander is known there, the planet with the weaker enemy first; " +
-  "(3) the enemy has more than 1.25 times the AI's side: planets with a planet " +
-  "weapon or that engines can move come first, then the rest by the number of " +
-  "spots that the AI can use plus the enemy's lead; (4) the others. A planet where " +
-  "the AI is alone has the lowest priority, 0. On a tie the older request wins. A " +
-  "planet with its own request of " +
-  "that kind sees another's only if that planet's priority is strictly higher.";
+  "the open request from the planet with the highest focus priority. The " +
+  "enemy's strength here is its `Land` plus a tenth of its non-orbital " +
+  "`Economy`, and the AI's is the `Land` of its side. From the top: (1) a " +
+  "Commander of the AI's or an ally's is there, and the enemy is stronger; " +
+  "(2) an enemy Commander is known there, the planet with the weaker enemy " +
+  "first; (3) the enemy has more than 1.25 times the AI's strength on a " +
+  "planet with a planet weapon, or on one that engines can move; (4) all " +
+  "others, by one number. Where the enemy has more than 1.25 times the AI's " +
+  "strength, it is the number of spots that the AI can use plus the enemy's " +
+  "lead. Elsewhere it is half of the enemy's strength, or 10 if neither side " +
+  "has any. So a large, even fight can come before a small one that the AI " +
+  "loses. A planet where the AI is alone has 0, the lowest. On a tie the " +
+  "older request wins. A planet with its own request of that kind sees " +
+  "another's only if that planet's priority is strictly higher.";
 
 add(
   [
