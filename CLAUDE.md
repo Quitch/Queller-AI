@@ -592,12 +592,12 @@ surviving personality tags declared by some personality.
 That sweep is now `npm run validate` (see "Validating the AI data"), so it runs on every
 push rather than when someone thinks to do it. All seven rows above are in the class it
 catches. One of them was never an engine break: the PA dev team's reference (2026-12-01)
-says the engine matches `test_type` without regard to case, so `UnitCountonPlanet`
-worked. The validator still rejects it, as a second spelling of a name. Run it after any
-rename. `--ai-log` (see "Diagnostics") remains
-the authoritative version of the same question and is worth reaching for when the answer
-matters, since it sees the engine's actual resolution rather than a reimplementation of
-it.
+says the engine matches `test_type` without regard to case, so `UnitCountonPlanet` worked.
+The validator still rejects it, as a second spelling of a name. Run it after any rename.
+`--ai-log` (see "Diagnostics") is no second check of this: it says nothing about a
+`to_build` or `builders` name that is not in the unit map. What it adds is the engine's
+own view of the rest: the files that did not load, and the keys that lead to no unit, or
+to more than one where one is needed.
 
 **Templates defined but never built used to be normal here** and no longer are. Each
 tier's `platoon_templates/` was a superset it drew from, heaviest in the lower tiers —

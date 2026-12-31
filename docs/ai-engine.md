@@ -82,7 +82,7 @@ Game Server --makes--> AIBrain (one per AI army) <.. signals .. Army
                                    |-- FabberManager
                                    |-- StrategicManager
                                    |   |-- InfluenceMap
-                                                                      |   `-- IntelManager
+                                   |   `-- IntelManager
                                    |-- PlatoonManager
                                    |   `-- Platoon (one per platoon)
                                    `-- BaseManager (one per base)
@@ -2413,9 +2413,10 @@ together.
 - **It holds a decision for 8 seconds.** If the target dies or goes out of sight before
   that, the same outputs pick another one.
 - **It runs** only when its best attack output is below 0.5 and below the `RunAway` output
-  too. It goes to the nearest active base with `AntiSurface` of its own, or else to the
-  main base. After 8 seconds, or when no enemy is in range, it picks a new place at once.
-  It does not go back to the pool.
+  too. It goes to the nearest active base with allied `AntiSurface`, or to the main base
+  if there is none. The base that it is nearest to when it turns back does not count,
+  unless that is the main base. After 8 seconds, or when no enemy is in range, it picks a
+  new place at once. It does not go back to the pool.
 - **It picks another place** when it has lost more than 15% of the attackers that it had
   when it chose, when the place has no more enemies that it can hit, or when it has not
   moved for 20 seconds. It does not regroup: it goes on with what is left, or
@@ -2498,7 +2499,9 @@ of it was run. It covers `BomberAttack` and `FighterAttack`.
   for repairs or wait for more units.
 - **Retreat.** Only if the network says so, which [the stock networks hardly ever
   do](#what-the-stock-networks-answer). It then flies for about 8 seconds to the nearest
-  active base with allied `AntiAir`, and picks a new place.
+  active base with allied `AntiAir`, or to the main base if there is none, and picks a new
+  place. The base that it is nearest to when it turns back does not count, unless that is
+  the main base. So it flies away from a forward base beside it.
 - **Standing still.** A fighter platoon that has not moved for a second starts again at
   once, and a bomber platoon after 20 seconds.
 - **With no attacker left,** only `Escort` or `Defense` units, it goes home and disbands.
@@ -2551,11 +2554,13 @@ Two platoons with the same task can [merge](#when-platoons-merge) on the way.
   went by itself.
 
 **No platoon condition tells a loaded launcher from an empty one.** **Reported (dev team),
-2026-12-25,** read from the code of build 124757 and not run. A missile is a projectile and not
-a unit, so no unit count sees it, whatever types it names. Only the unit cap's own count takes
-a stored one as a unit, see [section 4](#what-counts-and-what-stops). A platoon fires with whatever is
-loaded as soon as it finds a target worth it, so a wait for two launchers in the pool does not
-help, and two nuke platoons on one planet merge.
+2026-12-25,** read from the code of build 124757 and not run. A missile is a projectile
+and not a unit, so no unit count sees it, whatever types it names. The dev team's answer
+of 2026-12-28 says that the unit cap's own count does take a stored one as a unit, but the
+source of builds 124756 and 124762 does not agree: see [section
+4](#what-counts-and-what-stops). A platoon fires with whatever is loaded as soon as it
+finds a target worth it, so a wait for two launchers in the pool does not help, and two
+nuke platoons on one planet merge.
 
 **To fire two missiles at once, start them together.** Seen on the same build, on 2026-12-25,
 in games of Harrow against Q-Uber:
@@ -3175,9 +3180,9 @@ These read by reach:
   task, naval attacks, and the base threat response twice over. They are charged for the
   type that hits their way of moving, which is `AntiSub` for every ship, on the surface or
   below. A naval attack is charged for `AntiSurface` too.
-- **Where a platoon runs to.** A land platoon retreats only to an Active base whose
-  outer circle holds allied `AntiSurface` above 0. Bombers and fighters need allied
-  `AntiAir` there.
+- **Where a platoon runs to.** A land platoon retreats to the nearest other Active base
+  whose outer circle holds allied `AntiSurface` above 0. Bombers and fighters need allied
+  `AntiAir` there. With no such base they go to the main base, whatever its threat.
 - **The give-up destination**, for a fabber that self-destructs into the enemy:
   `Economy` within 100 of the attack place, then within 50.
 - **The nuke's count of anti-nukes at a target**: the enemy `AntiNuke` whose reach
