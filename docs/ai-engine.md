@@ -1331,7 +1331,9 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   the ground, and scouts, don't once the AI has seen them. The AI gives two kinds of base
   up, and sends no help unless some is already on its way. Both have no teleporter. One
   has no factory and no metal or energy production. The other faces more than three times
-  what its own structures have, and more than everything allied there has.
+  the `AntiSurface` of the structures there, the AI's and its allies', and more than that
+  of everything allied there. The main base is an exception: if a smaller threat called
+  for help first, that call stays, and units still go.
 - **The main base is served first, then the others by economy value.** At bases within two
   outer radii of the main base or the main economy base, those two included, the units go
   even if they are too weak to win. Farther away, they go only if they and the defence
@@ -1351,7 +1353,8 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
 - **It ends when the AI knows of no enemy `AntiSurface` inside the base's outer radius,**
   which it checks every 5 seconds, or every 30 while no base on the planet is active.
   Enemies in the [threat memory](#threat-memory) count, so a response can outlast the
-  enemy by minutes.
+  enemy by minutes. But the army gets orders only against enemies that the AI sees, has on
+  radar, or holds as ghosts.
 - **Then the units come back within seconds:** about 3 if the platoon was still on its
   way, and about 8 if it was at the base. It is ordered to the planet's rally point, and
   its units are in the pool while they are still walking. They can be taken again before
@@ -1596,10 +1599,12 @@ Commander drop the structure that it is building.
   reads reach](#what-reads-reach)). `Read (source).`
 - **A Commander that is alone on the planet goes on building at any health,** by the last
   rule for Danger. `Read (source).`
-- **In a fight it goes for the nearest unit of the first class that is there:** fabbers on
-  the ground, then a Commander, then other units that don't fly, then structures but
-  walls. It looks again every 5 seconds, and stops when nothing is left or when it is more
-  than 1.2 outer radii from the base. `Read (source).`
+- **In a fight it prefers, in this order:** fabbers on the ground, a Commander, other
+  units that don't fly, and structures but walls. It is a preference, as [for orbital
+  units](#orbital-units-sent-to-another-planet): a unit of a better class takes the place
+  of the current choice only if it is nearer too, so a near tank can come before a farther
+  fabber. It looks again every 5 seconds, and stops when nothing is left or when it is
+  more than 1.2 outer radii from the base. `Read (source).`
 - **400 is very little.** It adds up every influence type of every known enemy unit within the
   radius, so health, damage, and economy, and then `Land` a second time. That second part also
   counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
@@ -1797,14 +1802,14 @@ different rules can pass and find no planet, or go to one that the test did not 
 
 What each task takes, and when it gives up:
 
-| Task                        | Units                                           | When it gives up                                                                                                                   |
-| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `OrbitalFabberMoveToPlanet` | any fabber                                      | As it starts, without a planet or a landing place. Never after that.                                                               |
-| `TransportToPlanet`         | one, which a transport can carry                | As it starts, without an empty `Orbital & Transport & Interplanetary` unit in the pool. It waits without limit to load and unload. |
-| `TeleportFabberToPlanet`    | one, `teleportable`                             | When either teleporter is lost, or after 20 seconds of standing still once the link is open. It waits for the link without limit.  |
-| `TeleportLandToPlanet`      | any; those that can't use a teleporter are lost | At its first step without both teleporters, or after 20 seconds in which nobody crosses or moves.                                  |
-| `TransferOrbitalToPlanet`   | any number                                      | As it starts, without a request or a main base there.                                                                              |
-| `TransferReconToPlanet`     | one, `Orbital`, that can move                   | As it starts, without a request.                                                                                                   |
+| Task                        | Units                                           | When it gives up                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OrbitalFabberMoveToPlanet` | any fabber                                      | As it starts, without a planet or a landing place. Never after that.                                                                                             |
+| `TransportToPlanet`         | one, which a transport can carry                | As it starts, without a planet, a landing place, or an empty `Orbital & Transport & Interplanetary` unit in the pool. It waits without limit to load and unload. |
+| `TeleportFabberToPlanet`    | one, `teleportable`                             | When either teleporter is lost, or after 20 seconds of standing still once the link is open. It waits for the link without limit.                                |
+| `TeleportLandToPlanet`      | any; those that can't use a teleporter are lost | At its first step without both teleporters, or after 20 seconds in which nobody crosses or moves.                                                                |
+| `TransferOrbitalToPlanet`   | any number                                      | As it starts, without a request or a main base there.                                                                                                            |
+| `TransferReconToPlanet`     | one, `Orbital`, that can move                   | As it starts, without a request.                                                                                                                                 |
 
 Their log lines for a wrong unit are `This task currently only supports 1 unit per task.`,
 `Un-transportable unit found.`, `Un-teleportable unit found.`, and
@@ -2160,10 +2165,12 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
 - **Orbital fabbers and orbital factories count too. `Read (source).`** Every builder has
   economic value, and the distance is measured along the ground, so their height does not
   matter. But they must be within the 1.5 base radii, which is not a given. Where units
-  arrive on a planet without a base of the AI's, it does not put the base under them, but
-  at the nearest place where it knows of no stronger enemy ground or air threat. Near an
-  enemy Commander that can be out of their range. **`Inferred (behaviour).`** That is why
-  one of them helped little in the games above. So send land fabbers with the group.
+  are made on a planet without a base of the AI's, as by the script in the games above, it
+  does not put the base under them, but at the nearest place where it knows of no stronger
+  enemy ground or air threat. Near an enemy Commander that can be out of their range.
+  Units that travel there found the base [where they land](#settling-another-planet).
+  **`Inferred (behaviour).`** That is why one of them helped little in the games above. So
+  send land fabbers with the group.
 - **Where the search looks:** over the whole planet. Places with a known enemy Commander come
   first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
   on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
@@ -2286,9 +2293,9 @@ A `Scout` platoon never ends and never gives its units back.
   in full, and the wait since the last sight counts half. A place near the AI's own bases
   counts up to twice as much, and a place that it has never seen counts double. With
   `priority_scout_metal_spots`, a place that it has never seen and where an enemy start is
-  likely counts four times. The other places that it has never seen then count less when
-  they have fewer than five spots that the AI can use: a fifth for each spot, and a tenth
-  with none.
+  likely counts four times. Every place that it has never seen, such a start too, then
+  counts less when it has fewer than five spots that the AI can use: a fifth for each
+  spot, and a tenth with none.
 - **So radar near home sends scouts farther out.** Without it, they keep going back to
   places that the AI can already see.
 - **It does not fight or flee.** It goes on when it is within 20 of the place, or as soon
@@ -2312,11 +2319,13 @@ The platoon must hold exactly one unit, of any type, so its template needs a `ma
 of 1. With more it logs
 `PlatoonArtilleryTask: This task currently only supports 1 unit per task.` and ends, and
 [its units are lost to the AI](#the-unit-pool). The task never moves the unit to a place.
-It looks for a target within the unit's longest weapon range, once a second while it has
-none and every 5 seconds while it has one. Enemies known only from radar or memory count.
-By preference it takes artillery, tactical, and nuke structures, then anti-nukes, metal
-and energy structures, other structures but walls, and mobile units. The task ends only
-when the unit dies.
+It gives a target only to a unit whose spec has `navigation`, so not to a structure: the
+stock Holkins, Pelter, and Catapult get none from the AI, and only their weapons' own
+aiming is left. For a mobile unit it looks for a target within the unit's longest weapon
+range, once a second while it has none and every 5 seconds while it has one. Enemies known
+only from radar or memory count. By preference it takes artillery, tactical, and nuke
+structures, then anti-nukes, metal and energy structures, other structures but walls, and
+mobile units. The task ends only when the unit dies.
 
 #### `GiveUp`
 
@@ -2325,8 +2334,8 @@ attack, whatever the threat there, then to the enemy economy unit within 100 of 
 with the most `Economy` around it, and self-destructs near it. A platoon with more than
 one unit logs `PlatoonGiveUpTask: Unable to find a singular unit.` and ends, and its units
 are lost to the AI. The unit needs a weapon that can hit the surface, because without one
-the search finds no place. So for an unarmed fabber, and that is every stock one, the item
-does nothing. No stock or Queller item uses the task.
+the search finds no place. So for an unarmed fabber, and that is every stock one but the
+Colonel, the item does nothing. No stock or Queller item uses the task.
 
 ### How a land attack chooses where to go
 
@@ -2354,7 +2363,8 @@ times. The first place that passes all of this is the target:
 - no other platoon that travels the same way is on its way there for the same layers. A
   new group that is closer than three quarters of that platoon's distance goes all the
   same, and places with an enemy Commander have no such limit;
-- the best output of the `land_attack` network for it is an attack, and at least 0.5.
+- the best attack output of the `land_attack` network for it is at least 0.5, even if
+  `RunAway` is higher.
 
 So several small platoons spread over several places, and only a Commander draws them
 together.
