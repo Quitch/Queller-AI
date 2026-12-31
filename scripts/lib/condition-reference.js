@@ -576,8 +576,8 @@ const POTENTIAL =
   "the rest; every finished factory at 90%, but only on planets where the AI has " +
   "enemies or could send land units to a planet that asked; and the energy of each " +
   "pair of finished teleporters, so a single one adds nothing. The energy that " +
-  "other finished structures use all the time, such as radars and lasers, is not " +
-  "in it. With no potential drain the value is 2, and with no production it is 0. " +
+  "other finished units use all the time, such as radars, radar jammers, and radar " +
+  "satellites, is not in it. With no potential drain the value is 2, and with no production it is 0. " +
   "It is then adjusted for builds assigned but not finished: a pending structure " +
   "adds its production and subtracts its upkeep and build arm.";
 const CURRENT =

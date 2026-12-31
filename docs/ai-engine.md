@@ -434,10 +434,10 @@ Builds 124756 and 124762 apply it:
 - **Who reads it.** The tasks `LandAttack`, `BomberAttack`, `NavalAttack`, and
   `OrbitalLaserAttack`, and the `CanAttackWithPoolUnits` tests in the same item when their
   `string0` is `WL_AnySurface`. The two fighter tasks do not.
-- **A bad list.** A name that the engine does not know is left out, and `--ai-log` prints
-  `AIBuildSpec <name>: unknown target layer <layer>`. An empty list, or one with only
-  unknown names, leaves the platoon with nothing to attack. A value that is not a list is
-  ignored.
+- **A bad list.** A name that the engine does not know is left out, and the server log
+  says `AIBuildSpec <name>: unknown target layer <layer>`, with or without `--ai-log`. An
+  empty list, or one with only unknown names, leaves the platoon with nothing to attack. A
+  value that is not a list is ignored.
 - **Why it is needed.** Without a list, a single unit whose weapon can hit the seabed
   (Slammer, Recluse, Colonel, Grenadier, Sheller or Skitter) makes its whole land platoon
   look for seabed targets.
@@ -3219,7 +3219,8 @@ Everything that asks for a base's status reads reach through it. Three rules use
 
 - **Only an Active base will do** for `BaseThreatened`, a fabber's choice of base, the
   land, bomber, and fighter retreat, and the expansion and factory conditions that look at
-  the active bases.
+  the active bases. The retreat has one exception: with no other base that fits, the main
+  base will do in any status.
 - **Any base that is not Inactive will do**, so an Alerted or a Threatened one too, for
   the land and orbital help requests, the landing site, the choice of a new main base when
   the old one is Inactive, and `NoWhereToRun`.
@@ -4910,13 +4911,18 @@ writes `Setting focus target to`.
 #### The start zone
 
 **`Read (source).`** `starting_location_evaluation_radius` is the distance around a start
-zone in which the AI counts metal and energy spots. Without it, that is the zone's radius
-plus 30. A set value counts only if it is larger than that, and it is cut to the planet's
-radius.
+zone in which the AI counts metal and energy spots, but only metal spots in builds 124759
+and 124760. Without the field, that is the zone's radius plus 30. A set value counts only
+if it is larger than that, and it is cut to the planet's radius.
 
-- **From build 124758,** a zone's score is higher with more spots, and with spots that are
-  closer. The AI counts only spots that the Commander can reach and that the army can
-  build on. If no zone has such a spot in range, it takes the zone nearest to one.
+- **From build 124759,** a zone's score is higher with more spots, with spots that are
+  closer, and on a planet with more spots for its size. The AI counts only spots that the
+  Commander can reach, and from build 124761 every kind that the army can build on. If no
+  zone has such a spot in range, it takes the zone nearest to one.
+- **In build 124758,** the score is higher with spots that are closer on average, and on a
+  planet with more spots for its size. The number of spots in range does not count, and
+  neither does whether the Commander can reach them. If no zone has a spot in range, the
+  AI takes a random zone on the planet with the most spots for its size.
 - **In builds 124755 to 124757,** a defect makes the AI take the last zone in the list
   that has any spot in range. So there the field only decides which zones count.
 
@@ -5207,10 +5213,11 @@ base's metal and energy spots](#a-bases-metal-and-energy-spots)).
 while reading the engine source on 2026-12-01, and present in 124731, then the release on
 Steam's Default Public Branch. "Said logged" means the dev team said in chat that it had
 recorded the defect; its written reference describes the defects of 2026-12-01 as possible
-bugs, not yet checked or filed. The rows with PA bugs 1741 and 1840 are from the dev
-team's answers of 2026-12-16, read from the labs build 124754 and `main`. Those answers do
-not say whether the release has these defects. The row on the opening is from its answers
-of 2026-12-22 and 2026-12-23, read from `main` and the labs build 124757. The rows on
+bugs, not yet checked or filed. All of them have been filed since: their rows name the PA
+bugs, as of 2026-12-31. The rows with PA bugs 1741 and 1840 are from the dev team's
+answers of 2026-12-16, read from the labs build 124754 and `main`. Those answers do not
+say whether the release has these defects. The row on the opening is from its answers of
+2026-12-22 and 2026-12-23, read from `main` and the labs build 124757. The rows on
 crossing and on naval attacks are from its answers of 2026-12-24, read from build 124757;
 it calls all five PA bugs open, and none was reproduced. The rows on advanced extractors
 and on nukes are from its answers of the same day and build. [Tests
