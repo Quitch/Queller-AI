@@ -263,7 +263,8 @@ const NOTES = {
       "to neither type, that includes the home planet before the first other economy " +
       "unit exists. Not tied to where the Commander or the factories are.",
     AllMetalSpotsFull:
-      "A planet-wide check of the main base and any non-threatened bases.",
+      "A planet-wide check of the main base, whatever its status, and of every " +
+      "other base that is Active.",
     DistFromNearestEnemyThreat:
       "Based on economy influence, so per the wiki it may not be a good threat indicator.",
     MetMinBasicFabberCount:
@@ -411,27 +412,32 @@ const NOTES = {
   },
   build_spec_key: {
     debug:
-      "Switches on the printing of the entry's conditions that set `debug` " +
-      "themselves. `validate:schema` rejects a shipped `true`.",
+      "With `--ai-log`, prints why the entry failed: a count that is used " +
+      "up, or the condition that failed, which needs no `debug` of its own " +
+      "for that. Conditions that have one also print their result at every " +
+      "check, under `--ai-debug`. `validate:schema` rejects a shipped " +
+      "`true`.",
     max_num_assisters:
       "The most fabbers that may assist the item. `0` or less, or omitted: the " +
       "item is never assisted, unless `min_num_assisters` is above `0`, which " +
       "raises it. See [assisters](ai-engine.md#assisters).",
     min_num_assisters:
-      "While the item has fewer assisters than this, `1000` is added to its " +
-      "priority. `0` or omitted: no bonus. A lower `max_num_assisters` is raised " +
-      "to it. See [assisters](ai-engine.md#assisters).",
+      "While the item has fewer assisters than this, a fabber that looks for " +
+      "someone to assist ranks it `1000` higher, and other fabbers skip " +
+      "builds of the same or a lower priority. The item's own turn in the " +
+      "list does not change. `0` or omitted: neither. A lower " +
+      "`max_num_assisters` is raised to it. See " +
+      "[assisters](ai-engine.md#assisters).",
     target_layers:
       "World layers a platoon's weapons may target; it narrows what the weapons " +
       "can hit and never widens it. Without it, one unit that can hit the seabed " +
-      "makes its whole land platoon look for seabed targets. The public release " +
-      "124731 and the labs build 124749 ignore it. The labs builds 124750 and " +
-      "124751 have the key in their binaries and in their stock data, and neither " +
-      "is tested.",
+      "makes its whole land platoon look for seabed targets. Builds 124756 " +
+      "and 124762 apply it, and builds 124731 and 124749 ignore it. See " +
+      "[`target_layers`](ai-engine.md#target_layers).",
   },
   alliance: {
-    Ally: "Also accepted as `Allied`.",
-    Enemy: "Also accepted as `Hostile`.",
+    Ally: "The AI's own units and its allies' units. `Allied` is not accepted.",
+    Enemy: "`Hostile` is not accepted.",
   },
   compare: {
     "<": "Less than.",
@@ -494,10 +500,11 @@ const CATEGORIES = [
       "every **Reference:** note per the PA dev team's build-condition reference, read " +
       "from the engine's main branch (2026-12-01), except the notes on " +
       "`PlanetHasUseablePlanetWeapon`, `PlanetCanBeUsedAsKineticWeapon`, " +
-      "`HaveThrustToMovePlanet` and `NoWhereToRun` and the last sentence on " +
-      "`UnableToExpand`, which are worded from the dev team's answers of the same day " +
+      "`HaveThrustToMovePlanet` and `NoWhereToRun`, " +
+      "which are worded from the dev team's answers of the same day " +
       "to further questions; the last sentence on `PlanetCanBeUsedAsKineticWeapon`, " +
-      "on a destroyed body, is from the reference",
+      "on a destroyed body, is from the reference; all of these notes were checked, and " +
+      "many corrected, against the engine source of builds 124756 and 124762 (2026-12-30)",
   },
   {
     key: "condition_key",
@@ -521,15 +528,17 @@ const CATEGORIES = [
       "labs build 124743 the same day; `target_layers` per the PA dev team's change " +
       "#1952 (2026-12-07), and seen ignored on the public release 124731 and the labs " +
       "build 124749 the same day; `max_num_assisters` and `min_num_assisters` per " +
-      "the PA dev team's reading of `main` (2026-12-11), not tested",
+      "the PA dev team's reading of `main` (2026-12-11), checked and corrected against the " +
+      "engine source of builds 124756 and 124762 (2026-12-30), not tested",
   },
   {
     key: "task_type",
     title: "Task types",
     fields: ["`build_list[].task_type`"],
     summary:
-      "What the thing being built is then told to do. On a platoon build, `to_build` " +
-      "names a platoon template; on `AreaBuild` it names a unit map key instead.",
+      "What the thing being built is then told to do. In `platoon_builds`, `to_build` " +
+      "names a platoon template; in `fabber_builds` and `factory_builds` it names a " +
+      "unit map key, whatever the task.",
     extra:
       "The PA dev team's build-condition reference (2026-12-01) lists the task names " +
       "`OnTaskType` accepts: this table's values plus `Commander`, which the dev team " +
@@ -571,10 +580,13 @@ const CATEGORIES = [
     title: "Placement types",
     fields: ["`build_list[].placement_rules.placement_type`"],
     summary:
-      "What the candidate build sites are ordered from. The build is always placed " +
-      "in the base that passed; with `FromMainBaseCenter` or " +
-      "`FromMainBasePerimeter` the sites are still inside that base, and only their " +
-      "order is measured from the main base.",
+      "What the candidate build sites are ordered from, together with the " +
+      "builder's own place, which weighs three times more. The build is " +
+      "always placed in the base that passed; with `FromMainBaseCenter` or " +
+      "`FromMainBasePerimeter` the sites are still inside that base. The two " +
+      "`Perimeter` values prefer sites farther from the centre. An unknown " +
+      "value gives the default and logs nothing. See [how a site is " +
+      "chosen](ai-engine.md#how-a-site-is-chosen).",
     shareNote:
       "Shares its string run with base sort modes, and is split from them as the " +
       "note there describes.",
@@ -609,9 +621,11 @@ const CATEGORIES = [
       "unknown one - `BuildCondition: Unknown influence type %s` is in the binary.",
     extra:
       "Per the PA dev team's build-condition reference (2026-12-01), the names are " +
-      "matched case-insensitively, the engine accepts exactly the names in this " +
-      "table, and an unknown or empty one switches the condition off for the rest of " +
-      "the game.",
+      "matched case-insensitively, the engine accepts exactly the names in " +
+      "this table, and an unknown or empty one switches the condition off " +
+      "for the rest of the game. That message and that rule are for " +
+      "conditions. In a placement rule an unknown or missing name sums every " +
+      "type, and nothing is logged.",
     source:
       "engine string table, plus the base game's own AI data; which unit types and " +
       "spec keys give each value per the PA dev team, reading the engine source of " +
@@ -656,9 +670,12 @@ const CATEGORIES = [
     summary: "Whose units a count includes.",
     extra:
       "The wiki additionally documents `Self`. It is absent from the engine's alliance " +
-      "string run and unused by the base game, so it is not whitelisted. For " +
-      "`UnitCountAroundBase`, the PA dev team's build-condition reference " +
-      "(2026-12-01) accepts only `Ally` and `Enemy`, case-insensitively.",
+      "string run and unused by the base game, so it is not whitelisted. The " +
+      "engine accepts only `Ally` and `Enemy`, in any letter case (read in " +
+      "the source of builds 124756 and 124762). In `unit_count_rules` any " +
+      "other word counts as `Ally`, with no log line, so `Hostile` counts " +
+      "the AI's own side. In `UnitCountAroundBase` any other word switches " +
+      "the condition off.",
     source: "engine string table; spellings per the wiki",
   },
   {
@@ -671,7 +688,9 @@ const CATEGORIES = [
     ],
     summary:
       "How a condition's measured value is compared against its threshold. The engine " +
-      "diagnoses an unknown one - `BuildCondition: Unknown comparison type: %s`.",
+      "diagnoses an unknown one in a condition - `BuildCondition: Unknown " +
+      "comparison type: %s`. In a placement rule an unknown or missing one " +
+      "switches that rule off, and nothing is logged.",
     extra:
       "These are one or two characters, below the minimum length the binary string " +
       "scanner can tell from noise, so unlike every other whitelist here they cannot be " +
@@ -973,7 +992,11 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       NEED_SOURCE +
       LAND_HELP_SOURCE +
       COMMANDER_OFF_PLANET_SOURCE +
-      "Where it disagrees with a tested fact, the tested " +
+      "On 2026-12-30 this mod's maintainers checked these notes against the engine " +
+      "source of builds 124756 and 124762. They corrected or extended many of them, " +
+      "without marking the sentences: such a sentence is `Read (source)` in the " +
+      "terms of [the docs' README](README.md#confidence-markers). " +
+      "Where a note disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
     "- **Tested:** - in a note, what a running game showed, where that adds to the " +

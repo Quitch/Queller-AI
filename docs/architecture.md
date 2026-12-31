@@ -187,21 +187,21 @@ those whenever no entry above them passes, and this section does not cover them.
 | Uber           | `legion/vehicle.json`    | `Stoke - Hover`                                       | `LegionFactoryAdvancedVehicle` | `Panzer` (199)                            |
 
 Each advanced factory can build its basic units: its `buildable_types` takes them in
-(Legion Expansion 1.34.4, Exiles `main`). So the entries are not refused orders. They
-are a fallback for an army whose advanced factory cannot build the higher units: a
-Community Mods unit restriction that disables those units sends the advanced factory to
-the entry at 97 whenever no other entry above it passes. Casual and Platinum are not
-used by Galactic War, so only a unit restriction reaches their entries. Bronze and Uber
-are; whether a Galactic War army can hold one of these advanced factories without the
-higher units was not checked.
+(Legion Expansion 1.34.4, Exiles `main`). So the entries can be built there. They are a
+fallback for an army whose advanced factory cannot build the higher units: a Community
+Mods unit restriction that disables those units sends the advanced factory to the entry at
+97 whenever no other entry above it passes. Casual and Platinum are not used by Galactic
+War, so only a unit restriction reaches their entries. Bronze and Uber are; whether a
+Galactic War army can hold one of these advanced factories without the higher units was
+not checked.
 
-**`Inferred (behaviour).`** That an advanced factory goes down to these entries. Only the
-Unit Cannon was watched going down to a lower entry. A skirmish with the Scorpion and the
-Panzer disabled in the unit restrictions, and an advanced vehicle factory given to a
-Q-Uber Legion army, would settle it for the vehicle rows: the server log has the refused
-orders for the disabled units, and the factory builds Guardians, Shanks, Mauls or Stokes
-whenever none of its other entries above 97 passes. The Deathmark, Earthshaker and Havoc
-entries pass at times.
+**`Read (source).`** An advanced factory goes down to these entries, because that is the
+engine's rule for [every factory](ai-engine.md#which-item-a-factory-builds). It was not
+played with these entries. A skirmish started with `--ai-log`, with the Scorpion and the
+Panzer disabled in the unit restrictions, should show it: a line in the server log for
+each time that the advanced vehicle factory passes one of them over, and Guardians,
+Shanks, Mauls, Stokes, or a Corsair from that factory whenever none of its other entries
+above 97 passes. The Deathmark, Earthshaker, and Havoc entries pass at times.
 
 ### The Commander's advanced extractor entries
 
@@ -383,10 +383,9 @@ on this planet, and a basic metal spot is available. `AloneOnPlanet` is the fork
 splits nearly every Queller opening into an uncontested and a contested branch - here it
 is the _uncontested_ variant, which is why it can afford `priority: 600`.
 
-**6. What gets built?** `to_build` is `BasicMetalExtractor`. Because `task_type` is
-`AreaBuild` rather than a platoon-forming task, this name is a **unit-map key**, not a
-template - the two-namespace rule from
-[the engine doc](ai-engine.md#to_build-spans-two-namespaces). It resolves to:
+**6. What gets built?** `to_build` is `BasicMetalExtractor`. Because the item is in
+`fabber_builds`, this name is a **unit-map key**, not a template - the two-namespace rule
+from [the engine doc](ai-engine.md#to_build-spans-two-namespaces). It resolves to:
 
 ```json
 "BasicMetalExtractor": { "spec_id": "/pa/units/land/metal_extractor/metal_extractor.json" }
@@ -458,7 +457,7 @@ is a build condition that runs inference. The engine doc has
 [what the network sees](ai-engine.md#what-the-networks-see) and
 [what its outputs do](ai-engine.md#how-an-output-picks-its-targets).
 
-`to_build` here _is_ a platoon template, because `LandAttack` forms a platoon. From
+`to_build` here _is_ a platoon template, because the item is in `platoon_builds`. From
 `platoon_templates/land.json`:
 
 ```json

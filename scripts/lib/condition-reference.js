@@ -15,8 +15,13 @@
 //  - The dev team tested nothing in it in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //
+// On 2026-12-30 this mod's maintainers checked these notes against the engine source of
+// builds 124756 and 124762, and corrected or extended many of them. The sentences that
+// changed carry no mark of their own: docs/engine-vocabulary.md says so where it explains
+// **Reference:**.
+//
 // The notes on PlanetHasUseablePlanetWeapon, PlanetCanBeUsedAsKineticWeapon,
-// HaveThrustToMovePlanet and NoWhereToRun, and the last sentence on UnableToExpand, are
+// HaveThrustToMovePlanet and NoWhereToRun are
 // not from that reference. They are worded from the dev team's answers of the same day
 // to the questions in issue #231, which the same limits apply to. The one exception is
 // the last sentence on PlanetCanBeUsedAsKineticWeapon, on a destroyed body, which is
@@ -1014,8 +1019,9 @@ add(
       "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
       "In build 124755 and later, a metal spot counts for a point only if its centre " +
       "is inside that radius; build 124743 and older count spots up to about 1.7 base " +
-      "radii away. From build 124761, energy spots count like metal spots " +
-      "(**Reported (dev team), 2026-12-28**).",
+      "radii away. Energy spots count like metal spots: in builds " +
+      "124755 to 124758 if the AI's unit map names a unit under `GeothermalPlant`, and " +
+      "from build 124761 if the army can build on them.",
     PlanetHasUseablePlanetWeapon:
       "True when the planet has control points and every one it started with " +
       "still exists. Free points, built Catalysts, who controls the weapon and " +
@@ -1141,22 +1147,23 @@ add(
       "is Alerted or Threatened can take over as main, and keeps its status; a main " +
       "base that is Alerted or Threatened is never set back to Active (the dev " +
       "team's second correction of 2026-12-03). It " +
-      "becomes false at the first check that finds the main base Active, or when " +
+      "becomes false at the first check that finds the main base anything but " +
+      "Inactive, or when " +
       "the AI has no presence left on the planet: no fabbers, no Commander, fewer " +
       "than 10 army units, no teleporters, no factories. The Commander evacuation " +
       "checks do not read it. It works the same on a gas giant, for bases the AI " +
       "has there.",
     UnableToExpand:
-      "True when the AI wants a new base on this planet and has failed to find a " +
-      "spot for `unable_to_expand_delay` seconds. It wants one when no usable base " +
-      "has build space and can make a factory, or, on a planet with metal, when no " +
-      "such base has half its metal spots free. It first waits `per_expansion_delay` " +
-      "seconds, then looks each second for an intel point at least one base radius " +
-      "from every base, with no net enemy ground or air threat. Updated once a " +
-      "second, and only while the AI has an Active base and a fabber on the planet; " +
-      "otherwise it keeps its last value. Cleared when an expansion succeeds or is " +
-      "no longer wanted. While `NoWhereToRun` is true, both space and metal count " +
-      "as wanted.",
+      "True when the AI wants a new base on this planet, finds no place for " +
+      "it, and has failed for `unable_to_expand_delay` seconds in all. Those " +
+      "seconds add up over the game and never go back to 0. The wait of " +
+      "`per_expansion_delay` comes first. It counts only the seconds in " +
+      "which a base is wanted, and starts again only after a base is founded " +
+      "this way. Updated once a second, while the AI has a base on the " +
+      "planet that is not Inactive and a fabber or Commander there, orbital " +
+      "fabbers included; otherwise it keeps its last value. When a base is " +
+      "wanted, and where it goes: [when the AI founds a new " +
+      "base](ai-engine.md#when-the-ai-founds-a-new-base).",
   }
 );
 add(["PlanetCount"], {
@@ -1364,15 +1371,15 @@ add(
     CanDeployLandFromBase:
       "A route test: true when land units (the small land movement class) can get from the base's rally spot to " +
       "any place the AI knows has enemy threat or economy. Before the AI knows " +
-      "where any enemy is, it is true when the planet has land. On a mirrored map " +
-      "it tests a route to the mirrored start positions instead. The route is " +
-      "recomputed at most every ten seconds.",
+      "where any enemy is, it is true when the planet has land, except that on a " +
+      "mirrored map it then tests a route to the mirrored start positions. The " +
+      "route is recomputed at most every ten seconds.",
     CanDeployNavalFromBase:
       "A route test: true when naval units (the deep-water movement class) can get from the base's rally spot to " +
       "any place the AI knows has enemy threat or economy. Before the AI knows " +
-      "where any enemy is, it is true when the planet has water. On a mirrored map " +
-      "it tests a route to the mirrored start positions instead. The route is " +
-      "recomputed at most every ten seconds.",
+      "where any enemy is, it is true when the planet has water, except that on a " +
+      "mirrored map it then tests a route to the mirrored start positions. The " +
+      "route is recomputed at most every ten seconds.",
   }
 );
 add(["DistFromMainBase"], {
@@ -1465,8 +1472,11 @@ add(["AllMetalSpotsFull"], {
   timing: "tick",
   scope: "planet",
   note:
-    "True when the main base and every active base have no open metal spot, basic " +
-    "or advanced." +
+    "True when the main base, whatever its status, and every other base that is " +
+    "Active have no open metal spot. An Alerted, Threatened, or Inactive base is not " +
+    "read. Up to build 124758 a spot counts as open if it is open for the basic or " +
+    "the advanced extractor. From build 124761 it is judged with the building that " +
+    "the entry builds." +
     SPOT_RADIUS +
     " **Reported (dev team), 2026-12-26:** with the stock extractors, a spot with " +
     "the AI's own advanced extractor still counts as open here, because the basic " +

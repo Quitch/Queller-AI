@@ -59,17 +59,18 @@ that one after a PA patch.
 
 ## Confidence markers
 
-PA's AI is closed-source C++. Almost everything in [the AI engine](ai-engine.md) is
-recovered rather than read from a specification, and pretending otherwise would be
+PA's AI is closed-source C++. Much of [the AI engine](ai-engine.md) was recovered from the
+outside rather than read from a specification, and pretending otherwise would be
 dishonest. So claims carry their confidence inline.
 
-| Marker                      | Means                                                                                                                                                                        |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _(no marker)_               | **Verified.** Readable directly from a cited artefact - a game script, a string in `server.exe`, a JSON file, an official doc page, or observed `--ai-log` output.           |
-| **`Inferred (layout).`**    | Recovered from how the binary is laid out: string adjacency, symbol ordering, membership of a contiguous run.                                                                |
-| **`Inferred (behaviour).`** | Recovered from what the data does and what the game then does.                                                                                                               |
-| **`Reported (dev team).`**  | Stated by the PA dev team from reading the engine source: the development branch, unless the claim names a build. Not re-checkable here, and not measured unless it says so. |
-| **`Open question.`**        | Named rather than omitted.                                                                                                                                                   |
+| Marker                      | Means                                                                                                                                                                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(no marker)_               | **Verified.** Readable directly from a cited artefact - a game script, a string in `server.exe`, a JSON file, an official doc page, or observed `--ai-log` output.                                                           |
+| **`Inferred (layout).`**    | Recovered from how the binary is laid out: string adjacency, symbol ordering, membership of a contiguous run.                                                                                                                |
+| **`Inferred (behaviour).`** | Recovered from what the data does and what the game then does.                                                                                                                                                               |
+| **`Reported (dev team).`**  | Stated by the PA dev team from reading the engine source: the development branch, unless the claim names a build. Not re-checkable here, and not measured unless it says so.                                                 |
+| **`Read (source).`**        | Read in the AI's source code by this mod's maintainers, with the dev team's permission: the same in builds 124756 and 124762, unless the claim names others. Not re-checkable here, and not run in a game unless it says so. |
+| **`Open question.`**        | Named rather than omitted.                                                                                                                                                                                                   |
 
 The absence of a marker is itself a claim: it means the statement is verified, not that
 nobody checked. This mirrors the rule the vocabulary tables already follow - a blank
@@ -79,7 +80,16 @@ nothing.
 Every marked claim carries three things in the same paragraph: **the evidence, the
 confidence, and the experiment that would settle it.** A `Reported (dev team)` claim
 carries its date instead: the report is the evidence, and a settling experiment is given
-only where one exists outside the engine source.
+only where one exists outside the engine source. A `Read (source)` claim carries neither,
+because the source is the evidence and the marker names the builds.
+
+**The review of 2026-12-30** read the source of builds 124756 and 124762 against every
+claim about the engine in [the AI engine](ai-engine.md) and in the [condition
+tables](engine-vocabulary.md#build-condition-types). What it contradicted was corrected,
+and what it settled is now `Read (source)`. A `Reported (dev team)` claim that it
+confirmed keeps its marker and its date. Claims about builds 124731 to 124754 alone could
+not be checked, because the source for those builds was not available. A game beats a
+reading: where a `Tested` result and the source seem to disagree, both are given.
 
 Two conventions keep that from rotting:
 
