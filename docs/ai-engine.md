@@ -815,15 +815,17 @@ AI needs [one usable fabber entry](#one-usable-fabber-entry).
 
 **Factory builds.** A factory belongs to the AI base nearest to it when the AI first took
 charge of it, and stays with that base. Factories build whatever their base's status, so
-`BaseThreatened` can be true here.
+`BaseThreatened` can be true here. `OnTaskType` is currently broken in a factory build, and
+should not be used there.
 
 **Platoon builds.** Every condition is measured against the planet's current main base.
 There is no builder, so the tests marked "uses the builder" in
 [engine vocabulary](engine-vocabulary.md#build-condition-types) must not be used in a
-platoon build: they have no unit to look at. The
-entries are checked on every planet where the AI has units in its unit pool; nothing
-requires a base or a fabber there, and the code does not say whether that is meant (dev
-team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
+platoon build: they have no unit to look at. The `Need*Factory`, `NeedOrbitalLauncher`, and
+`NeedOrbitalFactory` tests are currently broken in a platoon build, and should not be used
+there either. The entries are checked on every planet where the AI has units in its unit
+pool; nothing requires a base or a fabber there, and the code does not say whether that is
+meant (dev team, 2026-12-03). In the sandbox of PR #253, on the labs build, platoon entries printed
 their conditions for a planet where the AI had only three tanks and an energy plant.
 
 ### A base's metal and energy spots

@@ -534,6 +534,28 @@ const TESTED = {
     "no case separated a safe body from an unsafe one.",
 };
 
+// BROKEN, below, is not from the dev team's reference either. It names tests that should
+// not be used in one kind of build list, in builds 124756 and 124762. The document prints
+// it before the note as **Broken:**.
+const BROKEN_IN_PLATOON_BUILDS =
+  "This test is currently broken in platoon builds, and should not be used there.";
+const BROKEN = {
+  NeedBasicLandFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedAdvancedLandFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedBasicVehicleFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedAdvancedVehicleFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedBasicBotFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedAdvancedBotFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedBasicAirFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedAdvancedAirFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedBasicNavalFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedAdvancedNavalFactory: BROKEN_IN_PLATOON_BUILDS,
+  NeedOrbitalLauncher: BROKEN_IN_PLATOON_BUILDS,
+  NeedOrbitalFactory: BROKEN_IN_PLATOON_BUILDS,
+  OnTaskType:
+    "This test is currently broken in factory builds, and should not be used there.",
+};
+
 function add(names, spec, notes = {}) {
   for (const name of names) {
     if (TEST_TYPE_REFERENCE[name]) {
@@ -549,6 +571,7 @@ function add(names, spec, notes = {}) {
       separators: spec.separators || [],
       note: notes[name] || spec.note || "",
       tested: TESTED[name] || "",
+      broken: BROKEN[name] || "",
     };
   }
 }
@@ -1867,6 +1890,13 @@ for (const name of Object.keys(TESTED)) {
   if (!TEST_TYPE_REFERENCE[name] && !NOT_IN_REFERENCE.includes(name)) {
     throw new Error(
       `condition-reference: TESTED names ${name}, which has no entry`
+    );
+  }
+}
+for (const name of Object.keys(BROKEN)) {
+  if (!TEST_TYPE_REFERENCE[name]) {
+    throw new Error(
+      `condition-reference: BROKEN names ${name}, which has no entry`
     );
   }
 }
