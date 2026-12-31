@@ -246,10 +246,15 @@ state `states/ai_match.js` of the scripts in that folder. The tool copies the in
 the copy at the end. Those scripts are PA Inc's: never commit one.
 
 `ai_match.js` hands the match to the same `landing` state a lobby uses, and [that state
-makes each AI](ai-engine.md#1-where-the-ai-lives) from its army's `personality`. Two traps
-for anyone who extends it:
+makes each AI](ai-engine.md#1-where-the-ai-lives) from its army's `personality`. Traps for
+anyone who extends it:
 
 - `sim.units` holds only the units a script made, which here is the two Commanders. Count
   an army with `army.unitsOfAnyType(["Mobile", "Structure"])`.
 - A server script sees a unit's spec and whether it is dead. It cannot see where the unit
   is, or an army's metal and energy.
+- Give each unit that a script makes an `orientation` that is upright at its place, not only
+  [each structure](ai-engine.md#which-base-an-item-is-measured-against) (build 124761,
+  2026-12-30).
+- Legion's advanced radar satellite shoots at the ground, so don't use it just to give an army
+  sight of a place.
