@@ -500,10 +500,11 @@ const CATEGORIES = [
       "every **Reference:** note per the PA dev team's build-condition reference, read " +
       "from the engine's main branch (2026-12-01), except the notes on " +
       "`PlanetHasUseablePlanetWeapon`, `PlanetCanBeUsedAsKineticWeapon`, " +
-      "`HaveThrustToMovePlanet` and `NoWhereToRun` and the last sentence on " +
-      "`UnableToExpand`, which are worded from the dev team's answers of the same day " +
+      "`HaveThrustToMovePlanet` and `NoWhereToRun`, " +
+      "which are worded from the dev team's answers of the same day " +
       "to further questions; the last sentence on `PlanetCanBeUsedAsKineticWeapon`, " +
-      "on a destroyed body, is from the reference",
+      "on a destroyed body, is from the reference; all of these notes were checked, and " +
+      "many corrected, against the engine source of builds 124756 and 124762 (2026-12-30)",
   },
   {
     key: "condition_key",
@@ -527,7 +528,8 @@ const CATEGORIES = [
       "labs build 124743 the same day; `target_layers` per the PA dev team's change " +
       "#1952 (2026-12-07), and seen ignored on the public release 124731 and the labs " +
       "build 124749 the same day; `max_num_assisters` and `min_num_assisters` per " +
-      "the PA dev team's reading of `main` (2026-12-11), not tested",
+      "the PA dev team's reading of `main` (2026-12-11), checked and corrected against the " +
+      "engine source of builds 124756 and 124762 (2026-12-30), not tested",
   },
   {
     key: "task_type",
@@ -989,7 +991,11 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       NEED_SOURCE +
       LAND_HELP_SOURCE +
       COMMANDER_OFF_PLANET_SOURCE +
-      "Where it disagrees with a tested fact, the tested " +
+      "On 2026-12-30 this mod's maintainers checked these notes against the engine " +
+      "source of builds 124756 and 124762. They corrected or extended many of them, " +
+      "without marking the sentences: such a sentence is `Read (source)` in the " +
+      "terms of [the docs' README](README.md#confidence-markers). " +
+      "Where a note disagrees with a tested fact, the tested " +
       "fact wins. It is transcribed in `scripts/lib/condition-reference.js` and, " +
       "unlike the whitelists, cannot be regenerated after a PA patch.",
     "- **Tested:** - in a note, what a running game showed, where that adds to the " +

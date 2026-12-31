@@ -15,8 +15,13 @@
 //  - The dev team tested nothing in it in a running game.
 //  - It is a snapshot. Unlike the whitelists it cannot be regenerated after a PA patch.
 //
+// On 2026-12-30 this mod's maintainers checked these notes against the engine source of
+// builds 124756 and 124762, and corrected or extended many of them. The sentences that
+// changed carry no mark of their own: docs/engine-vocabulary.md says so where it explains
+// **Reference:**.
+//
 // The notes on PlanetHasUseablePlanetWeapon, PlanetCanBeUsedAsKineticWeapon,
-// HaveThrustToMovePlanet and NoWhereToRun, and the last sentence on UnableToExpand, are
+// HaveThrustToMovePlanet and NoWhereToRun are
 // not from that reference. They are worded from the dev team's answers of the same day
 // to the questions in issue #231, which the same limits apply to. The one exception is
 // the last sentence on PlanetCanBeUsedAsKineticWeapon, on a destroyed body, which is
@@ -1014,8 +1019,9 @@ add(
       "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
       "In build 124755 and later, a metal spot counts for a point only if its centre " +
       "is inside that radius; build 124743 and older count spots up to about 1.7 base " +
-      "radii away. From build 124761, energy spots count like metal spots " +
-      "(**Reported (dev team), 2026-12-28**).",
+      "radii away. Energy spots count like metal spots: in builds " +
+      "124755 to 124758 if the AI's unit map names a unit under `GeothermalPlant`, and " +
+      "from build 124761 if the army can build on them.",
     PlanetHasUseablePlanetWeapon:
       "True when the planet has control points and every one it started with " +
       "still exists. Free points, built Catalysts, who controls the weapon and " +
