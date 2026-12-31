@@ -201,8 +201,8 @@ const health = (types) =>
   " A unit can score on more than one of the health types - see " +
   "[health types](ai-engine.md#health-types).";
 const DAMAGE_NOTE =
-  "Damage per second against that kind of target: rate of fire times damage for a " +
-  "simple weapon. A structure with `Artillery`, `Tactical`, `Nuke` or `NukeDefense` " +
+  "Damage per second against that kind of target: see [how a weapon's damage is " +
+  "scored](ai-engine.md#how-a-weapons-damage-is-scored). A structure with `Artillery`, `Tactical`, `Nuke` or `NukeDefense` " +
   "adds its weapon damage only if it is `Artillery & Basic` or `Tactical`.";
 const COUNT_NOTE = "A count, not a strength.";
 
@@ -326,7 +326,7 @@ const NOTES = {
     AntiSub: DAMAGE_NOTE,
     AntiOrbital: DAMAGE_NOTE,
     Artillery:
-      "1 for each Artillery or Tactical structure, and 0 for every mobile unit, " +
+      "1 for each Artillery or Tactical structure with a weapon, and 0 for every mobile unit, " +
       "mobile artillery included: a count, not a strength. The engine never reads " +
       "this type itself. Only AI files that name it use it.",
     Nuke:
@@ -432,7 +432,7 @@ const NOTES = {
   condition_key: {
     debug:
       "With the build entry's own `debug` also true, the server log prints the " +
-      "condition's result at every check under `--ai-debug`. `validate:schema` " +
+      "condition's result at every check, under `--ai-log` and `--ai-debug` together. `validate:schema` " +
       "rejects a shipped `true`.",
   },
   build_spec_key: {
@@ -440,7 +440,7 @@ const NOTES = {
       "With `--ai-log`, prints why the entry failed: a count that is used " +
       "up, or the condition that failed, which needs no `debug` of its own " +
       "for that. Conditions that have one also print their result at every " +
-      "check, under `--ai-debug`. `validate:schema` rejects a shipped " +
+      "check, under `--ai-debug` as well. `validate:schema` rejects a shipped " +
       "`true`.",
     max_num_assisters:
       "The most fabbers that may assist the item. `0` or less, or omitted: the " +
@@ -509,6 +509,8 @@ const CATEGORIES = [
         present.map((name) => "`" + name + "`").join(", ") +
         ", which sit under Ungrouped. They are the energy-spot counterparts of the " +
         "metal-spot tests, each reading only `boolean`, and came with build 124743. " +
+        "Their Evaluated cells are read from the engine source of builds 124756 and " +
+        "124762. " +
         "On an older build a condition that uses one never passes."
       );
     },
@@ -786,7 +788,7 @@ function readsCell(value) {
 }
 
 function evaluatedCell(value) {
-  const reference = TEST_TYPE_REFERENCE[value];
+  const reference = TEST_TYPE_REFERENCE[value] || LABS_ONLY[value];
   if (!reference) {
     return "-";
   }
