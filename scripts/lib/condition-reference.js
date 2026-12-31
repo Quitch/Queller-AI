@@ -997,11 +997,11 @@ add(["HaveSeenEnemyUnits"], {
     "radar is recorded when the AI first sees it. In build 124731 and older it never " +
     "was, and a game on that build [showed it]" +
     "(factions.md#what-the-atropa-waits-for). A unit that the AI already " +
-    "had in sight when it arrived is missed, until the AI forgets it and " +
-    "then sees it again on the planet. That is a unit that flies in through " +
+    "had in sight when it arrived is missed, until it leaves that sight and " +
+    "the AI then sees it again on the planet. That is a unit that flies in through " +
     "space by itself while the AI or an ally has a living Commander, because " +
     "such an army [sees everything in space](ai-engine.md#threat-memory). A " +
-    "unit that a transport brings through space is missed for the same " +
+    "unit that a transport or a Unit Cannon brings through space is missed for the same " +
     "reason, if it is put down where the AI or an ally has sight. A unit that " +
     "uses a teleporter is missed only if it was in such sight on both " +
     "planets. One that comes out or is put " +
@@ -1150,8 +1150,8 @@ const PROBABLY_OVERRUN =
   "**`Read (source).`** That is what the rule is for, but it never applies on a " +
   "planet with a radius above about 110. The time runs from the AI's last check for " +
   "full intel, whatever the answer was, or from the first such army there if that is " +
-  "later, and the check comes at least every 30 seconds. So on such a planet this " +
-  "test passes whenever the one without `Safe` does.";
+  "later, and the check comes at least every 30 seconds. So where every other planet is " +
+  "that large, this test passes whenever the one without `Safe` does.";
 
 add(
   [
