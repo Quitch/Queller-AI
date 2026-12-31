@@ -2520,8 +2520,8 @@ Then the search goes through the places that the AI knows. Those with an enemy C
 come first, and the rest follow by value: the enemy's `Economy`, plus 8 times its
 `EconomyProduction`, plus 350 times its `Nuke`, plus 50 times its `AntiNuke`, or 200 times
 if the AI has a nuke. A tenth of the enemy's damage a second there comes off. Places of
-the army that the AI focuses on count double, and production with no defence counts ten
-times. The first place that passes all of this is the target:
+the army that the AI [focuses on](#go_for_the_kill) count double, and production with no
+defence counts ten times. The first place that passes all of this is the target:
 
 - it has [something of value, and a structure or a
   Commander](#an-army-without-scouts-stays-at-home);
@@ -2661,7 +2661,9 @@ Two platoons with the same task can [merge](#when-platoons-merge) on the way.
   Commander has none, so a Commander alone is never a target (PA bug 1752).
 - **Which place:** on each planet that the missile can reach, those with a known enemy
   Commander come first, then the rest by military value. Only the first is judged (PA bug
-  1753). Places inside the full-damage radius of a nuke in flight are skipped.
+  1753). Places inside the full-damage radius of a nuke in flight are skipped. The army
+  that the AI [focuses on](#go_for_the_kill) gets no extra value here, unlike in an attack
+  (PA bug 2704, `Read (source)`, and tested there on build 124763).
 - **What it is worth:** the known enemy buildings and Commanders inside the full-damage
   radius, 125 for the stock nuke. Without a Commander in the sum, that must be at least
   25% of the metal cost of the missiles needed. For the stock missile that is 7,500 for
@@ -5149,15 +5151,57 @@ An AI whose army has a rate of 0 or less does nothing at all, as with `idle`
 #### `go_for_the_kill`
 
 **`Read (source).`** It changes only which enemy army the AI makes its focus on a planet.
-The AI picks one after 5 minutes and again every 5 minutes, while it has a base there that
-is not Inactive, and at once when the focus is defeated. Normally it takes the army with
-the largest known `Economy` on the planet, counted up to double for one that is near, and
-a quarter more for the present focus. With this field true, an army whose known `Economy`
-is below 65% of the average of all enemies is taken instead. With one enemy the field does
-nothing. The focus doubles the value of [places to
-attack](#how-a-land-attack-chooses-where-to-go) where that army is, and
-`FocusTargetThreat` and `FocusTargetThreatRatio` read it. With `--ai-log`, each pick
-writes `Setting focus target to`.
+Each planet has a focus of its own. The AI picks one after 5 minutes and again every 5
+minutes, while it has a base there that is not Inactive, and at once when the focus is
+defeated or becomes an ally.
+
+- **With the field false,** it takes the army with the largest known `Economy` on the
+  planet, counted up to double for one that is near, and a quarter more for the present
+  focus.
+- **With the field true,** it goes for an army whose known `Economy` there is below 65% of
+  the average of all enemies. An army that the AI knows of nowhere on the planet has 0, so
+  it counts as weak too.
+- **It does not stay with a weak army** (PA bug 2703, tested below). At the next pick the
+  weak army is the present focus, and a stronger one takes the focus back. The pick after
+  that goes to a weak one again. So with a weak enemy in the game, the focus changes about
+  every 5 minutes.
+- **With one enemy** the field does nothing. Before build 124761 the map's own armies
+  counted as enemies with an `Economy` of 0, so there the focus went to them even in a game
+  against one enemy.
+
+What the focus does (`Read (source)`):
+
+- **Attacks:** it doubles the value of [places to
+  attack](#how-a-land-attack-chooses-where-to-go) where that army is. Every attack platoon
+  uses that value, not only those on land, and so do the Unit Cannon and the orbital radar.
+  Places with an enemy Commander still come first, whoever owns them.
+- **Planets as weapons:** the army counts 10 times in the choice of a planet to [hit or
+  fire at](#planet-engines-and-the-planet-weapon).
+- **Conditions:** `FocusTargetThreat` and `FocusTargetThreatRatio` read it. With this field
+  true, their answer can change at every pick, although nothing on the planet did.
+- **Nukes do not use it** (PA bug 2704). They take [their own order of
+  places](#how-a-nuke-picks-its-target). So a silo that waits until the focus has no
+  anti-nuke can still fire at another army.
+
+With `--ai-log`, each pick writes `Setting focus target to`.
+
+**Tested:** on Steam's `labs` build 124763, on 2026-12-31, with an AI that built nothing
+and two enemy armies, one with 20 Energy Plants and one with 4.
+
+- **With the field true,** the focus changed at all 5 picks after the first one, in 3 of 3
+  runs. It did the same in 3 of 3 runs with the poor army on a moon that the AI never saw.
+  With 20 plants against 18 it never changed.
+- **With the field false,** it stayed on the rich army, in one run of each setup.
+- **A condition followed it.** The AI saw the rich army's Anti-Nuke Launcher all the time,
+  and `FocusTargetThreat` with `AntiNuke`, `<=`, and 0 was true and false by turns.
+- **Attacks followed it.** Of two like enemies, one had 20 more plants farther off. With
+  the focus on that one, 24 Ants destroyed 8 to 10 of its buildings. With the focus on the
+  other, they destroyed no building of either, and where they went was not seen. Three runs
+  each.
+- **Nukes did not.** The focus had 8 Advanced Energy Plants, 3 of them together, and the
+  other enemy had 5 together. With the field false, the nuke destroyed those 5 in 6 of 6
+  runs, 3 with the armies on each side. 24 Ants in the same world attacked the focus first
+  in 6 of 6 runs, but also in 4 of 6 runs before there was a focus.
 
 #### The delays
 
@@ -5509,7 +5553,9 @@ from builds 124756 and 124762, and the dev team has not said whether it is logge
 the row names a PA bug. The rows with PA bugs 2654 to 2658, and the row on a nuke that is
 shot down over another planet, were found here in the same way, and tests on build 124762
 showed all six on 2026-12-31. The dev team confirmed the first five the same day, and had
-logged the sixth before.
+logged the sixth before. The rows with PA bugs 2703 and 2704, on the focus, were found here
+too. Tests on build 124763 showed both on 2026-12-31, and both were reported the same day.
+The dev team then found the cause of both on `main` too.
 
 | Area           | Defect                                                                                                                                                                                                                                   | Said logged |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -5557,6 +5603,8 @@ logged the sixth before.
 | Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way (PA bug 1780).                                                                                                                       | yes         |
 | Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool (PA bug 2657).                                                                           | yes         |
 | Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                                                                               | read here   |
+| Focus          | With `go_for_the_kill`, the focus goes back to a stronger army at the next pick, and an army with nothing on the planet counts as weak. So the focus [changes about every 5 minutes](#go_for_the_kill) (PA bug 2703).                    | yes         |
+| Focus          | Nukes do not use the focus. [Their order of places](#how-a-nuke-picks-its-target) gives that army no extra value, so nukes and attacks can go to different enemies (PA bug 2704).                                                        | yes         |
 
 #### Missiles with 0 direct damage
 
