@@ -420,10 +420,10 @@ Builds 124756 and 124762 apply it:
 - **Why it is needed.** Without a list, a single unit whose weapon can hit the seabed
   (Slammer, Recluse, Colonel, Grenadier, Sheller or Skitter) makes its whole land platoon
   look for seabed targets.
-- **A merge does not keep it.** Platoons with the same task merge without going through
-  the pool, and the stock Amphibious Raid, Land Raid, and Land Attack all use
-  `LandAttack`. So an amphibious platoon that a land platoon absorbs follows the land
-  platoon's list.
+- **A merge does not keep it.** Platoons with the same task [merge](#when-platoons-merge)
+  without going through the pool, and the stock Amphibious Raid, Land Raid, and Land
+  Attack all use `LandAttack`. So an amphibious platoon that a land platoon absorbs
+  follows the land platoon's list.
 
 **Tested:** on build 124731, and on Steam's `labs` build 124749, on 2026-12-07, the engine
 parses the key and ignores it. In three AI-only games on each build, stock Absurd against
@@ -1166,6 +1166,94 @@ costs the factory no time. The games of PR #358 fit: Gold's advanced air factori
 no Kestrel, Basilisk or Gargoyle at 198 under entries at 199 that passed whenever they did
 (for the Basilisk, while no Basilisk existed).
 
+### How a platoon template is filled
+
+**`Read (source).`** All of this section. A template has one key, `units`: a list of rows.
+A row has these keys:
+
+| Key          | If missing            | What it does                                                                                                              |
+| ------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `unit_types` | always write it       | Which units the row takes.                                                                                                |
+| `squad`      | `General`             | The squad that they join. A name that the engine does not know is `General` too.                                          |
+| `max_count`  | 0                     | The most units that the row takes. A negative number means no limit.                                                      |
+| `min_count`  | the row's `max_count` | The fewest units that the row needs. A negative number is read as 0, and one above a positive `max_count` as `max_count`. |
+| `percent`    | 0                     | Extra units, as a part of the platoon: 0.25 is 25%.                                                                       |
+
+- **Without `min_count`, a row needs its full `max_count`.** A row with only
+  `"max_count": 10` forms nothing until ten such units are free. Write `"min_count": 0`
+  for an optional row.
+- **Every row must get its minimum, or no platoon forms.** There is no part platoon: the
+  units stay in the pool, and the entry tries again at the next update.
+- **Rows are filled in file order,** each with the units that have been in the pool
+  longest, and a unit goes to the first row that takes it. So put narrow rows before wide
+  ones.
+- **A row without `max_count` and `percent` adds nothing and still uses up its units.**
+  The rows below it don't get them. Remove such a row, or give it a count.
+- **Rows with `percent` are filled last,** from what the others left. The engine
+  multiplies the number of units that the other rows gave by `percent`, rounds up, and
+  takes that many. If fewer are free, it takes those, unless they are fewer than the row's
+  `min_count`. A row with both a count and a percent takes both.
+- **A template with only `percent` rows never forms,** because there is nothing to take a
+  part of.
+- **A platoon takes nothing more from the pool once it has formed.** It grows only when it
+  [merges](#when-platoons-merge).
+- **Two files with the same template name:** the first that loads wins whole. The rows are
+  not joined.
+- **A `to_build` that names no template** never forms a platoon, and the log has no line
+  for it.
+
+Platoon entries are tried ten times a second on each planet, highest `priority` first.
+Each forms at most one platoon in an update. An entry without `instance_count` never forms
+one, and a negative `instance_count` has no limit.
+
+### Units that cannot travel together
+
+**`Read (source).`** All of this section, and none of it was seen in a game. A group needs
+one way of moving that all its units share, and the engine takes it from `navigation.type`
+in their specs. Without one the AI finds no place for the group to attack. The
+`CanAttackWithPoolUnits` tests then fail, a `LandAttack` platoon that has formed goes back
+to the pool within seconds, and a Unit Cannon with such a load never fires. These go
+together:
+
+| Type                    | Goes with                 | The group then moves as |
+| ----------------------- | ------------------------- | ----------------------- |
+| `land-small`            | `amphibious`, `hover`     | `land-small`            |
+| `amphibious`            | `amphibious-large`        | `amphibious-large`      |
+| `hover`                 | `hover-large`             | `hover-large`           |
+| `hover`, `water-hover`  | `deepwater`, `underwater` | the ship or submarine   |
+| `deepwater`             | `underwater`              | `deepwater`             |
+| Aircraft, orbital units | everything                | the other unit          |
+
+No other two different types go together. Three things follow:
+
+- **The big units need templates of their own.** In stock 124762 the Atlas (`titan_bot`)
+  and the Manhattan (`tank_nuke`) are `amphibious-large`, and the Ares (`titan_vehicle`)
+  is `hover-large`. None of them goes with `land-small` tanks and bots.
+- **The order can matter.** The engine combines the units one by one, in the order of the
+  pool. `amphibious` and `hover` units don't go together, but with a `land-small` unit
+  before them they do, as the group is then `land-small` already.
+- **A unit with no `navigation` stops its whole group,** as a unit that can't move does.
+
+### When platoons merge
+
+**`Read (source).`** All of this section. Two platoons on one planet with the same task
+join when they are within 65 of each other. That holds for `LandAttack`, `BomberAttack`,
+`FighterAttack`, `NavalAttack`, `OrbitalFighterAttack`, and `OrbitalLaserAttack`. `Nuke`
+and `UnitCannon` platoons join from anywhere on the planet. An attack platoon looks for a
+partner while it travels or picks a place, never in a fight, and as a rule not in its
+first minute.
+
+- **The units keep their squads.** No `max_count` limits the result, and the two need not
+  have the same template.
+- **The entry of the platoon that was taken in is free again** for its `instance_count`.
+- **Nothing checks that the two can travel together.** If [they
+  can't](#units-that-cannot-travel-together), the joined platoon finds no place, and all
+  of it goes back to the pool. An `amphibious` raid that joins a `land-small` platoon can
+  no longer cross water.
+
+So platoons that must stay apart need different tasks. Different templates or entries do
+not keep them apart.
+
 ### The unit pool
 
 **Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, the
@@ -1205,16 +1293,17 @@ Three ways a unit ends up in no pool and no platoon, for the rest of the game:
   exactly one unit, or a unit-cannon platoon whose unit has no factory, ends at once
   with its units stuck. Stock templates avoid both.
 
-**Template rows without `& Mobile`.** The pool takes a structure that matches a
-template (above). Stock's `Orbital & Fighter` rows have no `& Mobile`. No stock unit is
-an immobile `Orbital & Fighter`, but Bug Faction's orbital research stations and unlock
-units are. In a game on 2026-08-30 the stock AI built and stationed Bug Faction's
-Chomper fighters, and they never engaged. Bug Faction fixed it by adding `& Mobile` to
-the rows. **`Inferred (behaviour).`** Such a row can draft a matching structure: the
-stations were drafted into the fighters' platoons, and a platoon moves no faster than
-its slowest member, which here cannot move. A game in which one template drafts a
-structure and a mobile unit, with the platoon's position sampled, would settle it. Add
-`& Mobile` to every row that should take only units that move.
+**Template rows without `& Mobile`.** The pool takes a structure that matches a template
+(above). Stock's `Orbital & Fighter` rows have no `& Mobile`. No stock unit is an immobile
+`Orbital & Fighter`, but Bug Faction's orbital research stations and unlock units are. In
+a game on 2026-08-30 the stock AI built and stationed Bug Faction's Chomper fighters, and
+they never engaged. Bug Faction fixed it by adding `& Mobile` to the rows.
+**`Inferred (behaviour).`** Such a row can draft a matching structure: the stations were
+drafted into the fighters' platoons, and a platoon moves no faster than its slowest
+member, which here cannot move. A group with a member that has no way of moving also
+[finds no place to attack](#units-that-cannot-travel-together). A game in which one
+template drafts a structure and a mobile unit, with the platoon's position sampled, would
+settle it. Add `& Mobile` to every row that should take only units that move.
 
 `Mobile` does not mean "can teleport". The Titans' land specs (`titan_bot`,
 `titan_vehicle`) are `Mobile` and set `teleportable` to `null`, where their bases
@@ -1234,30 +1323,59 @@ spare. The [base threat response](#the-base-threat-response) empties the pool to
 
 ### The base threat response
 
-**Reported (dev team), 2026-12-24,** read from the code of build 124757 and not run. On
-`main` only the wait for new units differs, as the last point says. The rest works the same
-there.
+**Reported (dev team), 2026-12-24,** from the code of build 124757, and checked against
+the source of builds 124756 and 124762, which corrected some details. Not run.
 
 - **It takes the whole pool.** Once a second, every land unit in the pool that is not a
   scout goes into one new platoon, and every such air unit into another. Nothing works
   out how many would be enough. The land units go if the enemy at the base has land or
   naval threat, and they can hurt surface targets. The air units go if they can hurt what
   is there.
-- **Any base can call it.** The main base is served first, then the others by economy
-  value. At the main base, the main economy base, and bases near either, the units go even
-  if they are too weak to win. Farther away, they go only if they and the defence there
-  match the enemy's threat, and land units also need a route and must not be too far off.
-- **It ends when the AI sees no enemy surface threat inside the base's outer radius,**
-  which it checks every 5 seconds. Enemies in the [threat memory](#threat-memory) count,
-  so a response can outlast the enemy by minutes.
-- **Then the units come back at once.** The platoon is ordered to the planet's rally
-  point, and about a second later its units are in the pool, still on their way. They can
-  be taken again before they arrive.
+- **Any base can call it,** when enemy `AntiSurface` is known inside its outer radius. A
+  radar contact that the AI has never seen calls it too, and so does a fabber that can
+  reclaim units ([damage types](#damage-types-and-marks)). Aircraft with no weapon against
+  the ground, and scouts, don't once the AI has seen them. The AI gives two kinds of base
+  up, and sends no help unless some is already on its way. Both have no teleporter. One
+  has no factory and no metal or energy production. The other faces more than three times
+  the `AntiSurface` of the structures there, the AI's and its allies', and more than that
+  of everything allied there. The main base is an exception while every other base on the
+  planet is Inactive, or there is none: a call that it made earlier stays, and units still
+  go. Otherwise one of the others becomes the main base, and the old one is given up like
+  any other.
+- **The main base is served first, then the others by economy value.** At bases within two
+  outer radii of the main base or the main economy base, those two included, the units go
+  even if they are too weak to win. Farther away, they go only if they and the defence
+  there match the enemy: `AntiSurface` against its `Land` plus `Naval`, and `AntiAir`
+  against its `Air`. Land units then go only to a base within two outer radii of the
+  planet's land rally point. At every base, the main one too, they need a route from that
+  rally point.
+- **It can take platoons that are out on an attack.** When the pool is not enough, it adds
+  `LandAttack`, `BomberAttack`, `FighterAttack`, and `NavalAttack` platoons within two
+  outer radii of the base that have a route. It leaves out one whose `AntiSurface` or
+  `AntiAir` is more than four times what is missing of that kind. So when no `AntiAir` is
+  missing, a platoon with even one anti-air unit stays out, and the same goes for
+  `AntiSurface`. A land, bomber, or fighter platoon is left alone while it attacks or runs
+  away, and can be taken before that and after it. A naval platoon can be taken at any
+  time, out of a fight too. Such a platoon loses its task, and its units go to the pool
+  afterwards, not back to the attack.
+- **All the land units go into one platoon, whatever they are.** If [they can't travel
+  together](#units-that-cannot-travel-together), as with an Atlas or an Ares among tanks,
+  it goes to a base only if it already stands within 1.5 base radii of it. Otherwise it
+  stands at the rally point, out of the pool, until the threat is gone.
+- **It ends when the AI knows of no enemy `AntiSurface` inside the base's outer radius,**
+  which it checks every 5 seconds, or every 30 while no base on the planet is active.
+  Enemies in the [threat memory](#threat-memory) count, so a response can outlast the
+  enemy by minutes. But the army gets orders only against enemies that the AI sees, has on
+  radar, or holds as ghosts.
+- **Then the units come back within seconds:** about 3 if the platoon was still on its
+  way, and about 8 if it was at the base. It is ordered to the planet's rally point, and
+  its units are in the pool while they are still walking. They can be taken again before
+  they arrive.
 - **It goes before the platoon builds, but it runs less often:** once a second, where the
   builds run in every update, ten a second. In the other nine updates a build can take
   what has just come into the pool.
-- **It gets new units first.** A build waits until a unit has left its factory. On build
-  124757 the response does not wait. On `main` it does.
+- **Neither takes a unit before it has left its factory.** A platoon build and the
+  response both skip a unit that still waits to roll off.
 
 **Tested (build 124757, 2026-12-24):** three 15-minute games of Harrow, an AI under
 development, against the stock Absurd AI, on Canyon, Haze, and Castle. Harrow had no land
@@ -1273,10 +1391,13 @@ So a land attack build that waits for many units in the pool can seldom pass onc
 raids, however large the army is. A count of the army on the planet, with `UnitCountOnPlanet`,
 does not have that problem, but the platoon can still take only what is in the pool.
 
-**`Inferred (behaviour).` Enemy ships near the main base can hold the whole land army at
-home.** This holds for the main economy base and bases near either too. The response goes
-for naval threat there, even if the units are too weak to win, and by the points above it
-lasts for as long as a ship's threat is known inside the outer radius. At a base farther
+**Enemy ships near the main base can hold the whole land army at home. `Read (source).`**
+This holds for the main economy base and bases near either too. The response goes for
+naval threat there, even if the units are too weak to win, and it lasts for as long as a
+ship's `AntiSurface` is known inside the outer radius. The platoon checks for a way to the
+base, not to the enemy. At the base it is ordered to attack the known enemy with the most
+`AntiSurface` that its weapons can hit, whether or not it can get there. So a ship that no
+land unit can reach holds the army, and the platoon does not end early. At a base farther
 away the units go only if they match the threat and have a route, so a fleet there need
 not take them. Seen on build 124758, on 2026-12-28, in two games on Moment, Harrow against
 Q-Uber, both with Exiles armies:
@@ -1295,11 +1416,8 @@ or hardly any. With the same lead on land it scored 39% when the enemy had up to
 many ships, and 16% beyond that. That is a link, and a side that loses at sea can be
 losing for other reasons.
 
-Not known is whether the platoon ends early when it finds no way to a ship. A game with
-`debug` on would settle it, with a fleet parked in reach of the main base and out of reach
-of land units, and no other enemy near. Sending warships of one's own to destroy that
-fleet later in the same game shows whether they free the land army, which this makes
-likely. `PlanetHighestEnemyArmyThreatRatio` with `Naval` for both strings compares the
+Warships of one's own that destroy that fleet should free the land army. No game here has
+tried it. `PlanetHighestEnemyArmyThreatRatio` with `Naval` for both strings compares the
 strongest enemy army's surface ships with one's own. To a side without any it gives 2 as
 soon as the enemy has one, however large the enemy's fleet is, and 0 when neither has any.
 Submarines do not count, because they score on `Sub` only.
@@ -1321,13 +1439,36 @@ reading every 10 to 27 seconds:
 `CanAttackWithPoolUnitsLand` looks at places with enemies on the layer, and the AI has to
 know of them. An army that has seen nothing has nowhere to attack, however large it is.
 
+**What the AI has seen must be worth an attack. `Read (source).`** Two rules decide what a
+place is:
+
+- **For every group, something of value must be there:** an enemy with `Economy`,
+  `EconomyProduction`, `Nuke`, or `AntiNuke`, or a Commander. Fabbers, factories,
+  extractors, power plants, radars, scouts, transports, and teleporters have `Economy`.
+  Tanks, combat bots, warships, and turrets have none once the AI has seen them, so a
+  place with only those is not attacked. There are two exceptions. A radar contact that
+  the AI has never seen counts as a very small economy. And while the AI knows of no enemy
+  economy on the whole planet, the health of armed units counts instead.
+- **For ground groups, a structure or a Commander must be there too.**
+  `CanAttackWithPoolUnitsLand` and the `LandAttack` task both ask for it. Enemy units in
+  the field don't count, however many the AI has seen. So an army whose scouts have found
+  no enemy base stays at home while raiders take its extractors, and an enemy with nothing
+  left but mobile units is not attacked. The plain `CanAttackWithPoolUnits` does not have
+  this rule.
+
+**An army that can't reach any known enemy does nothing. `Read (source).`** The attack
+tests fail for it. A platoon that formed without such a test goes to the land rally point,
+or without one to the main base, and disbands. The engine does not send ships, aircraft, a
+transport, or a teleport in its place. Each needs an item of its own, and none of the
+attack tests says that the way was the reason.
+
 **Tested (build 124758, 2026-12-26):** Harrow, an AI under development, played the Bug
 Faction against Q-Uber on Castle. Its only scout entry was for aircraft, and the Bugs' air
 scout is `NoBuild`, so the army had no scout.
 
-- The test passed on about 3% of its checks, though `EnemySurfacePresenceOnPlanet` passed
-  on nearly all of them. Up to 419 units stood at home while groups of two to five enemy
-  units took the army's extractors.
+- The test passed on about 3% of its checks, though `EnemySurfacePresenceOnPlanet`, which
+  counts units in the field, passed on nearly all of them. Up to 419 units stood at home
+  while groups of two to five enemy units took the army's extractors.
 - `neural_data_mod` at 1.5, 2, and 3 changed nothing.
 - With two Runners, the Bugs' land scout, and no other change, the test passed on nearly
   every check. Before, Harrow had won 22% of 61 games on six maps. After, it won 83% of
@@ -1336,8 +1477,9 @@ scout is `NoBuild`, so the army had no scout.
 So give every army a scout that its factories can build, and a second kind for a base
 without room for that factory: on two island maps Harrow had no land factory, so no
 Runner, and its fleet stayed at home in the same way until two fighters scouted for it.
-When an army stays at home, look at its scouts first, then at the
-[base threat response](#the-base-threat-response).
+When an army stays at home, look at its [scouts](#scout) first, then at the [base threat
+response](#the-base-threat-response), then at [units that can't travel
+together](#units-that-cannot-travel-together).
 
 ### `to_build` spans two namespaces
 
@@ -1461,11 +1603,21 @@ target, except three [Bug Faction](factions.md#4-bug-faction) units:
 says that `main` works the same. Two checks, each made about once a second, can make a
 Commander drop the structure that it is building.
 
-| Check  | It drops the build when                                                                                                                                                              | Then it                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Fight  | The enemy threat near the rally point of the main economy base is 400 or more, and the Commander is near that base, above 50% health, and has charged its Uber Cannon at least once. | Attacks. If it finds nothing that it can attack, it goes straight on to a new build. |
-| Danger | The enemy `Land` and `Naval` near the Commander is 6250 or more, or its health is at 45% or less with any of that threat near, or at 35% or less in any case.                        | Moves back to the base, and picks no new build meanwhile.                            |
+| Check  | It drops the build when                                                                                                                                                                                                                                              | Then it                                                                              |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Fight  | The enemy threat near the rally point of the main economy base is 400 or more and below half of the Commander's own `Land`, and the Commander is near that base, above 50% health, and has charged its Uber Cannon at least once.                                    | Attacks. If it finds nothing that it can attack, it goes straight on to a new build. |
+| Danger | The enemy `Land` and `Naval` near the Commander is half of its own `Land` or more, or its health is at 45% or less with any of that threat near, or at 35% or less in any case. The AI must also have a factory or another fabber on the planet, not an orbital one. | Moves back to the base, and picks no new build meanwhile.                            |
 
+- **Half of its own `Land` is 6250 for a stock Commander,** which has 12,500 health ([what
+  reads reach](#what-reads-reach)). `Read (source).`
+- **A Commander that is alone on the planet goes on building at any health,** by the last
+  rule for Danger. `Read (source).`
+- **In a fight it prefers, in this order:** fabbers on the ground, a Commander, other
+  units that don't fly, and structures but walls. It is a preference, as [for orbital
+  units](#orbital-units-sent-to-another-planet): a unit of a better class takes the place
+  of the current choice only if it is nearer too, so a near tank can come before a farther
+  fabber. It looks again every 5 seconds, and stops when nothing is left or when it is
+  more than 1.2 outer radii from the base. `Read (source).`
 - **400 is very little.** It adds up every influence type of every known enemy unit within the
   radius, so health, damage, and economy, and then `Land` a second time. That second part also
   counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
@@ -1491,10 +1643,6 @@ The drop is PA bug 1782, and the structure that nobody finishes is PA bug 1500.
 extractor.** By the [scoring rules](#what-the-influence-types-score) and the TITANS specs of
 build 124758, a tank (`tank_light_laser`) counts 546, a fighter counts 200, and an advanced
 extractor counts 716. The dev team gets the same figures (2026-12-27).
-
-**`Inferred (behaviour)`:** 6250 is not a fixed number. The dev team's answer of 2026-12-16
-compares the threat with [half the Commander's own `Land`](#what-reads-reach), and 6250 is half
-of a stock Commander's 12,500 health.
 
 **Tested:** on Steam's `labs` build 124758, on 2026-12-27, in four games of four stock Absurd
 AIs on Solitude, 900 seconds each, with no mods. The Commanders finished 37 Advanced Metal
@@ -1588,8 +1736,8 @@ it, with `TransportToPlanet` ([where a unit from another planet
 lands](#which-base-an-item-is-measured-against)). Or it uses a teleporter, which takes
 five steps: a launch pad, an orbital fabber, `OrbitalFabberMoveToPlanet`, a teleporter at
 each end, and `TeleportFabberToPlanet`. No single condition fits every step of the second
-way. By the unit specs a Unit Cannon can also build the land fabbers, but no game here has
-tested whether an AI can use one to settle a planet.
+way. A Unit Cannon is no third way: an AI can't use one to settle an empty planet, so
+don't give a Unit Cannon land fabbers (`Read (source)`).
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, with probes in four games of
 Harrow: two on Basilica against an Idle AI, and one each on Basilica and Experiencia
@@ -1620,13 +1768,65 @@ planet:
   included, and does not say where they are.
 
 **`TeleportFabberToPlanet` takes a fabber that cannot use a teleporter.** Seen on the same
-build and day, with `debug` on, in games of Harrow against Q-Uber on Basilica, Hemlock, and
-EVAK. The item passed all its tests, an air fabber took it, and the log said
-`PlatoonTeleportFabberToPlanetTask: Un-teleportable unit found.` This happened one to three
-times a game, always at once after the pass. Nothing crossed, and the item was free again a
-few seconds later. By the unit specs, only the base bot, the base vehicle, the Commander,
-the Colonel, and the Kaiju set `teleportable`, so no aircraft can cross. So name builders
-whose types include `Land`.
+build and day, with `debug` on, in games of Harrow against Q-Uber on Basilica, Hemlock,
+and EVAK. The item passed all its tests, an air fabber took it, and the log said
+`PlatoonTeleportFabberToPlanetTask: Un-teleportable unit found.` This happened one to
+three times a game, always at once after the pass. Nothing crossed, and the item was free
+again a few seconds later. By the unit specs, only the base bot, the base vehicle, the
+Commander, the Colonel, and the Kaiju set `teleportable`, so no aircraft can cross. So
+name builders whose types include `Land`.
+
+#### Which planet, and which test fits which task
+
+**`Read (source).`** All of this part. The tasks pick a planet with the same search as the
+`...WithoutPresence` tests, but each with its own rules. An item whose test and task have
+different rules can pass and find no planet, or go to one that the test did not mean:
+
+| Task                            | Same rules as                         |
+| ------------------------------- | ------------------------------------- |
+| `TransportToPlanet`             | `PlanetWithoutPresence`               |
+| `TransportToSafePlanet`         | `SafePlanetWithoutPresence`           |
+| `OrbitalFabberMoveToPlanet`     | `PlanetOrGasGiantWithoutPresence`     |
+| `OrbitalFabberMoveToSafePlanet` | `SafePlanetOrGasGiantWithoutPresence` |
+| `TeleportFabberToPlanet`        | `PlanetWithoutFabberWithTeleporter`   |
+
+- **`TeleportFabberToPlanet` is a little stricter than its test.** It also skips a planet
+  that is on a collision course, is the target of a planet or a planet weapon, or has a
+  Ragnarok that the AI knows of.
+- **For a Commander, two tasks have other rules.** With `TransportToPlanet` and
+  `TeleportFabberToPlanet` it also takes a planet that the AI already holds, at half its
+  score, and skips one that is probably overrun.
+- **The planet with the highest score wins.** It starts at 1000 and loses the known enemy
+  `AntiOrbital` there, and the known enemy `AntiSurface` too if it has ground. It also
+  loses 2 for each second since the AI last saw the whole planet, if it knows of another
+  army there, and 50 for each engine that it needs to move, in a system with more than two
+  planets. Metal, size, and distance play no part.
+- **Where a unit lands without a main base there:** at a place with no known enemy
+  anti-orbital weapon within a base radius. A place gains 50 for each metal or energy spot
+  that the AI can use, and loses the enemy's lead in `AntiSurface` and `AntiAir`. The AI
+  takes one of the best at random. If every place has such a weapon near, neither an
+  orbital fabber nor a transport goes.
+- **`instance_count` counts for each planet,** and a unit that goes to another planet
+  takes its count with it: at departure for `OrbitalFabberMoveToPlanet`,
+  `TransportToPlanet`, `TransferReconToPlanet`, and `TransferOrbitalToPlanet`, and on
+  arrival for `TeleportFabberToPlanet`. So an item with `instance_count` 1 can send the
+  next unit as soon as the first has set off. For one limit over the whole system, use
+  `shared_instance_count` with `cross_planet_shared_count`.
+
+What each task takes, and when it gives up:
+
+| Task                        | Units                                           | When it gives up                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OrbitalFabberMoveToPlanet` | any fabber                                      | As it starts, without a planet or a landing place. Never after that.                                                                                             |
+| `TransportToPlanet`         | one, which a transport can carry                | As it starts, without a planet, a landing place, or an empty `Orbital & Transport & Interplanetary` unit in the pool. It waits without limit to load and unload. |
+| `TeleportFabberToPlanet`    | one, `teleportable`                             | When either teleporter is lost, or after 20 seconds of standing still once the link is open. It waits for the link without limit.                                |
+| `TeleportLandToPlanet`      | any; those that can't use a teleporter are lost | When either teleporter is missing or lost, or after 20 seconds in which nobody crosses or moves once the link is open. It waits for the link without limit.      |
+| `TransferOrbitalToPlanet`   | any number                                      | As it starts, without a request or a main base there.                                                                                                            |
+| `TransferReconToPlanet`     | one, `Orbital`, that can move                   | As it starts, without a request.                                                                                                                                 |
+
+Their log lines for a wrong unit are `This task currently only supports 1 unit per task.`,
+`Un-transportable unit found.`, `Un-teleportable unit found.`, and
+`Unit cannot transfer between planets.`
 
 ### A land unit on a planet-move task
 
@@ -1680,18 +1880,19 @@ Every unit was made with `create_unit`. What the games showed:
 The same player order to a copy of a vehicle, a hover unit and an amphibious unit with
 the travel keys would settle it.
 
-**Open question.** Whether the task ever lets a land unit go. No land item was checked
-again after it started, which fits a task that still holds its unit, but the log cannot
-show it: with one builder for each key, no `active count higher than instance count` line
-could print. Two land units on one key, with `instance_count` 1 and `debug` on the item,
-would settle it.
+**The task never lets the unit go. `Read (source).`** It gives one move order, then checks
+once a second until every unit is on the other planet, with no time limit. A land unit
+that can't travel stays on the task, idle, until it dies. The item's `instance_count` does
+not show it, because the count goes to the destination planet when the move starts. So the
+home planet can start the item again at once.
 
-**Open question.** What the new main base on a planet where the army has no unit does to
-the army. While the land items held, no orbital fabber went to their destination, though
-the army had no unit there. `PlanetWithoutPresence` reads every planet but its own, so on
-a system of two planets a probe with `debug` on the home planet reads the destination
-alone. Checked while a land item holds and again after the land unit is killed, it would
-show whether the destination counts as a planet with presence.
+**The destination counts as held for as long as the task keeps its unit.
+`Read (source).`** Its base is active, and the AI counts the unit as on its way there and
+among that planet's fabbers. So the `...WithoutPresence` tests and the tasks with the same
+rules skip the planet, and a land unit holds it even for the tests that ignore orbital
+fabbers. That is why no orbital fabber went there while the land items held. If the unit
+dies, the next base check switches the base off, and the planet is free again. So one land
+unit on this task can keep the AI off a planet for the whole game.
 
 To repeat these games, make the AI's orbital fabber at orbital height. Made on the ground,
 it moved in game 1, but in game 2 it took the task and stayed on the ground for 4 minutes,
@@ -1719,9 +1920,14 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   `ThisPlanetNeedsLandUnitAssistance`](engine-vocabulary.md#build-condition-types) says what opens a
   request.
 - **It needs a finished teleporter on both planets,** but it picks the planet once, as the
-  platoon forms, without looking for one. If either is missing, the platoon disbands on its
-  first step. If both are there, it waits until they are linked and powered, with no time
-  limit (PA bug 1503).
+  platoon forms, without looking for one. If either is missing, the platoon disbands on
+  its first step. If both are there, it waits until they are linked and powered, with no
+  time limit (PA bug 1503). `Read (source).` If the teleporter that it uses is lost, or
+  the other planet has none left, the platoon disbands at whatever step it is.
+- **It uses the teleporter nearest to the army,** and at the other end the one nearest to
+  the other planet's main base. A link stays open while anyone on either side waits for
+  that pair of planets, and then goes to the one that has waited longest. A Commander does
+  not wait in line: it takes over a teleporter that is linked elsewhere. `Read (source).`
 - **A teleporter has one link at a time, so one planet's army can wait behind another's.**
   **Seen (build 124757, 2026-12-24 and 2026-12-25)** in recorded games of Harrow against
   Q-Uber on Basilica and EVAK. In one of them 866 land units stood on a third planet for
@@ -1752,7 +1958,11 @@ What the conditions say about it:
 | ----------------------------------------- | ------------------ | ---------------- | --------------- |
 | `OtherPlanetNeedsLandUnitAssistance`      | yes                | no               | no              |
 | `OtherPlanetCanReceiveLandUnitAssistance` | yes                | yes              | no              |
-| `CanProvideLandUnitAssistance`            | no                 | no               | yes             |
+| `CanProvideLandUnitAssistance`            | no (see below)     | no               | yes             |
+
+`CanProvideLandUnitAssistance` has one more rule. If its own planet has an open request,
+it is true only when another planet with a strictly higher focus priority has one too. So
+it is false on the planet that needs land units most (`Read (source)`).
 
 So an item with this task needs `OtherPlanetCanReceiveLandUnitAssistance`, and
 `CanProvideLandUnitAssistance` or a count of finished teleporters on its own planet. One
@@ -1778,16 +1988,20 @@ The task checks every 10 seconds, and fires when all of this is true:
 
 - **The cannon is full:** 16 units in TITANS and 12 in the base game, all of them
   finished. One that stops loading at 15 never fires.
-- **No other cannon in the platoon is nearly full.** One that is at least 55% full, and not
-  full, makes the full ones wait, unless there are more full ones than fired last time. So
-  after the first shot, one cannon that stops between 55% and full can hold back the rest.
+- **No other cannon in the platoon is nearly full.** One that is at least 55% full, and
+  not full, makes the full ones wait, unless there are more full ones than fired last
+  time. So after the first shot, one cannon that stops between 55% and full can hold back
+  the rest. All the `UnitCannon` platoons on a planet join into one within about 10
+  seconds, whatever the item puts in each, so this holds for every cannon on the planet
+  (`Read (source)`).
 - **Some spot is a target.** The cannon can aim at any planet, its own included, with no
   request, base, teleporter, or full intel there. The spot needs:
   - a known enemy that surface weapons can hit;
   - something of value: economy, nukes, anti-nukes, or a Commander. A spot with only army
     or turrets counts only while the AI knows of no enemy economy on that planet;
   - no known enemy within 200 that can shoot down the pods. In TITANS those are the
-    Umbrella and the Stingray, and in the base game also the Catapult and the Bluehawk;
+    Umbrella and the Stingray, and in the base game also the Catapult and the Bluehawk
+    (see below for mods);
   - ground for the units to land on, within their weapon range of the spot;
   - a rating of at least 0.5 from the `land_attack` network, which compares the loaded
     units, scaled by [`neural_data_mod`](#neural_data_mod), with the known enemies there.
@@ -1798,6 +2012,19 @@ unmet rule above can keep a loaded cannon from ever firing. The dev team's candi
 one that rarely fires, none of them confirmed, are that it is not quite full, that it
 waits for another one, that an Umbrella stands near the targets (a Stingray does the
 same), and that the network rates every spot too low.
+
+**`Read (source).`** What the units and the pods add to that:
+
+- **The pod decides which defenders count.** An enemy blocks a spot if one of its weapons
+  lists the cannon's own pod in `anti_entity_targets`. The pod is the ammo that the cannon
+  names in `factory.deploy_projectile`. So a modded defender counts only if it lists that
+  pod, and the stock defenders don't hold back a modded cannon with a pod of its own. The
+  200 is fixed. A Stingray reaches 225, so one from 200 to 225 away can shoot down pods
+  and does not block the shot.
+- **All the full cannons of the platoon fire at the same spot.** Their units become one
+  `LandAttack` platoon on the target planet, whatever the platoon items say.
+- **Units inside a cannon still count for `UnitPoolCount` and `UnitPoolRatio`,** though no
+  platoon can take them. So a pool that looks full can be sitting in a cannon.
 
 **Tested (build 124757, 2026-12-25):** games of Harrow against Q-Uber on six systems where
 each army has its own planet. A script put three cannons and 20 Jigs at Harrow's home at 290
@@ -1810,7 +2037,9 @@ seconds, and Harrow's item put one cannon in each platoon. All three loads fired
 | Dox        | 0 of 6                                                     |
 | No cannons | 1 of 6                                                     |
 
-- **With one cannon in each platoon,** no cannon waits for another.
+- **No cannon held back another here,** as all three went on loading. By the code the
+  three platoons had become one (see above), so one cannon in each platoon is no
+  protection.
 - **`FactorySlotsEmpty` passes for the first unit of each load only.**
 - **The raids do not replace an army.** In 21 whole games with three or six such cannons
   Harrow won 6.
@@ -1821,21 +2050,28 @@ seconds, and Harrow's item put one cannon in each platoon. All three loads fired
   a rally point, and from exactly that point the search skips two checks: that there is a
   way to the spot, and that the weapons reach. So the condition can pass where the task
   finds nothing, and the platoon then disbands.
-- **It uses strength, not a network.** Twice the known enemy `AntiSurface` and `AntiSub` at
-  the spot must not be more than what the platoon and its allies have there.
+- **It uses strength, not a network.** Twice the known enemy `AntiSurface` and `AntiSub`
+  at the spot must not be more than what the platoon and its allies have there. The
+  platoon's side is its total health, while the enemy's and the allies' is damage a
+  second, a much smaller number. So this hardly ever stops a fleet: ten ships with 3,000
+  health each pass against 15,000 damage a second (`Read (source)`).
 - **It never picks a base far inland.** The planet is divided into spots 100 to 200 apart,
-  by its size, and a spot counts only with water within about 1.4 times that distance. So
-  an enemy more than about 140 to 280 from water is never a target, even if a ship could
-  shoot that far.
+  by its size. A spot counts only with water within about 1.4 times that distance, and an
+  enemy counts at every spot within the same distance of it. So an enemy more than about
+  280 to 560 from water is never a target. A nearer one can be, even if no ship can shoot
+  that far (`Read (source)`).
 - **It can stop out of range.** Where the water near a spot joins the naval rally point's,
   the platoon sails there, and only whether it has a weapon for that layer is checked, not
   how far the weapon reaches (PA bugs 1495 and 1769). Where the two waters do not join, the
   search takes other water within the platoon's longest weapon range, and it can miss water
   that would do (PA bug 1768).
-- On the way it attacks what it can reach from the water. A platoon that has stood still
-  for about 20 seconds with nothing in reach searches again. If the answer is the same
-  place, it disbands and goes back to the rally point, from where it can be sent there
-  again.
+- On the way it attacks what it can reach from the water. By preference it takes land and
+  naval fabbers, then Commanders (only with an `Advanced` ship in the group), surface
+  defences, mobile units that don't fly, metal and energy structures, and other structures
+  but walls. A nearer target can still come before a better one (`Read (source)`). A
+  platoon that has stood still for about 20 seconds with nothing in reach searches again.
+  If the answer is the same place, it disbands and goes back to the rally point, from
+  where it can be sent there again.
 
 **Tested (build 124757, 2026-12-23):** ships that stop out of reach were rare in eight
 recorded games between Harrow, an AI under development, and Queller's Platinum tier, on
@@ -1855,10 +2091,17 @@ template that takes `Naval & Offense & Mobile` and `debug` on the attack build.
 | Fiends and Bricks only                                 | hardly ever, in four games                       |
 
 The fleets of MLA, Legion, and the Bugs passed at every check on the same two maps, in two
-games each. The reason was not read. **`Inferred`.** A hovering ship's way over land and a
-ship's way over water may have no common start. Confidence is low: a pool of Skippers
-alone was not tried. So leave `Hover` out of a naval template
-(`Naval & Offense & Mobile - Hover`), and give hovering ships a template of their own.
+games each. So leave `Hover` out of a naval template (`Naval & Offense & Mobile - Hover`),
+and give hovering ships a template of their own.
+
+**`Read (source).`** The source explains a part of it. The Skipper is `hover` and the
+Hardtack `water-hover`, and [these two don't go
+together](#units-that-cannot-travel-together), though each goes with ordinary ships. If
+one of each comes before the first ordinary ship in the pool, every check fails, and the
+order does not change by itself. A pool with only hovering ships is also measured from the
+land rally point, not the naval one. By the source, Skippers with only Fiends and Bricks
+should pass. The games above don't show that case, because the ships in each pool were not
+recorded. A pool of Skippers and Fiends with no Hardtack would settle it.
 
 **A land army cannot finish an enemy that is left on the water.** **Tested (build 124757,
 2026-12-23):** games of Harrow against Q-Platinum on Shard and Lost Temple. The enemy's land
@@ -1871,18 +2114,19 @@ passes when it is well ahead on land and the enemy is still on the planet.
 ### Orbital units sent to another planet
 
 What follows was seen in games of [Harrow](https://github.com/Quitch/Harrow-AI) on Steam's
-`labs` build 124757, and not read from the code. The notes on the assistance tests in
-[engine vocabulary](engine-vocabulary.md#build-condition-types) say what opens a request for
-orbital units or for recon.
+`labs` build 124757, unless a passage says that it was read from the code. The notes on
+the assistance tests in [engine vocabulary](engine-vocabulary.md#build-condition-types)
+say what opens a request for orbital units or for recon.
 
-**A strike group can leave once an orbital fabber is on its way.** Seen on 2026-12-25, with
-`debug` on, against an Idle AI on Zaphod System, where each army has its own planet.
-`OtherPlanetNeedsOrbitalUnitAssistance` was false at home until Harrow had a unit on its way
-to another planet. Two orbital lasers then left by `TransferOrbitalToPlanet` and attacked by
-`OrbitalLaserAttack` 30 seconds later, and the enemy Commander was dead at 643 seconds. This
-fits two things said elsewhere: a planet asks only while the AI is on more than one, and
-[the trip founds the base there](#settling-another-planet). So an orbital fabber sent ahead
-with `OrbitalFabberMoveToPlanet` is enough to get a strike group to the enemy's planet.
+**A strike group can leave once an orbital fabber is on its way.** Seen on 2026-12-25,
+with `debug` on, against an Idle AI on Zaphod System, where each army has its own planet.
+`OtherPlanetNeedsOrbitalUnitAssistance` was false at home until Harrow had a unit on its
+way to another planet. Two orbital lasers then left by `TransferOrbitalToPlanet` and
+attacked by `OrbitalLaserAttack` 30 seconds later, and the enemy Commander was dead at 643
+seconds. This fits two things said elsewhere: a planet asks for orbital units only while
+the AI has a base there that is not Inactive, and [the trip founds the base
+there](#settling-another-planet). So an orbital fabber sent ahead with
+`OrbitalFabberMoveToPlanet` is enough to get a strike group to the enemy's planet.
 
 **Against an enemy that shoots, the group can hover there and not attack.** Seen on
 2026-12-25, against Q-Uber on six systems where each army has its own planet. A script put 12
@@ -1929,9 +2173,21 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
 - **When there is a land rally point:** the base needs free building space on land, and
   something of the AI's with economic value within 1.5 base radii of the rally point.
   Fabbers, factories, extractors, power plants, scouts, and radar count. Orbital lasers,
-  Avengers, and Anchors do not. The AI updates it about every 10 seconds. Whether an orbital
-  fabber or an orbital factory counts is open: one of them helped little in the games above,
-  and the dev team's guess is that it was too far away. So send land fabbers with the group.
+  Avengers, and Anchors do not. The free space is a square of 30 by 30, and with more than
+  one base the AI prefers one near its main economy base and near an enemy base
+  (`Read (source)`). The AI updates the point about every 10 seconds.
+- **Orbital fabbers and orbital factories count too. `Read (source).`** Every builder has
+  economic value, and the distance is measured along the ground, so their height does not
+  matter. But they must be within the 1.5 base radii, which is not a given. Where units
+  are made on a planet without a base of the AI's, as by the script in the games above, it
+  does not put the base under them, but at the nearest place where it knows of no stronger
+  enemy ground or air threat. Near an enemy Commander that can be out of their range.
+  **`Inferred (behaviour).`** That is why one of them helped little in the games above. So
+  send land fabbers with the group. An orbital fabber that flies to a planet by itself,
+  and a fabber or Commander in a transport, found the base [where they
+  land](#settling-another-planet). Orbital combat units found none:
+  `TransferOrbitalToPlanet` needs a main base there first (the last two sentences:
+  `Read (source)`).
 - **Where the search looks:** over the whole planet. Places with a known enemy Commander come
   first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
   on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
@@ -1939,10 +2195,17 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
   for orbital units while there is a rally point.
 - **What it skips:** a place where twice the enemy's anti-orbital damage a second is more than
   the platoon's health plus the AI's own anti-orbital damage there. No other threat counts.
-- **What the group shoots on the way,** in this order. Lasers: orbital defence and tactical
-  launchers, orbital factories, Commanders, nuke launchers, anti-nukes, extractors and power
-  plants, then other factories. Fighters: armed orbital units, transports, orbital extractors
-  and power plants, then the rest.
+- **What the group shoots on the way,** in this order. Lasers: orbital defence and
+  tactical launchers, orbital factories, Commanders, nuke launchers, anti-nukes,
+  extractors and power plants, then other factories. Fighters: armed orbital units,
+  transports, orbital extractors and power plants, then the rest. The order is a
+  preference: while the group goes through what is in reach, a target of a better class
+  takes the place of the current one only if it is nearer too. So a near extractor can be
+  shot before a far Commander. Naval attacks and the [`Artillery`](#artillery) task choose
+  in the same way (`Read (source)`).
+- **How it travels.** Its route goes around places with enemy anti-orbital weapons where
+  it can. Units in the `Escort` and `Defense` squads patrol around the group's target
+  (`Read (source)`).
 - **When it disbands:** no place is left, it is already at the place found, or there is no
   route. It then goes to the rally point, or without one to the main base.
 - **Avengers can hide targets from lasers.** Avengers that find no target in orbit mark the
@@ -1988,10 +2251,13 @@ seconds, and the games ran to 460.
 **The dev team counts PA bug 1623 as confirmed by the paused games** (2026-12-26). They add,
 from the code:
 
-- **An orbital attack needs the land rally point the whole time.** If at an update the base has
-  no free building space, or nothing with economic value is close to the point, the point is
-  gone. The group then breaks up and goes back to the pool. That fits the last game above,
-  where the point came and went.
+- **An orbital attack needs the land rally point each time that it looks for a place to
+  go.** If at an update the base has no free building space, or nothing with economic
+  value is close to the point, the point is gone. A group that is on its way or shooting
+  goes on without it. At its next search it goes to the naval rally point, or without one
+  to the main base, and goes back to the pool there (`Read (source)`, which corrects the
+  dev team's "the whole time"). That fits the last game above, where the point came and
+  went.
 - **Land and air groups use the same point,** so they could turn back as well when it goes. No
   one has seen that in a game.
 - **With the planned fix, orbital groups won't need the point.** It is in no build yet.
@@ -2002,13 +2268,20 @@ nearby, on the same six systems, to 520 seconds. The Commander died in 4 of 6 ga
 Skitters, 4 of 6 with land fabbers, 3 of 6 with power plants, 1 of 6 with Dox, and 1 of 6
 with nothing. Six games each is too few to rank the first three.
 
-**One scout satellite can spend a whole game between planets.** Seen on 2026-12-24, in six of
-eight recorded games against Q-Uber. Harrow had one Arkyd, and a build with
+**One scout satellite can spend a whole game between planets.** Seen on 2026-12-24, in six
+of eight recorded games against Q-Uber. Harrow had one Arkyd, and a build with
 `TransferReconToPlanet` that sends one whenever another planet asks. By the note on
 `ThisPlanetNeedsReconAssistance`, one is too few for a planet with a radius above 350, so
-there was always a planet that asked. The satellite was in space in most samples from about
-440 to 1,300 seconds. In the same games no request for land units was open on the planet with
-the enemy Commander. Whether the first causes the second is not shown.
+there was always a planet that asked. The satellite was in space in most samples from
+about 440 to 1,300 seconds. In the same games no request for land units was open on the
+planet with the enemy Commander. Whether the first causes the second is not shown.
+
+**`Read (source).`** The code explains the travelling. A planet with ground asks for recon
+even if the AI has never been there. When the only satellite leaves, the planet that it
+leaves asks again, unless it has a launcher or an orbital factory. On arrival the
+satellite goes into the new planet's pool, where the same item can take it at once. An
+[`OrbitalRecon`](#orbitalrecon) item with a higher `priority` than the transfer item takes
+it on arrival and keeps it there.
 
 That is no advice to keep more satellites. In a series of whole games, Harrow won 13% fewer
 games, plus or minus 8, with three of them, sent only from the planet with its Commander,
@@ -2021,6 +2294,120 @@ with `TransferOrbitalToPlanet` asked for ten lasers in the pool, and on the thir
 attack item also took them. What sent them on was a second such item for planets with neither
 Commander on them, which took a single laser and ranked above the attack item. Nearly all
 lasers then came to the enemy Commander's planet, which asked in 95 to 100% of the checks.
+
+### Tasks for scouts, artillery, and single units
+
+**`Read (source).`** All of this section, and none of it was run.
+
+#### `Scout`
+
+A `Scout` platoon never ends and never gives its units back.
+
+- **It moves as one group, so ten scouts in one platoon look at one place.** Give each
+  platoon one unit, and use `instance_count` for more. Each platoon avoids the places and
+  routes that the AI's other scout platoons cover.
+- **It goes to the place that has waited longest.** The wait since the last radar counts
+  in full, and the wait since the last sight counts half. A place near the AI's own bases
+  counts up to twice as much, and a place that it has never seen counts double. With
+  `priority_scout_metal_spots`, a place that it has never seen and where an enemy start is
+  likely counts four times. Every place that it has never seen, such a start too, then
+  counts less when it has fewer than five spots that the AI can use: a fifth for each
+  spot, and a tenth with none.
+- **So radar near home sends scouts farther out.** Without it, they keep going back to
+  places that the AI can already see.
+- **It does not fight or flee.** It goes on when it is within 20 of the place, or as soon
+  as it stands still. Its route keeps away from enemy defences: `AntiSurface` for
+  `land-small` and `amphibious` scouts, `AntiAir` for aircraft, and `AntiSub` for ships
+  and submarines. Hovering scouts take the straight way.
+
+#### `OrbitalRecon`
+
+The platoon never ends, so `TransferReconToPlanet` can't take its units later. Every 120
+seconds it goes to one of the AI's own active bases, not to the enemy: the one nearest to
+the enemy's most valuable places that no other recon platoon covers. With one base, the
+first platoon stands over it. A platoon for which no base is left patrols the whole
+planet, and that is what sees the enemy. The same happens when the AI has no active base
+on the planet, or neither a fabber nor a factory there. So to see the enemy with radar
+satellites, use more platoons than the AI has bases.
+
+#### `Artillery`
+
+The platoon must hold exactly one unit, of any type, so its template needs a `max_count`
+of 1. With more it logs
+`PlatoonArtilleryTask: This task currently only supports 1 unit per task.` and ends, and
+[its units are lost to the AI](#the-unit-pool). The task never moves the unit to a place.
+It gives a target only to a unit whose spec has `navigation`, so not to a structure: the
+stock Holkins, Pelter, and Catapult get none from the AI, and only their weapons' own
+aiming is left. For a mobile unit it looks for a target within the unit's longest weapon
+range, once a second while it has none and every 5 seconds while it has one. Enemies known
+only from radar or as ghosts count. By preference it takes artillery, tactical, and nuke
+structures, then anti-nukes, metal and energy structures, other structures but walls, and
+mobile units. The task ends only when the unit dies.
+
+#### `GiveUp`
+
+For one unit that walks into the enemy and destroys itself. It goes to the best place to
+attack, whatever the threat there, then to the enemy economy unit within 100 of that place
+with the most `Economy` around it, and self-destructs near it. A platoon with more than
+one unit logs `PlatoonGiveUpTask: Unable to find a singular unit.` and ends, and its units
+are lost to the AI. The unit needs a weapon that can hit the surface, because without one
+the search finds no place. So for an unarmed fabber, and that is every stock one but the
+Colonel, the item does nothing. No stock or Queller item uses the task.
+
+### How a land attack chooses where to go
+
+**`Read (source).`** All of this section. The `CanAttackWithPoolUnitsLand` test and the
+`LandAttack` task use the same search. First the group needs:
+
+- [a way of moving](#units-that-cannot-travel-together) that all its units share;
+- a base from which land units can get out, if it moves as `land-small`. Amphibious and
+  hovering groups don't need that;
+- the planet's land rally point, which exists only while the AI has a base with something
+  of economic value [close to it](#orbital-units-sent-to-another-planet);
+- a weapon that can hit one of the layers.
+
+Then the search goes through the places that the AI knows. Those with an enemy Commander
+come first, and the rest follow by value: the enemy's `Economy`, plus 8 times its
+`EconomyProduction`, plus 350 times its `Nuke`, plus 50 times its `AntiNuke`, or 200 times
+if the AI has a nuke. A tenth of the enemy's damage a second there comes off. Places of
+the army that the AI focuses on count double, and production with no defence counts ten
+times. The first place that passes all of this is the target:
+
+- it has [something of value, and a structure or a
+  Commander](#an-army-without-scouts-stays-at-home);
+- an enemy is there on a layer that the group can hit;
+- the group can stand there, or within weapon range of it;
+- no other platoon that travels the same way is on its way there for the same layers. A
+  new group that is closer than three quarters of that platoon's distance goes all the
+  same, and places with an enemy Commander have no such limit;
+- the best attack output of the `land_attack` network for it is at least 0.5, even if
+  `RunAway` is higher.
+
+So several small platoons spread over several places, and only a Commander draws them
+together.
+
+### When a land attack stops, runs, or goes home
+
+**`Read (source).`** All of this section.
+
+- **On its way** the platoon looks around once a second. If it meets a surface enemy, the
+  network decides. It compares every allied unit in range, not only the platoon, with
+  every enemy in range, aircraft and orbital units too. The range is half the platoon's
+  width plus its longest weapon or sight range, whichever is longer.
+- **It holds a decision for 8 seconds.** If the target dies or goes out of sight before
+  that, the same outputs pick another one.
+- **It runs** only when its best attack output is below 0.5 and below the `RunAway` output
+  too. It goes to the nearest active base with `AntiSurface` of its own, or else to the
+  main base. After 8 seconds, or when no enemy is in range, it picks a new place at once.
+  It does not go back to the pool.
+- **It picks another place** when it has lost more than 15% of the attackers that it had
+  when it chose, when the place has no more enemies that it can hit, or when it has not
+  moved for 20 seconds. It does not regroup: it goes on with what is left, or
+  [merges](#when-platoons-merge).
+- **It goes home** when no place passes, or when it has no unit left in an attacking
+  squad. Its units are in the pool again when they reach the base, or at once if there is
+  no way home.
+- **Its route** keeps away from enemy `AntiSurface`.
 
 ### What each squad does in a land attack
 
@@ -2042,7 +2429,11 @@ In micro, positions are checked once a second:
 
 - **A squad's own range** is 95% of the average of its units' longest surface weapon
   ranges, measured from the squad's centre, and a little less for a big squad. So units
-  with a shorter range than the rest of their squad can stand too far away to fire.
+  with a shorter range than the rest of their squad can stand too far away to fire. Units
+  with no weapon against the surface don't count in the average. A `General`, `Artillery`,
+  or `Fast` squad with no such weapon at all has a range of 1, so it walks right up to the
+  target. So put anti-air and repair units in `Defense` or `Escort`, or in a squad with
+  armed units (`Read (source)`).
 - **In the other two styles,** plain and `Range`: in plain, every attacker gets an attack
   order, and `Defense` holds at the range of the squad it follows. In `Range`, every squad
   holds at the average range of the whole platoon, so units with a shorter range can again
@@ -2068,15 +2459,26 @@ In micro, positions are checked once a second:
   Commander come first, then the rest by military value. Only the first is judged (PA bug
   1753). Places inside the full-damage radius of a nuke in flight are skipped.
 - **What it is worth:** the known enemy buildings and Commanders inside the full-damage
-  radius, 125 for the stock nuke. Without a Commander in the sum, that must be at least 25%
-  of the metal cost of the missiles needed.
-- **Anti-nukes:** it needs more ready missiles than the anti-nukes that it counts, and that
-  count is nearly always 0 (PA bugs 1754 and 1780).
+  radius, 125 for the stock nuke. Without a Commander in the sum, that must be at least
+  25% of the metal cost of the missiles needed. For the stock missile that is 7,500 for
+  each in TITANS, and 12,500 in the base game. A building is worth its metal cost and, a
+  very small part, its income (`Read (source)`).
+- **Anti-nukes:** it needs more ready missiles than the anti-nukes that it counts. It
+  looks for them only within 5 of the point that it aims at, so that count is nearly
+  always 0 (PA bugs 1754 and 1780).
+- **It learns from its losses, but only on the launcher's own planet. `Read (source).`**
+  Where a nuke of the AI's or an ally's was shot down, it remembers one anti-nuke, and a
+  target within anti-nuke range of that place then needs one more missile. It takes the
+  range from the unit under the `AntiNukeSilo` key of the [unit map](#8-unit-maps), so an
+  AI whose map lacks the key learns nothing. It forgets the place when a nuke lands near
+  it. Against another planet the next missile goes the same way.
 - **Commanders:** the AI works out how many missiles a Commander needs, with the ammo's
   `armor_damage_map`. For the stock nuke that is two: 33,000 times 0.33 is 10,890, and a
   Commander has 12,500 health.
-  - With enough missiles ready, it fires them all at once, whatever the metal is worth. It
-    aims at the economy unit, not at the Commander.
+  - With enough missiles ready, it fires as many as it needs at once, whatever the metal
+    is worth. It aims at the economy unit, not at the Commander. But an aim without a
+    Commander still wins if the AI judges it later and it is worth more metal. So a nuke
+    that could kill a Commander can go to a rich base (`Read (source)`).
   - With fewer, it leaves the Commander out of the sum and judges the base on its metal
     alone. If the base is worth it, one missile goes. Nothing waits for the second.
 
@@ -2927,22 +3329,26 @@ The build lists decide only the building of engines and Catalysts: whether, when
 where. Firing and launching are the engine's own decisions, made outside the build
 lists.
 
-- **The planet weapon.** The AI fires it by itself once it holds all the Catalysts.
+- **The planet weapon.** The AI fires it by itself once it holds all the Catalysts. It
+  takes its target by the same score and skips the same planets as a launch, but it does
+  not look at `respawn`. It waits only while the AI's own Commander is on the target, not
+  while it is on the planet with the weapon (`Read (source)`).
   `PlanetHasUseablePlanetWeapon` does not look at who holds them;
   `PlanetCanBeUsedAsKineticWeapon` does.
 - **The launch.** On every AI tick, for each planet that is not moving and whose thrust
   the AI controls, the AI runs the `PlanetCanBeUsedAsKineticWeapon` check again and
   looks for a target.
-- **Targets it skips.** The planet itself and dead planets; asteroids, unless the
-  launched planet is an asteroid too; planets already moving, already being launched, or
-  already marked as someone's target, except the AI's current choice; gas giants;
-  planets where the AI knows of no army; and planets where the economy and Commander
-  value of the AI and its allies is at least the enemy's.
+- **Targets it skips.** The planet itself and dead planets; bodies with `respawn` in the
+  system file (asteroids), unless the launched one has it too; planets already moving,
+  already being launched, or already marked as someone's target, except the AI's current
+  choice; gas giants; planets where the AI knows of no army; and planets where the economy
+  and Commander value of the AI and its allies is at least the enemy's.
 - **The score.** The enemy's economy and Commander value, minus the AI's and its
   allies'. The enemy army the AI is focusing on counts 10 times. The highest score
   wins.
 - **The wait.** If the AI's own finished Commander is on the launched planet or on the
-  target, the AI waits and marks the planet as pending. Otherwise it launches at once.
+  target, the AI waits and marks the planet as pending. Otherwise it launches at once. It
+  does not launch a planet while another one is on its way to hit it (`Read (source)`).
 - **After the launch.** The game fires that army's engines and sends the planet at the
   target. If the AI loses control of the thrust before impact is imminent, the game
   cancels the move. Both planets are destroyed on impact.
@@ -2981,11 +3387,11 @@ anywhere, so it is true only if the system gives the gas giant a required thrust
 structure. `NoWhereToRun` works as on any planet, for bases the AI has there. A gas giant
 is never chosen as the target of a launch or of a planet-weapon shot.
 
-**Open question.** The dev team did not establish whether a system can give a gas giant
-a required thrust, or whether an engine can ever be placed on one. Both can be settled
-without the engine source: set `required_thrust_to_move` on a gas giant in a system file
-and watch a `debug` probe on `PlanetCanBeUsedAsKineticWeapon` there, and try to place a
-Halley on a gas giant in a sandbox game.
+**A gas giant can have a required thrust, but no engine. `Read (source).`** The game takes
+`required_thrust_to_move` from the system file for any planet, whatever its biome, and
+`PlanetCanBeUsedAsKineticWeapon` can then be true there. A Halley can't be placed on one,
+because its spec allows only ground. So the AI would want engines there that it can't
+build. Give the key only to planets with ground.
 
 The wording of the four tests' notes in [the vocabulary](engine-vocabulary.md) comes
 from these answers, not from the dev team's own table.
@@ -4136,7 +4542,8 @@ target class has a plain, a `Range` and a `Micro` variant. Its limits:
 
 - **`Range` and `Micro` need a planet with a radius of 300 or more.** The code's only
   stated reason is that keeping range on small planets "doesn't work right". A `Range`
-  output also needs the platoon to hold ranged units.
+  output also needs at least one unit in a `General`, `Fast`, or `Artillery` squad. It
+  does not look at the units' weapons (`Read (source)`).
 - **A forbidden output is skipped**, and the platoon takes the next-highest one.
 - **It does nothing where no network is used**, and nothing for bombers or fighters,
   whose networks have no such outputs.
@@ -4316,11 +4723,11 @@ revisiting when it is fixed. The rows on transports and on conditions with
 in the release of that day (124755) too. The rows on Commanders are from its answers of
 2026-12-27, read from build 124758 and `main`. [Tests
 here](#when-a-commander-drops-its-build) show both effects, but not the number 400. The
-answers do not say whether the release has them. The rows on the unit cap are from its
-answer of 2026-12-28, which does not name a build or say whether the release has them. The
-row on the Advanced metal-spot tests, and what the row above it says of build 124761, are
-from [tests here](#a-bases-metal-and-energy-spots). The bug number in the former is from
-the dev team's answer of the same day, and so are the three rows after it, on spots under
+source of build 124756 has both. The rows on the unit cap are from its answer of
+2026-12-28, which does not name a build or say whether the release has them. The row on
+the Advanced metal-spot tests, and what the row above it says of build 124761, are from
+[tests here](#a-bases-metal-and-energy-spots). The bug number in the former is from the
+dev team's answer of the same day, and so are the three rows after it, on spots under
 water and on naval fabbers. A row with "read here" in the last column is `Read (source)`,
 from builds 124756 and 124762, and the dev team has not said whether it is logged.
 
@@ -4362,6 +4769,9 @@ from builds 124756 and 124762, and the dev team has not said whether it is logge
 | Unit cap       | Stored nuke missiles count toward the cap (PA bug 1774).                                                                                                                                | yes         |
 | Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                           | no          |
 | Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                       | yes         |
+| Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way.                                                                                    | read here   |
+| Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool.                                        | read here   |
+| Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                              | read here   |
 
 #### Missiles with 0 direct damage
 

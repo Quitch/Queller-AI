@@ -473,16 +473,18 @@ is a build condition that runs inference. The engine doc has
 }
 ```
 
-**The gate and the slot use the same expression.** `UnitPoolCount` counts exactly the units
-the template can hold, so a passing gate always has something to fill the platoon with. When
-the two drift apart, the gate can pass on units the platoon cannot take. The slot is
-optional (`min_count: 0`), so the platoon forms with whatever matches, up to `max_count`.
-`Mobile` keeps out units that cannot move: a platoon moves at the speed of its slowest
-unit, and the Bug Faction's Boomer Mine research token and the Exiles' dead Tin are both
-`Bot & SelfDestruct` without it. `validate:schema` fails a template squad or a platoon
-build's pool count that does not require `Mobile`, unless it selects `Structure` and no
-platoon build other than an `Artillery`, `Nuke` or `UnitCannon` one uses it. A template
-that no platoon build forms may therefore select `Structure` (issue #268).
+**The gate and the slot use the same expression.** `UnitPoolCount` counts exactly the
+units the template can hold, so a passing gate always has something to fill the platoon
+with. When the two drift apart, the gate can pass on units the platoon cannot take. The
+slot is optional (`min_count: 0`), so the platoon forms with whatever matches, up to
+`max_count`: see [how a platoon template is
+filled](ai-engine.md#how-a-platoon-template-is-filled). `Mobile` keeps out units that
+cannot move: a platoon moves at the speed of its slowest unit, and the Bug Faction's
+Boomer Mine research token and the Exiles' dead Tin are both `Bot & SelfDestruct` without
+it. `validate:schema` fails a template squad or a platoon build's pool count that does not
+require `Mobile`, unless it selects `Structure` and no platoon build other than an
+`Artillery`, `Nuke` or `UnitCannon` one uses it. A template that no platoon build forms
+may therefore select `Structure` (issue #268).
 
 `PlatoonManager` pulls matching units from the unassigned pool, assigns each slot's
 `squad` role, and hands the platoon its `LandAttack` task. From there the `land_attack`

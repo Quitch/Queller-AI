@@ -389,8 +389,11 @@ const TESTED = {
     "(issue #337) settled it: `Fabber - Orbital` passed only while a vehicle " +
     "fabber went to another planet through a teleporter, and `Orbital - Fabber` " +
     "only, with `Orbital & Recon`, for radar satellites just made that did not " +
-    "leave their planet, so `A - B` keeps the units of A that are not B. Why the " +
-    "satellites counted is not known. In that game, expressions with two or more " +
+    "leave their planet, so `A - B` keeps the units of A that are not B. The source " +
+    "of builds 124756 and 124762 explains the satellites: a platoon counts from the " +
+    "moment that it forms, and the transfer tasks look 5 seconds after their move " +
+    "order whether the unit is on any planet, its old one included. So a satellite " +
+    "that never leaves counts for about 5 seconds. In that game, expressions with two or more " +
     "operators read `&` and `-` before `|`, left to right: see " +
     "[unit-type expressions](ai-engine.md#unit-type-expressions).",
   FactoryHasOpenSlot:
@@ -1038,9 +1041,13 @@ add(
 // one planet search and differ in two rules.
 const OTHER_PLANET_SEARCH =
   " The planet the test is evaluated for is never looked at. The test runs the " +
-  "planet search that the tasks which move a fabber, an orbital fabber or a " +
-  "transport to another planet use to pick a destination, and it is true when " +
-  "that search finds a planet. Only live planets count. The AI holds a planet " +
+  "same planet search as the tasks which move a fabber, an orbital fabber or a " +
+  "transport to another planet, and it is true when that search finds a planet. " +
+  "Each task matches one test: see [which planet, and which test fits which " +
+  "task](ai-engine.md#which-planet-and-which-test-fits-which-task). Only live " +
+  "planets count, and not one that is on a collision course, is the target of a " +
+  "planet or a planet weapon, or has a Ragnarok that the AI knows of. The AI " +
+  "holds a planet " +
   "when it has an active base there, one whose status is not Inactive, and a " +
   "fabber of its own on the planet or on its way there. The Commander never " +
   "counts as that fabber. At the planet's base check - every 5 s while any base " +
@@ -1051,8 +1058,8 @@ const OTHER_PLANET_SEARCH =
   "the AI's switches its nearest base back on at once, so a base can be active " +
   "for a few seconds and then go off again. So tanks, energy plants or a factory " +
   "with no fabber do not hold a planet. A base is also switched off when enemy " +
-  "surface threat near it is more than 3 times the threat of the AI's own " +
-  "structures there and more than all allied threat there, or when it is under " +
+  "surface threat near it is more than 3 times the threat of the structures of " +
+  "the AI and its allies there and more than all allied threat there, or when it is under " +
   "any enemy surface threat with no factory and no metal or energy producer, " +
   "unless it has a teleporter.";
 const PROBABLY_OVERRUN =
@@ -1092,15 +1099,19 @@ add(
       "The `PlanetOrGasGiantWithoutPresence` note applies, with one more rule: " +
       PROBABLY_OVERRUN,
     PlanetWithoutFabberWithTeleporter:
-      "True when another live planet has the AI's teleporter, but no fabber on it " +
-      "and none in transit to it.",
+      "True when another live planet has a finished teleporter of the AI's, " +
+      "but no fabber on it or on its way through a teleporter. Air and naval " +
+      "fabbers count, orbital fabbers and the Commander don't. A fabber in a " +
+      "transport doesn't count while it is in space, so the test can be true " +
+      "until it arrives.",
     PresenceOnOtherPlanet:
       "True when another live planet has an active base. With `boolean` false it " +
       "passes only if other planets exist and none of them has an active base.",
     WantCommanderOffPlanet:
       "False whenever the personality disables commander danger responses, or the " +
-      "AI has no Commander on this planet. True at once if the planet is being used " +
-      "as a weapon or is the target of one. Otherwise all of these must hold. The AI " +
+      "AI has no Commander on this planet. True at once if the planet is a weapon or " +
+      "the target of one, or if the AI has chosen it as either and waits. Otherwise " +
+      "all of these must hold. The AI " +
       "knows of another army here. The enemy's `AntiSurface` on the whole planet is " +
       "more than that of the AI's own side. Another planet is safer: 1.25 times its " +
       "threat, worked out in the same way, is less than the threat here, it is not a " +
@@ -1185,7 +1196,11 @@ add(["SpawnablePlanetCount"], {
 
 const HELP_REQUEST =
   "Each planet holds at most one request of each kind. They are evaluated about " +
-  "once a second, only while the AI is on more than one planet. A request is " +
+  "once a second, in every system with more than one live planet. The AI does not " +
+  "have to be on more than one. A land or orbital request needs a base of the AI's " +
+  "on the planet that asks, and one that is not Inactive. A recon request needs " +
+  "nothing there: every planet with terrain can ask from the start, even one that " +
+  "the AI has never been to. A request is " +
   "dropped when the need has gone, and counts as fulfilled as soon as another " +
   "planet sends help, not when the help arrives; a fresh one is raised if the need " +
   "remains. None times out.";
@@ -1194,10 +1209,20 @@ const OTHER_PLANET =
   "part. The test checks nothing about whether this planet can help, so the other " +
   "conditions in the group must.";
 const FOCUS =
-  "the open request from the planet with the highest focus priority: first where " +
-  "the AI's Commander is fighting a stronger enemy, then where an enemy Commander " +
-  "is, then where the enemy outnumbers the AI. A planet with its own request of " +
-  "that kind sees another's only if that planet's priority is strictly higher.";
+  "the open request from the planet with the highest focus priority. The " +
+  "enemy's strength here is its `Land` plus a tenth of its non-orbital " +
+  "`Economy`, and the AI's is the `Land` of its side. From the top: (1) a " +
+  "Commander of the AI's or an ally's is there, and the enemy is stronger; " +
+  "(2) an enemy Commander is known there, the planet with the weaker enemy " +
+  "first; (3) the enemy has more than 1.25 times the AI's strength on a " +
+  "planet with a planet weapon, or on one that engines can move; (4) all " +
+  "others, by one number. Where the enemy has more than 1.25 times the AI's " +
+  "strength, it is the number of spots that the AI can use plus the enemy's " +
+  "lead. Elsewhere it is half of the enemy's strength, or 10 if neither side " +
+  "has any. So a large, even fight can come before a small one that the AI " +
+  "loses. A planet where the AI is alone has 0, the lowest. On a tie the " +
+  "older request wins. A planet with its own request of that kind sees " +
+  "another's only if that planet's priority is strictly higher.";
 
 add(
   [
@@ -1230,17 +1255,25 @@ add(
       "`TeleportLandToPlanet` task takes the request with the highest focus " +
       "priority, which can be on a planet with no teleporter.",
     OtherPlanetCanProvideLandUnitAssistance:
-      "True when another live planet can provide land units.",
+      "True when another live planet can provide land units: the " +
+      "`CanProvideLandUnitAssistance` note says when. One is enough.",
     CanProvideLandUnitAssistance:
-      "True when this planet can provide land units: it has an active base and a " +
-      "finished teleporter. It says nothing about any other planet.",
+      "True when this planet has an active base and a finished teleporter. " +
+      "If it has an open request for land units itself, another planet with " +
+      "a strictly higher focus priority must have one too. So it is false on " +
+      "the planet that needs land units most.",
     ThisPlanetNeedsLandUnitAssistance:
       "True while this planet has an open request for land units. " +
       HELP_REQUEST +
       " This one needs a base on the planet that is not Inactive, and " +
       "`AloneOnPlanet` false. It is raised unless the AI's and its allies' `Land` " +
       "threat is at least 3 times the enemy's, or 10 times when another of the " +
-      "AI's planets can feed units. The enemy's side is its `Land` total, units " +
+      "AI's planets can feed units: one with an active base, a factory, and terrain, " +
+      "where the AI is alone. The AI's units on their way count toward the 3 times, " +
+      "but not toward the 10 times, so a request with such a planet stays open " +
+      "whatever is coming. While the AI's side has no `Land` there at all, any known " +
+      "enemy `Land` or `Economy` raises the request, and units on their way don't " +
+      "close it. The enemy's side is its `Land` total, units " +
       "heading in included, plus a tenth of the `Economy` of its non-orbital units " +
       "that the AI has seen. A remembered enemy Commander always raises it. " +
       "`AntiSurface` plays no part, and a gas giant never asks.",
@@ -1248,14 +1281,19 @@ add(
       "True while this planet has an open request for orbital units. " +
       HELP_REQUEST +
       " This one works as the land request does, with `Orbital` threat, a tenth " +
-      "of the `Economy` of the enemy's orbital units, and a margin of 3 times. A " +
-      "gas giant can ask.",
+      "of the `Economy` of the enemy's orbital units, and a margin of 3 " +
+      "times. Units on their way count once the AI's side has some `Orbital` " +
+      "there. A gas giant can ask.",
     ThisPlanetNeedsReconAssistance:
       "True while this planet has an open request for recon. " +
       HELP_REQUEST +
-      " This one uses no threat. It is raised on a planet with terrain unless the " +
-      "AI has an orbital factory there, has orbital recon or scout units at a " +
-      "density of at least one per 350 of planet radius, or has one on the way.",
+      "This one uses no threat. It is raised on a planet with terrain unless " +
+      "the AI has an `Orbital & Factory` structure there, has enough orbital " +
+      "recon or scout units there, or has one on the way. An orbital " +
+      "launcher counts as that structure, and so does one that is still " +
+      "being built. The units are enough when the planet's radius divided by " +
+      "their number is below 350. So a home planet with a launcher does not " +
+      "ask, and a planet that the AI has never visited does.",
   }
 );
 
@@ -1263,9 +1301,18 @@ add(
 // fit the platoon template the entry's `to_build` names.
 
 const POOL =
-  "The pool units are those in this planet's unit pool that fit the `to_build` " +
-  "platoon template; the condition fails if the template does not exist or the pool " +
-  "cannot fill it. ";
+  "The pool units are the ones that the platoon of the `to_build` template would " +
+  "take from this planet's unit pool right now, so no more of a kind than the " +
+  "template's `max_count`; the condition fails if the template does not exist or the " +
+  "pool cannot fill it, or if the units have [no way of moving in " +
+  "common](ai-engine.md#units-that-cannot-travel-together). ";
+// Read from the source of builds 124756 and 124762.
+const ANY_SURFACE =
+  "`WL_AnySurface` does not mean the surface only: the test then looks for enemies " +
+  "on every layer below the air that the pool units' weapons can hit, less what " +
+  "the entry's [`target_layers`](ai-engine.md#target_layers) leaves out. So one " +
+  "unit that can hit the seabed makes seabed targets count. Any other name is " +
+  "read as written. ";
 const RALLY =
   "`boolean` true starts from the naval rally point, false from the land one.";
 // The dev team's answer of 2026-12-16, read from the labs build 124754 and `main`.
@@ -1274,7 +1321,9 @@ const NETWORK_PASS =
   "candidate place is at least 0.5. If that output's `outputToTypes` entry is " +
   "blank, as the stock `RunAway` entry is, it is struck off once and the " +
   "next-highest output is used. The entry is not used as a filter: whether enemies " +
-  "of its types are at the place is not checked.";
+  "of its types are at the place is not checked. A place needs [something of " +
+  "value](ai-engine.md#an-army-without-scouts-stays-at-home), and for a group that " +
+  "moves on the ground also a known enemy structure or Commander.";
 const neuralAttack = (network) =>
   POOL +
   "Uses the `" +
@@ -1284,15 +1333,18 @@ const neuralAttack = (network) =>
   "can hit that layer count, both for its range and for what the network sees of " +
   "its own strength. So bombers take `WL_AnySurface`, not `WL_Air`. It is " +
   "required: a missing, empty or unknown one switches the condition off, with no " +
-  "default. `string1` picks which of the enemy's data the network reads about the " +
+  "default. " +
+  ANY_SURFACE +
+  "`string1` picks which of the enemy's data the network reads about the " +
   "target: `WL_Air` gives the enemy's air strength around it, which for bombers " +
   "is what they would fly into, and any other valid layer gives the enemy's " +
   "surface strength. It is read only when the network is loaded, and an unknown " +
   "or empty one then switches the condition off. Without the network the test " +
   "falls back to the plain `CanAttackWithPoolUnits` search and `string1` is not " +
   "used. " +
-  "`unit_type_string0` is parsed, so that a bad expression is logged, and never " +
-  "used, and `string2` is not read, though the wiki documents it. " +
+  "`unit_type_string0` is never used, but a mistake in it still counts as [a " +
+  "mistake in an expression](ai-engine.md#mistakes-in-an-expression). `string2` is " +
+  "not read, though the wiki documents it. " +
   RALLY +
   NETWORK_PASS;
 
@@ -1305,9 +1357,20 @@ add(["CanAttackWithPoolUnits"], {
   note:
     POOL +
     "`string0` is the enemy layer to look for: only places where an enemy occupies " +
-    "that layer are considered. An unknown or empty one switches the condition " +
-    "off. `string1` and " +
-    "`unit_type_string0` are ignored. " +
+    "that layer are considered, and where a weapon of the pool units can hit it. An " +
+    "unknown or empty one switches the condition " +
+    "off. " +
+    ANY_SURFACE +
+    "`string1` and `unit_type_string0` are ignored. A place needs [something of " +
+    "value](ai-engine.md#an-army-without-scouts-stays-at-home), but no structure. " +
+    "It is refused when twice the enemy's damage a second there is more than the " +
+    "group's own health plus the damage a second of the AI's side there: " +
+    "`AntiSurface` for land units and ships, `AntiSub` too for ships, `AntiAir` for " +
+    "aircraft, and `AntiOrbital` for orbital units. A group that holds only `hover`, " +
+    "`hover-large`, `amphibious-large`, or `water-hover` units is not weighed: it " +
+    "passes at any place that it can hit, however strong the enemy is. In stock " +
+    "that is a template with nothing but Drifters, Locusts, Kaijus, Piranhas, an " +
+    "Atlas, a Manhattan, or an Ares. " +
     RALLY,
 });
 add(

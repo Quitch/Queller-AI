@@ -218,6 +218,10 @@ const ORBITAL_ATTACK =
   "which needs a unit or structure with economic value near it (Reported, dev team): see " +
   "[orbital units sent to another planet](ai-engine.md#orbital-units-sent-to-another-planet).";
 
+const PLANET_TASK =
+  "Pair it with the test that has the same rules: see [which planet, and which " +
+  "test fits which task](ai-engine.md#which-planet-and-which-test-fits-which-task).";
+
 const NOTES = {
   test_type: {
     HasPersonalityTag:
@@ -296,8 +300,7 @@ const NOTES = {
       "known enemy unit on that layer is present and not reported clear, so " +
       "`WL_Orbital` waits for a known enemy orbital unit of any kind. The pool units " +
       "come from the platoon template. `boolean` use naval rally point. Bypasses the " +
-      "neural network the `...Land`/`...Bomber`/`...Fighter` variants go through, and " +
-      "only those variants also use the layer for the pool units' weapons.",
+      "neural network the `...Land`/`...Bomber`/`...Fighter` variants go through.",
   },
   influence_type: {
     Land: health(
@@ -360,6 +363,28 @@ const NOTES = {
       "producers can have `Economy` above zero while this stays at zero.",
   },
   task_type: {
+    Artillery:
+      "Exactly one unit in each platoon. See [`Artillery`](ai-engine.md#artillery).",
+    GiveUp:
+      "Exactly one unit in each platoon, and it destroys itself. See " +
+      "[`GiveUp`](ai-engine.md#giveup).",
+    LandAttack:
+      "Picks its own destination: see [how a land attack chooses where to " +
+      "go](ai-engine.md#how-a-land-attack-chooses-where-to-go).",
+    None:
+      "Don't use it on a platoon build: the platoon gets no task, its units stand " +
+      "where they are, and they never come back to the pool.",
+    Nuke: "See [how a nuke picks its target](ai-engine.md#how-a-nuke-picks-its-target).",
+    OrbitalFabberMoveToPlanet: PLANET_TASK,
+    OrbitalFabberMoveToSafePlanet: PLANET_TASK,
+    OrbitalRecon:
+      "Watches the AI's own bases first, not the enemy. See " +
+      "[`OrbitalRecon`](ai-engine.md#orbitalrecon).",
+    Scout:
+      "One unit in each platoon: it moves and sees as one group. See " +
+      "[`Scout`](ai-engine.md#scout).",
+    TransportToPlanet: PLANET_TASK,
+    TransportToSafePlanet: PLANET_TASK,
     AreaBuild:
       "Only for buildings that need a metal or energy spot: one fabber builds on " +
       "every open spot of a base that it can reach. With any other building it does " +
@@ -542,17 +567,20 @@ const CATEGORIES = [
     extra:
       "The PA dev team's build-condition reference (2026-12-01) lists the task names " +
       "`OnTaskType` accepts: this table's values plus `Commander`, which the dev team " +
-      "confirmed the public release accepts. `Commander` is not in the binary's run, " +
-      "and nothing says a build entry may carry it as its own `task_type`, so it is " +
+      "confirmed the public release accepts. `Commander` is not in the binary's run. " +
+      "The engine reads a build entry's `task_type` with the same list, so it would " +
+      "accept `Commander` there too (read in the source of builds 124756 and " +
+      "124762), but every Commander gets that task without an entry. So it is " +
       "not in this whitelist; `validate:schema` accepts it as the argument of " +
-      "`OnTaskType` only. " +
-      "The reference says its list may not be complete.",
+      "`OnTaskType` only.",
     source:
       "engine string table (the wiki's AI Build Specs page, oldid 3485, has no " +
       "per-value prose for these); the notes on `AreaBuild`, `NavalAttack`, " +
       "`TeleportLandToPlanet`, and `UnitCannon` per the PA dev team's reading of build " +
-      "124757 (2026-12-24); the other notes point to what games on that build showed " +
-      "(2026-12-24 and 2026-12-25)",
+      "124757 (2026-12-24); the notes on the orbital attack and transfer tasks and on " +
+      "`TeleportFabberToPlanet` point to what games on that build showed " +
+      "(2026-12-24 and 2026-12-25); the others per the source of builds 124756 and " +
+      "124762 (2026-12-30)",
   },
   {
     key: "base_sort",
