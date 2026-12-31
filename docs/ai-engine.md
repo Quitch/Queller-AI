@@ -3432,7 +3432,8 @@ arrived, from space or from another planet.
 
 **`Read (source).`** The AI covers each planet with a fixed set of points, spread evenly,
 one [base radius](#when-the-ai-founds-a-new-base) apart. A planet of radius 300 has about
-114 of them, one of 477 about 290, one of 1200 about 450, and those between them (500 to 980) about 300. On a gas giant they are at orbital height. Four things read them: scouts,
+114 of them, one of 477 about 290, one of 1200 about 450, and all from 500 to 980 about
+300 points. On a gas giant they are at orbital height. Four things read them: scouts,
 attacks, the search for a new base, and the two tests that ask whether the AI has seen the
 planet.
 
