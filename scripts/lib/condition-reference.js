@@ -1171,7 +1171,8 @@ const PROBABLY_OVERRUN =
   "On a planet marked as a starting planet, every army that is not an ally counts " +
   "as seen from the start of the game. Current threat is not checked. " +
   "**`Read (source).`** That is what the rule is for, but it never applies on a " +
-  "planet with a radius above about 110. The time runs from the AI's last check for " +
+  "planet with a radius above about 110 (PA bug 2656). The time runs from the AI's " +
+  "last check for " +
   "full intel, whatever the answer was, or from the first such army there if that is " +
   "later, and the check comes at least every 30 seconds. So where every other planet is " +
   "that large, this test passes whenever the one without `Safe` does.";
