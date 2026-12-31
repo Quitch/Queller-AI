@@ -234,9 +234,9 @@ Ruled by the maintainer, 2026-12-04:
   titans"). Their squad is not a pick: the squad rules give it (see "Platoon squads").
 - **Hellnew/ball** (2026-12-08) built on the Ant's entries, beside the Bolt, not on the
   Inferno's. Its entries and the Bolt's have the same priority and conditions, so when
-  both pass, the engine picks one by a rule that is not documented. Its entries are named
-  `Exiles - Hellnew/ball`, the spec's display name. Its squad does not change: it is a
-  `Heavy` tank, so it joins `Close` (see "Platoon squads").
+  both pass, the engine [picks one at random](ai-engine.md#which-item-a-factory-builds).
+  Its entries are named `Exiles - Hellnew/ball`, the spec's display name. Its squad does
+  not change: it is a `Heavy` tank, so it joins `Close` (see "Platoon squads").
 - **Hardtack** (2026-12-08): no twin of Q-Uber's `Narwhal - Amphibious Protection`. That
   entry adds a ship that can hit units on the seabed, and the Hardtack cannot: it has an
   anti-air weapon and a torpedo interceptor. So `Exiles - Fiend - Beware Subs` has no
@@ -379,7 +379,8 @@ The Chimera and the Cyclone each get the Ares's entry (maintainer's ruling,
   any game where the Exiles mod is mounted.
 
 The two entries share the `Titan` limit, and they have the same priority and conditions,
-so when both pass, the engine picks one by a rule that is not documented.
+so when both pass, the engine [picks one at
+random](ai-engine.md#which-base-an-item-is-measured-against).
 
 Their squads in the `Land_Titan_Attack_Queller` platoon template are under "Platoon
 squads".
