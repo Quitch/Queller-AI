@@ -1920,9 +1920,10 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   `ThisPlanetNeedsLandUnitAssistance`](engine-vocabulary.md#build-condition-types) says what opens a
   request.
 - **It needs a finished teleporter on both planets,** but it picks the planet once, as the
-  platoon forms, without looking for one. If either is missing, the platoon disbands on its
-  first step. If both are there, it waits until they are linked and powered, with no time
-  limit (PA bug 1503).
+  platoon forms, without looking for one. If either is missing, the platoon disbands on
+  its first step. If both are there, it waits until they are linked and powered, with no
+  time limit (PA bug 1503). `Read (source).` If the teleporter that it uses is lost, or
+  the other planet has none left, the platoon disbands at whatever step it is.
 - **It uses the teleporter nearest to the army,** and at the other end the one nearest to
   the other planet's main base. A link stays open while anyone on either side waits for
   that pair of planets, and then goes to the one that has waited longest. A Commander does
@@ -2185,7 +2186,8 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
   send land fabbers with the group. An orbital fabber that flies to a planet by itself,
   and a fabber or Commander in a transport, found the base [where they
   land](#settling-another-planet). Orbital combat units found none:
-  `TransferOrbitalToPlanet` needs a main base there first.
+  `TransferOrbitalToPlanet` needs a main base there first (the last two sentences:
+  `Read (source)`).
 - **Where the search looks:** over the whole planet. Places with a known enemy Commander come
   first, then the rest by value: economy, nukes, and anti-nukes. A laser needs a known enemy
   on a layer that it can hit, and a fighter needs one in orbit. `CanAttackWithPoolUnits`
