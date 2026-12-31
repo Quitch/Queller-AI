@@ -1343,9 +1343,11 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   rally point.
 - **It can take platoons that are out on an attack.** When the pool is not enough, it adds
   `LandAttack`, `BomberAttack`, `FighterAttack`, and `NavalAttack` platoons within two
-  outer radii of the base that have met no enemy yet and have a route, unless one is more
-  than four times as strong as what is missing. Such a platoon loses its task, and its
-  units go to the pool afterwards, not back to the attack.
+  outer radii of the base that have a route, unless one is more than four times as strong
+  as what is missing. A land, bomber, or fighter platoon is left alone while it attacks or
+  runs away, and can be taken before that and after it. A naval platoon can be taken at
+  any time, out of a fight too. Such a platoon loses its task, and its units go to the
+  pool afterwards, not back to the attack.
 - **All the land units go into one platoon, whatever they are.** If [they can't travel
   together](#units-that-cannot-travel-together), as with an Atlas or an Ares among tanks,
   it goes to a base only if it already stands within 1.5 base radii of it. Otherwise it
@@ -1807,7 +1809,7 @@ What each task takes, and when it gives up:
 | `OrbitalFabberMoveToPlanet` | any fabber                                      | As it starts, without a planet or a landing place. Never after that.                                                                                             |
 | `TransportToPlanet`         | one, which a transport can carry                | As it starts, without a planet, a landing place, or an empty `Orbital & Transport & Interplanetary` unit in the pool. It waits without limit to load and unload. |
 | `TeleportFabberToPlanet`    | one, `teleportable`                             | When either teleporter is lost, or after 20 seconds of standing still once the link is open. It waits for the link without limit.                                |
-| `TeleportLandToPlanet`      | any; those that can't use a teleporter are lost | At its first step without both teleporters, or after 20 seconds in which nobody crosses or moves.                                                                |
+| `TeleportLandToPlanet`      | any; those that can't use a teleporter are lost | When either teleporter is missing or lost, or after 20 seconds in which nobody crosses or moves once the link is open. It waits for the link without limit.      |
 | `TransferOrbitalToPlanet`   | any number                                      | As it starts, without a request or a main base there.                                                                                                            |
 | `TransferReconToPlanet`     | one, `Orbital`, that can move                   | As it starts, without a request.                                                                                                                                 |
 
