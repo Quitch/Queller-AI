@@ -1600,8 +1600,9 @@ Commander drop the structure that it is building.
   counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
   advanced extractor counts too, and the Commander can't pick it as a target.
 - **"Near" is a radius of 141 to 283,** by the size of the planet.
-- **The enemy can be long gone.** Both checks read the [threat memory](#threat-memory), which
-  keeps a mobile unit that the AI has lost sight of for up to five minutes.
+- **The enemy can be long gone.** Both checks read the [threat memory](#threat-memory),
+  which keeps a mobile unit that the AI has lost sight of for up to five minutes, at the
+  last place where the AI had it.
 - **Nobody finishes the structure.** The AI forgets it. The fabbers that helped were assisting
   the Commander, so they stop too. Nothing in the AI looks for its own part-built structures,
   and a new order always starts a new one.
@@ -1769,7 +1770,8 @@ different rules can pass and find no planet, or go to one that the test did not 
 
 - **`TeleportFabberToPlanet` is a little stricter than its test.** It also skips a planet
   that is on a collision course, is the target of a planet or a planet weapon, or has a
-  Ragnarok that the AI knows of.
+  Ragnarok of the AI's on it. Another army's is [always visible](#threat-memory), so the
+  AI does not learn of it.
 - **For a Commander, two tasks have other rules.** With `TransportToPlanet` and
   `TeleportFabberToPlanet` it also takes a planet that the AI already holds, at half its
   score, and skips one that is probably overrun.
@@ -2497,16 +2499,21 @@ An item fires when **any one group** has **all** its conditions true. This is th
 mechanism behind most "one opening when alone on the planet, another when contested"
 structures.
 
+**`Read (source).`** An item with no `build_conditions`, or with an empty list, always
+passes. An empty group never passes, so `[[]]` stops the item for good. A condition
+written straight into the outer list, with no group around it, is dropped without a
+message. If nothing else is left in the list, the item always passes.
+
 A condition object uses only these keys:
 
-| Key                                      | Meaning                                                       |
-| ---------------------------------------- | ------------------------------------------------------------- |
-| `test_type`                              | Required. Which question to ask.                              |
-| `boolean`                                | For a yes/no test, the answer the condition passes on.        |
-| `unit_type_string0`, `unit_type_string1` | Unit-type expressions - see [section 8](#8-unit-maps).        |
-| `string0`, `string1`, `string2`          | Threat layer, unit-map key, world layer, tag or network name. |
-| `compare0`, `compare1`                   | Comparison operators.                                         |
-| `value0`, `value1`                       | Right-hand side of the comparison.                            |
+| Key                                      | Meaning                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `test_type`                              | Required. Which question to ask.                                                                  |
+| `boolean`                                | For a yes/no test, the answer the condition passes on.                                            |
+| `unit_type_string0`, `unit_type_string1` | Unit-type expressions - see [section 8](#8-unit-maps).                                            |
+| `string0`, `string1`, `string2`          | Influence type, unit-map key, world layer, alliance, task name, personality tag, or network name. |
+| `compare0`, `compare1`                   | Comparison operators.                                                                             |
+| `value0`, `value1`                       | Right-hand side of the comparison.                                                                |
 
 For a yes/no test, negation is `boolean: false`. What each key defaults to, and which
 comparison operators exist, is under
@@ -2530,13 +2537,14 @@ Two things about it worth knowing up front:
 
 ### How conditions are evaluated
 
-**Reported (dev team).** Everything in this subsection is the PA dev team's reading of
-the engine source, given on 2026-12-01; the per-test detail is from the engine's main
-branch. None of it was measured, and whether any of the cost is
-noticeable beside the rest of the AI's work is unknown. Two parts are exceptions.
-The sources of the bullet on a field the test does not read are answers of 2026-12-02
-and 2026-12-03, and the cases it describes were seen in games. The **Tested:** note on
-identical conditions is from games.
+**Reported (dev team).** Unless a passage is marked otherwise, this subsection is the PA
+dev team's reading of the engine source, given on 2026-12-01; the per-test detail is from
+the engine's main branch. This mod's maintainers found the order, the timing, and the
+sharing the same in the source of builds 124756 and 124762, except as marked. None of it
+was measured, and whether any of the cost is noticeable beside the rest of the AI's work
+is unknown. Two parts are exceptions. The sources of the bullet on a field the test does
+not read are answers of 2026-12-02 and 2026-12-03, and the cases it describes were seen in
+games. The **Tested:** note on identical conditions is from games.
 
 - **Order.** Conditions in a group run in file order and the group stops at its first
   failing condition. An item is accepted as soon as any one group passes.
@@ -2544,7 +2552,10 @@ identical conditions is from games.
   an item's `builders` skips the item after a name check and never evaluates its
   conditions.
 - **Platoon builds have no such filter.** Every AI that loads a platoon build checks its
-  conditions every sim tick, whatever its faction.
+  conditions every sim tick, whatever its faction. **`Read (source).`** It does so once
+  for each planet, and only while that planet's [unit pool](#the-unit-pool) holds a unit.
+  An entry with a priority of 0 is not checked, and one that has reached its
+  `instance_count` is refused before its conditions are read.
 - **Results are reused, in one of two ways.** A test is either recomputed every tick,
   with queries at the same simulation time sharing the result, or reused for two seconds
   of game time. Each result is cached per base, or, for a planet-wide test, evaluated
@@ -2554,33 +2565,52 @@ identical conditions is from games.
   per-test reference that followed marks most tests as every-tick, `AloneOnPlanet` and
   `CanFindPlaceToBuild` among them.
 - **Identical conditions are shared.** Within one AI, conditions whose fields are all
-  equal - strings compared case-insensitively, numbers exactly - are one instance with
-  one cached result, even across build entries. A few tests are never shared; the
-  Evaluated column marks them. So a count written `> 0` in one entry and `>= 1` in
-  another is two instances, though both pass on the same counts.
+  equal - strings compared case-insensitively, numbers exactly - are one instance with one
+  cached result, even across build entries. A few tests are never shared; the Evaluated
+  column marks them. So a count written `> 0` in one entry and `>= 1` in another is two
+  instances, though both pass on the same counts.
+
+  **`Read (source).`** What makes two conditions equal:
+
+  - In builds 124755 to 124758, unit-type expressions are compared as text, without letter
+    case. In builds 124761 and 124762, they are compared after they are read, so spaces,
+    extra brackets, and the `UNITTYPE_` prefix don't separate two conditions either. The
+    order of the operands does, in all of them.
+  - The other text fields are compared as text without letter case, and their spaces
+    count. `<` and `Less` are different.
+  - `debug` is not compared. The first condition that loads decides it for all that share
+    it.
+  - From build 124761, the five metal-spot tests and the three energy-spot tests are
+    shared only between entries with the same `to_build`, spelled in the same way, because
+    they [judge a spot with that building](#a-bases-metal-and-energy-spots).
+  - Two unit-map keys in `string0` that differ only in letter case are shared too, though
+    [the key itself is case-sensitive](#defaults-and-switched-off-conditions). The
+    spelling that loads first is the one used. So one wrong spelling can switch off the
+    right one in another file, also when its own entry could never fire.
 
   **Tested:** on Steam's `labs` build 124751, on 2026-12-13, a unit-type expression is
-  compared as text, so the same expression with its operands in another order is a
-  second instance. In two AI-only skirmishes on Pax, a Q-Gold army held pairs of
-  platoon entries. Both entries of a pair had `debug` on, but only the first entry's
-  condition did, and each entry also held a count that never passes. The second entry
-  printed its condition's result only when the two conditions were one instance, whose
-  `debug` the first one loaded decides. In both games, two identical `UnitCountOnPlanet`
-  conditions were one instance: the second entry printed at every check, 1,271 in the
-  first game and 6,162 in the second. `Land & Commander` and `Commander & Land`, with
-  the other fields equal, were not: the second entry never printed. In the first game,
-  Gold's radar counts were still written `Structure & Recon` in one entry and
-  `Recon & Structure` in another, and a pair with those two spellings was not one
-  instance either. In the second, after they were written `Recon & Structure`
-  everywhere, a pair with that spelling was. Whether letter case or spaces separate
-  two conditions was not tried.
+  compared as text, so the same expression with its operands in another order is a second
+  instance. In two AI-only skirmishes on Pax, a Q-Gold army held pairs of platoon entries.
+  Both entries of a pair had `debug` on, but only the first entry's condition did, and
+  each entry also held a count that never passes. The second entry printed its condition's
+  result only when the two conditions were one instance, whose `debug` the first one
+  loaded decides. In both games, two identical `UnitCountOnPlanet` conditions were one
+  instance: the second entry printed at every check, 1,271 in the first game and 6,162 in
+  the second. `Land & Commander` and `Commander & Land`, with the other fields equal, were
+  not: the second entry never printed. In the first game, Gold's radar counts were still
+  written `Structure & Recon` in one entry and `Recon & Structure` in another, and a pair
+  with those two spellings was not one instance either. In the second, after they were
+  written `Recon & Structure` everywhere, a pair with that spelling was. Letter case and
+  spaces were not tried in a game.
 
-- **A builder-dependent result can come from another builder.** The cache is per base,
-  not per builder. For a test marked "uses the builder", a check at the same base and
-  moment can return the result computed for a different builder, or for a different
-  build entry if the condition is shared. `CanFindPlaceToBuild` is the one to watch:
-  identical conditions in entries with different `placement_rules` can reuse each
-  other's result within one tick at the same base.
+- **A builder-dependent result can come from another builder.** The cache is per base, not
+  per builder. For a test marked "uses the builder", a check at the same base and moment
+  can return the result computed for a different builder, or for a different build entry
+  if the condition is shared. `CanFindPlaceToBuild` is the one to watch: identical
+  conditions in entries with different `placement_rules` can reuse each other's result
+  within one tick at the same base. **`Read (source).`** Its [list of
+  sites](#the-threat-rule-and-canfindplacetobuild) belongs to the entry, not to the unit,
+  so name the unit of the entry's own `to_build` in `string0`.
 - **A field the test does not read still separates two conditions.** `FactoryHasOpenSlot`
   and `FactorySlotsEmpty` are the case in this mod. A Nuclear Missile Launcher and an
   Anti-Nuke Launcher in one base both reach a missile entry with the bare condition, and
@@ -2630,15 +2660,15 @@ binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strin
 [section 12](#12-diagnostics), and `Invalid compare type passed into compare()`.
 `npm run refresh:vocabulary` asserts each of them.
 
-| Key                                      | If omitted                                                     |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| `test_type`                              | The condition switches off.                                    |
-| `string0`, `string1`, `string2`          | Empty. Whether that matters depends on the test.               |
-| `unit_type_string0`, `unit_type_string1` | An empty set: a count is 0, and a "have seen" test never true. |
-| `compare0`                               | No comparison: a test that compares always fails.              |
-| `compare1`                               | Nothing. No test reads it.                                     |
-| `value0`, `value1`                       | `0`.                                                           |
-| `boolean`                                | `false`.                                                       |
+| Key                                      | If omitted                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| `test_type`                              | The condition switches off.                                                         |
+| `string0`, `string1`, `string2`          | Empty. Whether that matters depends on the test.                                    |
+| `unit_type_string0`, `unit_type_string1` | An empty set: a count is 0, and a "have seen" test never true.                      |
+| `compare0`                               | No comparison: a test that compares always fails, and logs an error at every check. |
+| `compare1`                               | Nothing. No test reads it.                                                          |
+| `value0`, `value1`                       | `0`.                                                                                |
+| `boolean`                                | `false`.                                                                            |
 
 - **An omitted `boolean` is `false`.** A yes/no test passes when the measured fact
   equals `boolean`, so `{ "test_type": "AloneOnPlanet" }` passes when the AI is _not_
@@ -2653,8 +2683,18 @@ binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strin
   operators, influence types, world layers, alliances, task names and personality tags.
   A unit-map key in `string0` is the exception: it is case-sensitive. So a
   condition written `UnitCountonPlanet` works.
-- **`==` and `!=` exist**, beside `<`, `<=`, `>` and `>=`. The word forms are in
-  [engine vocabulary](engine-vocabulary.md#comparison-operators).
+- **`==` and `!=` exist**, beside `<`, `<=`, `>` and `>=`. The word forms are in [engine
+  vocabulary](engine-vocabulary.md#comparison-operators). **`Read (source).`** Both
+  compare the exact numbers, with no tolerance, so don't use them on a ratio or a threat.
+- **Write `boolean` and `debug` without quotes. `Read (source).`** Any text that is not
+  empty is read as true, `"false"` included. `value0` and `value1` accept a number in
+  quotes, but any other text gives 0. The names of the keys themselves are case-sensitive.
+- **A test on a base fails on a planet where the AI has no base. `Read (source).`** Only a
+  platoon build can meet this. It fails with `boolean` true and with `boolean` false. That
+  goes for the unit counts in and around a base, `BaseThreat`, `BaseThreatRatio`,
+  `BaseThreatened`, `IsMainBase`, `DistFromMainBase`, `DistFromNearestEnemyThreat`,
+  `CanDeployLandFromBase`, `CanDeployNavalFromBase`, and the `BaseHasEmpty` spot tests.
+  `AllMetalSpotsFull` and `AllEnergySpotsFull` read as true there.
 - **Switched off is permanent.** A condition switches itself off when it holds a name it
   cannot resolve: an unknown test, comparison operator, influence type, world layer,
   alliance or task name, or a unit-map key that does not map to exactly one unit where
@@ -2663,63 +2703,65 @@ binary the vocabulary is extracted from: the `BuildCondition: Unknown ...` strin
   unrecognised `compare0` or `compare1` switches a condition off even on a test that
   compares nothing.
 
-The reference also lists a `debug` key on a condition, which prints the condition's
-result each time it is checked when the build entry's own `debug` is true as well. The
-dev team confirmed that the public release reads both, and both were seen working on the
-labs build on 2026-12-01. Under `--ai-debug` the server log prints
-`Army: <ai> - <ai> <planet> <entry name> <test_type> true` or `false` at every check,
-and for a false result a second line,
+The reference also lists a `debug` key on a condition, which prints the condition's result
+each time it is checked when the build entry's own `debug` is true as well. The dev team
+confirmed that the public release reads both, and both were seen working on the labs build
+on 2026-12-01. With both `--ai-log` and `--ai-debug` the server log prints
+`Army: <ai> - <ai> <planet> <entry name> <test_type> true` or `false` at every check, and
+for a false result a second line,
 `BuildItem [<entry name>] condition [<test_type>] returned false`. On the labs build on
 2026-12-03, a client started with `--ai-log` and without `--ai-debug` printed only the
 second line, so a log with `BuildItem` lines and no condition lines points to the launch
-options, not to the data. Neither key is in the
-binary's key runs that the whitelists are extracted from, so they are whitelisted as
-documented values, and `validate:schema` rejects a `debug` that is left `true`.
+options, not to the data. **`Read (source).`** `--ai-debug` alone prints neither line. The
+second one needs only `--ai-log` and the entry's own `debug`, so it names each condition
+that fails, also one with no `debug`. A condition that has switched itself off prints only
+the second line. Neither key is in the binary's key runs that the whitelists are extracted
+from, so they are whitelisted as documented values, and `validate:schema` rejects a
+`debug` that is left `true`.
 
 ### Which build a claim describes
 
 What these documents say about the engine comes from more than one build of it.
 
-| Build                          | What comes from it, or how it differs                                          |
-| ------------------------------ | ------------------------------------------------------------------------------ |
-| Release, 124731                | What "the release" and "the public release" mean in these documents, unless a  |
-|                                | passage names another build. The `target_layers` **Tested:** note of           |
-|                                | 2026-12-07 is from games on it.                                                |
-| CEF beta, 124739               | The same as the release for build conditions.                                  |
-| Steam `labs`, 124743           | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary    |
-|                                | are from games on it.                                                          |
-| Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.   |
-| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data. The operator order     |
-|                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                 |
-|                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the     |
-|                                | factory item **Tested:** note of 2026-12-10 is from games on it.               |
-| Steam `labs`, 124751           | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,    |
-|                                | placement rules, the other build-condition fields and `buildable_types`, the   |
-|                                | placement and `UnitCountInCelestialTransit` **Tested:** notes, and the         |
-|                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, and the        |
-|                                | **Tested:** note of 2026-12-13 on identical conditions, are from games on it.  |
-| Steam `labs`, 124753           | The stock threat values that the rules of 2026-12-16 are compared with are     |
-|                                | from a server log of it.                                                       |
-| Steam `labs`, 124754           | The **Tested:** notes of 2026-12-16 on a land unit on a planet-move task and   |
-|                                | on an extractor key that names no unit are from games on it. The dev team read |
-|                                | its source, with `main`, for the answers of 2026-12-16 on threat values, the   |
-|                                | networks and the expression parser, and for those of 2026-12-16 and 2026-12-17 |
-|                                | on metal and energy spots.                                                     |
-| Steam `labs`, 124755           | The dev team read its source, with that of 124757, for the answer of           |
-|                                | 2026-12-23 on a base's metal spots.                                            |
-| Steam `labs`, 124757           | The dev team read its source, with that of 124755, for the answer of           |
-|                                | 2026-12-23 on a base's metal spots, and alone for its answers of 2026-12-24 on |
-|                                | where three platoon tasks go, on `AreaBuild`, on moving the Commander off a    |
-|                                | planet, and on nuke targets. Every **Tested:** note from 2026-12-23 to         |
-|                                | 2026-12-25, and all that was seen or measured on those days, is from games on  |
-|                                | it.                                                                            |
-| Steam `labs`, 124758           | Every **Tested:** note from 2026-12-26 to 2026-12-28 that names no other       |
-|                                | build, and all that was seen or measured on those days, is from games on it.   |
-| Steam `labs`, 124761           | The build the whitelists, layout claims and error strings were last read from. |
-|                                | The **Tested:** notes of 2026-12-28 on unit-type expressions, on an AI with no |
-|                                | usable fabber build, on metal and energy spots, and on placement rules for an  |
-|                                | extractor are from games on it and on 124758.                                  |
-| `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                   |
+| Build                          | What comes from it, or how it differs                                                                                                                                                                                        |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release, 124731                | What "the release" and "the public release" mean in these documents, unless a                                                                                                                                                |
+|                                | passage names another build. The `target_layers` **Tested:** note of                                                                                                                                                         |
+|                                | 2026-12-07 is from games on it.                                                                                                                                                                                              |
+| CEF beta, 124739               | The same as the release for build conditions.                                                                                                                                                                                |
+| Steam `labs`, 124743           | The **Tested:** notes of 2026-12-02 and 2026-12-03 in the engine vocabulary                                                                                                                                                  |
+|                                | are from games on it.                                                                                                                                                                                                        |
+| Steam `labs`, 124749           | The `target_layers` **Tested:** note of 2026-12-07 is also from games on it.                                                                                                                                                 |
+| Steam `labs`, 124750           | The stock `target_layers` lists are read from its data. The operator order                                                                                                                                                   |
+|                                | **Tested:** notes of 2026-12-10 for the `unit_type_string0` of                                                                                                                                                               |
+|                                | `UnitCountOnPlanet`, unit maps and templates are from games on it, and the                                                                                                                                                   |
+|                                | factory item **Tested:** note of 2026-12-10 is from games on it.                                                                                                                                                             |
+| Steam `labs`, 124751           | The operator order **Tested:** notes of 2026-12-10 for `unit_type_string1`,                                                                                                                                                  |
+|                                | placement rules, the other build-condition fields and `buildable_types`, the                                                                                                                                                 |
+|                                | placement and `UnitCountInCelestialTransit` **Tested:** notes, and the                                                                                                                                                       |
+|                                | **Tested:** notes of 2026-12-11 on `Enemy`, spaces and transit, and the                                                                                                                                                      |
+|                                | **Tested:** note of 2026-12-13 on identical conditions, are from games on it.                                                                                                                                                |
+| Steam `labs`, 124753           | The stock threat values that the rules of 2026-12-16 are compared with are                                                                                                                                                   |
+|                                | from a server log of it.                                                                                                                                                                                                     |
+| Steam `labs`, 124754           | The **Tested:** notes of 2026-12-16 on a land unit on a planet-move task and                                                                                                                                                 |
+|                                | on an extractor key that names no unit are from games on it. The dev team read                                                                                                                                               |
+|                                | its source, with `main`, for the answers of 2026-12-16 on threat values, the                                                                                                                                                 |
+|                                | networks and the expression parser, and for those of 2026-12-16 and 2026-12-17                                                                                                                                               |
+|                                | on metal and energy spots.                                                                                                                                                                                                   |
+| Steam `labs`, 124755           | The dev team read its source, with that of 124757, for the answer of                                                                                                                                                         |
+|                                | 2026-12-23 on a base's metal spots.                                                                                                                                                                                          |
+| Default Public Branch, 124756  | One of the two builds that every **`Read (source).`** claim was read from. The AI behaves the same in 124755 and 124757.                                                                                                     |
+| Steam `labs`, 124757           | The dev team read its source, with that of 124755, for the answer of                                                                                                                                                         |
+|                                | 2026-12-23 on a base's metal spots, and alone for its answers of 2026-12-24 on                                                                                                                                               |
+|                                | where three platoon tasks go, on `AreaBuild`, on moving the Commander off a                                                                                                                                                  |
+|                                | planet, and on nuke targets. Every **Tested:** note from 2026-12-23 to                                                                                                                                                       |
+|                                | 2026-12-25, and all that was seen or measured on those days, is from games on                                                                                                                                                |
+|                                | it.                                                                                                                                                                                                                          |
+| Steam `labs`, 124758           | Every **Tested:** note from 2026-12-26 to 2026-12-28 that names no other                                                                                                                                                     |
+|                                | build, and all that was seen or measured on those days, is from games on it.                                                                                                                                                 |
+| Steam `labs`, 124761           | The **Tested:** notes of 2026-12-28 on unit-type expressions, on [one usable fabber entry](#one-usable-fabber-entry), on metal and energy spots, and on placement rules for an extractor are from games on it and on 124758. |
+| Steam `labs`, 124762           | The build the whitelists, layout claims, and error strings were last read from, and the other build that every **`Read (source).`** claim was read from. Its AI is the same as that of 124761.                               |
+| `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                                                                                                                                                                 |
 
 These documents do not record which build players have now, because each PA update changes
 it. To find it, set Steam to the Default Public Branch and read `version.txt`, in the
@@ -2751,14 +2793,14 @@ release. For build conditions, the builds of that day differed in the first two 
   that the entry builds, and an army has only the kinds of spot that it can build on. See
   [a base's metal and energy spots](#a-bases-metal-and-energy-spots).
 
-Two more differences on `main` change what the AI gets to see, not how a condition works.
-An allied radar jammer now hides a unit from enemy radar, where the release honours only
-the owner's own jammers. And a unit removed outright, not killed in the normal way, is
-remembered until the AI sees it is gone, where the release forgets it at once.
+Two more differences of that day change what the AI gets to see, not how a condition
+works. An allied radar jammer hides a unit from enemy radar, where the release honoured
+only the owner's own jammers. And a unit removed outright, not killed in the normal way,
+is remembered until the AI sees it is gone, where the release forgot it at once.
+**`Read (source).`** Both hold in builds 124756 and 124762.
 
-A later change on `main`, reported on 2026-12-23, is not part of that comparison: a mistake
-in a unit-type expression stops the server. See
-[mistakes in an expression](#mistakes-in-an-expression).
+How the engine takes a mistake in a unit-type expression has changed since, and is not
+part of that comparison. See [mistakes in an expression](#mistakes-in-an-expression).
 
 Everything else in the reference is the same in the release: every test, field and
 default, the `debug` key, and the world layers and task name that the binary's runs
@@ -2767,10 +2809,10 @@ lack - see [engine vocabulary](engine-vocabulary.md#world-layers).
 Two limits remain. That statement covers build conditions. Of the dev team's other
 answers, threat memory, base selection, the unit pool, `micro_type`, `neural_data_mod`,
 network loading, and the planet weapon and planet launch were each confirmed the same in
-the release; the first answers, on
-the area `BaseThreat` covers, `PlanetIsMainEcoBase` and what `Economy` and
-`EconomyProduction` score, were read from `main` and not compared, as was the answer of
-2026-12-11 on [assisters](#assisters). And the labs binary is the source of
+the release; the first answers, on the area `BaseThreat` covers, `PlanetIsMainEcoBase` and
+what `Economy` and `EconomyProduction` score, were read from `main` and not compared, as
+was the answer of 2026-12-11 on [assisters](#assisters). All of these are the same in
+builds 124756 and 124762 (**`Read (source).`**). And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
 branch, so a whitelist can hold a value that the Default Public Branch does not have yet.
 The energy-spot tests were such a case until 124755 reached that branch on 2026-12-17.
@@ -2806,12 +2848,12 @@ starts: the spec path, the unit's reach, and its value on each influence type. T
 below say how the engine works those values out.
 
 **Reported (dev team), 2026-12-16.** The PA dev team's reading of the engine source, the
-same on the labs build 124754 and on `main`, and not run. The engine works out a unit's
-values once for each spec, from its unit types and a few spec keys, so the rules apply to
-a mod's units as they do to the base game's. They agree with the logged line of every
-stock unit: see [the comparison](#the-rules-against-the-logged-values) below. The dev
-team's answer of 2026-12-09 on `Artillery`, and the games of 2026-12-08 and 2026-12-11,
-follow the rules.
+same on the labs build 124754 and on `main`, and not run. This mod's maintainers found the
+same rules in builds 124756 and 124762. The engine works out a unit's values once for each
+spec, from its unit types and a few spec keys, so the rules apply to a mod's units as they
+do to the base game's. They agree with the logged line of every stock unit: see [the
+comparison](#the-rules-against-the-logged-values) below. The dev team's answer of
+2026-12-09 on `Artillery`, and the games of 2026-12-08 and 2026-12-11, follow the rules.
 
 #### Health types
 
@@ -2848,15 +2890,21 @@ more than one.
 
 #### Damage types and marks
 
-- **`AntiSurface`, `AntiAir`, `AntiSub`, and `AntiOrbital` are damage per second**
-  against that kind of target. For a simple weapon the value is its rate of fire times
-  its damage.
+- **`AntiSurface`, `AntiAir`, `AntiSub`, and `AntiOrbital` are damage per second** against
+  that kind of target: [how a weapon's damage is scored](#how-a-weapons-damage-is-scored)
+  has the sum. A weapon scores its full value on each of them that it can hit.
+- **The weapon's `target_layers` decide which. `Read (source).`** `WL_Air` gives
+  `AntiAir`, `WL_Underwater` gives `AntiSub`, and `WL_Orbital` gives `AntiOrbital`. Any of
+  `WL_LandHorizontal`, `WL_LandVertical`, `WL_Structure`, and `WL_WaterSurface` gives
+  `AntiSurface`. A combined name counts as what it contains, so `WL_AnyWater` gives
+  `AntiSurface` and `AntiSub`. A weapon with only `WL_DeepWater`, `WL_Seafloor`, or
+  `WL_Lava` scores nothing.
 - **A structure with `Artillery`, `Tactical`, `Nuke`, or `NukeDefense` adds weapon damage
   only if it is `Artillery & Basic` or `Tactical`.** So the Pelter and the Catapult add
   their damage, and the Holkins and the Unit Cannon do not. This test and the health
   test are separate: the Catapult has damage and no health.
-- **`Artillery` is 1** for each structure with `Artillery` or `Tactical`. A mobile unit,
-  mobile artillery included, scores 0.
+- **`Artillery` is 1** for each structure with `Artillery` or `Tactical` and at least one
+  weapon with ammo. A mobile unit, mobile artillery included, scores 0.
 - **`Nuke` is 1** for a unit with the `Nuke` type and at least one weapon, and
   **`AntiNuke` is 1** for a unit with `NukeDefense` and at least one weapon. `Nuke` is
   checked first, so a unit with both types gets `Nuke` only. The weapons of such a unit
@@ -2873,8 +2921,37 @@ more than one.
   `Unit` or `Friendly_Commander`. The unit needs no `Fabber` type, so the combat
   fabricators score it. The orbital fabber's arm reclaims only wreckage and features, and
   scores 0. A Commander's arms are skipped.
-- **A tool that is neither a weapon nor a build arm is ignored.** On the labs build that
-  includes the capture arm.
+- **A tool that is neither a weapon nor a build arm is ignored.** That includes the
+  capture arm.
+
+#### How a weapon's damage is scored
+
+**`Read (source).`** A weapon scores its `rate_of_fire`, times its `projectiles_per_fire`,
+times the damage of one shell. The weapons of a unit add up.
+
+- **The damage of one shell is `damage`, plus a share of the splash**: `splash_damage`
+  times `full_damage_splash_radius`, divided by 100. An ammo that sets no
+  `full_damage_splash_radius` uses its `splash_radius`. So a splash with a radius of 100
+  counts once in full, and one with a radius of 10 counts a tenth.
+- **Burn damage counts only for an ammo with no `splash_damage`** that has a
+  `damage_volume` and a `full_damage_splash_radius` above 0. It then adds `burn_damage`
+  times that radius, divided by 100.
+- **A weapon with a `damage` of 0 scores 0**, whatever its splash or burn.
+- **`projectiles_per_fire` is 1** unless the unit's entry for the tool sets it, and never
+  more than the number of muzzle bones in that entry.
+- **A charge or a magazine seldom counts.** A weapon with an `ammo_source` of `energy` or
+  `metal` has its rate limited to the larger of two numbers: `ammo_capacity` divided by
+  `ammo_per_shot`, and `ammo_capacity` divided by `ammo_demand`. That lowers the rate of
+  the Bumblebee and the Icarus. It does not for the Commander's Uber Cannon, which counts
+  as one shot a second although it needs 4 seconds to charge. That is 735 of the
+  Commander's 1145 `AntiSurface`.
+- **Only the first ammo that loads counts**, and these play no part: `reload_rate`,
+  `fire_delay`, `armor_damage_map`, `spread_fire`, `carpet_fire`, `manual_fire`,
+  `self_destruct`, and `exclude_unit_types`.
+
+**Tested:** on Steam's `labs` build 124762, on 2026-12-30, from the server log of a game
+with faction mods. Worked out from the unit specs, these rules gave the logged value of
+all 583 units, 208 of them stock.
 
 #### Economy types
 
@@ -2935,10 +3012,16 @@ production are skipped, so `Economy` can be zero on a planet the Commander stand
   falloff inside the circle. Only time lowers a value
   ([threat memory](#threat-memory)).
 - **Distances are exact, and measured along the planet's surface.** The memory is a list
-  of units, not a grid, and nothing is rounded: a reach of 1 and a reach of 5 differ by
-  4 in every query. A unit in orbit is measured from the point below it. A reach longer
-  than about half the planet's circumference, less the query's radius, covers the whole
-  planet.
+  of units, not a grid, and nothing is rounded: a reach of 1 and a reach of 5 differ by 4
+  in every query. A unit in orbit is measured from the point below it, with a limit (next
+  bullet). A reach longer than about half the planet's circumference, less the query's
+  radius, covers the whole planet.
+- **A query finds a unit in orbit over a smaller area on the ground. `Read (source).`**
+  The radius and the reach must also cover the distance at orbital height, which is 400
+  up. So the circle on the ground shrinks by the planet's radius divided by that radius
+  plus 400. On a planet of radius 500, a query of 141 finds an orbital unit with a reach
+  of 5 up to about 80 from its centre, and a land unit up to 146. On a bigger planet the
+  difference is smaller.
 - **Why the reach is fixed at 5 is not known.** Asked on 2026-12-16 whether it is
   intended, also for a unit with a weapon that deals damage, the dev team said that no
   statement of intent exists: the code has no comment on those lines, and they have not
@@ -2966,8 +3049,10 @@ has.
 
 #### What reads reach
 
-**Reported (dev team), 2026-12-16.** From the same reading of the source. The readers
-are the same on the labs build 124754 and on `main`.
+**Reported (dev team), 2026-12-16.** From the same reading of the source. The readers are
+the same on the labs build 124754 and on `main`. This mod's maintainers found the same
+ones in builds 124756 and 124762, and corrected the bullets on the Commander and on path
+cost.
 
 The threat memory answers two kinds of query. One counts a unit when its reach circle
 overlaps the query's circle, and only this kind uses reach. The other counts a unit when
@@ -2989,15 +3074,19 @@ These read by reach:
 - **The `threat` rule in `placement_rules`**, with the rule's own `radius` and
   `influence_type`, against enemies.
 - **The Commander's danger check.** The enemy `Land` and `Naval` within the base outer
-  radius of the Commander are compared with half the Commander's own `Land`. At that
-  much or more the Commander counts as in danger and keeps closer to its rally point.
-  Its attack decision at the rally point reads the enemy `Land` there. What each makes it do
-  is under [when a Commander drops its build](#when-a-commander-drops-its-build).
+  radius of the Commander are compared with half the Commander's own `Land`. At that much
+  or more the Commander counts as in danger and keeps closer to its rally point. Its
+  attack decision at the rally point adds the enemy `Land` there, by reach, to every
+  influence type of the hostile units that stand there. What each makes it do is under
+  [when a Commander drops its build](#when-a-commander-drops-its-build).
 - **Every platoon's path cost.** Each step of a planned route is charged for the threat
-  whose reach overlaps it: `AntiSurface` for a land attack, `AntiAir` for bombers and
-  fighters, and for fabbers and other builders the type that hits their movement layer,
-  enemy less allied. The give-up, naval, orbital fighter, orbital laser, scout, and
-  threat-response platoons are charged in the same way.
+  whose reach overlaps it. A land attack is charged for the enemy `AntiSurface`, and
+  bombers and fighters for the enemy `AntiAir`, five times over. Nothing is taken off for
+  cover by the AI's own side. The others are charged for the enemy threat less the allied:
+  scouts, orbital fighters, and orbital lasers five times over; builders, the give-up
+  task, naval attacks, and the base threat response twice over. They are charged for the
+  type that hits their way of moving, which is `AntiSub` for every ship, on the surface or
+  below. A naval attack is charged for `AntiSurface` too.
 - **Where a platoon runs to.** A land platoon retreats only to an Active base whose
   outer circle holds allied `AntiSurface` above 0. Bombers and fighters need allied
   `AntiAir` there.
@@ -3013,11 +3102,14 @@ These read by reach:
   the sites. A landing at the AI's own main base skips this check:
   [which base an item is measured against](#which-base-an-item-is-measured-against).
 
-Everything that skips a base that is not Active reads reach through the base status:
-`BaseThreatened`, a fabber's choice of base, the land, bomber, and fighter retreat, the
-expansion and factory conditions that look at the active bases, the move and the choice
-of the main base, and `NoWhereToRun`. So do the land and orbital help requests, which
-need an active base, and the landing site, which depends on whether there is one.
+Everything that asks for a base's status reads reach through it. Two rules use it:
+
+- **Only an Active base will do** for `BaseThreatened`, a fabber's choice of base, the
+  land, bomber, and fighter retreat, and the expansion and factory conditions that look at
+  the active bases.
+- **Any base that is not Inactive will do**, so an Alerted or a Threatened one too, for
+  the land and orbital help requests, the landing site, the choice of the main base, and
+  `NoWhereToRun`.
 
 These do not read reach:
 
@@ -3045,6 +3137,15 @@ These follow from the rules above:
   `Land` threat tests do not see it.
 - A nuke launcher needs `Nuke`, an anti-nuke unit needs `NukeDefense`, and each needs a
   weapon.
+- **`Read (source).`** A nuke missile needs the `signal_type` `"nuke"` in its ammo.
+  Without it the AI does not notice the hit: `HaveHadANukeEvent` stays false, and nothing
+  is wiped from [its memory](#threat-memory). The nukes of Legion, Bugs, and Exiles have
+  it.
+- A weapon's score can be far from what the weapon does: see [how a weapon's damage is
+  scored](#how-a-weapons-damage-is-scored). Damage that sits only in the splash or the
+  burn scores 0, so give the ammo a `damage` above 0. A weapon that charges for long, or
+  empties a small magazine, scores as if it fired all the time. A bonus in
+  `armor_damage_map` is not seen.
 - A unit with `Factory`, `Artillery`, and `Advanced` is scored as a unit cannon, and a
   structure with `Advanced` and `SelfDestruct` as a Ragnarok, whatever the unit is.
 - `Scout`, `Recon`, `Transport`, and `production` each cut the unit's reach to 5, so the
@@ -3065,7 +3166,8 @@ logged value on the five health types, on `Commander`, `Nuke`, `AntiNuke`, `Arti
 `AntiPlanet`, `Economy`, and `EconomyProduction`, and the logged reach. Every structure
 whose weapon damage the rules skip logged no damage, and every unit with no weapon logged
 the `AntiSurface` that the reclaim rule gives. The damage values of the other units were
-not worked out.
+worked out on 2026-12-30, on build 124762, and agree too: see [how a weapon's damage is
+scored](#how-a-weapons-damage-is-scored).
 
 This is agreement, not a test of each rule. The stock units cannot tell most of the rules
 from a simpler one: no stock structure has both `Defense` and `Nuke`, for example, no
@@ -3104,6 +3206,11 @@ The nuke launcher scores 1 on `Nuke`. The anti-nuke launcher and the Ward score 
 `AntiNuke`. Mobile units also score on `AntiSub` and `AntiOrbital`: the Sheller 101 and
 the Bumblebee (`bomber`) 429.25 on `AntiSub`, the Avenger (`orbital_fighter`) 40 on
 `AntiOrbital`.
+
+The Sheller and the Bumblebee score 100.75 and 427.83 with no mods, by the [damage
+rules](#how-a-weapons-damage-is-scored). Exiles replaces their ammo, and that of the heavy
+bomber (`bomber_heavy`), which scores 5250 with Exiles and 2625 without. So read the
+numbers for a threshold from a log with the mods that it is meant for.
 
 Tested 2026-12-11 on the labs build 124751, with Exiles 0.8.5.4: copies of the deployed
 Ambush Turret in the unit list, one unchanged and the others with one change each. The
@@ -3144,13 +3251,13 @@ None of this was tested in a game. A sandbox game would test the Holkins: place 
 one in range of an AI base with no other enemy unit near, and watch a `debug` probe on
 `BaseThreatened` there.
 
-The answer does not follow two more values that the same reach carries. On the labs
-build 124754 the Unit Cannon also logs `Economy` 956, and the Unit Cannon and the Lob
-each log the `Artillery` mark. **Inferred**, from [what reads reach](#what-reads-reach)
-and not tested: an allied Unit Cannon adds its 956 to the allied `Economy` that orders
-the bases in the base threat response, at every base within 5000 of it, and an enemy one
-counts in the give-up destination's `Economy` search from 5000 beyond that search's
-circle. The marks count where the Holkins's does.
+The answer does not follow two more values that the same reach carries. On the labs build
+124754 the Unit Cannon also logs `Economy` 956, and the Unit Cannon and the Lob each log
+the `Artillery` mark. **`Read (source).`** An allied Unit Cannon adds its 956 to the
+allied `Economy` that orders the bases in the base threat response, at every base within
+5000 of it, and an enemy one counts in the give-up destination's `Economy` search from
+5000 beyond that search's circle. The marks count where the Holkins's does. None of this
+was tested in a game.
 
 **Inferred (behaviour).** Queller reads this score in three ways. In Uber, the entries
 for the Umbrella and the other units that shoot down pods hold a `BaseThreatRatio` test
@@ -3191,107 +3298,141 @@ log when the numbers are needed.
 
 ### Threat memory
 
-**Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, the
-same in the public release and on `main`.
+**`Read (source).`** All of this section, except where it says otherwise. The PA dev team
+gave most of it first, in its answers of 2026-12-01, 2026-12-16, and 2026-12-17. The
+source of builds 124756 and 124762 corrects those answers on where a hidden unit counts,
+on unfinished units, on hidden submarines and orbital units, and on units first known from
+radar. None of it was run in a game.
 
-The AI's picture of enemy threat is what it has seen, not only what is there now. It is
-updated about once a second per planet.
+The AI's picture of enemy threat is what it has seen, not only what is there now. It has
+one picture for each planet, updated about once a second, with one record for each unit
+that it knows of there. The record follows what the AI's army knows of the unit:
 
-- A mobile unit that drops out of sight and radar is forgotten at once if the AI or an
-  ally still has sight or radar on its position. That is the unit's real position, not
-  the spot where it was last seen (the answers of 2026-12-17, below).
-- If nothing watches that position, the unit keeps its full weight for four minutes,
-  then fades out over one more.
-- A structure that leaves sight keeps its full weight until the AI sees its spot again,
-  even if it was destroyed in the meantime.
-- A contact on radar keeps its weight for as long as it stays on radar. One that was
-  never seen carries placeholder values: `AntiSurface` 5, `AntiAir` 5, `Economy` 1 and a
-  reach of 5.
-- A nuke wipes everything in its blast radius from the memory, except Commanders.
-- An unfinished factory-built unit does not count.
-- The seen-empty check uses surface and air sight only, so the dev team expects an
-  orbital unit or a submerged submarine always to get the full five minutes.
+| State                    | The record                                                                                                                                                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visible, or a radar blip | Moves with the unit, in steps of 4 or more. Full weight, with no timer. A unit that goes from sight to radar stays tracked.                                                                                                                     |
+| Hidden, mobile           | Stays at the last place where the AI had the unit. Full weight for 240 seconds from the first update that finds it hidden, then a fade to nothing over 60. Dropped at once if the sight or radar of the AI or an ally covers that place.        |
+| Hidden, a structure      | Never fades, even if the structure was destroyed in the meantime. Dropped when sight or radar covers its place. Only a structure whose spec leaves no ghost gets this state.                                                                    |
+| Ghost                    | No timer and no fade. Dropped when the sim clears the ghost, which it does when the army's sight covers the place and the unit is not there; when a ghost that was also a blip loses the blip under radar cover; or when the unit is seen dead. |
 
-Nearly everything that reads enemy threat reads this memory: `BaseThreat`,
-`PlanetThreat`, `SystemThreat`, `PlanetHighestEnemyArmyThreat`, the threat ratios, the
-`threat` rule in `placement_rules`, the enemy-presence tests, the land and orbital help
-requests, the base status check, and the two checks that make
-[a Commander drop its build](#when-a-commander-drops-its-build). Which of them use a unit's
-reach is in [what reads reach](#what-reads-reach). Three consequences:
+A ghost is a unit that the army saw and that has since left its sight. Only a unit whose
+spec sets `show_ghost` in its `recon` block leaves one. In the stock game `base_structure`
+and `base_orbital_structure` set it, and no mobile unit does. The sim also keeps a ghost
+with a place, which is what a player is shown. The AI does not read that one. It reads the
+state in three places: this memory; the target search of the land, bomber, and fighter
+platoons, which skip a unit that is not visible, a ghost, or a blip; and the check of [a
+base's metal and energy spots](#a-bases-metal-and-energy-spots).
 
-- **A base stays not-Active for about five minutes after mobile attackers vanish**, when
-  nothing watches where they are, because any leftover amount counts. A remembered
-  enemy structure whose reach touches the base keeps it there until its spot is seen
-  again.
+What the AI knows, and what it misses:
+
+- **A hidden mobile unit counts where the AI last had it**, wherever it has gone since.
+  The answer of 2026-12-17 said that the record goes on following the unit, but in these
+  builds it does not. **`Inferred (behaviour)`:** at the edge of standing sight or radar,
+  a fast unit is mostly forgotten at once, because its last known place is still covered.
+  So the memory lasts longest where a scout passed, and where the AI's own cover was
+  destroyed. A `debug` probe on `BaseThreat` while a raid leaves radar would show it.
+- **Submarines and orbital units are dropped in the same way.** Nearly all sight and radar
+  in the base game reaches from the ground up to orbital height. So the last place of a
+  hidden submarine is covered by any unit whose sight or radar passes over it. The dev
+  team's answer of 2026-12-01 expected both kinds always to get the full five minutes.
+- **An army with a living Commander sees every unit in orbit, on every planet, and every
+  unit in space.** So do its allies. The reason is a sight item on the `celestial` layer
+  in the Commander's spec. The Orbital and Deepspace Radar has one too, and it works while
+  it is powered. So units in orbit need no scouting, and their records are up to date. An
+  Orbital Launcher or an Umbrella stands on the ground and must be scouted like any other
+  structure.
+- **A radar contact that was never identified has placeholder values**: `AntiSurface` 5,
+  `AntiAir` 5, `Economy` 1, and a reach of 5. When the AI first sees the unit, the record
+  gets its real values and its real reach. A unit first known as a ghost has them from the
+  start.
+- **The AI never learns of another army's unit that is always visible.** That is a unit
+  with `always_visible` in the `observable` part of its `recon` block: in the base game
+  the Helios, the Ragnarok, the Halley, and the Catalyst. The AI takes note of a unit when
+  what it sees of the unit changes, and here nothing changes. So an enemy one adds no
+  threat and no presence, and is not in `HaveSeenEnemyUnits`. Don't let the answer to a
+  Helios wait for one of those tests alone. `UnitCountAroundBase` with `Enemy` does count
+  it, because that test looks at the units themselves, and its radius has no upper limit.
+  A game loaded from a save is an exception.
+- **A unit that arrives in a transport can be missed.** If it is dropped where the AI
+  already has sight, it gets no record until it leaves that sight once.
+- **A unit that a factory is still building** does not count in the tests around a place,
+  such as `BaseThreat`. In the planet and system totals and in the presence tests it
+  counts at its full value. A structure under construction counts at its full value in all
+  of them.
+- **Neutral armies** count on the enemy's side of the planet and system totals and of the
+  presence tests, but not with `AntiSurface`, `AntiAir`, `AntiSub`, `AntiOrbital`,
+  `Artillery`, `Nuke`, `AntiNuke`, or `AntiPlanet`. The give-up task's search for enemy
+  `Economy` takes them in too. `BaseThreat` and `PlanetHighestEnemyArmyThreat` leave them
+  out.
+- **A hidden unit that leaves the planet** is dropped at once from `PlanetThreat` and the
+  presence tests, although the AI did not see it go. `SystemThreat`, the enemy side of the
+  planet ratios, `FocusTargetThreat`, and `PlanetHighestEnemyArmyThreat` keep it until its
+  record ends.
+- **A nuke wipes every record within the `splash_radius` of its ammo**, the AI's own units
+  included, except Commanders. A unit that survives comes back only when what the AI sees
+  of it changes. Only a missile whose ammo has the `signal_type` `"nuke"` does this, so
+  the Manhattan wipes nothing.
+
+Nearly everything that reads enemy threat reads this memory: `BaseThreat`, `PlanetThreat`,
+`SystemThreat`, `PlanetHighestEnemyArmyThreat`, the threat ratios, the `threat` rule in
+`placement_rules`, the enemy-presence tests, the land and orbital help requests, the base
+status check, and the two checks that make [a Commander drop its
+build](#when-a-commander-drops-its-build). Which of them use a unit's reach is in [what
+reads reach](#what-reads-reach). Three consequences:
+
+- **A base stays not-Active for up to five minutes when the AI loses sight of attackers
+  near it**, for example because they destroyed its radar, or the units that saw them. Any
+  leftover amount counts. Attackers that the AI can follow until they have left the base's
+  circle no longer count there, even if it loses them after that. A remembered enemy
+  structure whose reach touches the base keeps it there until its spot is seen again.
 - **The presence tests count harmless units too.** They pass on remembered threat above
   zero or on any remembered enemy unit of a matching type, so a factory counts, and so
   does a radar contact the AI has never identified.
-- **`AloneOnPlanet` uses a separate list of enemy armies.** An army comes off it only
-  when it has nothing remembered with land, air or naval value and the AI's intel over
-  the whole planet is fresh. An enemy left with only economy buildings and factories
-  does not stop the AI being alone.
+- **`AloneOnPlanet` uses a separate list of the other armies.** The list holds every army
+  that is not friendly, neutral ones too. An army comes off it only when it has nothing
+  remembered with land, air or naval value and the AI's intel over the whole planet is
+  fresh, or when it is defeated or becomes an ally. An enemy left with only economy
+  buildings and factories does not stop the AI being alone. The army goes back on the list
+  at once when what the AI sees of one of its `Land`, `Air`, or `Naval` units changes, a
+  factory or a unit that flies in from space included. The list is checked only every 30
+  seconds, so a true `AloneOnPlanet` can turn false for that long or longer when a unit
+  passes through.
 
-**Reported (dev team), 2026-12-16.** The labs build 124754 and `main` differ in three
-ways here. The answer does not say which the public release has.
+`HaveSeenEnemyUnits` is not part of this memory: it is a permanent record of what the AI
+has ever seen on the planet. It misses a unit that the AI already had in sight when it
+arrived, from space or from another planet.
 
-- **On `main`, a unit first known as a radar contact is hard to find after it is
-  identified.** It gets its real reach and values, but the search still looks for it in
-  the contact's box of 5, so a query by reach finds it only within about 5 of the
-  query's circle. A structure stays that way. A mobile unit is put right at its next
-  move of more than 4 while the AI sees it or holds it as a contact or a ghost. The
-  labs build has the fix, from the work on PA bug 1843. The dev team has not measured
-  how often this happens.
-- **The labs build counts a ghost at its real values.** On `main`, a unit first recorded
-  as a ghost keeps the radar contact's values.
-- **The labs build's enemy side takes in neutral armies** for targets and economy: the
-  give-up task counts a neutral army's `Economy`, and a neutral army's values other than
-  its danger values count in the planet totals and the presence lists. On `main` the
-  enemy side is the hostile armies.
+### Intel points
 
-**Reported (dev team), 2026-12-17.** Read on `main`, and not run. The dev team said the
-code is the same on an unreleased branch, and did not read the labs build again. These
-answers correct the first two bullets of this subsection and give the mechanism.
+**`Read (source).`** The AI covers each planet with a fixed set of points, spread evenly,
+one [base radius](#when-the-ai-founds-a-new-base) apart. A planet of radius 300 has about
+114 of them, one of 477 about 290, one of 1200 about 450, and those from 500 to 980 about
+300. On a gas giant they are at orbital height. Four things read them: scouts, attacks,
+     the search for a new base, and the two tests that ask whether the AI has seen the
+     planet.
 
-The sim keeps, for each unit and each army, what that army knows of the unit: visible, a
-radar blip, hidden, a ghost, or gone. A ghost is a unit that the army saw and that has
-since left its sight. Only a unit whose spec sets `show_ghost` in its `recon` block
-leaves one. In the stock game `base_structure` and `base_orbital_structure` set it, and
-no mobile unit does. The AI's memory holds one record for each unit it knows of, and
-the record follows that state:
+- **Sight and radar are noted once a second**, for each point, at that exact place. The
+  AI's allies count.
+- **What the enemy has there is added up every 20 seconds**, from the units in the [threat
+  memory](#threat-memory) that stand within 1.4 times the spacing. So an attack can go for
+  something that left up to 20 seconds ago. Health and economy count for every army that
+  is not friendly, and damage for hostile armies only.
+- **A look stays fresh for one second for every 10,000 square units of the planet's
+  surface**: about 5 minutes at radius 500, and 21 at 1000. `HaveFullPlanetIntel` and
+  `AloneOnPlanet` use this.
 
-| State               | The record                                                                                                                                                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visible, or a blip  | Full weight, with no timer. A unit that goes from sight to radar stays tracked.                                                                                                                                                                 |
-| Hidden, mobile      | Full weight for 240 seconds from the first update that finds it hidden, then a fade to nothing over 60. Dropped at once if sight or radar covers the record's position.                                                                         |
-| Hidden, a structure | Never fades. Dropped when sight or radar covers its position. Only a structure whose spec leaves no ghost gets this state.                                                                                                                      |
-| Ghost               | No timer and no fade. Dropped when the sim clears the ghost, which it does when the army's sight covers the place and the unit is not there; when a ghost that was also a blip loses the blip under radar cover; or when the unit is seen dead. |
-
-- **A mobile unit counts where it is.** While the unit is on the planet, the record's
-  position is updated from the unit's real position at every update, whatever its
-  state. So a hidden mobile unit counts at its real position for up to five minutes.
-- **The AI reads the ghost state, not the ghost a player sees.** The sim keeps a
-  separate ghost record with a place, which is what a player is shown, and the AI does
-  not read it. It reads the state in three places: this memory; the target search of
-  the land, bomber, and fighter platoons, which skip a unit that is not visible, a
-  ghost, or a blip; and the check of
-  [a base's metal and energy spots](#a-bases-metal-and-energy-spots).
-- **"Ghost" in the answers of 2026-12-16, above, means that state.** On `main`, a record
-  first made while the unit is a ghost, for example after a saved game is loaded, has
-  the placeholder values until the unit is seen. The labs build gives it the real ones,
-  as those answers say.
-
-`HaveSeenEnemyUnits` is the exception: it is a permanent record of what has ever been
-seen in plain sight on the planet, and it misses a unit first spotted on radar or in
-space.
+**Tested:** a pause on Steam's `labs` build 124762 wrote 286 points for a planet of radius
+477, which is what the rule gives.
 
 ### Planet engines and the planet weapon
 
 **Reported (dev team).** The PA dev team's reading of the engine source, 2026-12-01, not
 from play, and the same in the public release (124731) and on `main`. The one indirect
-difference is in what the AI gets to see: on `main` an allied radar jammer hides a unit,
-and a unit removed outright is remembered until the AI sees it is gone - see
-[which build a claim describes](#which-build-a-claim-describes). That can change the
-planet the AI picks to hit and when a base counts as lost, not how the tests work.
+difference is in what the AI gets to see: on `main`, and in builds 124756 and 124762, an
+allied radar jammer hides a unit, and a unit removed outright is remembered until the AI
+sees it is gone - see [which build a claim describes](#which-build-a-claim-describes).
+That can change the planet the AI picks to hit and when a base counts as lost, not how the
+tests work.
 
 The build lists decide only the building of engines and Catalysts: whether, when and
 where. Firing and launching are the engine's own decisions, made outside the build
@@ -4670,13 +4811,13 @@ as spelled.
 while reading the engine source on 2026-12-01, and present in 124731, then the release on
 Steam's Default Public Branch. "Said logged" means the dev team said in chat that it had
 recorded the defect; its written reference describes the defects of 2026-12-01 as possible
-bugs, not yet checked or filed. The rows with PA bugs 1741, 1840, and 1843 are from the
-dev team's answers of 2026-12-16, read from the labs build 124754 and `main`. Those
-answers do not say whether the release has these defects. The row on the opening is from
-its answers of 2026-12-22 and 2026-12-23, read from `main` and the labs build 124757. The
-rows on crossing and on naval attacks are from its answers of 2026-12-24, read from build
-124757; it calls all five PA bugs open, and none was reproduced. The rows on advanced
-extractors and on nukes are from its answers of the same day and build. [Tests
+bugs, not yet checked or filed. The rows with PA bugs 1741 and 1840 are from the dev
+team's answers of 2026-12-16, read from the labs build 124754 and `main`. Those answers do
+not say whether the release has these defects. The row on the opening is from its answers
+of 2026-12-22 and 2026-12-23, read from `main` and the labs build 124757. The rows on
+crossing and on naval attacks are from its answers of 2026-12-24, read from build 124757;
+it calls all five PA bugs open, and none was reproduced. The rows on advanced extractors
+and on nukes are from its answers of the same day and build. [Tests
 here](#areabuild-and-the-advanced-extractor) agree with the first, and
 [others](#how-a-nuke-picks-its-target) with the row on lone Commanders. It filed the first
 as PA bug 2403 and says that the release and `main` have it too. The rows on orbital
@@ -4702,7 +4843,7 @@ from builds 124756 and 124762, and the dev team has not said whether it is logge
 | `base_sort`    | `FromPerimeter` inherits the previous item's order unless it is the first sort for that fabber.                                                                                         | yes         |
 | Base status    | A base in the Threatened band alternates between Threatened and Alerted on each check.                                                                                                  | yes         |
 | Unit pool      | A teleport-to-planet platoon drops units that cannot teleport, and they never return to the pool.                                                                                       | yes         |
-| Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own.                                                                                          | yes         |
+| Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own. On a planet that orbits the sun, only its moons count, so without a moon it is always 0. | yes         |
 | `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour (PA bug 1748).                                                                            | yes         |
 | Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet.                                                                                  | no          |
 | Economy        | The desire flags never time out, and any economy build clears both resources.                                                                                                           | no          |
@@ -4710,7 +4851,6 @@ from builds 124756 and 124762, and the dev team has not said whether it is logge
 | Neural network | A file with mismatched weight counts loads as a random network that counts as trained.                                                                                                  | no          |
 | Neural network | Rebuilding a network of the wrong size stacks new layers on the old ones.                                                                                                               | no          |
 | Neural network | A platoon's target pick mixes the rankings its outputs name, such as weakest or closest (PA bugs 1741 and 1840).                                                                        | yes         |
-| Threat memory  | On `main`, a unit first known as a radar contact is missed by reach queries more than about 5 beyond their circle after it is identified. Fixed on the labs build 124754 (PA bug 1843). | yes         |
 | Opening        | `percent_open_air` is compared with itself, so air is never the preferred first factory, and the bot check reads `percent_bot` instead of `percent_open_bot` (PA bug 389).              | yes         |
 | Crossing       | A finished teleporter counts as `Land` strength, so a planet that has one asks for land units late (PA bug 1492).                                                                       | yes         |
 | Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                            | yes         |

@@ -442,11 +442,14 @@ const TESTED = {
     "of them with one 63 to 88 from the AI's Commander, inside the Commander's " +
     "sight. An Orca made 101 from the Commander was recorded by the " +
     "`Naval - Land` probe at the next check. So `stun_huge` was not recorded " +
-    "although it was in plain sight. Why is not known: it differs from the " +
+    "although it was in plain sight. The games don't show why: it differs from the " +
     "units that were recorded (the Orca, a Charging Portal, and a land mine) in " +
-    "`always_visible`, `usable: false`, and the `NoBuild` type. Not tried: a " +
-    "base game unit with `always_visible`, such as a Catalyst or a Halley, and " +
-    "a `stun_huge` from a real Taser missile. " +
+    "`always_visible`, `usable: false`, and the `NoBuild` type. The source of builds " +
+    "124756 and 124762 points to `always_visible`: the AI takes note of another " +
+    "army's unit only when what it sees of the unit changes, and it sees such a " +
+    "unit from the start. The Helios, the Ragnarok, the Halley, and the Catalyst " +
+    "have it too, so the test should never record one. Not tried with any of the " +
+    "four, or with a `stun_huge` from a real Taser missile. " +
     "On Steam's `labs` build 124757, on 2026-12-25, in games of Harrow, an AI under " +
     "development, against Q-Uber: where the enemy lives on another planet, the test " +
     "misses its orbital units, because they arrive from space. All of Harrow's Umbrella " +
@@ -566,9 +569,16 @@ const POTENTIAL =
   "is a worst case in which every builder runs flat out: every finished fabber and " +
   "Commander, busy or idle, at 85% of its build-arm rate for air units and 78% for " +
   "the rest; every finished factory at 90%, but only on planets where the AI has " +
-  "enemies or could send land units to a planet that asked; and teleporter energy. " +
+  "enemies or could send land units to a planet that asked; and the energy of each " +
+  "pair of finished teleporters, so a single one adds nothing. " +
   "It is then adjusted for builds assigned but not finished: a pending structure " +
   "adds its production and subtracts its upkeep and build arm.";
+const CURRENT =
+  "Production divided by what all builders and buildings ask for now, compared with " +
+  "`value0`. In a stall that is more than what is spent, so the value falls below 1. " +
+  "It reads 2 when nothing is asked for, and 0 when nothing is produced.";
+const NO_STORAGE =
+  " With no storage at all it has no value, and only `!=` passes.";
 const DESIRE =
   "The desire is one flag for the whole AI, not a reading of the economy. A failed " +
   "`CanAffordPotentialDrain` sets it for the resource that was short, and a failed " +
@@ -590,14 +600,12 @@ add(
   {
     PotentialEnergyEfficiency: POTENTIAL,
     PotentialMetalEfficiency: POTENTIAL,
-    CurrentEnergyEfficiency:
-      "Production divided by what the economy is spending now, compared with " +
-      "`value0`. It reads 2 when nothing is spent, and 0 when nothing is produced.",
-    CurrentMetalEfficiency:
-      "Production divided by what the economy is spending now, compared with " +
-      "`value0`. It reads 2 when nothing is spent, and 0 when nothing is produced.",
-    MetalStorageFrac: "The fraction of metal storage that is full.",
-    EnergyStorageFrac: "The fraction of energy storage that is full.",
+    CurrentEnergyEfficiency: CURRENT,
+    CurrentMetalEfficiency: CURRENT,
+    MetalStorageFrac:
+      "The fraction of metal storage that is full." + NO_STORAGE,
+    EnergyStorageFrac:
+      "The fraction of energy storage that is full." + NO_STORAGE,
   }
 );
 add(
@@ -614,12 +622,16 @@ add(["CanAffordPotentialDrain"], {
   timing: "tick",
   scope: "base",
   note:
-    "Passes if, after adding that unit's build drain and running cost to what is " +
-    "already planned, energy and metal efficiency both stay above the personality's " +
-    "`energy_drain_check` and `metal_drain_check`. The unit map key is " +
-    "case-sensitive, and the check is on what it resolves to: a type expression " +
-    "that matches exactly one unit counts as that unit. A key that is missing, or " +
-    "that matches no unit or more than one, switches the condition off.",
+    "Passes if energy and metal efficiency are both at or above the " +
+    "personality's `energy_drain_check` and `metal_drain_check` with that " +
+    "unit added to what is already planned, as if it were finished. What is " +
+    "added is the drain of its own build arm at full rate and its running " +
+    "cost, not the cost to build it or what it will produce. So for a " +
+    "building with no build arm and no upkeep, the test only asks whether " +
+    "the present plans can be paid for. The unit map key is case-sensitive, " +
+    "and the check is on what it resolves to: a type expression that matches " +
+    "exactly one unit counts as that unit. A key that is missing, or that " +
+    "matches no unit or more than one, switches the condition off.",
 });
 add(["CanAffordBuildDemand"], {
   boolean: "ignored",
@@ -632,20 +644,26 @@ add(["CanAffordBuildDemand"], {
     "personality's `energy_demand_check` and `metal_demand_check`. It compares " +
     "production with current demand plus the build arms of fabbers that have an " +
     "order but have not reached their target, anything assigned earlier in the " +
-    "same update, and the new build arm; storage may then cover the gap. With " +
-    "spare metal income and enough energy it passes outright. Fails if the builder " +
-    "has no build arm.",
+    "same update, and the new build arm; storage may then cover the gap: " +
+    "what would be stored at the end of the build may fall below 0 by at " +
+    "most the part of the storage that the check leaves, so a tenth of it " +
+    "with a check of 0.9. With spare metal income and enough energy it " +
+    "passes outright. Fails if the builder has no build arm.",
 });
 add(
   ["MetalStorageToProductionRatio", "EnergyStorageToProductionRatio"],
   { reads: COMPARE, boolean: "ignored", timing: "tick", scope: "planet" },
   {
     MetalStorageToProductionRatio:
-      "Metal storage divided by metal production. With zero production the ratio is " +
+      "The size of the AI's metal storage, full or not, divided by its metal " +
+      "production per second. How much is stored is not read: " +
+      "`MetalStorageFrac` reads that. With zero production the ratio is " +
       "infinite or undefined.",
     EnergyStorageToProductionRatio:
-      "Energy storage divided by energy production. With zero production the ratio " +
-      "is infinite or undefined.",
+      "The size of the AI's energy storage, full or not, divided by its " +
+      "energy production per second. How much is stored is not read: " +
+      "`EnergyStorageFrac` reads that. With zero production the ratio is " +
+      "infinite or undefined.",
   }
 );
 const ECO_FIRST =
@@ -794,7 +812,10 @@ add(["UnitCountInCelestialTransit"], {
   boolean: "ignored",
   timing: "tick",
   scope: "planet",
-  note: "Counts the AI's units in platoons currently travelling to any planet.",
+  note:
+    "Counts the units of the AI's platoons that are on a task to move to another " +
+    "planet, from the start of the task to its end. A unit that has not left yet, or " +
+    "that waits at a teleporter, counts.",
 });
 add(
   ["MetMinBasicFabberCount", "MetMinAdvancedFabberCount"],
@@ -841,18 +862,31 @@ add(
     GravWellThreat:
       "Meant to total the enemy threat across the planets in the same gravity well. " +
       "As written, it adds this planet's enemy threat once for each matching live " +
-      "planet the AI tracks, and never reads the other planets' own threat.",
+      "planet the AI tracks, and never reads the other planets' own threat. Which " +
+      "planets match: on a planet that orbits the sun, only its moons, so with no " +
+      "moon the result is always 0; on a moon, the moon itself, its planet, and that " +
+      "planet's other moons.",
     SystemThreat:
-      "The enemy threat summed over every live planet the AI tracks.",
+      "The enemy threat summed over every live planet the AI tracks. A " +
+      "hidden unit that has left its planet counts until the AI forgets it.",
     PlanetThreat:
       "The enemy threat on this planet, from remembered enemy units that are on " +
       "it. The other planet totals also count enemy units in space that the AI has " +
       "seen heading there.",
     FocusTargetThreat:
-      "The focus-target army's threat on this planet. With no focus target it " +
-      "passes, without reading `string0` or comparing.",
+      "The focus-target army's threat on this planet. The AI picks its first " +
+      "focus target about 5 minutes into the game, so until then this test " +
+      "passes, without reading `string0` or comparing. It picks again every " +
+      "5 minutes, and at once when that army is defeated, but only while it " +
+      "has a base on the planet that is not Inactive. It takes the army with " +
+      "the most known `Economy` there, counted up to double for a near one, " +
+      "and a quarter more for the present target. With `go_for_the_kill`, an " +
+      "army with less than 65% of the average is taken instead. Up to build " +
+      "124758 it can pick a neutral army of the map, whose damage types then " +
+      "read as 0.",
     PlanetHighestEnemyArmyThreat:
-      "The highest threat of any single non-friendly army on this planet.",
+      "The highest threat of any single enemy army on this planet. A neutral " +
+      "army doesn't count here, though it does in `PlanetThreat`.",
   }
 );
 add(["BaseThreat"], {
@@ -871,8 +905,12 @@ add(
   {
     GravWellToPlanetThreatRatio:
       RATIO_RULE +
-      "Here: the enemy threat summed over the planets in the same gravity well, " +
-      "divided by the allied threat on this planet." +
+      "Here: the enemy threat summed over the planets in the same gravity " +
+      "well, divided by the allied threat on this planet. Each planet's own " +
+      "threat is read. On a planet that orbits the sun, the sum takes in its " +
+      "moons and leaves out the planet itself, so with no moon the enemy " +
+      "side is 0. On a moon, it takes in the moon, its planet, and that " +
+      "planet's other moons." +
       ALLIED_SIDE,
     SystemToPlanetThreatRatio:
       RATIO_RULE +
@@ -881,7 +919,9 @@ add(
       ALLIED_SIDE,
     PlanetThreatRatio:
       RATIO_RULE +
-      "Here: the enemy threat divided by the allied threat, both on this planet." +
+      "Here: the enemy threat divided by the allied threat, both on this " +
+      "planet. Unlike `PlanetThreat`, the enemy side also counts units in " +
+      "space that the AI has seen heading here." +
       ALLIED_SIDE,
   }
 );
@@ -900,7 +940,9 @@ add(
     FocusTargetThreatRatio:
       RATIO_RULE +
       "Here: the focus target's threat divided by the AI's own army's threat on " +
-      "this planet. With no focus target the enemy threat counts as 0.",
+      "this planet. With no focus target, as in the first 5 minutes, the " +
+      "enemy threat counts as 0. How the AI picks one is in the note on " +
+      "`FocusTargetThreat`.",
     PlanetHighestEnemyArmyThreatRatio:
       RATIO_RULE +
       "Here: the strongest enemy army's threat divided by the AI's own army's " +
@@ -930,7 +972,8 @@ add(["DistFromNearestEnemyThreat"], {
   scope: "base",
   note:
     "The distance from the base to the nearest known enemy on the " +
-    "`EconomyProduction` threat layer. Infinite when none is known.",
+    "`EconomyProduction` threat layer, neutral armies included. Infinite " +
+    "when none is known.",
 });
 add(["HaveSeenEnemyUnits"], {
   reads: UNITS,
@@ -938,18 +981,29 @@ add(["HaveSeenEnemyUnits"], {
   timing: "2s",
   scope: "base",
   note:
-    "True when the AI has ever seen units of those types in plain sight on this " +
-    "planet. It is a permanent record, not current memory, and it misses a unit " +
-    "first spotted on radar, in space on its way to the planet, or carried over " +
-    "from another planet's memory. It does not check whose unit it is, so the dev " +
-    "team expects an ally's units to be recorded too. The types are looked up " +
-    "against every army's units. An empty expression is never true.",
+    "True when the AI has ever seen units of those types on this planet. It " +
+    "is a permanent record, not current memory. A unit first known from " +
+    "radar is recorded when the AI first sees it. A unit that the AI already " +
+    "had in sight when it arrived is missed, until the AI forgets it and " +
+    "then sees it again on the planet. That is every unit that comes through " +
+    "space while the AI or an ally has a living Commander, because such an " +
+    "army [sees everything in space](ai-engine.md#threat-memory). It is also " +
+    "a unit that comes through a teleporter from a planet where the AI had " +
+    "it in sight. A unit that is always visible, such as a Helios or a " +
+    "Ragnarok, is never recorded. The test does not check whose unit it is, " +
+    "so the dev team expects an ally's units to be recorded too. The types " +
+    "are looked up against every army's units. An empty expression is never " +
+    "true.",
 });
 add(["HaveHadANukeEvent"], {
   boolean: "expected",
   timing: "2s",
   scope: "base",
-  note: "True when a nuke event has been recorded on this planet.",
+  note:
+    "True once an enemy's nuke has hit this planet, for the rest of the game. The " +
+    "nukes of the AI and its allies don't count, and neither does an enemy nuke " +
+    "that was shot down. A missile is a nuke here only if its ammo has the " +
+    '`signal_type` `"nuke"`.',
 });
 
 // Planets and presence
@@ -965,13 +1019,18 @@ add(
   { boolean: "expected", timing: "tick", scope: "planet" },
   {
     AloneOnPlanet:
-      "True only if the AI has had sight or radar over every intel point - every " +
-      "one with metal, on a planet that has metal - and its list of enemy armies on " +
-      "the planet is empty. On a starting planet every enemy army starts on the " +
-      "list. An army comes off at most every 30 seconds, while intel over the whole " +
+      "True only if the AI has had sight or radar over every [intel " +
+      "point](ai-engine.md#intel-points) - every one with a metal or energy spot, on " +
+      "a planet that has spots - and its list of armies on the planet is empty. " +
+      "Every army that is not friendly can be on that list, neutral ones too. On a " +
+      "starting planet they all start on it. An army comes off at most every 30 " +
+      "seconds, while intel over the whole " +
       "planet is fresh, when it has nothing remembered with land, air or naval " +
       "value: mobile units, ground defences and teleporters. So an enemy left with " +
-      "only economy buildings and factories does not stop it. **Reported (dev " +
+      "only economy buildings and factories does not stop it. An army goes back on " +
+      "at once when what the AI sees of one of its land, air, or naval units " +
+      "changes, so the test can turn false for 30 seconds or longer when a unit " +
+      "passes through. **Reported (dev " +
       "team), 2026-12-26:** on a planet with metal that the army doesn't start on, " +
       "the first of those two needs no scouting. The AI asks it once, in its first " +
       "update, before it has counted any metal spot, and the yes stays for the " +
@@ -996,7 +1055,10 @@ add(
       "Enemy land, naval or sub presence." + PRESENCE,
     EnemyAirPresenceOnPlanet: "Enemy air presence." + PRESENCE,
     EnemyOrbitalPresenceOnPlanet:
-      "Enemy orbital presence; a unit cannon counts as orbital." + PRESENCE,
+      "Enemy orbital presence; a unit cannon counts as orbital. An army with a " +
+      "living Commander [sees every unit in orbit](ai-engine.md#threat-memory), so " +
+      "the test needs no scouting. It misses a Helios, which is always visible." +
+      PRESENCE,
   }
 );
 add(
@@ -1010,15 +1072,19 @@ add(
   { boolean: "expected", timing: "2s", scope: "planet" },
   {
     HaveFullPlanetIntel:
-      "True when every intel point that matters has been seen recently by radar or " +
-      "vision, the AI's or an ally's. On a planet with metal, only points with a " +
-      "metal spot within one base radius matter; on one with none, and on a gas " +
-      "giant, every point does. Recently is one second for every 10,000 square " +
-      "units of surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
-      "In build 124755 and later, a metal spot counts for a point only if its centre " +
-      "is inside that radius; build 124743 and older count spots up to about 1.7 base " +
-      "radii away. From build 124761, energy spots count like metal spots " +
-      "(**Reported (dev team), 2026-12-28**).",
+      "True when every [intel point](ai-engine.md#intel-points) that matters " +
+      "has been seen recently by radar or vision, the AI's or an ally's. On " +
+      "a planet with spots, only points with a spot that counts within one " +
+      "base radius matter; on one with none, and on a gas giant, every point " +
+      "does. Recently is one second for every 10,000 square units of " +
+      "surface: about 5 minutes at radius 500 and about 21 at radius 1000. " +
+      "In build 124755 and later, a spot counts for a point only if its " +
+      "centre is inside that radius; build 124743 and older count spots up " +
+      "to about 1.7 base radii away. Which spots count: in builds 124755 to " +
+      "124758, metal spots, and energy spots if the AI's unit map names a " +
+      "unit under `GeothermalPlant`, as the stock TITANS map and this mod's " +
+      "do. From build 124761, each kind of spot that the army has a building " +
+      "for.",
     PlanetHasUseablePlanetWeapon:
       "True when the planet has control points and every one it started with " +
       "still exists. Free points, built Catalysts, who controls the weapon and " +
@@ -1040,7 +1106,8 @@ const OTHER_PLANET_SEARCH =
   "Each task matches one test: see [which planet, and which test fits which " +
   "task](ai-engine.md#which-planet-and-which-test-fits-which-task). Only live " +
   "planets count, and not one that is on a collision course, is the target of a " +
-  "planet or a planet weapon, or has a Ragnarok that the AI knows of. The AI " +
+  "planet or a planet weapon, or has a Ragnarok of the AI's on it. The AI does not " +
+  "learn of another army's Ragnarok, which is always visible. The AI " +
   "holds a planet " +
   "when it has an active base there, one whose status is not Inactive, and a " +
   "fabber of its own on the planet or on its way there. The Commander never " +
@@ -1059,8 +1126,10 @@ const OTHER_PLANET_SEARCH =
 const PROBABLY_OVERRUN =
   "a planet that is probably overrun is not one to occupy: the AI has seen " +
   "another army there, has no active base there, and has not had full intel of " +
-  "it for longer than its surface area divided by 5000, in seconds. Current " +
-  "threat is not checked.";
+  "it for longer than its surface area divided by 5000, in seconds. On a planet " +
+  "marked as a starting planet, every other army counts as seen from the start of " +
+  "the game. The time runs from the last full intel, or from the first other army " +
+  "there if that is later. Current threat is not checked.";
 
 add(
   [
@@ -1123,8 +1192,9 @@ add(
       "True when all of these hold. The system gives the planet a required thrust " +
       "above 0. More than two planets are alive, counting this one, gas giants and " +
       "asteroids. The planet is not on a collision course, is not the target of one " +
-      "or of a planet-weapon shot, and has no Ragnarok on it that the AI knows of, " +
-      "any army's, its own included. If the planet has control points, an enemy " +
+      "or of a planet-weapon shot, and has no Ragnarok on it that the AI knows of. " +
+      "In practice that is only its own: another army's is always visible, and [the " +
+      "AI takes no note of such a unit](ai-engine.md#threat-memory). If the planet has control points, an enemy " +
       "controls all of them: on a metal planet nobody holds, or one the AI or an " +
       "ally holds, it is false. Apart from who holds the Catalysts and that " +
       "Ragnarok, nothing on the planet is looked at: not the AI's Commander, its " +
@@ -1547,7 +1617,10 @@ add(["CanFindPlaceToBuild"], {
     "Passes if the builder can path to a build location for the unit `string0` " +
     "names, at this base, under the entry's `placement_rules`. The unit map key is " +
     "case-sensitive and must map to exactly one unit that needs no feature such as " +
-    "a metal spot, or the condition switches off. Fails if the planet's build " +
+    "a metal spot, or the condition switches off. Name the unit of the entry's own " +
+    "`to_build`: the test reads the entry's own [list of " +
+    "sites](ai-engine.md#the-threat-rule-and-canfindplacetobuild), which is made for " +
+    "that unit and made again every 5 to 6 seconds at most. Fails if the planet's build " +
     "restrictions forbid the unit. It works in fabber builds only: in a factory " +
     "build it always fails, because a factory cannot path, and in a platoon build " +
     "there is no builder, so it must not be used there. Identical conditions are shared, so entries with " +
@@ -1724,7 +1797,8 @@ add(["HasPersonalityTag"], {
 // was last extracted from that build or a later one: the energy-spot counterparts of the
 // metal-spot tests, each reading only `boolean`. The reference names them and gives no
 // timing or scope, so they carry no entry; LABS_ONLY, below, holds what build-contract.js
-// checks for them instead, and what a game showed. On an older build a condition that uses
+// checks for them instead, the timing and scope read from the engine source of builds
+// 124756 and 124762, and what a game showed. On an older build a condition that uses
 // one is an unknown test, which never passes.
 const NOT_IN_REFERENCE = [
   "AllEnergySpotsFull",
@@ -1749,14 +1823,16 @@ for (const name of Object.keys(TESTED)) {
 const ON_TASK_TYPE_ONLY = ["Commander"];
 
 // What the build contract checks for the tests in NOT_IN_REFERENCE, in the shape of a
-// TEST_TYPE_REFERENCE entry without timing or scope. Games showed that
-// CanFindEnergySpotToBuild reads the builder: see its TESTED note.
+// TEST_TYPE_REFERENCE entry. Games showed that CanFindEnergySpotToBuild reads the
+// builder: see its TESTED note.
 const LABS_ONLY = Object.fromEntries(
   NOT_IN_REFERENCE.map((name) => [
     name,
     {
       reads: [],
       boolean: "expected",
+      timing: "tick",
+      scope: name === "AllEnergySpotsFull" ? "planet" : "base",
       separators: [],
       usesBuilder: name === "CanFindEnergySpotToBuild",
       tested: TESTED[name],
