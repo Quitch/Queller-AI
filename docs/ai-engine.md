@@ -693,12 +693,12 @@ fighters in orbit, about 210 away, shot them.
 
 **A fabber can be lost to the AI when its move fails at the start. `Read (source).`** If
 `TransportToPlanet`, `TeleportFabberToPlanet`, or `OrbitalFabberMoveToPlanet` begins and
-finds no planet, or no landing place, a fabber that stands still gets no further work. The
-same goes for `TeleportFabberToPlanet` when the fabber can't use a teleporter, or the
-other planet has none. With the first two, the item also goes on counting it, so an
-`instance_count` of `1` stays used up on that planet while the fabber lives. Give each
-move the condition that [asks the same question](#settling-another-planet). No condition
-reads the landing place.
+finds no planet, or no landing place, a fabber that stands still gets no further work (PA
+bug 2654). The same goes for `TeleportFabberToPlanet` when the fabber can't use a
+teleporter, or the other planet has none. With the first two, the item also goes on
+counting it, so an `instance_count` of `1` stays used up on that planet while the fabber
+lives. Give each move the condition that [asks the same
+question](#settling-another-planet). No condition reads the landing place.
 
 **A transport can stop and never unload, most likely above water or lava. Tested:** on
 Steam's `labs` build 124758, on 2026-12-26, in eight games of 1,500 seconds with stock's
@@ -1336,7 +1336,7 @@ first minute.
 - **The units keep their squads.** No `max_count` limits the result, and the two need not
   have the same template.
 - **The entry of the platoon that was taken in is free again** for its `instance_count`.
-- **Nothing checks that the two can travel together.** If [they
+- **Nothing checks that the two can travel together (PA bug 2657).** If [they
   can't](#units-that-cannot-travel-together), the joined platoon finds no place, and all
   of it goes back to the pool. An `amphibious` raid that joins a `land-small` platoon can
   no longer cross water.
@@ -1893,7 +1893,7 @@ different rules can pass and find no planet, or go to one that the test did not 
 - **For a Commander, two tasks have other rules.** With `TransportToPlanet` and
   `TeleportFabberToPlanet` it also takes a planet that the AI already holds, at half its
   score, and skips one that is probably overrun. That last rule [hardly ever
-  applies](engine-vocabulary.md#build-condition-types): see the note on
+  applies](engine-vocabulary.md#build-condition-types) (PA bug 2656): see the note on
   `SafePlanetWithoutPresence`.
 - **The planet with the highest score wins.** It starts at 1000 and loses the known enemy
   `AntiOrbital` there, and the known enemy `AntiSurface` too if it has ground. It also
@@ -2672,7 +2672,7 @@ Two platoons with the same task can [merge](#when-platoons-merge) on the way.
   target within anti-nuke range of that place then needs one more missile. It takes the
   range from the unit under the `AntiNukeSilo` key of the [unit map](#8-unit-maps), so an
   AI whose map lacks the key learns nothing. It forgets the place when a nuke lands near
-  it. Against another planet the next missile goes the same way.
+  it. Against another planet the next missile goes the same way (PA bug 1780).
 - **Commanders:** the AI works out how many missiles a Commander needs, with the ammo's
   `armor_damage_map`. For the stock nuke that is two: 33,000 times 0.33 is 10,890, and a
   Commander has 12,500 health.
@@ -5145,7 +5145,7 @@ share of this tier's factories on the planet x sum of the values <= the kind's o
   together. The missing one's value is in fact added to the own value of every kind that
   is tested: with the default values and no vehicles, air's limit goes from 20% to 65%. So
   such an AI also builds more air, naval, and orbital factories than its fields say
-  (`Read (source)`).
+  (PA bug 2658, `Read (source)`).
 - **A kind counts if at least one base has room for it.** The main base always takes part.
   Another base does only while it is Active and the AI has a finished fabber on the
   planet, and a Commander is not one. A vehicle factory also needs a base that land units
@@ -5440,7 +5440,10 @@ the Advanced metal-spot tests, and what the row above it says of build 124761, a
 dev team's answer of the same day, and so are the three rows after it, on spots under
 water and on naval fabbers. A row with "read here" in the last column is `Read (source)`,
 from builds 124756 and 124762, and the dev team has not said whether it is logged, unless
-the row names a PA bug.
+the row names a PA bug. The rows with PA bugs 2654 to 2658, and the row on a nuke that is
+shot down over another planet, were found here in the same way, and tests on build 124762
+showed all six on 2026-12-31. The dev team confirmed the first five the same day, and had
+logged the sixth before.
 
 | Area           | Defect                                                                                                                                                                                                                                   | Said logged |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -5450,7 +5453,7 @@ the row names a PA bug.
 | Conditions     | `GravWellThreat` adds this planet's threat once per planet in the well, not each planet's own. On a planet that orbits the sun, only its moons count, so without a moon it is always 0 (PA bug 1747).                                    | yes         |
 | `micro_type`   | For every target class but `Weakest`, the plain and `Range` outputs run the `Micro` behaviour (PA bug 1748).                                                                                                                             | yes         |
 | Expansion      | The failed-seconds counter behind `UnableToExpand` never resets, so its delay applies once per planet (PA bug 2613).                                                                                                                     | yes         |
-| Crossing       | The rule that a planet is probably overrun counts from the last check for full intel, not from the last time the AI had it. So it [never applies](engine-vocabulary.md#build-condition-types) on a planet with a radius above about 110. | read here   |
+| Crossing       | The rule that a planet is probably overrun counts from the last check for full intel, not from the last time the AI had it. So it [never applies](engine-vocabulary.md#build-condition-types) above a radius of about 110 (PA bug 2656). | yes         |
 | Economy        | The desire flags never time out, and any economy build clears both resources (PA bug 2614).                                                                                                                                              | yes         |
 | Assisting      | A Commander's assist is dropped as soon as it is recorded, so `max_num_assisters` undercounts (PA bug 2615).                                                                                                                             | yes         |
 | Neural network | A file with mismatched weight counts loads as a random network that counts as trained, so [nothing replaces it](#where-the-networks-load-from) (PA bug 2610).                                                                            | yes         |
@@ -5463,7 +5466,7 @@ the row names a PA bug.
 | Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                                                                       | yes         |
 | Fabber builds  | An advanced extractor item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a spot with the AI's own basic one (PA bug 2403).                                                  | yes         |
 | Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore.                                                                                                      | read here   |
-| Crossing       | A fabber whose move to another planet finds no planet or no landing place as it starts gets no further work.                                                                                                                             | read here   |
+| Crossing       | A fabber whose move to another planet finds no planet or no landing place as it starts gets no further work (PA bug 2654).                                                                                                               | yes         |
 | Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                                                                          | yes         |
 | Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                                                                       | yes         |
 | Nukes          | The count of anti-nukes at a target is nearly always 0 (PA bugs 1754 and 1780).                                                                                                                                                          | yes         |
@@ -5481,12 +5484,12 @@ the row names a PA bug.
 | Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                                                                            | no          |
 | Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                                                                        | yes         |
 | Conditions     | `NeedAdvancedBotFactory` compares with `min_basic_fabbers`, where the other advanced tests use `min_advanced_fabbers` (PA bug 1784).                                                                                                     | read here   |
-| Conditions     | An AI that can build vehicles or bots but not both adds the missing one's share to every kind of factory, [not only to the land one](#the-percent_-fields).                                                                              | read here   |
-| Platoons       | The engine means to send at most 5 platoons of one kind to the place of an enemy Commander, but the limit asks for far more places to attack than a planet has, so it never applies.                                                     | read here   |
+| Conditions     | An AI that can build vehicles or bots but not both adds the missing one's share to every kind of factory, [not only to the land one](#the-percent_-fields) (PA bug 2658).                                                                | yes         |
+| Platoons       | The engine means to send at most 5 platoons of one kind to the place of an enemy Commander, but the limit never applies. The dev team plans to remove it, not to repair it (PA bug 2655).                                                | yes         |
 | Platoons       | Bomber platoons [don't mark the place](#what-a-bomber-or-fighter-platoon-does) that they are heading for, as land and fighter platoons do (PA bug 1973).                                                                                 | read here   |
 | Neural network | In the pick of a place, the lowest enemy speed becomes 0 as soon as one neighbouring place [has no known units](#what-the-networks-see).                                                                                                 | read here   |
-| Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way.                                                                                                                                     | read here   |
-| Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool.                                                                                         | read here   |
+| Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way (PA bug 1780).                                                                                                                       | yes         |
+| Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool (PA bug 2657).                                                                           | yes         |
 | Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                                                                               | read here   |
 
 #### Missiles with 0 direct damage
