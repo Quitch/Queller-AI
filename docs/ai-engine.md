@@ -5603,7 +5603,7 @@ yet.
 | Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way (PA bug 1780).                                                                                                                       | yes         |
 | Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool (PA bug 2657).                                                                           | yes         |
 | Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                                                                               | read here   |
-| Focus          | With `go_for_the_kill`, the focus goes back to a stronger army at the next pick, and an army with nothing on the planet counts as weak. So the focus [changes about every 5 minutes](#go_for_the_kill) (PA bug 2703).                    | yes         |
+| Focus          | With `go_for_the_kill`, the focus goes back to a stronger army at the next pick, and an army with nothing on the planet counts as weak. So the focus [changes about every 5 minutes](#go_for_the_kill) (PA bug 2703).                    | read here   |
 
 #### Missiles with 0 direct damage
 
