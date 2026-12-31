@@ -5555,8 +5555,7 @@ shot down over another planet, were found here in the same way, and tests on bui
 showed all six on 2026-12-31. The dev team confirmed the first five the same day, and had
 logged the sixth before. The rows with PA bugs 2703 and 2704, on the focus, were found here
 too. Tests on build 124763 showed both on 2026-12-31, and both were reported the same day.
-The dev team then found the cause of the first on `main` too. It has not answered on the
-second yet.
+The dev team then found the cause of both on `main` too.
 
 | Area           | Defect                                                                                                                                                                                                                                   | Said logged |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -5605,7 +5604,7 @@ second yet.
 | Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool (PA bug 2657).                                                                           | yes         |
 | Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                                                                               | read here   |
 | Focus          | With `go_for_the_kill`, the focus goes back to a stronger army at the next pick, and an army with nothing on the planet counts as weak. So the focus [changes about every 5 minutes](#go_for_the_kill) (PA bug 2703).                    | yes         |
-| Focus          | Nukes do not use the focus. [Their order of places](#how-a-nuke-picks-its-target) gives that army no extra value, so nukes and attacks can go to different enemies (PA bug 2704).                                                        | read here   |
+| Focus          | Nukes do not use the focus. [Their order of places](#how-a-nuke-picks-its-target) gives that army no extra value, so nukes and attacks can go to different enemies (PA bug 2704).                                                        | yes         |
 
 #### Missiles with 0 direct damage
 
