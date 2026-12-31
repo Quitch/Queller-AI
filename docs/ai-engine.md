@@ -718,8 +718,9 @@ planet. Nobody has looked at the places on the screen.
 - **It shuts the planet to the AI.** The loaded transport is presence there, so
   `PlanetWithoutPresence` and `SafePlanetWithoutPresence` stop passing for that planet. That
   also holds back an orbital fabber whose item asks for one of them. Seen on build 124761,
-  on 2026-12-30: in whole games `PlanetWithoutPresence` failed for that reason in 99% of the
-  checks, and the orbital fabber never left for the enemy's planet.
+  on 2026-12-30: in whole games `PlanetWithoutPresence` failed in 99% of the checks, because a
+  transport with a land fabber was on its way to the planet or hung over it, and the orbital
+  fabber never left for the enemy's planet.
 - **It can keep an enemy base there on alert.** Seen on the same day and build, in a recorded
   game of Harrow against Q-Uber on Demon's Den System. One of Q-Uber's transports hung over
   the moon Hell Raiser, near the ground, from before 457 seconds to the end at 1,297. The
@@ -1926,11 +1927,15 @@ a recorded game. The task with `Safe` in its name did the same.
 - **`Inferred`: the planet is taken once the first one is under way.** The task looks for a
   planet by the rules of `PlanetOrGasGiantWithoutPresence`, for which an orbital fabber counts.
   So the next one finds no planet, and [a move that finds none strands its
-  fabber](#which-base-an-item-is-measured-against). That does not explain the six, or the
-  one with a third planet.
+  fabber](#which-base-an-item-is-measured-against). Three things speak against it, or are
+  left open: the six, the one with a third planet, and the count. The ones that stayed went
+  on using up the item's `instance_count`, which a move that fails at the start should not do
+  for this task.
 - **`PlanetWithoutPresence` does not prevent it,** because an orbital fabber never counts for
-  it. Ask for `PlanetOrGasGiantWithoutPresence` or its `Safe` twin, or that
-  `UnitCountInCelestialTransit` finds no orbital fabber.
+  it. Ask for `PlanetOrGasGiantWithoutPresence` or its `Safe` twin, and also that
+  `UnitCountInCelestialTransit` finds no orbital fabber. Neither is enough alone: the transit
+  count ends when the first one arrives, and the presence test passes while a third planet is
+  free.
 - **Helpers do not go along.** With `min_num_assisters` 2, the builder left and its two
   helpers stayed (one game).
 
@@ -3650,9 +3655,9 @@ reads reach](#what-reads-reach). Three consequences:
   seconds, so a true `AloneOnPlanet` can turn false for that long or longer when a unit
   passes through.
 
-**`AloneOnPlanet` tells a shared starting planet from separate ones. A missing Commander does
-not. Tested:** on Steam's `labs` build 124761, on 2026-12-30, in 14 games of 900 seconds
-against Q-Uber, with probes on the AI's home planet:
+**In the first minutes, `AloneOnPlanet` tells a shared starting planet from separate ones. A
+missing Commander does not. Tested:** on Steam's `labs` build 124761, on 2026-12-30, in 14
+games of 900 seconds against Q-Uber, with probes on the AI's home planet:
 
 | The probe                           | Both start on one planet (9 maps)                                                                                                   | Separate starts (5 maps)                          |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -3660,8 +3665,12 @@ against Q-Uber, with probes on the AI's home planet:
 | `AloneOnPlanet`                     | On 7 maps never. On Basilica in 1% of the checks of one minute. On EVAK from 633 seconds on, when the enemy had nothing left there. | First true at 247 to 426 seconds, then on and off |
 
 So after some minutes, not knowing of a Commander there proves nothing. `AloneOnPlanet` turns
-false with every visitor, so an AI that needs the answer later has to keep it. Harrow builds a
-wall when the test passes, and its other entries count walls.
+false with every visitor, so an AI that needs the answer later has to keep it, for example as
+a cheap building that its other items count. But on a shared planet the test also passes once
+the enemy has nothing left there. In whole games of Harrow that happened on EVAK, and on
+Scarred Sands at 931 and 1,231 seconds, while Q-Uber went on landing there. Harrow took that
+for a separate start, and lost both games on Scarred Sands. So let an enemy Commander or base
+that was seen at home early overrule a later pass.
 
 `HaveSeenEnemyUnits` is not part of this memory: it is a permanent record of what the AI
 has ever seen on the planet. It misses a unit that the AI already had in sight when it
