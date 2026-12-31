@@ -197,11 +197,11 @@ not checked.
 
 **`Read (source).`** An advanced factory goes down to these entries, because that is the
 engine's rule for [every factory](ai-engine.md#which-item-a-factory-builds). It was not
-played with these entries. A skirmish with the Scorpion and the Panzer disabled in the
-unit restrictions should show it: a line in the server log for each time that the advanced
-vehicle factory passes one of them over, and Guardians, Shanks, Mauls, or Stokes from that
-factory whenever none of its other entries above 97 passes. The Deathmark, Earthshaker,
-and Havoc entries pass at times.
+played with these entries. A skirmish started with `--ai-log`, with the Scorpion and the
+Panzer disabled in the unit restrictions, should show it: a line in the server log for
+each time that the advanced vehicle factory passes one of them over, and Guardians,
+Shanks, Mauls, Stokes, or a Corsair from that factory whenever none of its other entries
+above 97 passes. The Deathmark, Earthshaker, and Havoc entries pass at times.
 
 ### The Commander's advanced extractor entries
 
@@ -457,7 +457,7 @@ is a build condition that runs inference. The engine doc has
 [what the network sees](ai-engine.md#what-the-networks-see) and
 [what its outputs do](ai-engine.md#how-an-output-picks-its-targets).
 
-`to_build` here _is_ a platoon template, because `LandAttack` forms a platoon. From
+`to_build` here _is_ a platoon template, because the item is in `platoon_builds`. From
 `platoon_templates/land.json`:
 
 ```json

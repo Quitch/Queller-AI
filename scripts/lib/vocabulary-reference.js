@@ -561,8 +561,9 @@ const CATEGORIES = [
     title: "Task types",
     fields: ["`build_list[].task_type`"],
     summary:
-      "What the thing being built is then told to do. On a platoon build, `to_build` " +
-      "names a platoon template; on `AreaBuild` it names a unit map key instead.",
+      "What the thing being built is then told to do. In `platoon_builds`, `to_build` " +
+      "names a platoon template; in `fabber_builds` and `factory_builds` it names a " +
+      "unit map key, whatever the task.",
     extra:
       "The PA dev team's build-condition reference (2026-12-01) lists the task names " +
       "`OnTaskType` accepts: this table's values plus `Commander`, which the dev team " +

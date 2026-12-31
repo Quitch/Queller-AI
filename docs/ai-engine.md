@@ -1518,8 +1518,8 @@ economy-dump valve is the clearest example:
 ### What a builder can carry out
 
 **Reported (dev team).** The PA dev team's reading of the AI code, 2026-12-23, the same on
-`main` and in a build with unit capture. It was not run in a game. Two parts of the first
-two points are from the review's own reading, marked `Read (source)`.
+`main` and in a build with unit capture. It was not run in a game. Parts of the first
+three points are from the review's own reading, marked `Read (source)`.
 
 - **A fabber or Commander skips an item whose unit it can't build, and tries the next
   one.** The unit must be on the army's unit list and allowed by the builder's
@@ -1532,7 +1532,7 @@ two points are from the review's own reading, marked `Read (source)`.
 - **A Commander carries out only four kinds of item:** a normal build, `BuilderAssist`,
   `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
   such as `AreaBuild`, it does nothing for that second, starts over, and does not reach
-  the items below.
+  the items below (`Read (source)`).
 - **Each basic fabber can build only its own kind's advanced factory,** by the stock
   `buildable_types`: the bot fabber the advanced bot factory, and so on. No Commander
   that a player can pick can build one; the Avatar can. An item that no idle builder fits prints nothing, so an AI
@@ -3502,8 +3502,9 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It is used only if `radius` is above 0 and `compare_type` is a known name.
 - The filtered list of sites is rebuilt when a fabber asks for it and it is at least five
   to six seconds old. If the entry has `unit_count_rules` it can be older, because only
-  one such list on a planet is rebuilt in each sim tick (`Read (source)`). Threat and unit
-  counts are not read again between rebuilds, nor when the site is taken.
+  one such list on a planet is rebuilt in each sim tick. Threat and unit counts are not
+  read again between rebuilds, nor when the site is taken (all of this point:
+  `Read (source)`).
 - In a factory build `CanFindPlaceToBuild` always fails, so the rule never comes into
   play there.
 
