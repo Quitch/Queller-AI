@@ -377,6 +377,9 @@ const NOTES = {
     Nuke: "See [how a nuke picks its target](ai-engine.md#how-a-nuke-picks-its-target).",
     OrbitalFabberMoveToPlanet: PLANET_TASK,
     OrbitalFabberMoveToSafePlanet: PLANET_TASK,
+    Patrol:
+      "**Broken:** This task is currently broken for ground, naval, and hover units, " +
+      "and should not be used for them.",
     OrbitalRecon:
       "Watches the AI's own bases first, not the enemy. See " +
       "[`OrbitalRecon`](ai-engine.md#orbitalrecon).",
@@ -582,7 +585,7 @@ const CATEGORIES = [
       "124757 (2026-12-24); the notes on the orbital attack and transfer tasks and on " +
       "`TeleportFabberToPlanet` point to what games on that build showed " +
       "(2026-12-24 and 2026-12-25); the others per the source of builds 124756 and " +
-      "124762 (2026-12-30)",
+      "124762 (2026-12-30 and 2026-12-31)",
   },
   {
     key: "base_sort",
@@ -815,6 +818,9 @@ function noteCell(category, notes, value) {
     category.key === "test_type"
       ? TEST_TYPE_REFERENCE[value] || LABS_ONLY[value]
       : null;
+  if (reference && reference.broken) {
+    parts.push("**Broken:** " + reference.broken);
+  }
   if (reference && reference.note) {
     parts.push("**Reference:** " + reference.note);
   }
@@ -1034,6 +1040,9 @@ function renderMarkdown({ vocabulary, baseCounts, generatedFrom }) {
       "names the build and the day of its game, and says what was not tested. Where " +
       "two tests share a reference note and one was tested, the other points to it. " +
       "The notes are in the same file as the reference.",
+    "- **Broken:** - in a note, something that is currently broken and should not be " +
+      "used in the way that the note names. It applies to builds 124756 and 124762. It " +
+      "is not from the dev team's reference.",
     "",
     sourceLine(generatedFrom),
     "",
