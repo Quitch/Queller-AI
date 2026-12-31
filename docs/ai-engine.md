@@ -527,9 +527,10 @@ Ties have no fixed order, and a missing or unknown `base_sort` means `FromMainBa
 point of the main economy base on its planet, if it is more than three quarters of a base
 radius from it. This holds whether or not there is an enemy on the planet, and is separate
 from the main-base rule for builds above. A fabber that finds nothing to do goes to the
-planet's land rally point. A fabber tries again after five seconds, a Commander after one,
-and a factory at every update, ten times a second. So the number of log lines for an item
-says little about how long it waited, unless you know the builder.
+planet's rally point: the naval one for a naval fabber, and the land one for any other. A
+fabber tries again after five seconds, a Commander after one, and a factory at every
+update, ten times a second. So the number of log lines for an item says little about how
+long it waited, unless you know the builder.
 
 **Base status.** Every base starts Active. Every five seconds - every thirty when the AI
 has no base on the planet that is not Inactive - each base is checked for enemy
@@ -937,21 +938,25 @@ Absurd and a Q-Uber army each had one Geothermal Plant after five minutes, on bo
 - **A move of the main base for spots.** **Reported (dev team).** While the army has no
   factory and no metal production on the planet, and the main base has no open kept spot,
   the AI moves the main base to the nearest base that has an empty one. If no base has
-  one, the main base stays, unless the next rule moves it. **`Read (source).`** The AI
-  judges this once a second, but only when it wants no new base, or has just looked for a
-  place for one and found none. So it is not judged while `per_expansion_delay` runs. A
-  factory or an extractor that is still under construction already counts, and only a base
-  that is Active or Alerted can take over. Before build 124761, a spot that holds only the
-  AI's own advanced extractor counted as open here. This move is separate from the move of
-  an Inactive main base under [which base an item is measured
-  against](#which-base-an-item-is-measured-against).
+  one, the main base stays, unless the next rule moves it, which it can do only from build 124761.
+  **`Read (source).`** The AI judges this once a second, but only when it wants no new
+  base, or has just looked for a place for one and found none. So it is not judged while
+  `per_expansion_delay` runs. A factory or an extractor that is still under construction
+  already counts, and only a base that is Active or Alerted can take over. Before build
+  124761, a spot that holds only the AI's own advanced extractor counted as open here.
+  This move is separate from the move of an Inactive main base under [which base an item
+  is measured against](#which-base-an-item-is-measured-against).
 - **A move of the main base for factories. `Read (source).`** At any time in the game, if
   the main base can't take any of the four basic factories, it moves to the nearest Active
   or Alerted base that can, also when the army already has factories. If the AI has not
   built its chosen first factory yet, and the main base can't take that kind, it moves to
   the nearest base that can. So a main base that fills up loses its place to one with
   room, and items that ask for `IsMainBase` move with it. This is judged in the same
-  seconds as the move for spots, and after it.
+  seconds as the move for spots. From build 124761 it is judged whenever that rule finds
+  no base. In builds 124755 to 124758 it is judged only while that rule does not apply. So
+  there, an army with no factory and no metal production, whose main base has no open
+  spot, keeps a main base that can't take a factory, as long as no other base has an open
+  spot.
 - **A new base as the main base.** **Tested** with a Commander that had no factory, and
   three new bases one after the other, far from the start and from each other:
 
