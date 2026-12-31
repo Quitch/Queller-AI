@@ -2835,8 +2835,10 @@ answers, threat memory, base selection, the unit pool, `micro_type`, `neural_dat
 network loading, and the planet weapon and planet launch were each confirmed the same in
 the release; the first answers, on the area `BaseThreat` covers, `PlanetIsMainEcoBase` and
 what `Economy` and `EconomyProduction` score, were read from `main` and not compared, as
-was the answer of 2026-12-11 on [assisters](#assisters). All of these are the same in
-builds 124756 and 124762 (**`Read (source).`**). And the labs binary is the source of
+was the answer of 2026-12-11 on [assisters](#assisters). **`Read (source).`** Builds
+124756 and 124762 are the same in all of these. That does not make each answer right:
+where the source corrects one, the section on its subject says so, and [threat
+memory](#threat-memory) has the most corrections. And the labs binary is the source of
 every whitelist only because the install behind `npm run refresh:vocabulary` was on that
 branch, so a whitelist can hold a value that the Default Public Branch does not have yet.
 The energy-spot tests were such a case until 124755 reached that branch on 2026-12-17.
@@ -3126,14 +3128,16 @@ These read by reach:
   the sites. A landing at the AI's own main base skips this check:
   [which base an item is measured against](#which-base-an-item-is-measured-against).
 
-Everything that asks for a base's status reads reach through it. Two rules use it:
+Everything that asks for a base's status reads reach through it. Three rules use it:
 
 - **Only an Active base will do** for `BaseThreatened`, a fabber's choice of base, the
   land, bomber, and fighter retreat, and the expansion and factory conditions that look at
   the active bases.
 - **Any base that is not Inactive will do**, so an Alerted or a Threatened one too, for
-  the land and orbital help requests, the landing site, the choice of the main base, and
-  `NoWhereToRun`.
+  the land and orbital help requests, the landing site, the choice of a new main base when
+  the old one is Inactive, and `NoWhereToRun`.
+- **An Active or an Alerted base will do** for the moves of the main base for spots and
+  for a factory.
 
 These do not read reach:
 

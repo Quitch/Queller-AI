@@ -1067,7 +1067,8 @@ add(
     EnemyOrbitalPresenceOnPlanet:
       "Enemy orbital presence; a unit cannon counts as orbital. An army with a " +
       "living Commander [sees every unit in orbit](ai-engine.md#threat-memory), so " +
-      "the test needs no scouting. It misses a Helios, which is always visible." +
+      "those need no scouting. An Orbital Launcher or a unit cannon stands on the " +
+      "ground and does need it. The test misses a Helios, which is always visible." +
       PRESENCE,
   }
 );
