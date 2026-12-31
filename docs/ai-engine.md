@@ -1793,12 +1793,15 @@ different rules can pass and find no planet, or go to one that the test did not 
   AI does not learn of it.
 - **For a Commander, two tasks have other rules.** With `TransportToPlanet` and
   `TeleportFabberToPlanet` it also takes a planet that the AI already holds, at half its
-  score, and skips one that is probably overrun.
+  score, and skips one that is probably overrun. That last rule [hardly ever
+  applies](engine-vocabulary.md#build-condition-types): see the note on
+  `SafePlanetWithoutPresence`.
 - **The planet with the highest score wins.** It starts at 1000 and loses the known enemy
   `AntiOrbital` there, and the known enemy `AntiSurface` too if it has ground. It also
-  loses 2 for each second since the AI last saw the whole planet, if it knows of another
-  army there, and 50 for each engine that it needs to move, in a system with more than two
-  planets. Metal, size, and distance play no part.
+  loses 50 for each engine that it needs to move, in a system with more than two planets.
+  If the AI knows of another army there it loses up to about 60 more: 2 for each second
+  since the AI's last check for full intel, and that check comes at least every 30 seconds
+  (`Read (source)`). Metal, size, and distance play no part.
 - **Where a unit lands without a main base there:** at a place with no known enemy
   anti-orbital weapon within a base radius. A place gains 50 for each metal or energy spot
   that the AI can use, and loses the enemy's lead in `AntiSurface` and `AntiAir`. The AI

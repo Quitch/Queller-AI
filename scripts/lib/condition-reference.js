@@ -995,9 +995,11 @@ add(["HaveSeenEnemyUnits"], {
     "had in sight when it arrived is missed, until the AI forgets it and " +
     "then sees it again on the planet. That is a unit that flies in through " +
     "space by itself while the AI or an ally has a living Commander, because " +
-    "such an army [sees everything in space](ai-engine.md#threat-memory). It " +
-    "is also a unit that comes out of a teleporter, or that a transport puts " +
-    "down, where the AI or an ally has sight. One that comes out or is put " +
+    "such an army [sees everything in space](ai-engine.md#threat-memory). A " +
+    "unit that a transport brings through space is missed for the same " +
+    "reason, if it is put down where the AI or an ally has sight. A unit that " +
+    "uses a teleporter is missed only if it was in such sight on both " +
+    "planets. One that comes out or is put " +
     "down unseen is recorded when the AI first sees it. A unit that is " +
     "always visible, such as a Helios or a " +
     "Ragnarok, is never recorded. The test does not check whose unit it is, " +
@@ -1139,8 +1141,12 @@ const PROBABLY_OVERRUN =
   "an army there that is not an ally, has no active base there, and has not had " +
   "full intel of it for longer than its surface area divided by 5000, in seconds. " +
   "On a planet marked as a starting planet, every army that is not an ally counts " +
-  "as seen from the start of the game. The time runs from the last full intel, or " +
-  "from the first such army there if that is later. Current threat is not checked.";
+  "as seen from the start of the game. Current threat is not checked. " +
+  "**`Read (source).`** That is what the rule is for, but it never applies on a " +
+  "planet with a radius above about 110. The time runs from the AI's last check for " +
+  "full intel, whatever the answer was, or from the first such army there if that is " +
+  "later, and the check comes at least every 30 seconds. So on such a planet this " +
+  "test passes whenever the one without `Safe` does.";
 
 add(
   [
@@ -1189,8 +1195,9 @@ add(
       "knows of another army here. The enemy's `AntiSurface` on the whole planet is " +
       "more than that of the AI's own side. Another planet is safer: 1.25 times its " +
       "threat, worked out in the same way, is less than the threat here, it is not a " +
-      "gas giant, a planet weapon, or a target of one, and it is not probably overrun " +
-      "(see the `SafePlanetWithoutPresence` note). It needs no base of the AI's. How " +
+      "gas giant, a planet weapon, or a target of one, and it is not probably overrun, " +
+      "a rule that hardly ever applies (see the `SafePlanetWithoutPresence` note). It " +
+      "needs no base of the AI's. How " +
       "close the enemy is to the Commander, the Commander's health, and the state of " +
       "the main base are not read. Nothing is remembered, so it turns false as soon " +
       "as one of these stops holding.",
