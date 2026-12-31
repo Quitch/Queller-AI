@@ -385,8 +385,10 @@ others:
 - **A `BuilderAssist` item should be the lowest item of its builders.** When it passes and
   there is nobody to help, the fabber picks it again at once and never gets to the items
   below.
-- **Its `instance_count` does not limit the number of helpers.** Only `max_num_assisters`
-  on the helped builds does.
+- **Give it an `instance_count` of `-1`.** For fabbers the count does not limit the number
+  of helpers: only `max_num_assisters` on the helped builds does. A Commander is the other
+  way round. While it helps, it takes one of this item's count, so with a count of `1` no
+  fabber gets the item, and `max_num_assisters` does not count it.
 - **A helper looks again every 10 seconds,** and leaves for any item above that passes.
 
 **Reported (dev team), 2026-12-25,** read from the code of build 124757 and not run.
@@ -643,10 +645,12 @@ planet's [intel points](#when-the-ai-founds-a-new-base):
 
 **A fabber can be lost to the AI when its move fails at the start. `Read (source).`** If
 `TransportToPlanet`, `TeleportFabberToPlanet`, or `OrbitalFabberMoveToPlanet` begins and
-finds no planet, or no landing place, a fabber that stands still gets no further work.
-With the first two, the item also goes on counting it, so an `instance_count` of `1` stays
-used up on that planet while the fabber lives. Give each move the condition that [asks the
-same question](#settling-another-planet). No condition reads the landing place.
+finds no planet, or no landing place, a fabber that stands still gets no further work. The
+same goes for `TeleportFabberToPlanet` when the fabber can't use a teleporter, or the
+other planet has none. With the first two, the item also goes on counting it, so an
+`instance_count` of `1` stays used up on that planet while the fabber lives. Give each
+move the condition that [asks the same question](#settling-another-planet). No condition
+reads the landing place.
 
 **A transport can stop and never unload, most likely above water or lava. Tested:** on
 Steam's `labs` build 124758, on 2026-12-26, in eight games of 1,500 seconds with stock's
@@ -948,15 +952,17 @@ Absurd and a Q-Uber army each had one Geothermal Plant after five minutes, on bo
   is measured against](#which-base-an-item-is-measured-against).
 - **A move of the main base for factories. `Read (source).`** At any time in the game, if
   the main base can't take any of the four basic factories, it moves to the nearest Active
-  or Alerted base that can, also when the army already has factories. If the AI has not
-  built its chosen first factory yet, and the main base can't take that kind, it moves to
-  the nearest base that can. So a main base that fills up loses its place to one with
-  room, and items that ask for `IsMainBase` move with it. This is judged in the same
-  seconds as the move for spots. From build 124761 it is judged whenever that rule finds
-  no base. In builds 124755 to 124758 it is judged only while that rule does not apply. So
-  there, an army with no factory and no metal production, whose main base has no open
-  spot, keeps a main base that can't take a factory, as long as no other base has an open
-  spot.
+  or Alerted base that can, also when the army already has factories. While the army has
+  no factory of its chosen first kind on the planet, finished or not, that kind is judged
+  first and in place of this rule: if the main base can't take it, it moves to the nearest
+  base that can, or stays if there is none. This also goes for each later planet, and
+  again after the last such factory is lost. So a main base that fills up loses its place
+  to one with room, and items that ask for `IsMainBase` move with it. This is judged in
+  the same seconds as the move for spots. From build 124761 it is judged whenever that
+  rule finds no base. In builds 124755 to 124758 it is judged only while that rule does
+  not apply. So there, an army with no factory and no metal production, whose main base
+  has no open spot, keeps a main base that can't take a factory, as long as no other base
+  has an open spot.
 - **A new base as the main base.** **Tested** with a Commander that had no factory, and
   three new bases one after the other, far from the start and from each other:
 
@@ -1508,16 +1514,17 @@ economy-dump valve is the clearest example:
 ### What a builder can carry out
 
 **Reported (dev team).** The PA dev team's reading of the AI code, 2026-12-23, the same on
-`main` and in a build with unit capture. It was not run in a game.
+`main` and in a build with unit capture. It was not run in a game. Two parts of the first
+two points are from the review's own reading, marked `Read (source)`.
 
 - **A fabber or Commander skips an item whose unit it can't build, and tries the next
   one.** The unit must be on the army's unit list and allowed by the builder's
   `buildable_types`. A [factory](#which-item-a-factory-builds) does the same. Each writes
-  a line to the server log for an item that it passes over in this way.
+  a line to the server log for an item that it passes over in this way (`Read (source)`).
 - **`AreaBuild` is the exception for a fabber: the engine does not check the builder when
   it picks the item.** The build is refused afterwards, and the fabber picks the same item
-  again at once, so it never reaches the items below. Name only builders that can build
-  the target.
+  again at once (`Read (source)`), so it never reaches the items below. Name only builders
+  that can build the target.
 - **A Commander carries out only four kinds of item:** a normal build, `BuilderAssist`,
   `TransportToPlanet`, and `TeleportFabberToPlanet`. If its top item is of another kind,
   such as `AreaBuild`, it does nothing for that second, starts over, and does not reach
@@ -3426,9 +3433,10 @@ ignored.
 A site must pass the `threat` rule and every count rule. The order of the count rules in
 the file does not matter.
 
-A `range` above the maximum is lowered to 200, and the rule still works. The server log
-then has `AIPlacementSpec: Unit count rule range above max of: 200`. No rule in the stock
-AI or in Queller goes above it.
+The maximum of 200 is a dev team report of 2026-12-01 (**Reported (dev team)**), and the
+source has it too. A `range` above it is lowered to 200, and the rule still works. The
+server log then has `AIPlacementSpec: Unit count rule range above max of: 200`. No rule in
+the stock AI or in Queller goes above it.
 
 ### How a site is chosen
 
@@ -3440,7 +3448,7 @@ AI or in Queller goes above it.
   footprint, plus `buffer`. For a building 10 wide at a base of radius 150 that is 2,401
   places with `buffer` 0, and 729 with `buffer` 5.
 - **Some places are dropped for good:** those on unsuitable ground, on a control point, or
-  on a metal or energy spot. For orbital buildings only control points are.
+  on a metal or energy spot. For orbital buildings no place is dropped.
 - **The AI scans the rest in turn,** at most two lists for a base at a time, each base
   about every two seconds, and each list again every 30 seconds. An Inactive base is not
   scanned. A list is empty until its first scan, so an item with a new footprint or
@@ -3476,7 +3484,7 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It is checked at each candidate site, separately from the Active-base check. It adds up
   every remembered enemy whose [reach](#what-reads-reach) for that type overlaps a circle
   of `radius` around the site. Each counts at its full value, also when the unit stands
-  far outside the circle.
+  far outside the circle (both sentences: `Read (source)`).
 - It can name any influence type.
 - With the stock values - `AntiSurface`, radius 10, less than 50 - it rarely changes
   anything for an ordinary fabber, whose base had no `AntiSurface` threat seconds ago.
@@ -3488,8 +3496,8 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - It is used only if `radius` is above 0 and `compare_type` is a known name.
 - The filtered list of sites is rebuilt when a fabber asks for it and it is at least five
   to six seconds old. If the entry has `unit_count_rules` it can be older, because only
-  one such list on a planet is rebuilt in each sim tick. Threat and unit counts are not
-  read again between rebuilds, nor when the site is taken.
+  one such list on a planet is rebuilt in each sim tick (`Read (source)`). Threat and unit
+  counts are not read again between rebuilds, nor when the site is taken.
 - In a factory build `CanFindPlaceToBuild` always fails, so the rule never comes into
   play there.
 
@@ -4661,20 +4669,20 @@ on which planet.
 
 Error strings worth grepping a server log for:
 
-| String                                                  | Means                                            |
-| ------------------------------------------------------- | ------------------------------------------------ |
-| `Failed to load AI Config file!`                        | no `ai_config.json` at this `ai_path`            |
-| `AIBuildSpecList: Invalid format in `                   | a malformed build list                           |
-| `BuildCondition: Unknown condition type: %s`            | a `test_type` typo                               |
-| `BuildCondition: Unknown comparison type: %s`           | a bad `compare0`/`compare1`                      |
-| `BuildCondition: Unknown influence type %s`             | a bad threat layer name                          |
-| `BuildCondition: Unknown alliance type %s`              | a bad `alliance` in a placement rule             |
-| `Friendly name %s did not resolve to a singlular spec.` | a `unit_types` set used where one spec is needed |
-| `PlatoonManager: Unknown task type %s.`                 | a bad `task_type`                                |
-| `PlatoonTemplateSpecList: invalid format!`              | a malformed `platoon_templates` file             |
-| `PlatoonTemplateSpecList: invalid item found for `      | a malformed slot inside a template               |
-| `PlatoonTemplateSpecList: No units specified for `      | a template with an empty or missing `units`      |
-| `active count higher than instance count`               | an `instance_count` was exceeded                 |
+| String                                                  | Means                                                                                               |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Failed to load AI Config file!`                        | no `ai_config.json` at this `ai_path`                                                               |
+| `AIBuildSpecList: Invalid format in `                   | a malformed build list                                                                              |
+| `BuildCondition: Unknown condition type: %s`            | a `test_type` typo                                                                                  |
+| `BuildCondition: Unknown comparison type: %s`           | a bad `compare0`/`compare1`                                                                         |
+| `BuildCondition: Unknown influence type %s`             | a bad threat layer name                                                                             |
+| `BuildCondition: Unknown alliance type %s`              | a bad `string0` on `UnitCountAroundBase`; a placement rule logs nothing                             |
+| `Friendly name %s did not resolve to a singlular spec.` | a `unit_types` set used where one spec is needed                                                    |
+| `PlatoonManager: Unknown task type %s.`                 | a bad `task_type` in a platoon item, or a bad `string0` on `OnTaskType`; a fabber item logs nothing |
+| `PlatoonTemplateSpecList: invalid format!`              | a malformed `platoon_templates` file                                                                |
+| `PlatoonTemplateSpecList: invalid item found for `      | a malformed slot inside a template                                                                  |
+| `PlatoonTemplateSpecList: No units specified for `      | a template with an empty or missing `units`                                                         |
+| `active count higher than instance count`               | an `instance_count` was exceeded                                                                    |
 
 Note the engine's own typos - `singlular`, and `did not resolved` in a message of the builds
 before 124761, `One or both metal extractor names did not resolved to a spec. This is bad!`
