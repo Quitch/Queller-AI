@@ -1132,7 +1132,9 @@ fabbers from other work, because only one or two spots are open at any time.
 together](#when-the-ai-founds-a-new-base), so a base with one extractor and one empty energy
 spot has half of its spots free. If the item for the energy building asks for a need of
 energy, the spot stays empty until there is one. The spot also counts when only a later unit
-of the army can build on it, by the rule under **Energy spots** above.
+of the army can build on it, by the rule under **Energy spots** above. The dev team confirmed
+the cause on 2027-01-01. The release of that day (124756) counts the same way, but puts no
+energy spots on generated planets.
 
 **Tested:** on Steam's `labs` build 124763, on 2027-01-01, with stock's Absurd and the
 Geothermal Plant, for 400 seconds. The last two rows need a mod that changes only who can
@@ -1190,7 +1192,9 @@ base's rally points, on land and in deep water. So a base that is filling up is 
 of space by this measure, although small buildings still fit. In the same way, one item with
 a large footprint or a large `buffer` can make the AI found bases. Once a crowded base has
 no free area on land for a rally point, and no other base has one either,
-`CanDeployLandFromBase` is false until one is free (dev team, 2026-12-30, PA bug 2623).
+`CanDeployLandFromBase` is false until one is free (dev team, 2026-12-30, PA bug 2623). That
+holds from when the AI knows a place to attack, and on a mirrored map from the start.
+Before that, the condition is true on any other planet with land.
 
 **It wants a base for spots** unless one usable base has at least half of its kept spots
 free, metal and energy counted together ([also when it has no use for the
@@ -1731,8 +1735,10 @@ that factory is finished. From then on:
 **A fabber does not turn back when enemies appear on its way** (PA bug 2708). **`Read
 (source).`** The AI weighs the known threat once, when it plans the route, and only for a site
 more than 1.5 base radii away. After that the fabber goes on, whatever the AI sees. `AreaBuild`
-and `BuilderAssist` weigh no threat at all. **Tested:** on Steam's `labs` build 124763, on
-2026-12-31, with four bot fabbers and free metal 474 away, three games each:
+and `BuilderAssist` weigh no threat on the way at all. An item's own [`threat`
+rule](#the-threat-rule-and-canfindplacetobuild) is a separate check of the site, near or far,
+when the site is picked. **Tested:** on Steam's `labs` build 124763, on 2026-12-31, with four
+bot fabbers and free metal 474 away, three games each:
 
 - Three laser towers that stood there before the fabbers left cost no fabber. The AI founded
   one base fewer, and built nothing there.
@@ -3868,9 +3874,11 @@ weapon looks at the target in the same way. On the target, allies count only thr
 value of the AI's side, as above. On the launched planet nothing looks at them.
 
 **The AI does not react to an enemy's engines before the planet flies** (PA bug 2710).
-**`Read (source).`** Then it can only leave the target. An engine has a high economy value,
-so attacks and nukes prefer it, but only on a planet where they already go. So an AI that
-wants to stop one needs units on that planet before.
+**`Read (source).`** Then it can only leave the target. An engine has a high economy value, but
+that alone sends nothing to its planet. Attacks can pick it only on a planet where the units
+already are. A nuke can hit it on another planet, if the AI knows of it and its place is the one
+that [is judged there](#how-a-nuke-picks-its-target). So an AI that wants to stop an engine
+needs units on that planet before, or loaded launchers and a view of the planet.
 
 The wait for the Commander looks only at the launched planet and the target, and none of the
 [build condition types](engine-vocabulary.md#build-condition-types) names the course. So where the
@@ -5636,8 +5644,7 @@ before. The rows with PA bugs 2703 and 2704, on the focus, were found here too. 
 build 124763 showed both on 2026-12-31, and both were reported the same day. The dev team
 then found the cause of both on `main` too. The rows after them, and those with PA bugs 2686
 and 2711, were found here too, on 2026-12-31 and 2027-01-01, except for PA bugs 2618 and
-2707, which the dev team found. "Filed here" means that this mod's maintainers filed the
-defect and the dev team has not answered yet.
+2707, which the dev team found.
 
 | Area           | Defect                                                                                                                                                                                                                                   | Said logged |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -5669,7 +5676,7 @@ defect and the dev team has not answered yet.
 | Conditions     | `AllMetalSpotsFull` stays false when every spot has the AI's own advanced extractor (PA bug 2459). From build 124761, only on an entry for a building that needs no metal spot.                                                          | yes         |
 | Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot (PA bug 2459).                                                                                           | yes         |
 | Expansion      | The place for a base is picked by its spots, water ones too. With only land fabbers such a base is full at once, so the AI founds one base after the other (PA bug 2711).                                                                | yes         |
-| Expansion      | An empty energy spot [holds back new bases](#a-bases-metal-and-energy-spots) as an empty metal spot does, also when the AI does not want the energy (PA bug 2730).                                                                       | filed here  |
+| Expansion      | An empty energy spot [holds back new bases](#a-bases-metal-and-energy-spots) as an empty metal spot does, also when the AI does not want the energy (PA bug 2730).                                                                       | yes         |
 | Conditions     | Amphibious and hover fabbers don't count as able to reach a spot under water (PA bug 2138).                                                                                                                                              | yes         |
 | Conditions     | Spots on land count as free when the army has only naval fabbers (PA bug 2137).                                                                                                                                                          | yes         |
 | Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                                                                       | yes         |
@@ -5689,7 +5696,7 @@ defect and the dev team has not answered yet.
 | Focus          | Nukes do not use the focus. [Their order of places](#how-a-nuke-picks-its-target) gives that army no extra value, so nukes and attacks can go to different enemies (PA bug 2704).                                                        | yes         |
 | Crossing       | Land units all go to the planet with the highest focus priority, which can be one where the AI is ahead, while a planet that it is losing gets none (PA bug 2700).                                                                       | yes         |
 | Orbital attack | The AI asks for no orbital units on a gas giant where it has no base (PA bug 2702).                                                                                                                                                      | yes         |
-| Orbital attack | An Artemis, and sometimes an Omega, [stops just out of range](#orbital-units-sent-to-another-planet) of an orbital unit that stands still, and never fires (PA bug 2729).                                                                | filed here  |
+| Orbital attack | An Artemis, and sometimes an Omega, [stops just out of range](#orbital-units-sent-to-another-planet) of an orbital unit that stands still, and never fires (PA bug 2729).                                                                | yes         |
 | Base threat    | One enemy unit at a main base calls every land unit in the pool (PA bug 2709).                                                                                                                                                           | yes         |
 | Base threat    | An attack platoon with one anti-air unit is not called back against a ground attack (PA bug 2663), and one near an outer base is called only against a very weak one (PA bug 2664).                                                      | yes         |
 | Base threat    | The response waits for a structure that was destroyed out of the AI's sight (PA bug 2665).                                                                                                                                               | yes         |
