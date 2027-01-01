@@ -1,0 +1,20 @@
+{
+  "Q-Random": {
+    "message": "Q-隨機"
+  },
+  "Q-Uber Air": {
+    "message": "Q-超人（空軍）"
+  },
+  "Q-Uber Land": {
+    "message": "Q-超人（地面）"
+  },
+  "Q-Uber Orbital": {
+    "message": "Q-超人（軌道）"
+  },
+  "Q-Uber Platoon": {
+    "message": "Q-超人（排）"
+  },
+  "Q-Uber Random": {
+    "message": "Q-超人（隨機）"
+  }
+}

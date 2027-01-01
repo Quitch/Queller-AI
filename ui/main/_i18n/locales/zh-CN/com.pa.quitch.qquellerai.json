@@ -1,0 +1,17 @@
+{
+  "Q-Random": {
+    "message": "Q-随机"
+  },
+  "Q-Uber Air": {
+    "message": "Q-Uber 空军"
+  },
+  "Q-Uber Land": {
+    "message": "Q-Uber 陆军"
+  },
+  "Q-Uber Orbital": {
+    "message": "Q-Uber 轨道"
+  },
+  "Q-Uber Random": {
+    "message": "Q-Uber 随机"
+  }
+}

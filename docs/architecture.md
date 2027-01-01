@@ -16,6 +16,7 @@ here states a number.
 ```text
 modinfo.json                                    entry point
 ui/mods/com.pa.quitch.qquellerai/new_game.js    registers the personalities in the lobby
+ui/main/_i18n/locales/<lang>/                   lobby names that the game does not translate
 pa/ai_queller/q_casual/                         one complete AI tree per difficulty
 pa/ai_queller/q_bronze/
 pa/ai_queller/q_silver/
@@ -35,9 +36,9 @@ Two properties of that list are load-bearing:
 difficulties run the base game's tree, unmodified, exactly as they would without this
 mod installed.
 
-**The mod ships no locale files, and must not start.** See the Localisation section of
-`CLAUDE.md` - a mod that supplies one file into a locale directory wins that whole
-directory and collapses the base game's strings for it.
+**The locale files only add names.** Each is called `com.pa.quitch.qquellerai.json`. A file
+with the name of one of the game's would replace that whole file, and the game would show
+every text in it in English. See the Localisation section of `CLAUDE.md`.
 
 ## 2. The relationship with the base install
 

@@ -47,7 +47,7 @@ npm run validate:schema       # pa/ai_queller/**: shapes, key whitelists, enum v
 npm run validate:refs         # cross-references: to_build/builders/condition targets, conditions about another unit than the entry's, tags, unit_map parity
 npm run validate:conditions   # build_conditions branches that cannot affect the outcome
 npm run validate:docs         # docs/ freshness and cross-references
-npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, placement rules that match no unit, shadow coverage - needs the base game, skips without it
+npm run validate:base-install # spec_ids, unit types, map features, Commander builders, zero-count boolean, placement rules that match no unit, shadow coverage, lobby names - needs the base game, skips without it
 npm test                      # node --test (the four AI-data validators, plus unit tests for the scanner, the release edits, the threat table and the match runner)
 npm run refresh:vocabulary    # regenerate the engine enum snapshot after a PA patch
 npm run refresh:inventory     # regenerate docs/tier-inventory.md after a pa/** change
@@ -316,7 +316,9 @@ walks two real build entries end to end. What follows is only what bites while e
 modinfo.json                    entry point; scenes.new_game -> the one UI script
 ui/mods/com.pa.quitch.qquellerai/new_game.js
                                 registers the qXxx personalities in the lobby
-                                (the only file under ui/ - see "Localisation")
+ui/main/_i18n/locales/<lang>/com.pa.quitch.qquellerai.json
+                                the names that the game does not translate
+                                (see "Localisation")
 pa/ai_queller/q_{casual,bronze,silver,gold,platinum,uber}/
                                 one complete AI tree per difficulty
 images/                         badges used by README.md, plus the mod icon
@@ -456,33 +458,40 @@ checks pass, and that picks from every personality whose `ai_path` starts with
 `/pa/ai_queller/`, so it finds every one registered here. `qRandom` samples all non-Uber
 difficulties plus _one_ sampled Uber variant, deliberately, so Uber is not oversampled.
 
-### Localisation — never ship `ui/main/_i18n/locales/`
+### Localisation
 
-The mod ships **no** locale files, and must not start. `new_game.js` is the only file
-under `ui/`.
+`new_game.js` gives each personality a `!LOC:` name. The game looks it up in one table per
+language, which it builds from every file in `ui/main/_i18n/locales/<lang>/`. Its own
+`queller.json` there translates most of the names. `com.pa.quitch.qquellerai.json`, which
+this mod adds to each folder, holds only the names that the game lacks.
 
-PA's native locale scanner binds each locale _directory_ to a single mount, so a mod
-that supplies one wins it outright and the base game's ~53 files for that locale never
-load. Verified by CDP repro: a mod shipping a single file into `en/` collapsed
-`i18n_data.strings["en-US"]` from 3182 keys to 2. The symptom is silent for English
-authors — a miss returns the key, which _is_ the English source string — so only
-non-English players see the whole UI revert to English. Full write-up:
-`~/.claude/plans/pa-i18n-locale-shadowing.md`.
+- **Only a server mod can do this.** The same files in a client mod, as a folder or as a
+  zip, replace the game's whole folder for that language: on labs 124763 the zh-CN table
+  went from 3086 names and texts to the mod's own few, and the rest of the UI fell back to
+  English. In a server mod, every one of the game's own stayed, as a folder and as a zip.
+- **Never give a file the name of one of the game's**, such as `queller.json`. It replaces
+  that whole file, and every text in it shows in English, with no error.
+- **Never add a name that the game has.** Which of the two then shows is not defined (on
+  labs 124763 it was the game's). Report a wrong translation to the developers.
 
-This repo used to carry `ui/main/_i18n/locales/{no,pt-BR,sv,tr-TR}/queller.json`,
-community translations for the four locales where the base install ships `{}` for
-`queller.json` (every other locale has real translations from PA Inc's professional
-translation project). They were removed once the mount-shadowing behaviour was
-confirmed. The only working route for new translations is to upstream them into the base
-install's `queller.json`, as GW-AI-Overhaul does with `gw-overhaul.json`.
+A new or renamed personality needs its name in every folder, unless the game has it.
+`validate:base-install` fails on a name with no translation, on two names that show the
+same, and on a file that replaces one of the game's. It warns when the game has added a
+name that is here too. The wording:
 
-Display names in `new_game.js` are `!LOC:` strings resolved against that base bundle, so
-a new personality is translatable only if the base install already holds its exact key,
-in that exact casing. The removed files had drifted well out of sync — they still carried
-`Q-Uber Aggressive`, `Q-Uber Naval` and `Q-Uber Neural` (long-deleted personalities) and
-were missing `Q-Uber Land`, `Q-Uber Platoon`, `Q-Uber Turtle`, `Q-Random` and
-`Q-Uber Random` — which is the drift to expect from any translation the mod cannot
-itself carry.
+- **The word** is the one in the game's `ai-personalities.json` for the same `AIP` name
+  (`AIP Air`), or in GW-AI-Overhaul's translations if that has none (Platoon), so that all
+  the mods use one word.
+- **The form** is that of the language's `queller.json`: `Q-우버 …`, `Q-超人（…）`. It has
+  three forms in Russian, and these files use `Q-Uber: …`. Russian and Polish adjectives
+  are masculine, as its `Q-Casual` is in Russian and its `Q-Gold` in Polish.
+- **Two words differ on purpose.** Italian Random is `Aleatorio`, because the game's
+  `Q-Casual` is `Q-Casuale`, its word for Random. Spanish Orbital is `Orbital`, as in the
+  game's unit names, and not the `de órbita` of `AIP Orbital`.
+
+The game has none of the names in Norwegian, Brazilian Portuguese, Swedish, and Turkish.
+This repo's community files for them were removed in `2ea66ac6`. They lack some of today's
+names and hold three that no longer exist.
 
 ## Documentation
 

@@ -1,0 +1,17 @@
+{
+  "Q-Random": {
+    "message": "Q-무작위"
+  },
+  "Q-Uber Air": {
+    "message": "Q-우버 항공"
+  },
+  "Q-Uber Land": {
+    "message": "Q-우버 지상"
+  },
+  "Q-Uber Orbital": {
+    "message": "Q-우버 궤도"
+  },
+  "Q-Uber Random": {
+    "message": "Q-우버 무작위"
+  }
+}
