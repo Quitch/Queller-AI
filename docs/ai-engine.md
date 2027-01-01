@@ -1160,22 +1160,25 @@ empty for 21 seconds on average, counted from about 50 seconds on. Bases per gam
 | Geothermal Plant                                  | Games | At 200 s | At 300 s | At 400 s |
 | ------------------------------------------------- | ----- | -------- | -------- | -------- |
 | As shipped                                        | 36    | 6.6      | 9.5      | 14.0     |
-| No unit can build it                              | 28    | 8.7      | 11.7     | 14.6     |
+| It costs 10 metal                                 | 28    | 7.6      | 11.1     | 15.3     |
 | It costs 10 metal and makes nothing               | 20    | 7.2      | 10.2     | 13.9     |
 | Only an orbital fabber can build it               | 28    | 6.7      | 8.5      | 9.5      |
 | As shipped, with one more condition group (below) | 36    | 6.3      | 8.8      | 13.3     |
 
-- **A short wait costs about 1.5 bases at 300 seconds** (the third row against the second, standard
-  error 0.5). At 400 seconds the difference is within chance. The plant's own cost slows the AI too.
-- **A spot that stays empty costs five bases at 400 seconds** (the fourth row against the second,
-  standard error 0.6). So give the energy building an item that passes soon.
+- **A spot that stays empty costs about four bases at 400 seconds** (the fourth row against the
+  third, standard error 0.7). On one of the planets the AI stopped at five bases, against 14. So
+  avoid an item for the energy building that can fail for minutes.
+- **The metal for the plant slows the AI too.** With a plant for 10 metal it had 1.6 more bases at
+  300 seconds (the second row against the first, standard error 0.5). The shipped plant costs 1,000.
+  Whether it pays to build on each spot as soon as it is open was not tried.
 - **A condition group for bases whose only open spots are energy spots gave nothing measurable.** It
   had `DesireMetal`, `CanFindEnergySpotToBuild`, and `BaseHasEmptyMetalSpotForBasic` with `boolean`
   false. The spot was not empty for less time with it, probably because another group of the item
   had mostly passed first. For an AI that seldom wants energy it may help, which was not tried.
 
-On the seven other planets, the AI without a plant had 1.4 bases more at 400 seconds (standard error
-0.4), although no energy spot was in a base. What causes that is not known, so it could be chance.
+An AI that can't build the plant at all is no fair measure of the wait. It also had more bases on the
+seven planets where no base had an energy spot: 1.4 more at 400 seconds, standard error 0.4. The
+cause is not known.
 
 **What counts the planet's spots instead.** Energy spots count here as metal spots do, by
 the rule under **Energy spots** above. From build 124761 a planet's metal adds nothing to
