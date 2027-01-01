@@ -30,8 +30,7 @@ function loadPersonalities(mediaPath, tempFolder) {
     path.join(path.resolve(mediaPath), "server-script/thirdparty/lodash.js")
   );
   const page = {
-    // The deferred call is the greeting in the lobby chat.
-    _: Object.assign(Object.create(lodash), { defer: () => {} }),
+    _: lodash,
     api: { content: { usingTitans: () => true } },
     model: {},
   };
