@@ -408,9 +408,10 @@ others:
   that time, for example because of its economy conditions, they build nothing. A fabber
   that has no way to the build is held back as well (PA bug 2693). So is one whose build arm
   can't help with it, because of `can_only_assist_with_buildable_items` (below). The Exiles'
-  basic fabbers have such an arm, and can't help with an advanced fabber's builds. Both seen on
-  Steam's `labs` build 124763, on 2027-01-01: one did nothing when it was told to assist, and in
-  two games with a minimum most of them had no job. Give a minimum only to items for which that
+  basic fabbers have such an arm. Seen on Steam's `labs` build 124763, on 2027-01-01: one that
+  was told to assist with an anti-nuke launcher, which it can't build, did nothing. In two games
+  the share of them with a job fell from about a third to less than a tenth while a building
+  with a minimum went up that they can't build. Give a minimum only to items for which that
   is wanted, and make sure that a `BuilderAssist` item can pass at the same time. That does
   nothing for the fabbers that can't help.
 - **A `BuilderAssist` item should be the lowest item of its builders.** When it passes and
@@ -1866,7 +1867,8 @@ than that. The item passed about five times a second, the fabber got no order, a
 a lower priority never got its turn. With the same fabber at the middle of the base, the item
 passed once and was carried out. At 3 of 12 places a site past the limit worked. That the others
 had no route to their exact middle is `Inferred (behaviour)`, because the log does not show the
-site.
+site. `AreaBuild` is no way round here, as these buildings need no spot. Aircraft are one: none
+stalled at the same places.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
@@ -5570,8 +5572,8 @@ and 2711, were found here too, on 2026-12-31 and 2027-01-01, except for PA bugs 
 | Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                                                                             | yes         |
 | Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                                                                 | yes         |
 | Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                                                                       | yes         |
-| Fabber builds  | An item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a site whose middle it can't stand on, such as a spot with the AI's own basic extractor (PA bug 2403).                | yes         |
-| Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore.                                                                                                      | read here   |
+| Fabber builds  | An advanced extractor item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a spot with the AI's own basic one (PA bug 2403).                                                  | yes         |
+| Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore. [Tested here](#areabuild-and-the-advanced-extractor) for other buildings.                            | read here   |
 | Crossing       | A fabber whose move to another planet finds no planet or no landing place as it starts gets no further work (PA bug 2654).                                                                                                               | yes         |
 | Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                                                                          | yes         |
 | Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                                                                       | yes         |
