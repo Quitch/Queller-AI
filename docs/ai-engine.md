@@ -1092,12 +1092,11 @@ two-player games of five minutes or longer on Headwind, where the metal near the
 under water.
 
 - 34 armies moved their main base before the Commander's first build check. All of them
-  had 3 to 10 extractors at five minutes. All ran with a `per_expansion_delay` of 0, the
-  engine's default.
+  had 3 to 10 extractors at five minutes. All ran without a `per_expansion_delay`.
 - 15 armies had not moved it by the end of the game. 12 of them had no extractor at five
   minutes, and the other 3 had opened with an air factory. 12 of the 15 ran with a long
   `per_expansion_delay`, which leaves no second base to move to that early.
-- The 3 of the 15 that ran with a delay of 0 had founded other bases. They opened with a
+- The 3 of the 15 that ran without that delay had founded other bases. They opened with a
   bot factory and had no extractor at five minutes. One of them had `debug` on a probe of
   the metal tests: its main base had no open spot in any of the Commander's 24 checks,
   while another of its bases had one.
