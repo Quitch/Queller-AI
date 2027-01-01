@@ -15,6 +15,7 @@ const path = require("node:path");
 const {
   conditionsOf,
   loadTiers,
+  lobbyNames,
   runAsScript,
   toPosix,
   unitTypeExpressions,
@@ -708,13 +709,92 @@ function checkShadowCoverage(mediaPath, findings, shippedRoot = SHIPPED_ROOT) {
   );
 }
 
+const LOCALES = "ui/main/_i18n/locales";
+const SHIPPED_LOCALES = path.join(__dirname, "..", "..", LOCALES);
+
+// key -> text, over every file in one language's folder.
+function messagesIn(folder) {
+  const messages = new Map();
+  for (const file of walk(folder).filter((f) => f.endsWith(".json"))) {
+    const entries = JSON.parse(
+      fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")
+    );
+    for (const [key, entry] of Object.entries(entries)) {
+      messages.set(key, entry.message);
+    }
+  }
+  return messages;
+}
+
+// The game merges the files of every mount in a language's folder, so a file of our own
+// adds names to the game's. All of these faults are silent in the game: a name with no
+// translation shows in English, and a file that has the name of one of the game's takes
+// its place, so every text in that one shows in English.
+function checkLobbyNames(
+  mediaPath,
+  findings,
+  shippedRoot = SHIPPED_LOCALES,
+  names = lobbyNames()
+) {
+  const languages = fs.readdirSync(shippedRoot);
+  let added = 0;
+  for (const language of languages) {
+    const at = `${LOCALES}/${language}`;
+    const stock = path.join(mediaPath, LOCALES, language);
+    if (!fs.existsSync(stock)) {
+      findings.error(at, "is not one of the base game's languages");
+      continue;
+    }
+    const stockFiles = fs.readdirSync(stock).map((f) => f.toLowerCase());
+    for (const file of fs.readdirSync(path.join(shippedRoot, language))) {
+      if (stockFiles.includes(file.toLowerCase())) {
+        findings.error(
+          `${at}/${file}`,
+          "replaces the base game's whole file of that name - rename it"
+        );
+      }
+    }
+    const game = messagesIn(stock);
+    const ours = messagesIn(path.join(shippedRoot, language));
+    added += ours.size;
+    for (const key of ours.keys()) {
+      if (!names.includes(key)) {
+        findings.error(at, `translates "${key}", which is not a lobby name`);
+      } else if (game.has(key)) {
+        findings.warn(
+          at,
+          `translates "${key}", which the base game now does - remove it here`
+        );
+      }
+    }
+    const shown = new Map();
+    for (const name of names) {
+      const text = game.get(name) || ours.get(name);
+      if (!text) {
+        findings.error(at, `has no translation of "${name}"`);
+      } else if (shown.has(text)) {
+        findings.error(
+          at,
+          `shows "${shown.get(text)}" and "${name}" as the same name, "${text}"`
+        );
+      } else {
+        shown.set(text, name);
+      }
+    }
+  }
+  findings.note(
+    `${names.length} lobby name(s) checked in ${languages.length} language(s); ` +
+      `${added} translation(s) come from this mod`
+  );
+}
+
 function run(findings) {
   const mediaPath = findBaseInstall(process.argv[2]);
   if (!mediaPath) {
     findings.note(
       "SKIPPED - no base game install found. Pass its media folder as an argument " +
         "or set $PA_MEDIA_PATH to run the spec_id, unit-type, map-feature, Commander-builder, " +
-        "zero-count, placement-rule, and shadow-coverage checks."
+        "zero-count, placement-rule, shadow-coverage, and lobby-name checks."
     );
     return "skipped";
   }
@@ -730,11 +810,13 @@ function run(findings) {
   checkZeroCountBoolean(tiers, mediaPath, installs, findings);
   checkCountRuleMatches(tiers, mediaPath, installs, findings);
   checkShadowCoverage(mediaPath, findings);
+  checkLobbyNames(mediaPath, findings);
   return `against ${mediaPath}`;
 }
 
 module.exports = {
   checkCountRuleMatches,
+  checkLobbyNames,
   checkPlacementFeatures,
   checkSpecIds,
   checkShadowCoverage,
