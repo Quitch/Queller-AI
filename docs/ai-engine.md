@@ -407,10 +407,12 @@ others:
 - **So a minimum can leave fabbers idle.** If their `BuilderAssist` item does not pass at
   that time, for example because of its economy conditions, they build nothing. A fabber
   that has no way to the build is held back as well (PA bug 2693). So is one whose build arm
-  can't help with it, because of `can_only_assist_with_buildable_items` (below). **Tested:** on
-  Steam's `labs` build 124763, on 2027-01-01. Give a minimum only to items for which that is
-  wanted, and make sure that a `BuilderAssist` item can pass at the same time. That does nothing
-  for the fabbers that can't help.
+  can't help with it, because of `can_only_assist_with_buildable_items` (below). The Exiles'
+  basic fabbers have such an arm, and can't help with an advanced fabber's builds. Both seen on
+  Steam's `labs` build 124763, on 2027-01-01: one did nothing when it was told to assist, and in
+  two games with a minimum most of them had no job. Give a minimum only to items for which that
+  is wanted, and make sure that a `BuilderAssist` item can pass at the same time. That does
+  nothing for the fabbers that can't help.
 - **A `BuilderAssist` item should be the lowest item of its builders.** When it passes and
   there is nobody to help, the fabber picks it again at once and never gets to the items
   below (PA bug 2692).
@@ -535,7 +537,8 @@ bases are tried:
   **Seen in games,** on build 124761, on 2026-12-31. On a planet that a transport had just
   reached, the teleporter's item stood above those of the basic factories, and all of them asked
   for room. The fabber mostly began a factory all the same. So a priority alone puts nothing
-  before the first factory of a new base. A condition on the factory's item does.
+  before the first factory of a new base. A condition on the factory's item that asked for a
+  Commander or a teleporter on its planet nearly always did.
 
 - **A Commander tries the main base only, unless
   [`AloneOnPlanet`](engine-vocabulary.md#build-condition-types) is true for the planet.**
@@ -718,8 +721,9 @@ planet. Nobody has looked at the places on the screen.
   points stayed at 0, so [an orbital attack](#orbital-units-sent-to-another-planet) did not start
   there.
 - **An air fabber gets out anywhere. Tested** on build 124761, on 2026-12-29, in four recorded
-  games. By its unit spec the transport carries `(Mobile & Land) | (Fabber & (Air | Naval))`. In
-  17 trips no air fabber stayed aboard for more than about 20 seconds, also on the planets where
+  games with a Legion army. By their unit specs, the basic orbital transports of the base game,
+  Legion, and the Bugs carry `(Mobile & Land) | (Fabber & (Air | Naval))`. In 17 trips no air
+  fabber stayed aboard for more than about 20 seconds, also on the planets where
   land fabbers do. So where a planet has water or lava, name air fabbers as the builders of the
   transport item.
 - **The pickup can fail.** In one of those four games, the first four pairs of transport and
@@ -1562,9 +1566,9 @@ base, not to the enemy. At the base it is ordered to attack the known enemy with
 `AntiSurface` that its weapons can hit, whether or not it can get there. So a ship that no
 land unit can reach holds the army, and the platoon does not end early. At a base farther
 away the units go only if they match the threat and have a route, so a fleet there need
-not take them. Seen on build 124758, on 2026-12-28, with `debug` on: the land attack
-entries failed on `UnitPoolCount` in nearly every check, because the units were not in the
-pool.
+not take them. A game on build 124758, on 2026-12-28, agrees: the enemy had ships, and the
+land attack entries failed on `UnitPoolCount` in nearly every check, because the units were
+not in the pool. It does not rule out that enemy land or air units near a base did a part of it.
 
 `PlanetHighestEnemyArmyThreatRatio` with `Naval` for both strings compares the
 strongest enemy army's surface ships with one's own. To a side without any it gives 2 as
@@ -1853,7 +1857,16 @@ gives up for any site more than 1.5 base radii from the fabber whose exact middl
 fabber can't stand on, though it could build there from the edge. Metal in water close to
 the shore is such a site for a land fabber, and a spot on land is one for a ship.
 `AreaBuild` avoids it for every building that needs a spot, because it does not ask for
-the route. Only the case of the advanced extractor has been tested.
+the route.
+
+**Tested for other buildings:** on Steam's `labs` build 124763, on 2027-01-01, with one ground
+fabber on a moon of radius 250, where 1.5 base radii are 150. It stalled on a laser tower, an
+energy plant, and a teleporter, at places where every site that it could use was farther away
+than that. The item passed about five times a second, the fabber got no order, and an item with
+a lower priority never got its turn. With the same fabber at the middle of the base, the item
+passed once and was carried out. At 3 of 12 places a site past the limit worked. That the others
+had no route to their exact middle is `Inferred (behaviour)`, because the log does not show the
+site.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
@@ -2421,6 +2434,8 @@ paused four or five times.
   radii (above) may be the reason. It was not measured.
 - **So build an extractor first.** It stands within seconds, and a teleporter takes 22 seconds
   of the fabber's work.
+- **The point was not enough for Legion's lasers.** In five of six games it was there, and they
+  still shot next to nothing in most of them. Why is not known.
 
 **One scout satellite can spend a whole game between planets.** Seen on 2026-12-24, in six
 of eight recorded games against Q-Uber. Harrow had one Arkyd, and a build with
@@ -2438,8 +2453,8 @@ it on arrival and keeps it there.
 
 **A strike group stays on the first planet that asks for it.** The attack item there takes its
 units before an item with `TransferOrbitalToPlanet` finds enough of them in the pool. Seen on
-2026-12-25, in six games to 1,700 seconds. What sent them on was a second such item, which took
-a single unit and ranked above the attack item.
+2026-12-25, in six games to 1,700 seconds. What sent them on was a second such item, only for
+planets without a Commander on them, which took a single unit and ranked above the attack item.
 
 ### Tasks for scouts, artillery, and single units
 
@@ -3890,8 +3905,8 @@ that a script put on the moon, against an idle enemy.
   So a building that must fit can have a second item with a smaller `buffer`.
 - **`CanFindPlaceToBuild` can pass for ever there, with nothing built.** In the same test it
   passed for a hovering fabber at every check for 200 seconds, at eight of the twelve places.
-  Nothing was begun, and no item below got its turn. No aircraft got stuck like that. Why is not
-  known.
+  Nothing was begun, and no aircraft got stuck like that. This looks like [the stall of ground
+  fabbers](#areabuild-and-the-advanced-extractor) at a site more than 1.5 base radii away.
 
 In whole games this looks like idle fabbers at a base that is Active. So test an item for a
 large building on the moon that it is meant for. Where there is no room, everything built
@@ -5555,7 +5570,7 @@ and 2711, were found here too, on 2026-12-31 and 2027-01-01, except for PA bugs 
 | Crossing       | A platoon at a teleporter waits for the link and the power with no time limit (PA bug 1503).                                                                                                                                             | yes         |
 | Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                                                                 | yes         |
 | Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                                                                       | yes         |
-| Fabber builds  | An advanced extractor item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a spot with the AI's own basic one (PA bug 2403).                                                  | yes         |
+| Fabber builds  | An item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a site whose middle it can't stand on, such as a spot with the AI's own basic extractor (PA bug 2403).                | yes         |
 | Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore.                                                                                                      | read here   |
 | Crossing       | A fabber whose move to another planet finds no planet or no landing place as it starts gets no further work (PA bug 2654).                                                                                                               | yes         |
 | Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                                                                          | yes         |
