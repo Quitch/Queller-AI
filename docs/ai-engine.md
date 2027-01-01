@@ -1364,10 +1364,11 @@ one, and a negative `instance_count` has no limit.
 platoon takes its units out of the pool, but `UnitPoolCount` and the attack tests keep
 their last result [for up to two seconds](#how-conditions-are-evaluated). In that time the
 entry can form one more platoon at each update, from whatever is left, if that is enough
-for the template and its other conditions still pass. So where every row is optional, and one row takes a support unit by
-`max_count`, a support unit that is left can become a platoon of its own. Three things
-stop that: a `min_count` of 1 or more in a row that every platoon needs, a `percent` in
-place of the support row's `max_count`, and an `instance_count` of 1.
+for the template and its other conditions still pass. So where every row is optional, and
+one row takes a support unit by `max_count`, a support unit that is left can become a
+platoon of its own. Three things stop that: a `min_count` of 1 or more in a row that every
+platoon needs, a `percent` in place of the support row's `max_count`, and an
+`instance_count` of 1.
 
 **Tested (build 124763, headless, 2027-01-01):** two teleport entries asked for five units
 in the pool, and did not count Wards. Every row of their templates was optional, and one
@@ -3788,12 +3789,12 @@ reads reach](#what-reads-reach). Three consequences:
   structure whose reach touches the base keeps it there until its spot is seen again.
 - **The presence tests count harmless units too.** They pass on remembered threat above
   zero or on any remembered enemy unit of a matching type, so a factory counts, and so
-  does a radar contact the AI has never identified. An extractor, an
-  energy plant, and storage don't: they have `Economy` value only, and none of the types
-  `Land`, `Air`, and `Naval`. **Tested (build 124763, headless, 2027-01-01):** one enemy
-  building stood about 50 from the AI's energy plants, and the AI knew of it. With a metal
-  extractor, a basic energy plant, or metal storage, `EnemyPresenceOnPlanet` stayed false.
-  With a teleporter or a Bot Factory, it was true.
+  does a radar contact the AI has never identified. An extractor, an energy plant, and
+  storage don't: they have `Economy` value only, and none of the types `Land`, `Air`, and
+  `Naval`. **Tested (build 124763, headless, 2027-01-01):** one enemy building stood about
+  50 from the AI's energy plants, and the AI knew of it. With a metal extractor, a basic
+  energy plant, or metal storage, `EnemyPresenceOnPlanet` stayed false. With a teleporter
+  or a Bot Factory, it was true.
 - **`AloneOnPlanet` uses a separate list of the other armies.** The list holds every army
   that is not friendly, neutral ones too. An army comes off it only when it has nothing
   remembered with land, air or naval value and the AI's intel over the whole planet is
