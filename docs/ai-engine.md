@@ -1119,12 +1119,14 @@ unfinished building counts too. If the fabber is lost before it starts, the spot
 **`Read (source).`** So an item that passes soon keeps the wait short. **Tested:** in 12 games with
 the stock files, the AI founded 3 to 9 more bases while the plant was being built.
 
-**Tested on generated planets:** on the same build and day, with stock's Absurd on four planets
-of the stock systems, in 20 games or more for each figure. With the stock files the spot was empty
-for 21 seconds on average, counted from about 50 seconds on. Two mods show what a longer wait does.
-In one the plant cost 10 metal and made no energy, and the AI had 13.9 bases at 400 seconds. In the
-other only an orbital fabber could build it, so the spot stayed empty, and it had 9.5. So avoid an
-item for the energy building that can fail for minutes.
+**Tested on generated planets:** on the same build and day, with stock's Absurd on 11 planets
+of the stock systems. On four of them a base had an energy spot within 400 seconds, and the
+figures are from those four, each from 20 games or more. With the stock files the spot was
+empty for 21 seconds on average, counted from about 50 seconds on, and the AI had 14.0 bases at
+400 seconds. In a mod where only an orbital fabber could build the plant, the spot stayed
+empty, and the AI had 9.5. The fair comparison for that is a mod with a plant for 10 metal that
+makes no energy, because the AI pays next to nothing for a plant there either: 13.9. So avoid
+an item for the energy building that can fail for minutes.
 
 **What counts the planet's spots instead.** Energy spots count here as metal spots do, by
 the rule under **Energy spots** above. From build 124761 a planet's metal adds nothing to
@@ -1845,11 +1847,12 @@ fabber on a moon of radius 250, where 1.5 base radii are 150. It stalled on a la
 energy plant, and a teleporter, at places where every site that it could use was farther away
 than that. The item passed about five times a second, the fabber got no order, and an item with
 a lower priority never got its turn. With the same fabber at the middle of the base, the item
-passed once and was carried out. Some sites past the limit do work: at 3 of 12 other places the
-tower was built on one at the first attempt. That the sites that failed had no route to their
-exact middle is `Inferred (behaviour)`, because the log does not show the site. `AreaBuild` is
-no way round here, as these buildings need no spot. Aircraft are one: none stalled at the same
-places.
+passed once and was carried out. A site past the limit can work, though. At 12 other places a
+rule left only sites farther than that. Six had none. At the other six the AI built the tower,
+at one of them only after it had stalled for about 25 seconds. That the sites of a stall have
+no route to their exact middle is `Inferred (behaviour)`, because the log does not show the
+site. `AreaBuild` is no way round here, as these buildings need no spot. Aircraft are one: none
+stalled at the same places.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
