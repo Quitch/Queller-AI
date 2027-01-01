@@ -284,13 +284,15 @@ TITANS does not override it - there is no `pa_ex1/ai/ai_config.json`.
   minutes after that. Scouts and orbital fabbers stop too, so AIs on separate planets may
   never find each other (PA bug 1499).
 - **What goes on: fabbers, so a Titan that a fabber builds is not stopped, and nuke and
-  anti-nuke launchers.** The dev team's answer of 2026-12-28 says that each stored missile
-  counts toward the cap (PA bug 1774). The source of builds 124756 and 124762 does not
-  agree: the cap counts the army's units, and a stored missile is a projectile, which is
-  not one of them. A count in a build condition does not see it either. **Tested (build
-  124758, 2026-12-28):** a copy of Harrow with a cap of 150 had 165 to 167 mobile units
-  for 15 minutes, and only two were lost. Two launchers were loaded about 340 seconds
-  after their orders, against about 300 with a cap of 4,000.
+  anti-nuke launchers.** A stored missile does not count toward the cap, which counts the
+  army's units: a missile is a projectile. A count in a build condition does not see it
+  either. The dev team first said that it counts (PA bug 1774). It agreed with the source
+  and the second test below on 2027-01-01, and closed the bug. **Tested (build 124758,
+  2026-12-28):** a copy of Harrow with a cap of 150 had 165 to 167 mobile units for 15
+  minutes, and only two were lost. Two launchers were loaded about 340 seconds after their
+  orders, against about 300 with a cap of 4,000. **Tested (build 124763, 2026-12-31):** with
+  a cap of 12, a Commander, and 9 Ants, a factory built 3 more Ants in all three games, with
+  and without 12 loaded launchers. With 12 more Ants in their place it built none.
 
 **So limit the entries that build army units without end.** The cap is for the whole army, on
 all planets and over all entries, so the limits together must stay below it. `UnitCount` on a
@@ -350,9 +352,9 @@ Traps in that table:
 
 **`Read (source).`** More of them:
 
-- **A misspelt `task_type` in a fabber item is an ordinary build,** and so is a missing
-  one, with no log line. In a platoon item either one forms nothing, and `--ai-log` prints
-  `PlatoonManager: Unknown task type`.
+- **A misspelt `task_type` in a fabber item is an ordinary build,** and so is a missing one,
+  with no log line (PA bug 2154). In a platoon item either one forms nothing, and `--ai-log`
+  prints `PlatoonManager: Unknown task type`.
 - **An empty condition group never passes.** No `build_conditions` at all always passes.
 - **`"enabled": false` also frees the units that `builders` names,** which `priority` `0`
   does not.
@@ -400,17 +402,21 @@ others:
   and fabber items are compared with each other.
 - **So a minimum can leave fabbers idle.** If their `BuilderAssist` item does not pass at
   that time, for example because of its economy conditions, they build nothing. A fabber
-  that has no way to the build is held back as well. Give a minimum only to items for
-  which that is wanted, and make sure that a `BuilderAssist` item can pass at the same
-  time.
+  that has no way to the build is held back as well (PA bug 2693). Give a minimum only to
+  items for which that is wanted, and make sure that a `BuilderAssist` item can pass at the
+  same time.
 - **A `BuilderAssist` item should be the lowest item of its builders.** When it passes and
   there is nobody to help, the fabber picks it again at once and never gets to the items
-  below.
+  below (PA bug 2692).
 - **Give it an `instance_count` of `-1`.** For fabbers the count does not limit the number
   of helpers: only `max_num_assisters` on the helped builds does. A Commander is the other
   way round. While it helps, it takes one of this item's count, so with a count of `1` no
   fabber gets the item, and `max_num_assisters` does not count it.
 - **A helper looks again every 10 seconds,** and leaves for any item above that passes.
+- **A helper on the ground stands still while the aircraft that it helps has no work.** Its
+  orders to go to the aircraft are refused, because they measure the distance up to it. The
+  AI counts it as a helper and keeps it there as long as the aircraft has a build item
+  (PA bug 2707, which the dev team measured on 2026-12-31).
 
 **Reported (dev team), 2026-12-25,** read from the code of build 124757 and not run.
 **Fabbers can help a factory with a unit, and a launcher with a missile.** It takes both of
@@ -1121,6 +1127,29 @@ everything except emergency power, Harrow had 38.7 extractors at 510 seconds, ag
 before. The longest pause between two new bases fell from 142 to 72 seconds. It takes few
 fabbers from other work, because only one or two spots are open at any time.
 
+**An empty energy spot holds back new bases too, even when the AI does not want the energy**
+(PA bug 2730). **`Read (source).`** Spots of both kinds [count
+together](#when-the-ai-founds-a-new-base), so a base with one extractor and one empty energy
+spot has half of its spots free. If the item for the energy building asks for a need of
+energy, the spot stays empty until there is one. The spot also counts when only a later unit
+of the army can build on it, by the rule under **Energy spots** above.
+
+**Tested:** on Steam's `labs` build 124763, on 2027-01-01, with stock's Absurd and the
+Geothermal Plant, for 400 seconds. The last two rows need a mod that changes only who can
+build the plant.
+
+| Test planet with 40 places                 | Who can build the plant | Bases, in four games |
+| ------------------------------------------ | ----------------------- | -------------------- |
+| One metal spot at each                     | As shipped              | 14 to 17             |
+| One metal spot and one energy spot at each | As shipped              | 7 to 9               |
+| The same                                   | No unit                 | 16 or 17             |
+| The same                                   | Only an orbital fabber  | 4                    |
+
+On 11 generated planets of the stock systems, each with one or two energy spots, the AI had 260
+bases in 19 games. In as many games on the same planets it had 301 when no unit could build the plant. An item
+that builds the plant as soon as a spot is open should avoid this, for 1,000 metal a spot. That
+was not tried.
+
 **What counts the planet's spots instead.** Energy spots count here as metal spots do, by
 the rule under **Energy spots** above. From build 124761 a planet's metal adds nothing to
 its value for an army that can't build on it (**Reported (dev team), 2026-12-26**). The
@@ -1153,17 +1182,19 @@ factory. "Can hold a factory" is true once the army has a factory on the planet,
 or not. Without one, the base must be able to take one of the four basic factories, as
 above. On a gas giant that part is not asked.
 
-**A base is short of space as soon as one of its lists of sites has a quarter or less of
-its sites free.** There is [one list for each footprint, `buffer`, and
-layer](#7-placement) that an item or a check has asked for there. A list with no possible
-site does not count, nor one that has not been scanned yet. Two lists are always there:
-clear areas of 60 by 60 for the base's rally points, on land and in deep water. So a base
-that is filling up is soon short of space by this measure, although small buildings still
-fit. In the same way, one item with a large footprint or a large `buffer` can make the AI
-found bases.
+**A base is short of space as soon as one of its lists of sites has a quarter or less of its
+sites free.** There is [one list for each footprint, `buffer`, and layer](#7-placement) that
+an item or a check has asked for there. A list with no possible site does not count, nor one
+that has not been scanned yet. Two lists are always there: clear areas of 60 by 60 for the
+base's rally points, on land and in deep water. So a base that is filling up is soon short
+of space by this measure, although small buildings still fit. In the same way, one item with
+a large footprint or a large `buffer` can make the AI found bases. Once a crowded base has
+no free area on land for a rally point, and no other base has one either,
+`CanDeployLandFromBase` is false until one is free (dev team, 2026-12-30, PA bug 2623).
 
 **It wants a base for spots** unless one usable base has at least half of its kept spots
-free, metal and energy counted together. This is not asked on a gas giant, or on a planet
+free, metal and energy counted together ([also when it has no use for the
+energy](#a-bases-metal-and-energy-spots)). This is not asked on a gas giant, or on a planet
 with no spot that counts.
 
 **While `NoWhereToRun` is true,** it wants space always, and spots wherever the planet has
@@ -1194,7 +1225,12 @@ the point. Three things follow:
   base radius, every later point is passed over, because none can be closer than one base
   radius. That comes early when the AI wants spots: with a base radius of 150, a point
   just outside the main base with two spots scores 80.
-- **Nothing here asks whether the place has room, is under water, or can be reached.**
+- **Nothing here asks whether the place has room, is under water, or can be reached**
+  (PA bug 2711). **Tested:** on Steam's `labs` build 124763, on 2026-12-31, with four bot
+  fabbers on Headwind and a long `per_expansion_delay`, two games each. With free metal only on
+  dry land, the first new extractor stood at 207 seconds. With more metal under deep water
+  nearby, it stood at 684. Without a delay the difference was 4 seconds. An aircraft fabber on
+  the planet avoids it, because it can reach both.
 
 **A new unit can found a base too.** One that is more than two base radii from every base
 of its AI gets a base with no wait. The place comes from the same search as a base for
@@ -1370,6 +1406,11 @@ Each planet the AI holds has its own pool. Platoon builds draft from it, and
   A nuke platoon finishes only once it is empty.
 - **Transfers.** A unit sent to another planet lands in that planet's pool, so it can
   sit idle there if nothing on that planet drafts it.
+- **An idle unit does not turn to fight** (PA bug 2100). It fires only at what its weapon
+  can reach from the way it faces. **Tested:** on build 124763, on 2027-01-01, eight
+  Grenadiers without orders each had one target in range, in eight directions. Their weapon
+  turns 135 degrees to each side, and the same three targets lived in both of two games. A
+  Dox, whose weapon turns all the way round, missed none.
 - **Counting.** A unit still waiting to roll off a factory is not counted. A unit carried
   in a transport or loaded in a unit cannon is counted, but cannot be drafted.
 
@@ -1418,10 +1459,10 @@ spare. The [base threat response](#the-base-threat-response) empties the pool to
 the source of builds 124756 and 124762, which corrected some details. Not run.
 
 - **It takes the whole pool.** Once a second, every land unit in the pool that is not a
-  scout goes into one new platoon, and every such air unit into another. Nothing works
-  out how many would be enough. The land units go if the enemy at the base has land or
-  naval threat, and they can hurt surface targets. The air units go if they can hurt what
-  is there.
+  scout goes into one new platoon, and every such air unit into another. Nothing works out
+  how many would be enough (PA bug 2709). The land units go if the enemy at the base has
+  land or naval threat, and they can hurt surface targets. The air units go if they can hurt
+  what is there.
 - **Any base can call it,** when enemy `AntiSurface` is known inside its outer radius. A
   radar contact that the AI has never seen calls it too, and so does a fabber that can
   reclaim units ([damage types](#damage-types-and-marks)). Aircraft with no weapon against
@@ -1435,29 +1476,31 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   any other.
 - **The main base is served first, then the others by economy value.** At bases within two
   outer radii of the main base or the main economy base, those two included, the units go
-  even if they are too weak to win. Farther away, they go only if they and the defence
-  there match the enemy: `AntiSurface` against its `Land` plus `Naval`, and `AntiAir`
-  against its `Air`. Land units then go only to a base within two outer radii of the
-  planet's land rally point. At every base, the main one too, they need a route from that
-  rally point.
+  even if they are too weak to win. Farther away, they go only if they and the defence there
+  match the enemy: `AntiSurface` against its `Land` plus `Naval`, and `AntiAir` against its
+  `Air`. That compares damage a second with health, so they seldom match (PA bug 2664). Land
+  units then go only to a base within two outer radii of the planet's land rally point. At
+  every base, the main one too, they need a route from that rally point.
 - **It can take platoons that are out on an attack.** When the pool is not enough, it adds
-  `LandAttack`, `BomberAttack`, `FighterAttack`, and `NavalAttack` platoons within two
-  outer radii of the base that have a route. It leaves out one whose `AntiSurface` or
-  `AntiAir` is more than four times what is missing of that kind. So when no `AntiAir` is
-  missing, a platoon with even one anti-air unit stays out, and the same goes for
-  `AntiSurface`. A land, bomber, or fighter platoon is left alone while it attacks or runs
-  away, and can be taken before that and after it. A naval platoon can be taken at any
-  time, out of a fight too. Such a platoon loses its task, and its units go to the pool
-  afterwards, not back to the attack.
+  `LandAttack`, `BomberAttack`, `FighterAttack`, and `NavalAttack` platoons within two outer
+  radii of the base that have a route. It leaves out one whose `AntiSurface` or `AntiAir` is
+  more than four times what is missing of that kind. So when no `AntiAir` is missing, a
+  platoon with even one anti-air unit stays out, and the same goes for `AntiSurface` (PA bug
+  2663). A land, bomber, or fighter platoon is left alone while it attacks or runs away, and
+  can be taken before that and after it. A naval platoon can be taken at any time, out of a
+  fight too. Such a platoon loses its task, and its units go to the pool afterwards, not
+  back to the attack.
 - **All the land units go into one platoon, whatever they are.** If [they can't travel
   together](#units-that-cannot-travel-together), as with an Atlas or an Ares among tanks,
   it goes to a base only if it already stands within 1.5 base radii of it. Otherwise it
   stands at the rally point, out of the pool, until the threat is gone.
 - **It ends when the AI knows of no enemy `AntiSurface` inside the base's outer radius,**
   which it checks every 5 seconds, or every 30 while no base on the planet is active.
-  Enemies in the [threat memory](#threat-memory) count, so a response can outlast the
-  enemy by minutes. But the army gets orders only against enemies that the AI sees, has on
-  radar, or holds as ghosts.
+  Enemies in the [threat memory](#threat-memory) count, so a response can outlast the enemy
+  by minutes. But the army gets orders only against enemies that the AI sees, has on radar,
+  or holds as ghosts. A ghost whose structure was destroyed out of sight still counts as a
+  threat, but gives no order. So the units wait at the base, out of the pool, until the AI
+  sees the place again (PA bug 2665). Scouts end that sooner.
 - **Then the units come back within seconds:** about 3 if the platoon was still on its
   way, and about 8 if it was at the base. It is ordered to the planet's rally point, and
   its units are in the pool while they are still walking. They can be taken again before
@@ -1477,6 +1520,20 @@ attack build, so no other platoon could take these units.
 - In 155 of the readings `BaseThreatened` was false for the main base. In 135 of those the
   pool still held none or one. That fits a threat at another base, but no reading says
   which base it was.
+
+**Tested (builds 124762 and 124763, 2026-12-31):** small scenes, three games for each of the
+first three rows, and four for each of the others.
+
+| Scene                                                       | Result                                        |
+| ----------------------------------------------------------- | --------------------------------------------- |
+| 60 Ants in the pool, one Dox near the main base             | All 60 left the pool, for 10 to 15 seconds    |
+| A land attack that needs 40 in the pool, no enemy           | It left at 15 seconds                         |
+| The same, with one Dox every 10 seconds                     | It left at 40 to 55 seconds                   |
+| 20 Ants on their way to an attack, turrets at the main base | They were called back                         |
+| The same with 19 Ants and one Spinner                       | They were not                                 |
+| The same with 20 Ants at a base 628 away, one turret        | They were called back                         |
+| The same, two turrets                                       | They were not                                 |
+| A Pelter in reach of the base, destroyed out of sight       | Six Doxes left the pool until a scout came by |
 
 So a land attack build that waits for many units in the pool can seldom pass once the enemy
 raids, however large the army is. A count of the army on the planet, with `UnitCountOnPlanet`,
@@ -1671,6 +1728,17 @@ that factory is finished. From then on:
 - **With `AreaBuild`,** it had built nothing more by 130 seconds on either map. In the
   repeats, which ran for 60 seconds, the item passed at every check, about one a second.
 
+**A fabber does not turn back when enemies appear on its way** (PA bug 2708). **`Read
+(source).`** The AI weighs the known threat once, when it plans the route, and only for a site
+more than 1.5 base radii away. After that the fabber goes on, whatever the AI sees. `AreaBuild`
+and `BuilderAssist` weigh no threat at all. **Tested:** on Steam's `labs` build 124763, on
+2026-12-31, with four bot fabbers and free metal 474 away, three games each:
+
+- Three laser towers that stood there before the fabbers left cost no fabber. The AI founded
+  one base fewer, and built nothing there.
+- The same towers, put there at 45 seconds, when the fabbers were on their way and the AI could
+  see the place, killed three of the four.
+
 In Queller's data, no item gives a Commander any other kind. Every builder on an
 `AreaBuild` item can build the target, except three [Bug
 Faction](factions.md#4-bug-faction) units:
@@ -1701,6 +1769,9 @@ Commander drop the structure that it is building.
   of the current choice only if it is nearer too, so a near tank can come before a farther
   fabber. It looks again every 5 seconds, and stops when nothing is left or when it is
   more than 1.2 outer radii from the base. `Read (source).`
+- **It fires its Uber Cannon at anything in range with `Land` or `Naval` value,** an unarmed
+  fabber or scout too, when it is idle or fighting. It never captures or reclaims a unit
+  (dev team, 2026-12-30, PA bug 2622).
 - **400 is very little.** It adds up every influence type of every known enemy unit within the
   radius, so health, damage, and economy, and then `Land` a second time. That second part also
   counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
@@ -2035,6 +2106,13 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   with a higher priority counts. The [note on
   `ThisPlanetNeedsLandUnitAssistance`](engine-vocabulary.md#build-condition-types) says what opens a
   request.
+- **A planet where the AI is ahead can take every unit, while one that it is losing gets none**
+  (PA bug 2700). The [focus priority](engine-vocabulary.md#build-condition-types) puts half of
+  a large enemy's strength above a small enemy's whole lead, and the request stays open until
+  the AI is far stronger there. **Tested:** on Steam's `labs` build 124763, on 2026-12-31. One
+  planet had 20 enemy towers and 32 of the AI's Vanguards, and another had 8 enemy towers and no
+  combat unit of the AI's. Both asked, and all 60 Ants went to the first, in three of three
+  games.
 - **It needs a finished teleporter on both planets,** but it picks the planet once, as the
   platoon forms, without looking for one. If either is missing, the platoon disbands on
   its first step. If both are there, it waits until they are linked and powered, with no
@@ -2245,6 +2323,15 @@ the AI has a base there that is not Inactive, and [the trip founds the base
 there](#settling-another-planet). So an orbital fabber sent ahead with
 `OrbitalFabberMoveToPlanet` is enough to get a strike group to the enemy's planet.
 
+**A gas giant needs such a fabber too** (PA bug 2702). The AI does not ask for orbital units
+there until it has a base, and its nukes, launched planets, and planet weapon skip gas giants.
+**Tested:** on Steam's `labs` build 124763, on 2026-12-31, with 30 Avengers at home and three
+enemy Jigs over a gas giant. With nothing of the AI's there, no Avenger left in five games. With
+one orbital fabber on the far side, the Jigs were destroyed in all three. But in three more
+games with the fabber, an ally's satellites showed the AI the whole gas giant. `AloneOnPlanet`
+then became true, because orbital units and structures do not count for it (PA bug 1797), and no
+Avenger left.
+
 **Against an enemy that shoots, the group can hover there and not attack.** Seen on
 2026-12-25, against Q-Uber on six systems where each army has its own planet. A script put 12
 orbital lasers and 40 Avengers over the enemy's planet at 200 seconds:
@@ -2328,6 +2415,13 @@ one it finds nothing, and the platoon disbands (PA bug 1623).
 - **Avengers can hide targets from lasers.** Avengers that find no target in orbit mark the
   place as free of ground enemies, and lasers then pass over it for up to about 20 seconds
   (PA bug 1772).
+- **An Artemis can stop just out of range and not fire** (PA bug 2729). It happens when the
+  target is an orbital unit that stands still, such as an Arkyd. The unit stops by a flat
+  distance, and its weapon measures along the orbit, which is longer. **Tested:** on Steam's
+  `labs` build 124763, on 2027-01-01, two Artemis never destroyed a still Arkyd in eight
+  games on planets with a radius of 400 to 1,000. An Omega failed in six of six at 400, and
+  did it in three of three at 700. Structures in orbit were destroyed each time. Avengers
+  are not affected. Legion's Viper and Paladin have the fault too.
 
 **Build conditions can't get around a missing rally point. Reported (dev team), 2026-12-26,**
 from the code of build 124757, the public release of that day (124755), and `main`. It blocks
@@ -2687,13 +2781,11 @@ Two platoons with the same task can [merge](#when-platoons-merge) on the way.
   went by itself.
 
 **No platoon condition tells a loaded launcher from an empty one.** **Reported (dev team),
-2026-12-25,** read from the code of build 124757 and not run. A missile is a projectile
-and not a unit, so no unit count sees it, whatever types it names. The dev team's answer
-of 2026-12-28 says that the unit cap's own count does take a stored one as a unit, but the
-source of builds 124756 and 124762 does not agree: see [section
-4](#what-counts-and-what-stops). A platoon fires with whatever is loaded as soon as it
-finds a target worth it, so a wait for two launchers in the pool does not help, and two
-nuke platoons on one planet merge.
+2026-12-25,** read from the code of build 124757 and not run. A missile is a projectile and
+not a unit, so no unit count sees it, whatever types it names, and [the unit
+cap](#what-counts-and-what-stops) doesn't either. A platoon fires with whatever is loaded as
+soon as it finds a target worth it, so a wait for two launchers in the pool does not help,
+and two nuke platoons on one planet merge.
 
 **To fire two missiles at once, start them together.** Seen on the same build, on 2026-12-25,
 in games of Harrow against Q-Uber:
@@ -2844,13 +2936,13 @@ games. The **Tested:** note on identical conditions is from games.
   spaces were not tried in a game.
 
 - **A builder-dependent result can come from another builder.** The cache is per base, not
-  per builder. For a test marked "uses the builder", a check at the same base and moment
-  can return the result computed for a different builder, or for a different build entry
-  if the condition is shared. `CanFindPlaceToBuild` is the one to watch: identical
-  conditions in entries with different `placement_rules` can reuse each other's result
-  within one tick at the same base. **`Read (source).`** Its [list of
-  sites](#the-threat-rule-and-canfindplacetobuild) belongs to the entry, not to the unit,
-  so name the unit of the entry's own `to_build` in `string0`.
+  per builder. For a test marked "uses the builder", a check at the same base and moment can
+  return the result computed for a different builder, or for a different build entry if the
+  condition is shared. `CanFindPlaceToBuild` is the one to watch: identical conditions in
+  entries with different `placement_rules` can reuse each other's result within one tick at
+  the same base (PA bugs 1796 and 2621). **`Read (source).`** Its [list of
+  sites](#the-threat-rule-and-canfindplacetobuild) belongs to the entry, not to the unit, so
+  name the unit of the entry's own `to_build` in `string0`.
 - **A field the test does not read still separates two conditions.** `FactoryHasOpenSlot`
   and `FactorySlotsEmpty` are the case in this mod. A Nuclear Missile Launcher and an
   Anti-Nuke Launcher in one base both reach a missile entry with the bare condition, and
@@ -3001,6 +3093,7 @@ What these documents say about the engine comes from more than one build of it.
 |                                | build, and all that was seen or measured on those days, is from games on it.                                                                                                                                                 |
 | Steam `labs`, 124761           | The **Tested:** notes of 2026-12-28 on unit-type expressions, on [one usable fabber entry](#one-usable-fabber-entry), on metal and energy spots, and on placement rules for an extractor are from games on it and on 124758. |
 | Steam `labs`, 124762           | The build the whitelists, layout claims, and error strings were last read from, and the other build that every **`Read (source).`** claim was read from. Its AI is the same as that of 124761.                               |
+| Steam `labs`, 124763           | Its AI code is the same as that of 124762. The **Tested:** notes that name it are from games on it.                                                                                                                          |
 | `main`, the development branch | Every `Reported (dev team)` claim that names no other build.                                                                                                                                                                 |
 
 These documents do not record which build players have now, because each PA update changes
@@ -3681,7 +3774,8 @@ that ask whether the AI has seen the planet all read them.
   is not friendly, and damage for hostile armies only.
 - **A look stays fresh for one second for every 10,000 square units of the planet's
   surface**: about 5 minutes at radius 500, and 21 at 1000. `HaveFullPlanetIntel` and
-  `AloneOnPlanet` use this.
+  `AloneOnPlanet` use this. A gas giant gets too little time, because its points lie at
+  orbital height and the rule takes the surface (PA bug 2617).
 
 **Tested:** a pause on Steam's `labs` build 124762 wrote 286 points for a planet of radius
 477, which is what the rule gives.
@@ -3764,11 +3858,19 @@ which had no engines, lost next to nothing.
   destroyed in the same millisecond, while Q-Uber lived on another planet.
 - **On Monday Night System,** it was 1 of 5. There the enemy's home circles Harrow's.
 
-**`Inferred (behaviour).`** A planet in flight collides with every planet or moon that overlaps
-its course, and the AI neither checks the course before a launch nor cancels the move, as a
-player can. The evidence is the launches above, and what players have seen the AI do. A recording
-of such a launch that shows where the planets are, with the AI's own home on the course from the
-start, would settle whether the AI looks at it at all.
+**Reported (dev team), 2026-12-31** (PA bug 2701): a planet in flight collides with every
+planet or moon that overlaps its course. The AI looks only at the launched planet and the
+target before a launch, and it never cancels the move, as a player can.
+
+**An ally's Commander does not stop a launch** (PA bug 2618, dev team, 2026-12-30, from the
+code of `main`). The AI counts only its own army's Commander on both planets, and the planet
+weapon looks at the target in the same way. On the target, allies count only through the
+value of the AI's side, as above. On the launched planet nothing looks at them.
+
+**The AI does not react to an enemy's engines before the planet flies** (PA bug 2710).
+**`Read (source).`** Then it can only leave the target. An engine has a high economy value,
+so attacks and nukes prefer it, but only on a planet where they already go. So an AI that
+wants to stop one needs units on that planet before.
 
 The wait for the Commander looks only at the launched planet and the target, and none of the
 [build condition types](engine-vocabulary.md#build-condition-types) names the course. So where the
@@ -5502,38 +5604,40 @@ while reading the engine source on 2026-12-01, and present in 124731, then the r
 Steam's Default Public Branch. "Said logged" means the dev team said in chat that it had
 recorded the defect; its written reference describes the defects of 2026-12-01 as possible
 bugs, not yet checked or filed. All of them have been filed since: their rows name the PA
-bugs, as of 2026-12-31. The rows with PA bugs 1741 and 1840 are from the dev team's
-answers of 2026-12-16, read from the labs build 124754 and `main`. Those answers do not
-say whether the release has these defects. The row on the opening is from its answers of
-2026-12-22 and 2026-12-23, read from `main` and the labs build 124757. The rows on
-crossing and on naval attacks are from its answers of 2026-12-24, read from build 124757;
-it calls all five PA bugs open, and none was reproduced. The rows on advanced extractors
-and on nukes are from its answers of the same day and build. [Tests
-here](#areabuild-and-the-advanced-extractor) agree with the first, and
-[others](#how-a-nuke-picks-its-target) with the row on lone Commanders. It filed the first
-as PA bug 2403 and says that the release and `main` have it too. The rows on orbital
-attacks are from its answers of 2026-12-25, read from the same build, and [tests
-here](#orbital-units-sent-to-another-planet) agree with the first. The bug number in the
-row on `micro_type` is from its answer of that day on
+bugs, as of 2026-12-31. The rows with PA bugs 1741 and 1840 are from the dev team's answers
+of 2026-12-16, read from the labs build 124754 and `main`. Those answers do not say whether
+the release has these defects. The row on the opening is from its answers of 2026-12-22 and
+2026-12-23, read from `main` and the labs build 124757. The rows on crossing and on naval
+attacks are from its answers of 2026-12-24, read from build 124757; it calls all five PA
+bugs open, and none was reproduced. The rows on advanced extractors and on nukes are from
+its answers of the same day and build. [Tests here](#areabuild-and-the-advanced-extractor)
+agree with the first, and [others](#how-a-nuke-picks-its-target) with the row on lone
+Commanders. It filed the first as PA bug 2403 and says that the release and `main` have it
+too. The rows on orbital attacks are from its answers of 2026-12-25, read from the same
+build, and [tests here](#orbital-units-sent-to-another-planet) agree with the first. The bug
+number in the row on `micro_type` is from its answer of that day on
 [squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
 revisiting when it is fixed. The rows on transports and on conditions with
-`AllMetalSpotsFull` and `AloneOnPlanet` are from its answers of 2026-12-26. All three are
-in the release of that day (124755) too. The rows on Commanders are from its answers of
+`AllMetalSpotsFull` and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in
+the release of that day (124755) too. The rows on Commanders are from its answers of
 2026-12-27, read from build 124758 and `main`. [Tests
 here](#when-a-commander-drops-its-build) show both effects, but not the number 400. The
-source of build 124756 has both. The rows on the unit cap are from its answer of
-2026-12-28, which does not name a build or say whether the release has them. The row on
-the Advanced metal-spot tests, and what the row above it says of build 124761, are from
-[tests here](#a-bases-metal-and-energy-spots). The bug number in the former is from the
-dev team's answer of the same day, and so are the three rows after it, on spots under
-water and on naval fabbers. A row with "read here" in the last column is `Read (source)`,
-from builds 124756 and 124762, and the dev team has not said whether it is logged, unless
-the row names a PA bug. The rows with PA bugs 2654 to 2658, and the row on a nuke that is
-shot down over another planet, were found here in the same way, and tests on build 124762
-showed all six on 2026-12-31. The dev team confirmed the first five the same day, and had
-logged the sixth before. The rows with PA bugs 2703 and 2704, on the focus, were found here
-too. Tests on build 124763 showed both on 2026-12-31, and both were reported the same day.
-The dev team then found the cause of both on `main` too.
+source of build 124756 has both. The row on the unit cap is from its answer of 2026-12-28,
+which does not name a build or say whether the release has it. The row on the Advanced
+metal-spot tests, and what the row above it says of build 124761, are from [tests
+here](#a-bases-metal-and-energy-spots). The bug number in the former is from the dev team's
+answer of the same day, and so are the three rows after it, on spots under water and on
+naval fabbers. A row with "read here" in the last column is `Read (source)`, from builds
+124756 and 124762, and the dev team has not said whether it is logged, unless the row names
+a PA bug. The rows with PA bugs 2654 to 2658, and the row on a nuke that is shot down over
+another planet, were found here in the same way, and tests on build 124762 showed all six on
+2026-12-31. The dev team confirmed the first five the same day, and had logged the sixth
+before. The rows with PA bugs 2703 and 2704, on the focus, were found here too. Tests on
+build 124763 showed both on 2026-12-31, and both were reported the same day. The dev team
+then found the cause of both on `main` too. The rows after them, and those with PA bugs 2686
+and 2711, were found here too, on 2026-12-31 and 2027-01-01, except for PA bugs 2618 and
+2707, which the dev team found. "Filed here" means that this mod's maintainers filed the
+defect and the dev team has not answered yet.
 
 | Area           | Defect                                                                                                                                                                                                                                   | Said logged |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -5564,25 +5668,36 @@ The dev team then found the cause of both on `main` too.
 | Transports     | A transport's landing place is picked without a check that its fabber can stand there, and a transport that can't unload waits forever (PA bugs 1493 and 1775).                                                                          | yes         |
 | Conditions     | `AllMetalSpotsFull` stays false when every spot has the AI's own advanced extractor (PA bug 2459). From build 124761, only on an entry for a building that needs no metal spot.                                                          | yes         |
 | Conditions     | From build 124761, the two Advanced metal-spot tests stay true in the same case, on an entry whose building needs no metal spot (PA bug 2459).                                                                                           | yes         |
-| Expansion      | The place for a base is picked by its spots, water ones too. With only land fabbers such a base is full at once, so the AI founds one base after the other.                                                                              | no          |
+| Expansion      | The place for a base is picked by its spots, water ones too. With only land fabbers such a base is full at once, so the AI founds one base after the other (PA bug 2711).                                                                | yes         |
+| Expansion      | An empty energy spot [holds back new bases](#a-bases-metal-and-energy-spots) as an empty metal spot does, also when the AI does not want the energy (PA bug 2730).                                                                       | filed here  |
 | Conditions     | Amphibious and hover fabbers don't count as able to reach a spot under water (PA bug 2138).                                                                                                                                              | yes         |
 | Conditions     | Spots on land count as free when the army has only naval fabbers (PA bug 2137).                                                                                                                                                          | yes         |
 | Commanders     | A Commander drops its build once the threat around its base reaches 400, even with nothing there that it can attack (PA bug 1782).                                                                                                       | yes         |
 | Commanders     | No unit goes back to a part-built structure that its builder dropped (PA bug 1500).                                                                                                                                                      | yes         |
 | Unit cap       | At the cap the AI stops building scouts and orbital fabbers, so AIs on separate planets may never find each other (PA bug 1499).                                                                                                         | yes         |
-| Unit cap       | Stored nuke missiles count toward the cap (PA bug 1774). The source that was read here [does not agree](#4-ai_configjson).                                                                                                               | yes         |
 | Conditions     | The AI asks once whether it has seen a planet with metal, before it has counted any spot. So `AloneOnPlanet` can pass there without scouting.                                                                                            | no          |
 | Orbital attack | Avengers that find no target in orbit mark the place as free of ground enemies, and lasers pass over it for up to about 20 seconds (PA bug 1772).                                                                                        | yes         |
 | Conditions     | `NeedAdvancedBotFactory` compares with `min_basic_fabbers`, where the other advanced tests use `min_advanced_fabbers` (PA bug 1784).                                                                                                     | read here   |
 | Conditions     | An AI that can build vehicles or bots but not both adds the missing one's share to every kind of factory, [not only to the land one](#the-percent_-fields) (PA bug 2658).                                                                | yes         |
 | Platoons       | The engine means to send at most 5 platoons of one kind to the place of an enemy Commander, but the limit never applies. The dev team plans to remove it, not to repair it (PA bug 2655).                                                | yes         |
 | Platoons       | Bomber platoons [don't mark the place](#what-a-bomber-or-fighter-platoon-does) that they are heading for, as land and fighter platoons do (PA bug 1973).                                                                                 | read here   |
-| Neural network | In the pick of a place, the lowest enemy speed becomes 0 as soon as one neighbouring place [has no known units](#what-the-networks-see).                                                                                                 | read here   |
+| Neural network | In the pick of a place, the lowest enemy speed becomes 0 as soon as one neighbouring place [has no known units](#what-the-networks-see), and the averages of its mobile units come out too low (PA bug 2686).                            | yes         |
 | Nukes          | A nuke that is shot down over another planet teaches the AI nothing: the next one goes the same way (PA bug 1780).                                                                                                                       | yes         |
 | Platoons       | Platoons with the same task merge without a check that their units can travel together. If they can't, the joined platoon goes back to the pool (PA bug 2657).                                                                           | yes         |
 | Base threat    | A response platoon whose units can't travel together stands at the rally point, out of the pool, until the threat is gone.                                                                                                               | read here   |
 | Focus          | With `go_for_the_kill`, the focus goes back to a stronger army at the next pick, and an army with nothing on the planet counts as weak. So the focus [changes about every 5 minutes](#go_for_the_kill) (PA bug 2703).                    | yes         |
 | Focus          | Nukes do not use the focus. [Their order of places](#how-a-nuke-picks-its-target) gives that army no extra value, so nukes and attacks can go to different enemies (PA bug 2704).                                                        | yes         |
+| Crossing       | Land units all go to the planet with the highest focus priority, which can be one where the AI is ahead, while a planet that it is losing gets none (PA bug 2700).                                                                       | yes         |
+| Orbital attack | The AI asks for no orbital units on a gas giant where it has no base (PA bug 2702).                                                                                                                                                      | yes         |
+| Orbital attack | An Artemis, and sometimes an Omega, [stops just out of range](#orbital-units-sent-to-another-planet) of an orbital unit that stands still, and never fires (PA bug 2729).                                                                | filed here  |
+| Base threat    | One enemy unit at a main base calls every land unit in the pool (PA bug 2709).                                                                                                                                                           | yes         |
+| Base threat    | An attack platoon with one anti-air unit is not called back against a ground attack (PA bug 2663), and one near an outer base is called only against a very weak one (PA bug 2664).                                                      | yes         |
+| Base threat    | The response waits for a structure that was destroyed out of the AI's sight (PA bug 2665).                                                                                                                                               | yes         |
+| Fabber builds  | A fabber [does not turn back](#what-a-builder-can-carry-out) when enemies appear on its way (PA bug 2708).                                                                                                                               | yes         |
+| Assisting      | A build that lacks its minimum of helpers holds back fabbers that can't reach it (PA bug 2693), and a fabber whose item fails at once tries the same one again (PA bug 2692).                                                            | yes         |
+| Assisting      | A ground fabber that helps an aircraft without work stands still (PA bug 2707).                                                                                                                                                          | yes         |
+| Planet engines | The AI checks neither [the course](#planet-engines-and-the-planet-weapon) of a planet that it launches (PA bug 2701) nor for an ally's Commander on it (PA bug 2618).                                                                    | yes         |
+| Planet engines | The AI does not react to an enemy's engines before the planet flies (PA bug 2710).                                                                                                                                                       | yes         |
 
 #### Missiles with 0 direct damage
 
@@ -5622,10 +5737,10 @@ unit.** One is enough, even if its conditions never pass or its `builders` key d
 (tested on Steam's `labs` build 124757, on 2026-12-23). An entry with no `to_build`, or whose
 key is not in the unit map, or whose key names or matches no unit, does not count.
 
-The log has no line for a key that is not in the unit map: the AI skips such an entry without
-a word (dev team, 2026-12-28, from the code of build 124761). A key whose unit file is missing
-gives `Error opening struct UnitSpec spec`, and one whose types match no unit gives
-`did not resolve to a singlular spec`.
+The log has no line for a key that is not in the unit map: the AI skips such an entry
+without a word (dev team, 2026-12-28, from the code of build 124761; PA bug 2620). A key
+whose unit file is missing gives `Error opening struct UnitSpec spec`, and one whose types
+match no unit gives `did not resolve to a singlular spec`.
 
 ---
 
