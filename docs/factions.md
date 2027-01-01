@@ -979,9 +979,8 @@ platoons take every Boomer, built or spawned. Boomer Eggs also hatch Boomers
 
 The Boom Raid platoons:
 
-- As in the base game, they form at 1, 4, 10, 20 and 40 Boomers in the pool, at
-  priorities 109 to 105, with one platoon of each size at a time. The base game's
-  `Tutorial` tag test is left out, and so is the target expression of
+- They form by the number of Boomers in the pool, with one platoon of each size at a
+  time. The base game's `Tutorial` tag test is left out, and so is the target expression of
   `CanAttackWithPoolUnitsLand`, which the engine never reads.
 - Platinum adds the threat ceilings of its land platoons with the same pool counts:
   `AntiSurface` below 840, 2800, 5600 and 11200. Max has none.
@@ -1001,7 +1000,7 @@ the threat ceiling held back Small.
 But the platoons seldom moved the Boomers. About 50 Boomers moved once in the Q-Uber
 game, and none moved in the other two. Each time the Max platoon was not already
 active, it failed `EnemySurfacePresenceOnPlanet` in most tests (1499 to 2933 times a
-game). In 20 to 160 tests, it passed that and its pool count of 40 or more, and
+game). In 20 to 160 tests, it passed that and its pool count, and
 `CanAttackWithPoolUnitsLand` refused. So most Boomers stayed in the pool where they
 landed. **`Inferred.`** The platoons that did form had no enemy that the army could see
 to attack, so their Boomers stayed too. The base game's Boom Raid platoons have the

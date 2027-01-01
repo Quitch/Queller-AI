@@ -725,8 +725,8 @@ add(["HaveEcoForAdvanced"], {
     "the first advanced fabber, times the personality's `adv_eco_mod`, or its " +
     "`adv_eco_mod_alone` when the AI is alone on the planet." +
     ECO_FIRST +
-    " Every Queller " +
-    "personality sets `adv_eco_mod_alone` to 0, so the test always passes when " +
+    " With " +
+    "`adv_eco_mod_alone` at 0 the test always passes when " +
     "alone. False if the AI has no advanced factory type.",
 });
 
