@@ -1364,17 +1364,20 @@ one, and a negative `instance_count` has no limit.
 platoon takes its units out of the pool, but `UnitPoolCount` and the attack tests keep
 their last result [for up to two seconds](#how-conditions-are-evaluated). In that time the
 entry can form one more platoon at each update, from whatever is left, if that is enough
-for the template. So where every row is optional, and one row takes a support unit by
+for the template and its other conditions still pass. So where every row is optional, and one row takes a support unit by
 `max_count`, a support unit that is left can become a platoon of its own. Three things
 stop that: a `min_count` of 1 or more in a row that every platoon needs, a `percent` in
 place of the support row's `max_count`, and an `instance_count` of 1.
 
 **Tested (build 124763, headless, 2027-01-01):** two teleport entries asked for five units
 in the pool, and did not count Wards. Every row of their templates was optional, and one
-row took a single Ward. Ten Ants and four Wards were in the pool.
+row took a single Ward. No other row took any. Ten Ants and four Wards were in the pool.
 
 - **The entry with no limit** formed three platoons within two seconds: one with the ten
-  Ants and a Ward, and two with one Ward each. The fourth Ward stayed.
+  Ants and a Ward, and two with one Ward each. The fourth Ward stayed. Another condition
+  set that pace: after each platoon, `OtherPlanetNeedsLandUnitAssistance` was false until
+  the other planet asked again. Without such a condition there can be a platoon at every
+  update.
 - **The entry with an `instance_count` of 1** sent the ten Ants and one Ward. The other
   three stayed.
 
@@ -1660,7 +1663,7 @@ only anti-air or anti-nuke units finds no place for a land attack. One unit with
 weapon is enough for the whole group. In build 124747, any weapon with a range was enough.
 Build 124755 has the new rule. **Tested (build 124763, headless, 2027-01-01):** one Ward, or
 four, stayed in the pool with undefended enemy buildings in reach. With three Ants or three
-Drifters beside them, one Ward left with the group.
+Drifters beside them, Wards left with the group.
 
 **An army that can't reach any known enemy does nothing. `Read (source).`** The attack
 tests fail for it. A platoon that formed without such a test goes to the land rally point,
@@ -3785,11 +3788,12 @@ reads reach](#what-reads-reach). Three consequences:
   structure whose reach touches the base keeps it there until its spot is seen again.
 - **The presence tests count harmless units too.** They pass on remembered threat above
   zero or on any remembered enemy unit of a matching type, so a factory counts, and so
-  does a radar contact the AI has never identified. An extractor, energy plant, storage, or
-  teleporter does not: it has none of the types `Land`, `Air`, and `Naval` (stock unit
-  specs, build 124763). **Tested (same build, headless, 2027-01-01):** with an enemy
-  extractor about 50 from the AI's energy plants, `EnemyPresenceOnPlanet` stayed false.
-  With a Bot Factory there instead, it was true.
+  does a radar contact the AI has never identified. An extractor, an
+  energy plant, and storage don't: they have `Economy` value only, and none of the types
+  `Land`, `Air`, and `Naval`. **Tested (build 124763, headless, 2027-01-01):** one enemy
+  building stood about 50 from the AI's energy plants, and the AI knew of it. With a metal
+  extractor, a basic energy plant, or metal storage, `EnemyPresenceOnPlanet` stayed false.
+  With a teleporter or a Bot Factory, it was true.
 - **`AloneOnPlanet` uses a separate list of the other armies.** The list holds every army
   that is not friendly, neutral ones too. An army comes off it only when it has nothing
   remembered with land, air or naval value and the AI's intel over the whole planet is
