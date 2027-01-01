@@ -1171,8 +1171,8 @@ empty for 21 seconds on average, counted from about 50 seconds on. Bases per gam
   standard error 0.6). So give the energy building an item that passes soon.
 - **A condition group for bases whose only open spots are energy spots gave nothing measurable.** It
   had `DesireMetal`, `CanFindEnergySpotToBuild`, and `BaseHasEmptyMetalSpotForBasic` with `boolean`
-  false. The spot was not empty for less time with it, because the other groups of the item had
-  mostly passed first. For an AI that seldom wants energy it may help, which was not tried.
+  false. The spot was not empty for less time with it, probably because another group of the item
+  had mostly passed first. For an AI that seldom wants energy it may help, which was not tried.
 
 On the seven other planets, the AI without a plant had 1.4 bases more at 400 seconds (standard error
 0.4), although no energy spot was in a base. What causes that is not known, so it could be chance.
