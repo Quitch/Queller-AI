@@ -251,6 +251,101 @@ test("a snapshot path not shipped here is a warning, not an error", () => {
   }
 });
 
+const LOCALES = "ui/main/_i18n/locales";
+
+test("the locale files add lobby names and replace none of the game's files", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { REPO_ROOT, lobbyNames } = require("../scripts/lib/ai-data.js");
+  const names = lobbyNames();
+  const folder = path.join(REPO_ROOT, LOCALES);
+  const languages = fs.readdirSync(folder);
+  assert.notStrictEqual(languages.length, 0);
+  for (const language of languages) {
+    const files = fs.readdirSync(path.join(folder, language));
+    assert.deepStrictEqual(files, ["com.pa.quitch.qquellerai.json"], language);
+    const entries = Object.entries(
+      JSON.parse(fs.readFileSync(path.join(folder, language, files[0]), "utf8"))
+    );
+    for (const [key, entry] of entries) {
+      assert.ok(names.includes(key), `${language} ${key}`);
+      assert.match(entry.message, /^Q-\S/, `${language} ${key}`);
+    }
+  }
+});
+
+test("lobby names with no translation, or the same one, are flagged", () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const { checkLobbyNames } = require("../scripts/validate/ai-base-install.js");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "queller-names-"));
+  const names = ["Q-Casual", "Q-Random", "Q-Uber"];
+  const write = (root, language, file, texts) => {
+    const folder = path.join(tmp, root, language);
+    fs.mkdirSync(folder, { recursive: true });
+    const entries = Object.entries(texts).map(([k, message]) => [
+      k,
+      { message },
+    ]);
+    fs.writeFileSync(
+      path.join(folder, file),
+      JSON.stringify(Object.fromEntries(entries))
+    );
+  };
+  const check = (shipped) => {
+    const findings = new Findings("test");
+    checkLobbyNames(
+      path.join(tmp, "media"),
+      findings,
+      path.join(tmp, shipped),
+      names
+    );
+    const text = (f) => `${f.location.replace(LOCALES + "/", "")} ${f.message}`;
+    return {
+      errors: findings.errors.map(text),
+      warnings: findings.warnings.map(text),
+    };
+  };
+  try {
+    write(`media/${LOCALES}`, "it", "queller.json", {
+      "Q-Casual": "Q-Casuale",
+      "Q-Uber": "Q-Uber",
+    });
+    write("good", "it", "own.json", { "Q-Random": "Q-Aleatorio" });
+    assert.deepStrictEqual(check("good"), { errors: [], warnings: [] });
+
+    write("same", "it", "own.json", { "Q-Random": "Q-Casuale" });
+    assert.deepStrictEqual(check("same").errors, [
+      'it shows "Q-Casual" and "Q-Random" as the same name, "Q-Casuale"',
+    ]);
+
+    write("replaces", "it", "Queller.json", { "Q-Random": "Q-Aleatorio" });
+    assert.match(check("replaces").errors.join(), /^it\/Queller.json replaces/);
+
+    write("missing", "it", "own.json", { "Q-Uber Naval": "Q-Uber Navale" });
+    assert.deepStrictEqual(check("missing").errors, [
+      'it translates "Q-Uber Naval", which is not a lobby name',
+      'it has no translation of "Q-Random"',
+    ]);
+
+    write("stale", "it", "own.json", {
+      "Q-Random": "Q-Aleatorio",
+      "Q-Uber": "Q-Uber",
+    });
+    assert.deepStrictEqual(check("stale").errors, []);
+    assert.match(
+      check("stale").warnings.join(),
+      /"Q-Uber", which the base game/
+    );
+
+    write("unknown", "zz", "own.json", { "Q-Random": "Q-Zz" });
+    assert.match(check("unknown").errors.join(), /^zz is not one of/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 // The build-contract checks. The tree passes all of them, so each is driven directly:
 // a clean run cannot tell a working check from one that never fires.
 const {

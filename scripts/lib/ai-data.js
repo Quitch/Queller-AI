@@ -310,6 +310,12 @@ function declaredPersonalityTags() {
   return personalities;
 }
 
+// The name of each personality as the lobby looks it up, without `!LOC:`.
+function lobbyNames() {
+  const source = fs.readFileSync(NEW_GAME_JS, "utf8");
+  return [...source.matchAll(/display_name: "!LOC:([^"]+)"/g)].map((m) => m[1]);
+}
+
 // The flat set of every declared tag, for callers that only need membership.
 function declaredTags() {
   return new Set([...declaredPersonalityTags().values()].flat());
@@ -394,6 +400,7 @@ module.exports = {
   findDuplicateKeys,
   loadTier,
   loadTiers,
+  lobbyNames,
   runAsScript,
   toPosix,
   unitTypeExpressions,

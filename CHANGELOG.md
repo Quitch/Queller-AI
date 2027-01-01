@@ -6,6 +6,7 @@
 - Requires Mod Changelogs, which Community Mods installs with this mod
 - Requires Lobby AI Selector, which Community Mods installs with this mod
 - Queller no longer posts a message in the lobby chat
+- Queller's AIs that had no translated name in the lobby, such as Q-Random and Q-Uber Air, now have one
 
 ## v5.30.2 - 2026-12-24
 

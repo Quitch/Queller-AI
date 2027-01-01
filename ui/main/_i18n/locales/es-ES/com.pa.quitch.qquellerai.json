@@ -1,0 +1,20 @@
+{
+  "Q-Random": {
+    "message": "Q-Aleatorio"
+  },
+  "Q-Uber Air": {
+    "message": "Q-Uber Aéreo"
+  },
+  "Q-Uber Land": {
+    "message": "Q-Uber Terrestre"
+  },
+  "Q-Uber Orbital": {
+    "message": "Q-Uber Orbital"
+  },
+  "Q-Uber Platoon": {
+    "message": "Q-Uber Pelotón"
+  },
+  "Q-Uber Random": {
+    "message": "Q-Uber Aleatorio"
+  }
+}

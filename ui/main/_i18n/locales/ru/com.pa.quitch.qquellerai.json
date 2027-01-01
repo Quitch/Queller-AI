@@ -1,0 +1,17 @@
+{
+  "Q-Random": {
+    "message": "Q-случайный"
+  },
+  "Q-Uber Air": {
+    "message": "Q-Uber: Воздушный"
+  },
+  "Q-Uber Land": {
+    "message": "Q-Uber: Наземный"
+  },
+  "Q-Uber Orbital": {
+    "message": "Q-Uber: Орбитальный"
+  },
+  "Q-Uber Random": {
+    "message": "Q-Uber: Случайный"
+  }
+}
