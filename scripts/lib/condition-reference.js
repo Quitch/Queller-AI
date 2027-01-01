@@ -284,11 +284,6 @@ const TESTED = {
     "on 124761 an AI founded a base for metal or energy only if its army could build on " +
     "that kind of spot. On 124758 each army founded one. " +
     SPOT_LINK,
-  PotentialEnergyEfficiency:
-    "On Steam's `labs` build 124757, on 2026-12-23, as the only rule for power plants " +
-    "in Harrow, an AI under development. On Skaro it had 9 plants and 6 extractors by " +
-    "4:37, with its energy storage full. A ratio of plants to extractors, with a check " +
-    "of the energy storage, did not do that.",
   WantCommanderOffPlanet: COMMANDER_OFF_PLANET_TESTED,
   WantCommanderOffPlanetByTeleporter:
     "See the note on `WantCommanderOffPlanet`.",
