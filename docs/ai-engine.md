@@ -405,7 +405,7 @@ others:
   that has no way to the build is held back as well (PA bug 2693). So is one whose build arm
   [can't help with it](#fabbers-that-help-only-with-what-they-can-build). Give a minimum only
   to items for which that is wanted, and make sure that a `BuilderAssist` item can pass at the
-  same time.
+  same time. That does nothing for the fabbers that can't help. For them, leave the minimum off.
 - **A `BuilderAssist` item should be the lowest item of its builders.** When it passes and
   there is nobody to help, the fabber picks it again at once and never gets to the items
   below (PA bug 2692).
@@ -719,8 +719,10 @@ recorded games of Harrow against Q-Uber on the same build, with Legion on both s
 | Orbital fabber        | 45             | 79    | 30       |
 | Advanced fabber       | 50 to 70       | 11    | 7        |
 
-So a transport with one basic fabber seldom opens a planet that the enemy defends. An orbital
-fabber does it more often, where it can land.
+The table leaves out the fabbers that never began one, as most of the orbital fabbers above did.
+So neither a basic fabber in a transport nor an orbital fabber is a good way to a planet that the
+enemy defends. An advanced fabber in a transport needs 14 to 20 seconds for a teleporter. In the
+games where Harrow tried it, two arrived, and both teleporters were finished.
 
 **A fabber can be lost to the AI when its move fails at the start. `Read (source).`** If
 `TransportToPlanet`, `TeleportFabberToPlanet`, or `OrbitalFabberMoveToPlanet` begins and
@@ -4104,6 +4106,10 @@ that a script put on the moon, against an idle enemy.
   with one fabber at each of 12 places on Hell Raiser, once with an aircraft and once with a
   hovering one. With a `buffer` of 4 there was room in none of the 24 cases, and with 2 in 22. So
   give a building that a small moon can't do without a second item with a smaller `buffer`.
+- **Room is not enough for a hovering fabber there.** In the same test five of the 12 aircraft
+  and three of the 12 hovering fabbers finished a teleporter within 200 seconds. At eight places
+  `CanFindPlaceToBuild` passed for the hovering fabber at every check, nothing was begun, and no
+  item below got its turn. Why is not known. So on such a moon, let an aircraft build it.
 
 In whole games this looks like idle fabbers at a base that is Active. So test an item for a
 large building on the moon that it is meant for. Where there is no room, everything built
