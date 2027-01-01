@@ -220,7 +220,7 @@ the es-x rules in `eslint.config.mjs` ban everything newer, and
 `class` is banned too: every script in a scene shares one global scope, so a name
 another script also declares is a SyntaxError that stops the script.
 
-The `eslint-plugin-lodash` `v3` rules apply to shipped code only, because `_` is a PA runtime global the Node tooling does not have. Every non-`prefer-*` rule is on, and every `prefer-*` rule is off as a style preference over a native equivalent. ESLint is held at **9.x**: `eslint-plugin-lodash` calls `context.getSourceCode`, which ESLint 10 removed. `eslint-plugin-es-x` is held at 9.x for the same reason (its 10.x needs ESLint >= 10.6).
+Write new code with native JS, not lodash. Replace an existing lodash call only when you change the code around it, and check the edge cases first: lodash methods accept `null` and `undefined`, and `_.forEach` stops when its callback returns `false`.
 
 `test/` runs the AI-data validators and unit-tests the duplicate-key scanner, the
 release scripts' text edits and the threat-table parser; there is no harness for `ui/**`, which is why lodash is
