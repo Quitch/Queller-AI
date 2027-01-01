@@ -215,7 +215,7 @@ hand-edited constantly and readable diffs are the point. `master` is the excepti
 "Release process").
 
 `ui/**` runs in PA's CEF (Chromium 150), so it may use ES2026 and nothing later:
-es-x's `no-new-in-esnext` rules in `eslint.config.mjs` ban everything newer, and
+the es-x rules in `eslint.config.mjs` ban everything newer, and
 `ecmaVersion: 2026` makes newer syntax a parse error. A top-level `let`, `const` or
 `class` is banned too: every script in a scene shares one global scope, so a name
 another script also declares is a SyntaxError that stops the script.

@@ -49,6 +49,9 @@ export default defineConfig([
     rules: {
       ...esX.configs["flat/no-new-in-esnext"].rules,
       ...esX.configs["flat/no-new-in-esnext-intl-api"].rules,
+      // es-x 9.x has no esnext rule for Iterator.prototype.chunks, includes, join
+      // and windows, which Chromium 150 lacks. This one reports them.
+      "es-x/no-nonstandard-iterator-prototype-properties": "error",
       // Scene scripts run in sloppy mode, where a function declared in a block
       // also replaces the enclosing function's variable of that name. ESLint
       // parses them as strict, so it cannot see that.
