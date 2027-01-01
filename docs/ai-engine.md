@@ -402,8 +402,9 @@ others:
   and fabber items are compared with each other.
 - **So a minimum can leave fabbers idle.** If their `BuilderAssist` item does not pass at
   that time, for example because of its economy conditions, they build nothing. A fabber
-  that has no way to the build is held back as well (PA bug 2693). Give a minimum only to
-  items for which that is wanted, and make sure that a `BuilderAssist` item can pass at the
+  that has no way to the build is held back as well (PA bug 2693). So is one whose build arm
+  [can't help with it](#fabbers-that-help-only-with-what-they-can-build). Give a minimum only
+  to items for which that is wanted, and make sure that a `BuilderAssist` item can pass at the
   same time.
 - **A `BuilderAssist` item should be the lowest item of its builders.** When it passes and
   there is nobody to help, the fabber picks it again at once and never gets to the items
@@ -427,9 +428,22 @@ these:
 - **In the fabber builds,** a `BuilderAssist` item whose conditions pass for that fabber. See
   [items with no `to_build`](#items-with-no-to_build).
 
+#### Fabbers that help only with what they can build
+
 A combat fabber can help with neither a missile nor a factory's unit. Its build arm sets
 `can_only_assist_with_buildable_items`, and what it can build is a few structures (stock unit
 specs, build 124757). A basic fabber works at half its rate on a factory or a launcher.
+
+**The Exiles' basic fabbers have such an arm too** (unit specs, Exiles 0.8.6), so they can't
+help with anything from an advanced fabber's list. **Tested:** on Steam's `labs` build 124763,
+on 2027-01-01, in a sandbox. Next to an unfinished anti-nuke launcher, one took the order to
+assist and did nothing, and a basic bot fabber of the base game helped at once.
+
+**They stand idle beside a build with a minimum.** Seen on the same build and day, in recorded
+games of [Harrow](https://github.com/Quitch/Harrow-AI) with Exiles on Annihilator System. In
+two games the item for a Catalyst had a `min_num_assisters` of 12. While one was being built,
+7% and 9% of the basic fabbers on that planet had a job, against 37% and 35% before. In two
+games without the minimum it was 37% and 21%, against 37% and 32%.
 
 ### `target_layers`
 
@@ -692,6 +706,21 @@ the same day and build. In 9 of 10 trips the item for a teleporter passed as soo
 the planet. The fabber then flew to the site that it was given, across the enemy's planet,
 for up to 100 seconds at its speed of 20. In two games six of eight began nothing, and enemy
 fighters in orbit, about 210 away, shot them.
+
+**What builds a teleporter on the enemy's home decides whether it is finished.** It costs
+1,000 metal, and the enemy shoots at it from the first seconds. Counted on 2026-12-31 in 14
+recorded games of Harrow against Q-Uber on the same build, with Legion on both sides:
+
+| Builder               | Metal a second | Begun | Finished |
+| --------------------- | -------------- | ----- | -------- |
+| Basic vehicle fabber  | 13             | 33    | 4        |
+| Basic bot fabber      | 9              | 19    | 0        |
+| Basic aircraft fabber | 10             | 84    | 5        |
+| Orbital fabber        | 45             | 79    | 30       |
+| Advanced fabber       | 50 to 70       | 11    | 7        |
+
+So a transport with one basic fabber seldom opens a planet that the enemy defends. An orbital
+fabber does it more often, where it can land.
 
 **A fabber can be lost to the AI when its move fails at the start. `Read (source).`** If
 `TransportToPlanet`, `TeleportFabberToPlanet`, or `OrbitalFabberMoveToPlanet` begins and
@@ -2186,6 +2215,12 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   the other planet's main base. A link stays open while anyone on either side waits for
   that pair of planets, and then goes to the one that has waited longest. A Commander does
   not wait in line: it takes over a teleporter that is linked elsewhere. `Read (source).`
+- **The army waits a long way from a lone teleporter.** Seen on build 124761, on 2026-12-31, in
+  32 recorded games of Harrow against Q-Uber. Harrow's army at home waited about 100 from a land
+  factory. From the only teleporter there it was 200 away at 400 seconds, and 500 at 2,000. A
+  finished teleporter on the enemy's home stood for only 10 seconds more at the median, and the
+  army needed 20 to 40 to come. So put a teleporter near the land factories. Whether that wins
+  games was not tried.
 - **A teleporter has one link at a time, so one planet's army can wait behind another's.**
   **Seen (build 124757, 2026-12-24 and 2026-12-25)** in recorded games of Harrow against
   Q-Uber on Basilica and EVAK. In one of them 866 land units stood on a third planet for
@@ -4065,6 +4100,10 @@ that a script put on the moon, against an idle enemy.
 - **Never give a negative `buffer`.** With -25, -30, and -35, `CanFindPlaceToBuild` passes at
   places where it fails otherwise. But no engine was built in 240 seconds, there or at the
   places with room.
+- **A smaller `buffer` can make room for a teleporter.** Tested on build 124763, on 2027-01-01,
+  with one fabber at each of 12 places on Hell Raiser, once with an aircraft and once with a
+  hovering one. With a `buffer` of 4 there was room in none of the 24 cases, and with 2 in 22. So
+  give a building that a small moon can't do without a second item with a smaller `buffer`.
 
 In whole games this looks like idle fabbers at a base that is Active. So test an item for a
 large building on the moon that it is meant for. Where there is no room, everything built
