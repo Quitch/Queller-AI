@@ -1119,32 +1119,14 @@ unfinished building counts too. If the fabber is lost before it starts, the spot
 **`Read (source).`** So an item that passes soon keeps the wait short. **Tested:** in 12 games with
 the stock files, the AI founded 3 to 9 more bases while the plant was being built.
 
-**How much it costs on generated planets.** **Tested:** on the same build and day, with stock's
-Absurd on 11 planets of the stock systems, each with one or two energy spots. On seven of them, no
-base had an energy spot within 400 seconds. On the other four, with the stock files, the spot was
-empty for 21 seconds on average, counted from about 50 seconds on. Bases per game on those four:
-
-| Geothermal Plant                                  | Games | At 200 s | At 300 s | At 400 s |
-| ------------------------------------------------- | ----- | -------- | -------- | -------- |
-| As shipped                                        | 36    | 6.6      | 9.5      | 14.0     |
-| It costs 10 metal                                 | 28    | 7.6      | 11.1     | 15.3     |
-| It costs 10 metal and makes nothing               | 20    | 7.2      | 10.2     | 13.9     |
-| Only an orbital fabber can build it               | 28    | 6.7      | 8.5      | 9.5      |
-| As shipped, with one more condition group (below) | 36    | 6.3      | 8.8      | 13.3     |
-
-- **A spot that stays empty costs about four bases at 400 seconds** (the fourth row against the
-  third, standard error 0.7). On one of the planets the AI stopped at five bases, against 14. So
-  avoid an item for the energy building that can fail for minutes.
-- **The metal for the plant slows the AI too.** With a plant for 10 metal it had 1.6 more bases at
-  300 seconds (the second row against the first, standard error 0.5). The shipped plant costs 1,000.
-- **A condition group for bases whose only open spots are energy spots gave nothing measurable.** It
-  had `DesireMetal`, `CanFindEnergySpotToBuild`, and `BaseHasEmptyMetalSpotForBasic` with `boolean`
-  false. The spot was not empty for less time with it, probably because another group of the item
-  had mostly passed first. For an AI that seldom wants energy it may help, which was not tried.
-
-An AI that can't build the plant at all is no fair measure of the wait. It also had more bases on the
-seven planets where no base had an energy spot: 1.4 more at 400 seconds, standard error 0.4. The
-cause is not known.
+**Tested on generated planets:** on the same build and day, with stock's Absurd on 11 planets
+of the stock systems. On four of them a base had an energy spot within 400 seconds, and the
+figures are from those four, each from 20 games or more. With the stock files the spot was
+empty for 21 seconds on average, counted from about 50 seconds on, and the AI had 14.0 bases at
+400 seconds. In a mod where only an orbital fabber could build the plant, the spot stayed
+empty, and the AI had 9.5. The fair comparison for that is a mod with a plant for 10 metal that
+makes no energy, because the AI pays next to nothing for a plant there either: 13.9. So avoid
+an item for the energy building that can fail for minutes.
 
 **What counts the planet's spots instead.** Energy spots count here as metal spots do, by
 the rule under **Energy spots** above. From build 124761 a planet's metal adds nothing to
@@ -1865,8 +1847,10 @@ fabber on a moon of radius 250, where 1.5 base radii are 150. It stalled on a la
 energy plant, and a teleporter, at places where every site that it could use was farther away
 than that. The item passed about five times a second, the fabber got no order, and an item with
 a lower priority never got its turn. With the same fabber at the middle of the base, the item
-passed once and was carried out. At 3 of 12 places a site past the limit worked. That the others
-had no route to their exact middle is `Inferred (behaviour)`, because the log does not show the
+passed once and was carried out. A site past the limit can work, though. At 12 other places a
+rule left only sites farther than that. Six had none. At the other six the AI built the tower,
+at one of them only after it had stalled for about 25 seconds. That the sites of a stall have
+no route to their exact middle is `Inferred (behaviour)`, because the log does not show the
 site. `AreaBuild` is no way round here, as these buildings need no spot. Aircraft are one: none
 stalled at the same places.
 
@@ -5528,13 +5512,14 @@ bugs open, and none was reproduced. The rows on advanced extractors and on nukes
 its answers of the same day and build. [Tests here](#areabuild-and-the-advanced-extractor)
 agree with the first, and [others](#how-a-nuke-picks-its-target) with the row on lone
 Commanders. It filed the first as PA bug 2403 and says that the release and `main` have it
-too. The rows on orbital attacks are from its answers of 2026-12-25, read from the same
-build, and [tests here](#orbital-units-sent-to-another-planet) agree with the first. The bug
-number in the row on `micro_type` is from its answer of that day on
+too. On 2026-12-31 it put metal close to the shore under the same number. The rows on
+orbital attacks are from its answers of 2026-12-25, read from the same build, and [tests
+here](#orbital-units-sent-to-another-planet) agree with the first. The bug number in the
+row on `micro_type` is from its answer of that day on
 [squads](#what-each-squad-does-in-a-land-attack). Data written around one of these needs
 revisiting when it is fixed. The rows on transports and on conditions with
-`AllMetalSpotsFull` and `AloneOnPlanet` are from its answers of 2026-12-26. All three are in
-the release of that day (124755) too. The rows on Commanders are from its answers of
+`AllMetalSpotsFull` and `AloneOnPlanet` are from its answers of 2026-12-26. All three are
+in the release of that day (124755) too. The rows on Commanders are from its answers of
 2026-12-27, read from build 124758 and `main`. [Tests
 here](#when-a-commander-drops-its-build) show both effects, but not the number 400. The
 source of build 124756 has both. The row on the unit cap is from its answer of 2026-12-28,
@@ -5545,13 +5530,13 @@ answer of the same day, and so are the three rows after it, on spots under water
 naval fabbers. A row with "read here" in the last column is `Read (source)`, from builds
 124756 and 124762, and the dev team has not said whether it is logged, unless the row names
 a PA bug. The rows with PA bugs 2654 to 2658, and the row on a nuke that is shot down over
-another planet, were found here in the same way, and tests on build 124762 showed all six on
-2026-12-31. The dev team confirmed the first five the same day, and had logged the sixth
+another planet, were found here in the same way, and tests on build 124762 showed all six
+on 2026-12-31. The dev team confirmed the first five the same day, and had logged the sixth
 before. The rows with PA bugs 2703 and 2704, on the focus, were found here too. Tests on
 build 124763 showed both on 2026-12-31, and both were reported the same day. The dev team
-then found the cause of both on `main` too. The rows after them, and those with PA bugs 2686
-and 2711, were found here too, on 2026-12-31 and 2027-01-01, except for PA bugs 2618 and
-2707, which the dev team found.
+then found the cause of both on `main` too. The rows after them, and those with PA bugs
+2686 and 2711, were found here too, on 2026-12-31 and 2027-01-01, except for PA bugs 2618
+and 2707, which the dev team found.
 
 | Area           | Defect                                                                                                                                                                                                                                   | Said logged |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
@@ -5573,7 +5558,7 @@ and 2711, were found here too, on 2026-12-31 and 2027-01-01, except for PA bugs 
 | Naval attack   | Ships stop at the water nearest the target and never attack, because the distance to it is not compared with their weapon range (PA bugs 1495 and 1769).                                                                                 | yes         |
 | Naval attack   | The search for other water within weapon range can miss water that would do, for example when that range is shorter than the distance between spots (PA bug 1768).                                                                       | yes         |
 | Fabber builds  | An advanced extractor item with no `task_type` gives up silently, again and again, when its ground fabber is over 1.5 base radii from a spot with the AI's own basic one (PA bug 2403).                                                  | yes         |
-| Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore. [Tested here](#areabuild-and-the-advanced-extractor) for other buildings.                            | read here   |
+| Fabber builds  | The same happens at any site that far away whose exact middle the fabber can't stand on, such as metal in water close to the shore (PA bug 2403 too). [Tested here](#areabuild-and-the-advanced-extractor) for other buildings.          | yes         |
 | Crossing       | A fabber whose move to another planet finds no planet or no landing place as it starts gets no further work (PA bug 2654).                                                                                                               | yes         |
 | Nukes          | A Commander with no enemy economy unit near it is never a target (PA bug 1752).                                                                                                                                                          | yes         |
 | Nukes          | On each planet only one place is judged, so if it is not worth a missile, none goes (PA bug 1753).                                                                                                                                       | yes         |
