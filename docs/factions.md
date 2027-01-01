@@ -61,15 +61,6 @@ Some units use energy all the time, whether they do anything or not:
 | Advanced radar   | 4,000 | 4,000  | 6,000 | none       |
 | Meerkat, Tremble |       |        |       | 150, 1,200 |
 
-**Seen (build 124758, 2026-12-27)** in 249 headless games of the Exiles against the Exiles
-on eight maps with land and water, Q-Uber against Harrow (an AI under development): at 780
-seconds Harrow had 4.9 radars and 7.4 Meerkats, which use 1,850 energy a second together,
-a fifth of what its 17 power plants gave. Q-Uber had no radar, 1.8 Meerkats, and 16
-plants. On six of the maps Harrow spent 89 to 92% of its metal income from 540 seconds on,
-and Q-Uber 95% or more. In eight games with probes, Harrow's energy store was empty in half of the checks
-from 780 seconds on, while its metal store ran over in up to half of them. That the radars
-and the Meerkats are the reason is **`Inferred`**.
-
 ## 2. How a faction's builds are written
 
 Each tier's faction folder is a translation of that tier's own `mla/` folder: the same
@@ -748,22 +739,6 @@ Not only mines need mine vision. **From the unit specs** (Exiles as published on
 | Legion  | Investigator 150, Guardian 100, Remora 150, Infiltrator 300 (an aircraft) |
 | Bugs    | Runner 160, Forager 100                                                   |
 | Exiles  | Meerkat 150, Hyena 80, Tremble 150 (a structure)                          |
-
-**Tested (build 124758, 2026-12-26)** on a bench, where two groups are dropped close to
-each other on open ground and Harrow leads both. The Gremlins had half or a quarter of the
-other group's metal:
-
-- **Bolts:** the Gremlins won at both strengths.
-- **Bolts with 5% of the metal in Meerkats:** every Gremlin died, and the Bolts lost
-  nearly nothing.
-- **Tins with 10% in Meerkats:** the same.
-- **Cubs with 10% in Meerkats:** about even at half of the metal, so the Gremlins are
-  still the better buy against Cubs.
-
-So an army that meets the Exiles needs mine vision in its attack groups for the whole
-game, not only until the first mine is found. In the 249 games above, Gremlins and Hails
-were a third of the metal that Q-Uber's Exiles had in mobile land combat units at 780
-seconds.
 
 The Meerkat has no weapon that hits ground units, and its types include `Tank` and
 `Offense`. An attack template that takes `Tank & Offense` sends Meerkats out alone when
