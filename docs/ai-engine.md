@@ -4109,7 +4109,9 @@ that a script put on the moon, against an idle enemy.
 - **Room is not enough for a hovering fabber there.** In the same test five of the 12 aircraft
   and three of the 12 hovering fabbers finished a teleporter within 200 seconds. At eight places
   `CanFindPlaceToBuild` passed for the hovering fabber at every check, nothing was begun, and no
-  item below got its turn. Why is not known. So on such a moon, let an aircraft build it.
+  item below got its turn. Why is not known. No aircraft got stuck like that: six more were
+  probably still building at 200 seconds, and one had no room. So on such a moon, let an aircraft
+  build it.
 
 In whole games this looks like idle fabbers at a base that is Active. So test an item for a
 large building on the moon that it is meant for. Where there is no room, everything built
