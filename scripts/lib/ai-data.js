@@ -320,11 +320,12 @@ function declaredTags() {
 // duplicated OR-branch changes no behaviour, so failing a build over it would be
 // noise, but leaving it unsaid is how it survives for years.
 class Findings {
+  errors = [];
+  warnings = [];
+  notes = [];
+
   constructor(checkName) {
     this.checkName = checkName;
-    this.errors = [];
-    this.warnings = [];
-    this.notes = [];
   }
 
   error(location, message) {
