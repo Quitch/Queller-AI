@@ -1092,15 +1092,15 @@ two-player games of five minutes or longer on Headwind, where the metal near the
 under water.
 
 - 34 armies moved their main base before the Commander's first build check. All of them
-  had 3 to 10 extractors at five minutes.
+  had 3 to 10 extractors at five minutes. All ran with a `per_expansion_delay` of 0, the
+  engine's default.
 - 15 armies had not moved it by the end of the game. 12 of them had no extractor at five
-  minutes, and the other 3, all Normal, had opened with an air factory. All but 3 of the
-  15 had a personality with a long `per_expansion_delay`, which leaves no second base to
-  move to that early. The engine's default is 0.
-- The other 3 of the 15, two Hard and one Normal+, had founded other bases. They opened
-  with a bot factory and had no extractor at five minutes. One of the Hard AIs had
-  `debug` on a probe of the metal tests: its main base had no open spot in any of the
-  Commander's 24 checks, while another of its bases had one.
+  minutes, and the other 3 had opened with an air factory. 12 of the 15 ran with a long
+  `per_expansion_delay`, which leaves no second base to move to that early.
+- The 3 of the 15 that ran with a delay of 0 had founded other bases. They opened with a
+  bot factory and had no extractor at five minutes. One of them had `debug` on a probe of
+  the metal tests: its main base had no open spot in any of the Commander's 24 checks,
+  while another of its bases had one.
 - 3 armies moved it later, and had 0 to 2.
 
 The first build check was logged only in the games with probes, and the other games are
@@ -1582,14 +1582,16 @@ a **unit-map key**, for `AreaBuild` too. Nothing in the file says so.
 ### Items with no `to_build`
 
 An item can omit `to_build` entirely and exist only to issue a task. An item that sends
-fabbers to assist while the metal store is well filled is the clearest example. Its numbers
-are made up for this page and come from no AI:
+fabbers to assist while the metal store is well filled is the clearest example. Its
+`instance_count` follows from [how fabbers assist](#assisters), which also says why the item
+must be the lowest of its builders. Its priority and its condition are made up for this
+page and come from no AI:
 
 ```json
 {
   "name": "Example Assist",
-  "instance_count": 4,
-  "priority": 30,
+  "instance_count": -1,
+  "priority": 5,
   "builders": ["AnyBasicFabber"],
   "build_conditions": [
     [{ "test_type": "MetalStorageFrac", "compare0": ">", "value0": 0.6 }]
