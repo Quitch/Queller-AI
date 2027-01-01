@@ -253,16 +253,16 @@ otherwise.** The one known exception is neural networks, which do fall back - se
 
 ## 4. `ai_config.json`
 
-The whole of `media/pa/ai/ai_config.json`:
+The whole file, with the engine's default:
 
 ```json
-{ "unit_cap": 3000 }
+{ "unit_cap": 0 }
 ```
 
 `unit_cap` is the only key the engine reads. Once this AI army has more than that many
 mobile units, its factories stop building more. With a `unit_cap` of 0, or without the
-key, there is no cap (`Read (source)`). TITANS does not override the file - there is no
-`pa_ex1/ai/ai_config.json`.
+key, there is no cap (`Read (source)`). The stock file is `media/pa/ai/ai_config.json`.
+TITANS does not override it - there is no `pa_ex1/ai/ai_config.json`.
 
 ### What counts, and what stops
 
@@ -453,12 +453,8 @@ Absurd on Crag, the stock Land Raid and Land Attack items carried no list,
 as often and lasted about as long with each list. A list the engine applied would have
 left the `["WL_Orbital"]` platoons with no target.
 
-The stock data has carried the list since build 124750, of 2026-12-10. The base game's
-`platoon_land_builds.json` gives `["WL_AnySurface"]` to Land Raid and Land Attack Platoon
-Small to Max, and not to Amphibious Raid or Land Attack Titan. Every stock Queller tier
-gives it to the Land Attack items in `land.json`, Huge included, and to the Uber
-subpersonalities' Land Attack items; its `titans.json` files are unchanged, so Land Attack
-Titan has no list there either. Whether the 124750 engine applies the list is not known.
+Stock data has carried lists since build 124750, of 2026-12-10. Whether the 124750 engine
+applies them is not known.
 
 ### Which base an item is measured against
 
@@ -1096,15 +1092,15 @@ two-player games of five minutes or longer on Headwind, where the metal near the
 under water.
 
 - 34 armies moved their main base before the Commander's first build check. All of them
-  had 3 to 10 extractors at five minutes. All have a `per_expansion_delay` of 0.
+  had 3 to 10 extractors at five minutes.
 - 15 armies had not moved it by the end of the game. 12 of them had no extractor at five
-  minutes, and the other 3, all Normal, had opened with an air factory. 8 of the 15 were
-  Easy and 4 were Normal, whose `per_expansion_delay` of 900 and 120 seconds leaves them no
-  second base to move to that early.
-- The other 3 of the 15, two Hard and one Normal+, have a delay of 0 and had founded other
-  bases. They opened with a bot factory and had no extractor at five minutes. One of the
-  Hard AIs had `debug` on a probe of the metal tests: its main base had no open spot in any
-  of the Commander's 24 checks, while another of its bases had one.
+  minutes, and the other 3, all Normal, had opened with an air factory. All but 3 of the
+  15 had a personality with a long `per_expansion_delay`, which leaves no second base to
+  move to that early. The engine's default is 0.
+- The other 3 of the 15, two Hard and one Normal+, had founded other bases. They opened
+  with a bot factory and had no extractor at five minutes. One of the Hard AIs had
+  `debug` on a probe of the metal tests: its main base had no open spot in any of the
+  Commander's 24 checks, while another of its bases had one.
 - 3 armies moved it later, and had 0 to 2.
 
 The first build check was logged only in the games with probes, and the other games are
@@ -1209,13 +1205,13 @@ two base radii of an Inactive base sets that base back to Active.
 
 ### Which item a factory builds
 
-**Tested:** on Steam's `labs` build 124750, on 2026-12-10, with one Unit Cannon. It built
-only from the passing items of the highest priority, and went down to a lower item only
-when it could not build the unit. In three AI-only skirmishes on Lock, Q-Silver at
+**Tested:** on Steam's `labs` build 124750, on 2026-12-10, with one Unit Cannon. It
+built only from the passing items of the highest priority, and went down to a lower item
+only when it could not build the unit. In three AI-only skirmishes on Lock, Q-Silver at
 economy 5 against an Idle AI, a Unit Cannon made with `create_unit` for Q-Silver was
-watched through its `build_target` for 100 to 175 seconds. Its items are
-`Slammer - Unit Cannon` and `Stitch - Unit Cannon` at priority 100, and Ant, Dox and Spark
-at 50. Every condition on them passes at all times, except the Stitch's ratio test.
+watched through its `build_target` for 100 to 175 seconds. Its items for the Slammer and
+the Stitch share one priority, and those for the Ant, Dox and Spark share a lower one.
+Every condition on them passes at all times, except the Stitch's ratio test.
 
 | Game                                                                                        | What the Unit Cannon built           |
 | ------------------------------------------------------------------------------------------- | ------------------------------------ |
@@ -1227,8 +1223,8 @@ at 50. Every condition on them passes at all times, except the Stitch's ratio te
   Community Mods leaves a disabled unit out of the `unit_list.json` it gives the server,
   so the Unit Cannon could not build the Slammer. The server logged
   `FactoryManager: Attempted to order a factory [<factory spec>] to build [<unit spec>], which it is not able to do.`
-  as an `ERROR` 17 times across the 16 builds. 15 of the builds came from the items at 50,
-  and 1 was a Stitch at 100.
+  as an `ERROR` 17 times across the 16 builds. 15 of the builds came from the lower items,
+  and 1 was a Stitch.
 - **An item whose spec does not load is not built, and that log line does not appear for
   it.** In the third game the unit map gave the Slammer's path plus `.player`, a file that
   does not exist, and the Slammer was still disabled. The server logged
@@ -1247,14 +1243,15 @@ at 50. Every condition on them passes at all times, except the Stitch's ratio te
   47 Hermes and 36 Skitters. With the keys narrowed, the lines named only advanced air,
   bot, and naval factories, so the log lists a key's members.
 
-**`Read (source).`** Every factory, launcher, and Unit Cannon picks its item in this way.
-Among the items that name it and that pass, the highest priority wins, and items of equal
-priority have equal chances. For an item whose unit the factory can't build, it writes the
-line above and goes on to the next item in the same pass, before it reads the item's count
-and conditions. So the line is a note about the data, not an order that failed, and it
-costs the factory no time. The games of PR #358 fit: Gold's advanced air factories built
-no Kestrel, Basilisk or Gargoyle at 198 under entries at 199 that passed whenever they did
-(for the Basilisk, while no Basilisk existed).
+**`Read (source).`** Every factory, launcher, and Unit Cannon picks its item in this
+way. Among the items that name it and that pass, the highest priority wins, and items of
+equal priority have equal chances. For an item whose unit the factory can't build, it
+writes the line above and goes on to the next item in the same pass, before it reads the
+item's count and conditions. So the line is a note about the data, not an order that
+failed, and it costs the factory no time. The games of PR #358 fit: a Q-Gold army's
+advanced air factories built no Kestrel, Basilisk or Gargoyle from entries one priority
+below others that passed whenever they did (for the Basilisk, while no Basilisk
+existed).
 
 ### How a platoon template is filled
 
@@ -1584,27 +1581,18 @@ a **unit-map key**, for `AreaBuild` too. Nothing in the file says so.
 
 ### Items with no `to_build`
 
-An item can omit `to_build` entirely and exist only to issue a task. The stock
-economy-dump valve is the clearest example:
+An item can omit `to_build` entirely and exist only to issue a task. An item that sends
+fabbers to assist while the metal store is well filled is the clearest example. Its numbers
+are made up for this page and come from no AI:
 
 ```json
 {
-  "name": "Fabber Assist",
-  "instance_count": -1,
-  "priority": 1,
-  "builders": [
-    "Commander",
-    "AnyBasicFabber",
-    "AnyAdvancedFabber",
-    "OrbitalFabber"
-  ],
+  "name": "Example Assist",
+  "instance_count": 4,
+  "priority": 30,
+  "builders": ["AnyBasicFabber"],
   "build_conditions": [
-    [{ "test_type": "CanAffordBuildDemand" }],
-    [
-      { "test_type": "CurrentMetalEfficiency", "compare0": ">", "value0": 1 },
-      { "test_type": "MetalStorageFrac", "compare0": ">", "value0": 0.2 },
-      { "test_type": "CurrentEnergyEfficiency", "compare0": ">=", "value0": 1 }
-    ]
+    [{ "test_type": "MetalStorageFrac", "compare0": ">", "value0": 0.6 }]
   ],
   "task_type": "BuilderAssist"
 }
@@ -1682,10 +1670,9 @@ that factory is finished. From then on:
 - **With `AreaBuild`,** it had built nothing more by 130 seconds on either map. In the
   repeats, which ran for 60 seconds, the item passed at every check, about one a second.
 
-In Queller's data, no item gives a Commander any other kind. Every tier but Casual has a
-teleport item for each faction's Commander; Casual has none, because its personality
-switches the evacuation tests off. Every builder on an `AreaBuild` item can build the
-target, except three [Bug Faction](factions.md#4-bug-faction) units:
+In Queller's data, no item gives a Commander any other kind. Every builder on an
+`AreaBuild` item can build the target, except three [Bug
+Faction](factions.md#4-bug-faction) units:
 
 - `AnyBugFabberBasic` takes in the Forager and the Cheap Forager, which cannot build
   anything. No tier builds either.
@@ -3436,13 +3423,11 @@ of a unit with one type changed, as in the turret copies below, would test a rul
 **Reported (dev team), 2026-12-09.** The PA dev team's reading of the engine source on
 `main`: which units get the `Artillery` mark, which artillery adds to `AntiSurface`, and
 that the engine never reads the `Artillery` map back. Only AI files that name
-`Artillery` use it, so what it does is up to their rules. In Queller that is the
-`PlanetThreat` `Artillery` `> 0` test on the Umbrella entries and their faction twins,
-beside `HaveSeenEnemyUnits` `Factory & Artillery - Tank`, which in the base game only the
-Unit Cannon matches. The answer also says a mobile unit, mobile artillery included, gets
-no mark and adds only its damage, naming `AntiSurface` and `AntiAir`. It was given about
-`Artillery` and nuke threat, so those two are not a full list: the logged values below
-show mobile units on `AntiSub` and `AntiOrbital` too.
+`Artillery` use it, so what it does is up to their rules. The answer also says a mobile
+unit, mobile artillery included, gets no mark and adds only its damage, naming
+`AntiSurface` and `AntiAir`. It was given about `Artillery` and nuke threat, so those
+two are not a full list: the logged values below show mobile units on `AntiSub` and
+`AntiOrbital` too.
 
 Tested 2026-12-08 on the labs build 124749, from the `--ai-debug` values with Exiles
 loaded:
@@ -3518,18 +3503,13 @@ allied `Economy` that orders the bases in the base threat response, at every bas
 5000 beyond that search's circle. The marks count where the Holkins's does. None of this
 was tested in a game.
 
-**Inferred (behaviour).** Queller reads this score in three ways. In Uber, the entries
-for the Umbrella and the other units that shoot down pods hold a `BaseThreatRatio` test
-of `Orbital` over `AntiOrbital` above 1, which a remembered enemy Unit Cannon raises at
-every base in range: that fits the cannon. In every tier but Casual, the entries for
-orbital fabbers hold a `BaseThreat` test of `Orbital` `<= 0`, and from Bronze to
-Platinum so do those for radar satellites, probes, landers, solar arrays, and laser
-platforms, with their faction twins. By the report above, that test fails at the same
-bases until the AI sees the cannon's spot empty, though the cannon fires only at the
-ground. And Uber's entries for the orbital fighter, its Legion twin, and the Bugs'
-Seeker hold `BaseThreat` `Orbital` `> 0`, which the cannon then passes at those bases,
-with no orbital unit there to fight. Not tested in a game: a `debug` probe on each test
-at a base far from an enemy Unit Cannon would show it.
+**Inferred (behaviour).** So a remembered enemy Unit Cannon changes three kinds of test
+at every base in range. It raises a `BaseThreatRatio` of `Orbital` over `AntiOrbital`:
+on an entry for a unit that shoots down pods, that fits the cannon. A `BaseThreat` test
+that wants no `Orbital` fails until the AI sees the cannon's spot empty, though the
+cannon fires only at the ground. And one that wants some `Orbital` passes, with no
+orbital unit there to fight. Not tested in a game: a `debug` probe on each test at a
+base far from an enemy Unit Cannon would show it.
 
 #### Getting the numbers for a threshold
 
@@ -3825,15 +3805,17 @@ from these answers, not from the dev team's own table.
 
 `placement_rules` decides _where_ a structure may go. It sits on fabber build items.
 
+The numbers in this example are made up for this page and come from no AI:
+
 ```json
 "placement_rules": {
-  "buffer": 2,
-  "placement_type": "FromMainBasePerimeter",
+  "buffer": 4,
+  "placement_type": "FromBaseCenter",
   "unit_count_rules": [
-    { "unit_type_string": "Structure & MetalProduction", "alliance": "Ally", "compare_type": ">=", "range": 50, "count": 1 },
-    { "unit_type_string": "Structure & Basic & AirDefense", "alliance": "Ally", "compare_type": "<", "range": 100, "count": 1 }
+    { "unit_type_string": "Factory", "alliance": "Ally", "compare_type": ">=", "range": 80, "count": 1 },
+    { "unit_type_string": "Structure & Recon", "alliance": "Ally", "compare_type": "<", "range": 150, "count": 1 }
   ],
-  "threat": { "influence_type": "AntiSurface", "compare_type": "<", "radius": 35, "value": 5 }
+  "threat": { "influence_type": "AntiSurface", "compare_type": "<", "radius": 60, "value": 200 }
 }
 ```
 
@@ -3866,8 +3848,7 @@ the file does not matter.
 
 The maximum of 200 is a dev team report of 2026-12-01 (**Reported (dev team)**), and the
 source has it too. A `range` above it is lowered to 200, and the rule still works. The
-server log then has `AIPlacementSpec: Unit count rule range above max of: 200`. No rule in
-the stock AI or in Queller goes above it.
+server log then has `AIPlacementSpec: Unit count rule range above max of: 200`.
 
 ### How a site is chosen
 
@@ -3941,8 +3922,8 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
   of `radius` around the site. Each counts at its full value, also when the unit stands
   far outside the circle (both sentences: `Read (source)`).
 - It can name any influence type.
-- With the stock values - `AntiSurface`, radius 10, less than 50 - it rarely changes
-  anything for an ordinary fabber, whose base had no `AntiSurface` threat seconds ago.
+- With the engine's defaults it is off. On `AntiSurface` with a small `radius` it rarely
+  changes anything for an ordinary fabber, whose base had no such threat seconds ago.
 - It does decide the outcome in three cases: a Commander held to the main base, which
   builds there even under threat; a rule on another threat type, such as `AntiAir`; and a
   threat that has just arrived or sits at the base's edge.
@@ -3957,10 +3938,9 @@ the engine source, 2026-12-01, the same in the public release and on `main`:
 - In a factory build `CanFindPlaceToBuild` always fails, so the rule never comes into
   play there.
 
-The example at the top of this section reads: _place this within 50 of a metal extractor,
-but not within 100 of existing basic air defence, and not where anti-surface threat is 5
-or more._ That is how the stock AI spreads anti-air over its economy instead of stacking
-it.
+The example at the top of this section reads: _place this within 80 of a factory, but not
+within 150 of an existing radar, and not where anti-surface threat is 200 or more._ On a
+radar item, that spreads the radars over the factories instead of stacking them.
 
 `CanFindPlaceToBuild` runs an item's own `placement_rules` speculatively - it asks "is
 there anywhere legal to put this?" without committing. It is one of the two most-used
@@ -4486,49 +4466,47 @@ each is one type name or one bracketed group. This is the dev team's reading of 
 source, the same on the labs build 124754 and on `main`. Neither field was tested in a
 game.
 
-The condition counts only targets around an open air-support request. On 2026-12-10, every
+The condition counts only targets around an open air-support request. On 2026-12-10, no
 use of it or of `UnitCountInCelestialTransit` in the base game, Queller, AI-Bugfixes,
-AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and GWO was one of
-`Mobile | Structure`, `Orbital`, `Fabber`, `Orbital & Fabber`, `Fabber & Orbital`,
-`Fabber - Orbital`, `Orbital & Recon` and `Orbital & (Recon | Scout)`, and none depends on
-the order. A `debug` condition like those above would test the order for the condition,
-with a control such as `Mobile | Structure` for enemies near the request that passes while
+AI-Personalities, Legion, Exiles, Bug Faction, Commander Merger and GWO depended on the
+order. A `debug` condition like those above would test the order for the condition, with
+a control such as `Mobile | Structure` for enemies near the request that passes while
 `Commander & Air` fails. Without that, an expression read in another order and matching
-nothing may give the same result. One attempt, on build 124751 on 2026-12-11, had no such
-check. In a 1v1 on Duelist, Q-Gold against Q-Gold at economy 5, entries with the fields of
-Q-Gold's fighter platoons, `fighter_attack`, `WL_Air` for both layers and
+nothing may give the same result. One attempt, on build 124751 on 2026-12-11, had no
+such check. In a 1v1 on Duelist, Q-Gold against Q-Gold at economy 5, entries with the
+fields of Q-Gold's fighter platoons, `fighter_attack`, `WL_Air` for both layers and
 `Fighter_Attack_Queller` as `to_build`, held the condition on `Mobile | Structure`,
-`Commander & Air`, `(Air & Mobile)`, and the four expressions above with `(Air & Mobile)`
-in place of each `Commander` and `Commander` in place of each `Air`. Each failed at every
-check, 3,423 and 3,627 for the two armies, from sim 0:56 to 7:27, though each army had
-bombers by sim 2:46 and fighters by 3:18, and one army was destroyed at about sim 7:00.
-The control probably never passed because no request was open: only a land attack platoon
-that retreats from enemy air units opens one ([air-support
-requests](#air-support-requests)), and with the stock TITANS networks [no platoon seems to
-retreat](#what-the-stock-networks-answer). So a probe for this field needs a tree with a
-`land_attack.json` of its own, whose attack outputs all stay below 0.5 and below
+`Commander & Air`, `(Air & Mobile)`, and the four expressions above with `(Air &
+Mobile)` in place of each `Commander` and `Commander` in place of each `Air`. Each
+failed at every check, 3,423 and 3,627 for the two armies, from sim 0:56 to 7:27, though
+each army had bombers by sim 2:46 and fighters by 3:18, and one army was destroyed at
+about sim 7:00. The control probably never passed because no request was open: only a
+land attack platoon that retreats from enemy air units opens one ([air-support
+requests](#air-support-requests)), and with the stock TITANS networks [no platoon seems
+to retreat](#what-the-stock-networks-answer). So a probe for this field needs a tree
+with a `land_attack.json` of its own, whose attack outputs all stay below 0.5 and below
 `RunAway`.
 
 **Tested:** on build 124751, on 2026-12-11, `UnitCountInCelestialTransit` reads its
 expression in the same order, and `A - B` keeps the units of A that are not B. In a
 sandbox on Ka-Boom Battle (issue #337), a Q-Bronze MLA army at economy 3 against an Idle
 army, three orbital fabbers were made with `create_unit`, and the AI's own
-`OrbitalFabberMoveToPlanet` entry sent two of them to other planets, one at a time. Probe
-entries held the test with `>=` 1 and `debug` on the four expressions above with
+`OrbitalFabberMoveToPlanet` entry sent two of them to other planets, one at a time.
+Probe entries held the test with `>=` 1 and `debug` on the four expressions above with
 `(Orbital & Fabber)` in place of each `Commander`. Each passed and failed exactly as
 `(Orbital & Fabber)` did, at all 5,654 checks: it passed while an orbital fabber flew,
 from about sim 1:40 to 2:31 and 2:40 to 3:38. No orbital fabber carries `Air`, and
 `Commander & Air` never passed. `Fabber - Orbital` passed only from about sim 5:58 to
-6:08, while a vehicle fabber went to another planet through a teleporter, and
-`Orbital - Fabber` only from about sim 3:28 to 3:34, with `Orbital & Recon`, just after
-three radar satellites were made with `create_unit`. Neither counted an orbital fabber:
-both failed while one flew, except that the satellites' window fell inside the second
-flight. Read the other way, each would have passed in the other's window. The satellites
-counted, though they did not leave their planet, because the test counts the units of a
-platoon that is on a task to move to another planet, from the moment that the task starts
-(`Read (source)`). So Silver's shipped `Fabber - Orbital` transit test counts only fabbers
-that are not orbital. The single-operator game of 2026-12-10 is in its **Tested:** note in
-[engine vocabulary](engine-vocabulary.md#build-condition-types).
+6:08, while a vehicle fabber went to another planet through a teleporter, and `Orbital -
+Fabber` only from about sim 3:28 to 3:34, with `Orbital & Recon`, just after three radar
+satellites were made with `create_unit`. Neither counted an orbital fabber: both failed
+while one flew, except that the satellites' window fell inside the second flight. Read
+the other way, each would have passed in the other's window. The satellites counted,
+though they did not leave their planet, because the test counts the units of a platoon
+that is on a task to move to another planet, from the moment that the task starts (`Read
+(source)`). So a `Fabber - Orbital` transit test counts only fabbers that are not
+orbital. The single-operator game of 2026-12-10 is in its **Tested:** note in [engine
+vocabulary](engine-vocabulary.md#build-condition-types).
 
 The stock networks' `outputToTypes` do depend on the order, as in
 `Mobile - Air - Orbital - Titan`, which the report reads as
@@ -4818,36 +4796,26 @@ the stock networks answer](#what-the-stock-networks-answer).
 whether the fighter platoon forms. The platoon's `FighterAttack` task then searches again
 with fixed values: `fighter_attack`, `WL_Air` for both layers, and `Mobile | Structure`.
 What the condition reads is in [`engine-vocabulary.md`](engine-vocabulary.md).
-
-On 2026-12-03, every `CanProvideAirSupportWithPoolUnits` condition in `pa/ai_queller/**`
-and in the base game's `pa/ai` and `pa_ex1/ai` set exactly those four values, so the
-task's second search used the same values as the condition.
+So a condition with other values tests something other than what the platoon then does.
 
 ### `neural_data_mod`
 
 **`1.0` is neutral.** The scale is centred, not monotonic - which is the thing to get
-right before touching it, because the values look like a difficulty ramp and are not one.
+right before touching it, because a higher value does not make a better AI, and neither
+does a lower one.
 
 | Value   | Effect                                                                                   |
 | ------- | ---------------------------------------------------------------------------------------- |
 | `> 1.0` | The networks see the AI as stronger than it is. Meant as a handicap: the AI overcommits. |
-| `= 1.0` | Neutral. Every top difficulty settles here.                                              |
+| `= 1.0` | Neutral, and the engine's default.                                                       |
 | `< 1.0` | The networks see the AI as weaker than it is. Meant to hold its forces back.             |
 
 With the stock networks it seems to do very little: see [what the stock networks
 answer](#what-the-stock-networks-answer).
 
-The values: vanilla Easy `2.0`, Normal / Normal+ / Hard `1.5`, Relentless `1.2`, Absurd
-`1.0`; Queller qCasual `2`, qBronze `1.6`, qSilver `1.45`, qGold `1.3`, qPlatinum `1.15`,
-qUber `1`. Galactic War's table mirrors the vanilla figures.
-
-**The ramp terminates at `1.0` rather than passing through it.** Absurd, qUber and nine
-of the ten qUber\* subpersonalities sit at exactly `1.0`. The single sub-`1.0` value -
-qUberFFA's `0.85` - was set deliberately by this mod's author to make that personality
-**more conservative with its forces in a free-for-all**, where committing an army leaves
-you exposed to a third party. It is a behavioural adjustment, not an extra notch of
-difficulty. Reading the sequence as "lower is stronger" and pushing a personality to
-`0.5` does not produce a better AI.
+**A value below `1.0` is not an extra notch of difficulty.** It is for an AI that should be
+more conservative with its forces, for example in a free-for-all, where committing an army
+leaves you exposed to a third party.
 
 **Reported (dev team).** The mechanism, from the PA dev team's reading of the engine
 source, 2026-12-01, the same in the public release and on `main`: the value multiplies the
@@ -5114,8 +5082,7 @@ than they are (`Read (source)`):
   and `starting_location_evaluation_radius`.
 - **Its `paAI` object holds the values of the stock difficulties, not the defaults.** A
   field that a personality leaves out takes the engine's own default, which is in the
-  table below. Those are near `Absurd` but not the same: `max_basic_fabbers` is 8 where
-  `Absurd` has 20, for example.
+  table below.
 
 ### Field schema
 
@@ -5294,11 +5261,11 @@ team found this the same in the older builds it compared, and did not name them.
 
 The defaults are vehicle 0.45, bot 0.25, air 0.2, naval 0.05, and orbital 0.05.
 
-The palobby wiki calls `percent_land` "no longer used", which is wrong: stock Galactic War
-depends on it. Its faction personalities set `percent_land` and neither of the other two.
-When a war is generated, `gw_start.js` adds both to the ordinary enemies, which then
-ignore `percent_land`. It does not add them to a boss, so a boss with `percent_land` 0.4
-gets 0.2 for vehicles and 0.2 for bots.
+The palobby wiki calls `percent_land` "no longer used", which is wrong: stock Galactic
+War depends on it. Its faction personalities set `percent_land` and neither of the other
+two. When a war is generated, `gw_start.js` adds both to the ordinary enemies, which
+then ignore `percent_land`. It does not add them to a boss, so a boss gets half of its
+`percent_land` for vehicles and half for bots.
 
 **`percent_open_*`.** These fields no longer choose the opening. They once picked the
 first factory in `Need*Factory`. A comment in the code says why that check was removed: an
@@ -5359,8 +5326,9 @@ target class has a plain, a `Range` and a `Micro` variant. Its limits:
 
 Eight vanilla personalities: `Idle`, `Easy`, `Normal`, `NormalPlus`, `Hard`,
 `Relentless`, `Absurd`, and `Random` (resolved client-side at game start). Difficulty is
-expressed almost entirely through the numeric fields - `Easy` stalls factories for
-60-180 seconds and has `micro_type` `0`; `Absurd` has no delay and `micro_type` `2`.
+expressed almost entirely through the numeric fields, such as the factory delays and
+`micro_type`. What each field does, and its default, is in the [field
+schema](#field-schema).
 
 TITANS additionally defines the Queller personalities in the same file, gated behind
 `api.content.usingTitans()`. They are the only stock personalities that set `ai_path`.
@@ -5385,8 +5353,7 @@ anything - it makes every negative test of it unconditionally true.** A deleted
 personality can therefore leave live tests behind that now always pass.
 
 Stock data gates on `Tutorial`, `SlowerExpansion`, `PreventsWaste`, `GalacticWar`,
-`GWAlly` and the Queller tags. `Default` is set on six of the eight vanilla personalities
-and tested by nothing - it is inert. The other two, `Idle` and `Random`, have no tags.
+`GWAlly` and the Queller tags. `Default` is tested by nothing - it is inert.
 
 ---
 
@@ -5416,14 +5383,11 @@ the `Custom58` faction guard to every set-valued entry, turning `Factory & Basic
 
 **The tutorial templates reuse stock template names.**
 `pa_ex1/ai/platoon_templates/tutorial/platoon_tutorial_templates.json` defines templates
-under the same names as `platoon_templates.json`, and some of the definitions differ. Its
-`BomberGunship_Attack_*` templates take any `Air & (Bomber | Gunship | Titan)`, so
-Hornets, Wyrms and the Zeus; its `Bot_Scout` lacks `- OrbitalDefense - Tactical`; and its
-`Orbital_Laser_Attack` takes the Helios and has no fighter row. The `Tutorial` tag gates
-build entries, not templates, so both files are read for every AI that reads the tree.
-[The definition that is read first wins](#3-the-load-pipeline), and that order is not
-fixed, so which one a platoon gets has varied. The test was whether Hornets left with the
-Bumblebees, which only the tutorial definition allows:
+under the same names as `platoon_templates.json`, and some of the definitions differ.
+The `Tutorial` tag gates build entries, not templates, so both files are read for every
+AI that reads the tree. [The definition that is read first wins](#3-the-load-pipeline),
+and that order is not fixed, so which one a platoon gets has varied. The test was
+whether Hornets left with the Bumblebees, which only the tutorial definition allows:
 
 - 2026-11-27, a skirmish with `--nomods` on build 124739, `/pa/ai/`: the
   `platoon_templates.json` definition. The Hornets stayed at base.
