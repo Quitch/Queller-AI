@@ -726,10 +726,52 @@ function messagesIn(folder) {
   return messages;
 }
 
+// A file that has the name of one of the game's takes its place.
+function checkLocaleFileNames(at, stock, shipped, findings) {
+  const stockFiles = fs.readdirSync(stock).map((f) => f.toLowerCase());
+  for (const file of fs.readdirSync(shipped)) {
+    if (stockFiles.includes(file.toLowerCase())) {
+      findings.error(
+        `${at}/${file}`,
+        "replaces the base game's whole file of that name - rename it"
+      );
+    }
+  }
+}
+
+function checkTranslatedKeys(at, game, ours, names, findings) {
+  for (const key of ours.keys()) {
+    if (!names.includes(key)) {
+      findings.error(at, `translates "${key}", which is not a lobby name`);
+    } else if (game.has(key)) {
+      findings.warn(
+        at,
+        `translates "${key}", which the base game now does - remove it here`
+      );
+    }
+  }
+}
+
+function checkShownNames(at, game, ours, names, findings) {
+  const shown = new Map();
+  for (const name of names) {
+    const text = game.get(name) || ours.get(name);
+    if (!text) {
+      findings.error(at, `has no translation of "${name}"`);
+    } else if (shown.has(text)) {
+      findings.error(
+        at,
+        `shows "${shown.get(text)}" and "${name}" as the same name, "${text}"`
+      );
+    } else {
+      shown.set(text, name);
+    }
+  }
+}
+
 // The game merges the files of every mount in a language's folder, so a file of our own
-// adds names to the game's. All of these faults are silent in the game: a name with no
-// translation shows in English, and a file that has the name of one of the game's takes
-// its place, so every text in that one shows in English.
+// adds names to the game's. All of these faults are silent in the game: the names, or
+// every text in a file of the game's that ours replaces, show in English.
 function checkLobbyNames(
   mediaPath,
   findings,
@@ -741,46 +783,17 @@ function checkLobbyNames(
   for (const language of languages) {
     const at = `${LOCALES}/${language}`;
     const stock = path.join(mediaPath, LOCALES, language);
+    const shipped = path.join(shippedRoot, language);
     if (!fs.existsSync(stock)) {
       findings.error(at, "is not one of the base game's languages");
       continue;
     }
-    const stockFiles = fs.readdirSync(stock).map((f) => f.toLowerCase());
-    for (const file of fs.readdirSync(path.join(shippedRoot, language))) {
-      if (stockFiles.includes(file.toLowerCase())) {
-        findings.error(
-          `${at}/${file}`,
-          "replaces the base game's whole file of that name - rename it"
-        );
-      }
-    }
     const game = messagesIn(stock);
-    const ours = messagesIn(path.join(shippedRoot, language));
+    const ours = messagesIn(shipped);
     added += ours.size;
-    for (const key of ours.keys()) {
-      if (!names.includes(key)) {
-        findings.error(at, `translates "${key}", which is not a lobby name`);
-      } else if (game.has(key)) {
-        findings.warn(
-          at,
-          `translates "${key}", which the base game now does - remove it here`
-        );
-      }
-    }
-    const shown = new Map();
-    for (const name of names) {
-      const text = game.get(name) || ours.get(name);
-      if (!text) {
-        findings.error(at, `has no translation of "${name}"`);
-      } else if (shown.has(text)) {
-        findings.error(
-          at,
-          `shows "${shown.get(text)}" and "${name}" as the same name, "${text}"`
-        );
-      } else {
-        shown.set(text, name);
-      }
-    }
+    checkLocaleFileNames(at, stock, shipped, findings);
+    checkTranslatedKeys(at, game, ours, names, findings);
+    checkShownNames(at, game, ours, names, findings);
   }
   findings.note(
     `${names.length} lobby name(s) checked in ${languages.length} language(s); ` +
