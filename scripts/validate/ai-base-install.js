@@ -770,8 +770,8 @@ function checkShownNames(at, game, ours, names, findings) {
 }
 
 // The game merges the files of every mount in a language's folder, so a file of our own
-// adds names to the game's. All of these faults are silent in the game: the names, or
-// every text in a file of the game's that ours replaces, show in English.
+// adds names to the game's. The game reports none of these faults: a name with no
+// translation, and every text in a file of the game's that ours replaces, shows in English.
 function checkLobbyNames(
   mediaPath,
   findings,
