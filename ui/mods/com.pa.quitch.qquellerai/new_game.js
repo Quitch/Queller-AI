@@ -330,17 +330,6 @@ function quellerAIPersonalities() {
 
     _.assign(model.aiPersonalities(), newPersonalities);
     model.aiPersonalities.valueHasMutated();
-
-    _.defer(function () {
-      model.localChatMessage(
-        loc("!LOC:Queller AI"),
-        loc(
-          "!LOC:by Quitch. My difficulties are prefixed with a Q. Don't make AI teams larger than human teams, increase the difficulty or the econ rate instead. I support the Legion Expansion."
-        ) +
-          " " +
-          loc("!LOC:I also support the Exiles and the Bug Faction.")
-      );
-    });
   } catch (e) {
     console.error(e);
     console.error("Queller AI: " + (e.stack || e.message || e));
