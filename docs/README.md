@@ -35,6 +35,12 @@ One home per fact, so nothing is maintained twice.
 | How to play a match between two AIs                | `testing.md`           |
 | Player-visible behaviour                           | `README.md`            |
 | What changed and when                              | `CHANGELOG.md`         |
+| How well a unit, a faction, or a way to play does  | Not in these documents |
+
+The last row is for what test games teach about play. Such a game belongs here only as evidence
+for what the engine does, and then only as much of it as shows that. An AI that learns something
+about play from its games keeps it in its own documents, as
+[Harrow](https://github.com/Quitch/Harrow-AI/tree/develop/docs) does.
 
 The count rule is absolute: **a number in a hand-written document is a bug.** Prose says
 "the tiers diverge" and links; the generated inventory says by how much. This is not
