@@ -138,12 +138,7 @@
       "instance_count": 1,
       "priority": 800,
       "base_sort": "FromBuilder",
-      "builders": [
-        "BugFab",
-        "BugBasicAirFabber",
-        "BugAdvancedBotFabber",
-        "BugAdvancedAirFabber"
-      ],
+      "builders": ["BugFab", "BugAdvancedBotFabber"],
       "build_conditions": [
         [
           {

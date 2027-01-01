@@ -143,10 +143,8 @@
       "builders": [
         "BasicBotFabber",
         "BasicVehicleFabber",
-        "BasicAirFabber",
         "AdvancedBotFabber",
         "AdvancedVehicleFabber",
-        "AdvancedAirFabber",
         "SupportCommander"
       ],
       "build_conditions": [

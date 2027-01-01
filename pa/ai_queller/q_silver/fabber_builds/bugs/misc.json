@@ -97,12 +97,7 @@
       "name": "Bugs - Move Fabber To Planet",
       "instance_count": 1,
       "priority": 2,
-      "builders": [
-        "BugFab",
-        "BugBasicAirFabber",
-        "BugAdvancedBotFabber",
-        "BugAdvancedAirFabber"
-      ],
+      "builders": ["BugFab", "BugAdvancedBotFabber"],
       "build_conditions": [
         [
           {
