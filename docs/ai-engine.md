@@ -1128,6 +1128,18 @@ empty, and the AI had 9.5. The fair comparison for that is a mod with a plant fo
 makes no energy, because the AI pays next to nothing for a plant there either: 13.9. So avoid
 an item for the energy building that can fail for minutes.
 
+**Without an item that can fill the spot, the wait can last the whole game.** **`Read (source).`**
+The rule asks what the army can build, now or through a later unit. It doesn't ask whether the
+AI's lists have an item for it, or whether that later unit is there. **Tested:** on the same
+build, on 2027-01-02, in four games of about six minutes with the AI of a mod, with `debug` on
+for the spot tests. In that army only an orbital fabber could build the energy building, and the
+AI had no item for it with that builder. In all four games the AI founded bases on its first
+planet until one of them had an empty energy spot, and none there after that, to the end of the
+log. In the worst game that was the fourth base, after about one minute, and the AI still had
+three extractors at the end. `UnableToExpand` stayed false there, so an item that waits for it
+doesn't help. So the building needs an item, and if only a late unit can build it, the AI must
+get that unit soon.
+
 **What counts the planet's spots instead.** Energy spots count here as metal spots do, by
 the rule under **Energy spots** above. From build 124761 a planet's metal adds nothing to
 its value for an army that can't build on it (**Reported (dev team), 2026-12-26**). The
