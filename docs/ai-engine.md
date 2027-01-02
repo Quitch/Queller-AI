@@ -1843,16 +1843,36 @@ the shore is such a site for a land fabber, and a spot on land is one for a ship
 the route.
 
 **Tested for other buildings:** on Steam's `labs` build 124763, on 2027-01-01, with one ground
-fabber on a moon of radius 250, where 1.5 base radii are 150. It stalled on a laser tower, an
-energy plant, and a teleporter, at places where every site that it could use was farther away
-than that. The item passed about five times a second, the fabber got no order, and an item with
+fabber on a moon of radius 250, where 1.5 base radii are 150. It stalled on an anti-air turret,
+an energy plant, and a teleporter, at places where every site that it could use was farther
+away than that. The item passed about five times a second, the fabber got no order, and an item with
 a lower priority never got its turn. With the same fabber at the middle of the base, the item
 passed once and was carried out. A site past the limit can work, though. At 12 other places a
-rule left only sites farther than that. Six had none. At the other six the AI built the tower,
+rule left only sites farther than that. Six had none. At the other six the AI built the turret,
 at one of them only after it had stalled for about 25 seconds. That the sites of a stall have
 no route to their exact middle is `Inferred (behaviour)`, because the log does not show the
 site. `AreaBuild` is no way round here, as these buildings need no spot. Aircraft are one: none
 stalled at the same places.
+
+**With more bases on the planet it happens at more places.** **`Read (source).`** Where one
+base doesn't suit an item, the AI [tries the next one](#which-base-an-item-is-measured-against),
+and that one can be far from the fabber. **Tested:** on the same build and moon, on 2027-01-01
+and 2027-01-02, with one fabber and one item with a `buffer` of 2. Each row is one run of 90 to
+480 seconds at each of 36 places. The moon has no metal and is partly under lava, which a
+hovering fabber crosses and a land fabber doesn't.
+
+| Fabber and building          | `per_expansion_delay` | Bases there at the end | Built | Stalled | No site |
+| ---------------------------- | --------------------- | ---------------------- | ----- | ------- | ------- |
+| Hovering, teleporter         | 120                   | 1, after 90 seconds    | 10    | 1       | 25      |
+| Hovering, teleporter         | 120                   | 4, after 480 seconds   | 12    | 7       | 17      |
+| Hovering, teleporter         | 0, the default        | 34 to 36               | 13    | 23      | 0       |
+| Land fabber, anti-air turret | 120                   | 1, after 90 seconds    | 17    | 1       | 18      |
+| Land fabber, anti-air turret | 0, the default        | 34 to 36               | 17    | 2       | 17      |
+
+"No site" means that no base had room, or that the fabber could reach no site. The counts are
+for this moon only. The kind of fabber makes most of the difference, not the building: with the
+anti-air turret, the hovering fabber still stalled at 17 of its 23 places. Those are the 17 where
+the land fabber could reach no site.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
@@ -3888,7 +3908,9 @@ that a script put on the moon, against an idle enemy.
   places with room.
 - **A smaller `buffer` can make room.** Tested on build 124763, on 2027-01-01, with a teleporter
   on the same moon. A `buffer` of 4 fitted at none of twelve places, and one of 2 at nearly all.
-  So a building that must fit can have a second item with a smaller `buffer`.
+  So a building that must fit can have a second item with a smaller `buffer`. The AI had several
+  bases there. With only one, a `buffer` of 2 finds
+  [room at fewer places](#areabuild-and-the-advanced-extractor).
 - **`CanFindPlaceToBuild` can pass for ever there, with nothing built.** In the same test it
   passed for a hovering fabber at every check for 200 seconds, at eight of the twelve places.
   Nothing was begun, and no aircraft got stuck like that. This looks like [the stall of ground
