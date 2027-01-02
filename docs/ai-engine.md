@@ -1843,16 +1843,25 @@ the shore is such a site for a land fabber, and a spot on land is one for a ship
 the route.
 
 **Tested for other buildings:** on Steam's `labs` build 124763, on 2027-01-01, with one ground
-fabber on a moon of radius 250, where 1.5 base radii are 150. It stalled on a laser tower, an
-energy plant, and a teleporter, at places where every site that it could use was farther away
-than that. The item passed about five times a second, the fabber got no order, and an item with
+fabber on a moon of radius 250, where 1.5 base radii are 150. It stalled on an anti-air turret,
+an energy plant, and a teleporter, at places where every site that it could use was farther
+away than that. The item passed about five times a second, the fabber got no order, and an item with
 a lower priority never got its turn. With the same fabber at the middle of the base, the item
 passed once and was carried out. A site past the limit can work, though. At 12 other places a
-rule left only sites farther than that. Six had none. At the other six the AI built the tower,
+rule left only sites farther than that. Six had none. At the other six the AI built the turret,
 at one of them only after it had stalled for about 25 seconds. That the sites of a stall have
 no route to their exact middle is `Inferred (behaviour)`, because the log does not show the
 site. `AreaBuild` is no way round here, as these buildings need no spot. Aircraft are one: none
 stalled at the same places.
+
+**With more bases on the planet it happens at more places.** **`Read (source).`** The AI passes
+over a base that has no room for the building and tries its next one, which can be far from the
+fabber. **Tested:** on the same build and moon, on 2027-01-01 and 2027-01-02, with one hovering
+fabber and a teleporter, one run at each of 36 places. With one base there, the fabber stalled
+at 1 place, and 25 had no room. With `per_expansion_delay` at 0, the engine's default, the AI
+had 34 to 36 bases there after 180 seconds. Every place then had a site, and the fabber stalled
+at 23 of them. A land fabber with an anti-air turret stalled at 2, and had no site at 17 of
+those 23.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
