@@ -1787,8 +1787,13 @@ either:
 
 A unit on patrol does both by itself: one with a build arm repairs the army's damaged units
 near its way, and reclaims wreckage and trees there as long as the metal storage is not full.
-But the [`Patrol`](engine-vocabulary.md#task-types) task is broken for ground, naval, and
-hover units, so it is no way round this yet.
+Two kinds of platoon patrol:
+
+- The [`Patrol`](engine-vocabulary.md#task-types) task. It is broken for ground, naval, and
+  hover units. With aircraft it is not reliable yet: **Tested** on build 124763, on
+  2027-01-02, two Angels repaired a Commander that way in some games and not in others.
+- Groups of fighters, bombers, and orbital lasers, whose `Escort` and `Defense` squads patrol
+  round the group's target.
 
 **Tested:** on build 124763, headless, on 2027-01-02, in two games of 120 seconds each. Two idle
 vehicle fabbers stood beside a plant at 30% health, and beside ten wrecks of Ants. The AI gave
@@ -1815,8 +1820,10 @@ Commander drop the structure that it is building.
   factory beside the Commander, in games of 120 seconds. When no item named the factory, a
   Commander at 5% health went on building plants, in one game. When one did, a Commander at
   40% built 7 and 8, as many as one at 100%, and one at 30% built none in both of two games.
-- **Nothing in the AI ends Danger by low health.** No order [repairs the
-  Commander](#orders-that-the-ai-never-gives). In the same test, one at 30% with two idle
+- **The AI has no rule that restores the Commander's health.** No order [repairs
+  it](#orders-that-the-ai-never-gives). Only fabbers that were assisting its build repair it
+  for a while: they keep that order for up to 10 seconds more, and a damaged unit comes
+  before its build. `Read (source).` In the same test, one at 30% with two idle
   vehicle fabbers beside it built nothing in both of two games. With two Stitches beside it,
   whose arms repair by themselves, it started again after 34 to 39 seconds in both.
 - **In a fight it prefers, in this order:** fabbers on the ground, a Commander, other
