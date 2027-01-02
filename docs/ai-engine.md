@@ -362,6 +362,11 @@ Traps in that table:
 - **An empty condition group never passes.** No `build_conditions` at all always passes.
 - **`"enabled": false` also frees the units that `builders` names,** which `priority` `0`
   does not.
+- **Some of the engine's rules know only the factories and fabbers that `builders` names.**
+  Among them are when [a Commander with low health stops
+  building](#when-a-commander-drops-its-build), whether a planet counts as occupied when the
+  AI picks one to settle, and whether a planet can look for a place for a new base. The
+  conditions that count units count the others too.
 - **Write `true` and `false` without quotes.** Any text that is not empty counts as true,
   `"false"` included.
 - **Each item compares its group's total with its own `instance_count`,** so two items
@@ -1766,6 +1771,35 @@ Faction](factions.md#4-bug-faction) units:
 - `AnyBugFabberAdvanced` takes in the landed Bug Orbital Fab, which cannot build the
   advanced extractor. An orbital fab lands with a weapon that is set to `manual_fire`.
 
+### Orders that the AI never gives
+
+**`Read (source).`** No task of the AI gives these orders, so a build item can't ask for them
+either:
+
+- **Repair.** A fabber that assists repairs a damaged unit before it helps that unit to
+  build, and it assists only a unit that is building something. Arms with `auto_repair`, as
+  the Stitch, Mend, Angel, and Barnacle have, repair what is in their range without an
+  order, but the AI doesn't send them to it.
+- **Reclaim.** A build order clears the wreckage and trees that stand on its site. Arms with
+  `auto_reclaim`, as the last three of those have, take the wrecks in their range without an
+  order, and no trees.
+- **Mass teleport,** the order of a unit with a `mass_teleporter`. No stock unit has one.
+
+A unit on patrol does both by itself: one with a build arm repairs the army's damaged units
+near its way, and reclaims wreckage and trees there as long as the metal storage is not full.
+These platoons patrol:
+
+- The [`Patrol`](engine-vocabulary.md#task-types) task. It is broken for ground, naval, and
+  hover units. With aircraft it is not reliable yet: **Tested** on build 124763, on
+  2027-01-02, two Angels repaired a Commander that way in some games and not in others.
+- Groups of fighters, bombers, and orbital lasers, whose `Escort` and `Defense` squads patrol
+  round the group's target.
+- An `OrbitalRecon` platoon that has no base left to cover.
+
+**Tested:** on build 124763, headless, on 2027-01-02, in two games of 120 seconds each. Two idle
+vehicle fabbers stood beside a plant at 30% health, and beside ten wrecks of Ants. The AI gave
+no more orders than in the same scene without them.
+
 ### When a Commander drops its build
 
 **Reported (dev team), 2026-12-27,** in two answers from the code of build 124758; the first
@@ -1781,6 +1815,18 @@ Commander drop the structure that it is building.
   reads reach](#what-reads-reach)). `Read (source).`
 - **A Commander that is alone on the planet goes on building at any health,** by the last
   rule for Danger. `Read (source).`
+- **That factory or fabber must be one that a build item names in `builders`.** An item at
+  `priority` 0 counts, as it does for [the unit pool](#the-unit-pool). `Read (source).`
+  **Tested:** on build 124763, headless, on 2027-01-02, with no enemy near and a vehicle
+  factory beside the Commander, in games of 120 seconds. When no item named the factory, a
+  Commander at 5% health went on building plants, in one game. When one did, a Commander at
+  40% built 7 and 8, as many as one at 100%, and one at 30% built none in both of two games.
+- **The AI has no rule that restores the Commander's health.** No order [repairs
+  it](#orders-that-the-ai-never-gives). Only fabbers that were assisting its build repair it
+  for a while: they keep that order for up to 10 seconds more, and a damaged unit comes
+  before its build. `Read (source).` In the same test, one at 30% with two idle
+  vehicle fabbers beside it built nothing in both of two games. With two Stitches beside it,
+  whose arms repair by themselves, it started again after 34 to 39 seconds in both.
 - **In a fight it prefers, in this order:** fabbers on the ground, a Commander, other
   units that don't fly, and structures but walls. It is a preference, as [for orbital
   units](#orbital-units-sent-to-another-planet): a unit of a better class takes the place
