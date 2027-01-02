@@ -1854,14 +1854,25 @@ no route to their exact middle is `Inferred (behaviour)`, because the log does n
 site. `AreaBuild` is no way round here, as these buildings need no spot. Aircraft are one: none
 stalled at the same places.
 
-**With more bases on the planet it happens at more places.** **`Read (source).`** The AI passes
-over a base that has no room for the building and tries its next one, which can be far from the
-fabber. **Tested:** on the same build and moon, on 2027-01-01 and 2027-01-02, with one hovering
-fabber and a teleporter, one run at each of 36 places. With one base there, the fabber stalled
-at 1 place, and 25 had no room. With `per_expansion_delay` at 0, the engine's default, the AI
-had 34 to 36 bases there after 180 seconds. Every place then had a site, and the fabber stalled
-at 23 of them. A land fabber with an anti-air turret stalled at 2, and had no site at 17 of
-those 23.
+**With more bases on the planet it happens at more places.** **`Read (source).`** Where one
+base doesn't suit an item, the AI [tries the next one](#which-base-an-item-is-measured-against),
+and that one can be far from the fabber. **Tested:** on the same build and moon, on 2027-01-01
+and 2027-01-02, with one fabber and one item with a `buffer` of 2. Each row is one run of 90 to
+480 seconds at each of 36 places. The moon has no metal and is partly under lava, which a
+hovering fabber crosses and a land fabber doesn't.
+
+| Fabber and building          | `per_expansion_delay` | Bases there at the end | Built | Stalled | No site |
+| ---------------------------- | --------------------- | ---------------------- | ----- | ------- | ------- |
+| Hovering, teleporter         | 120                   | 1, after 90 seconds    | 10    | 1       | 25      |
+| Hovering, teleporter         | 120                   | 4, after 480 seconds   | 12    | 7       | 17      |
+| Hovering, teleporter         | 0, the default        | 34 to 36               | 13    | 23      | 0       |
+| Land fabber, anti-air turret | 120                   | 1, after 90 seconds    | 17    | 1       | 18      |
+| Land fabber, anti-air turret | 0, the default        | 34 to 36               | 17    | 2       | 17      |
+
+"No site" means that no base had room, or that the fabber could reach no site. The counts are
+for this moon only. The kind of fabber makes most of the difference, not the building: with the
+anti-air turret, the hovering fabber still stalled at 17 of its 23 places. Those are the 17 where
+the land fabber could reach no site.
 
 **Tested:** on Steam's `labs` build 124757, on 2026-12-24, in eight 15-minute games of
 [Harrow](https://github.com/Quitch/Harrow-AI) against an Idle AI at economy 2. Harrow
@@ -3897,7 +3908,9 @@ that a script put on the moon, against an idle enemy.
   places with room.
 - **A smaller `buffer` can make room.** Tested on build 124763, on 2027-01-01, with a teleporter
   on the same moon. A `buffer` of 4 fitted at none of twelve places, and one of 2 at nearly all.
-  So a building that must fit can have a second item with a smaller `buffer`.
+  So a building that must fit can have a second item with a smaller `buffer`. The AI had several
+  bases there. With only one, a `buffer` of 2 finds
+  [room at fewer places](#areabuild-and-the-advanced-extractor).
 - **`CanFindPlaceToBuild` can pass for ever there, with nothing built.** In the same test it
   passed for a hovering fabber at every check for 200 seconds, at eight of the twelve places.
   Nothing was begun, and no aircraft got stuck like that. This looks like [the stall of ground
