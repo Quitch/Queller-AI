@@ -2048,8 +2048,14 @@ Their log lines for a wrong unit are `This task currently only supports 1 unit p
 - **The Exodus is never used.** It carries 12 units and can fly to other planets, but it has no
   `UNITTYPE_Interplanetary`, which the filter asks for. No task takes an air transport, on one
   planet or between planets.
-- **No task moves aircraft to another planet,** not even those that can fly there themselves,
-  such as the Phoenix.
+- **No task is made for combat aircraft, but `TransferOrbitalToPlanet` takes them.** It never checks
+  for `UNITTYPE_Orbital`, and sends any unit that can fly between planets by itself. Give its item a
+  template with only such aircraft. No request is about aircraft: a planet asks for the reasons in
+  [Orbital units sent to another planet](#orbital-units-sent-to-another-planet). `Read (source).`
+  **Tested:** on Steam's `labs` build 124763, on 2027-01-02, with five Phoenixes at home and an
+  enemy satellite over the other planet. The Phoenixes arrived after about 30 seconds of game time
+  and shot down the enemy's air scouts there, in three of three games. Five Hummingbirds, which
+  can't fly between planets, got the same order and never left.
 
 ### A land unit on a planet-move task
 
@@ -2159,7 +2165,7 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   that pair of planets, and then goes to the one that has waited longest. A Commander does
   not wait in line: it takes over a teleporter that is linked elsewhere. `Read (source).`
 - **Two teleporters on one planet are never linked,** because only units on their way to
-  another planet ask for a link. So a second one does not shorten an army's walk.
+  another planet ask for a link. So a pair does not shorten a walk on that planet.
   `Read (source).`
 - **A teleporter has one link at a time, so one planet's army can wait behind another's.**
   **Seen (build 124757, 2026-12-24 and 2026-12-25)** in recorded games of Harrow against
