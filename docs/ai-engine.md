@@ -1508,6 +1508,15 @@ the source of builds 124756 and 124762, which corrected some details. Not run.
   together](#units-that-cannot-travel-together), as with an Atlas or an Ares among tanks,
   it goes to a base only if it already stands within 1.5 base radii of it. Otherwise it
   stands at the rally point, out of the pool, until the threat is gone.
+- **Free anti-air vehicles and bots don't answer an air attack.** The land units go only if
+  some of them can hurt surface targets, and only for land or naval threat (`Read (source)`).
+- **It has no answer to a unit that fires from a transport,** such as a Dox in a Pelican (PA
+  bugs 1751 and 1773). The AI counts the two apart: the Dox as `Land` and `AntiSurface`, the
+  Pelican as `Air` without `AntiSurface`. So it calls land units, and tanks such as the Ant
+  can't hit either. The response only picks targets with `AntiSurface`: the Pelican has none,
+  and nothing can hit the Dox while it is aboard. So fighters get no target either
+  (`Read (source)`). A `FighterAttack` platoon does go for the Pelican, and fighters shoot it
+  by themselves when it is in range.
 - **It ends when the AI knows of no enemy `AntiSurface` inside the base's outer radius,**
   which it checks every 5 seconds, or every 30 while no base on the planet is active.
   Enemies in the [threat memory](#threat-memory) count, so a response can outlast the enemy
@@ -1552,6 +1561,22 @@ first three rows, and four for each of the others.
 So a land attack build that waits for many units in the pool can seldom pass once the enemy
 raids, however large the army is. A count of the army on the planet, with `UnitCountOnPlanet`,
 does not have that problem, but the platoon can still take only what is in the pool.
+
+**Tested (build 124763, 2027-01-02):** an enemy at the edge of the main base, and free units
+that arrive at the other side of it after about 29 seconds. Three games for each row, of about
+125 seconds. The times count from the arrival, and are exact to about 10 seconds. There were
+no platoon builds, except in the last row. The Commanders had no anti-air gun in this test,
+and the Pelican stood still.
+
+| Enemy             | Free units                                    | Result                                             |
+| ----------------- | --------------------------------------------- | -------------------------------------------------- |
+| Dox in a Pelican  | 5 Hummingbirds                                | They never shot it, and it destroyed two buildings |
+| Dox in a Pelican  | 10 Hummingbirds                               | The Pelican was destroyed after 20 to 80 seconds   |
+| Dox in a Pelican  | 5 Ants                                        | They got orders, and it destroyed two buildings    |
+| Dox on the ground | 5 Ants                                        | The Dox was destroyed after 10 to 20 seconds       |
+| Kestrel           | 5 Hummingbirds                                | The Kestrel was destroyed within 10 seconds        |
+| Kestrel           | 5 Spinners                                    | They got no order, and it destroyed five buildings |
+| Dox in a Pelican  | 5 Hummingbirds, with the stock platoon builds | The Pelican was destroyed within 10 seconds        |
 
 **Enemy ships near the main base can hold the whole land army at home. `Read (source).`**
 This holds for the main economy base and bases near either too. The response goes for
