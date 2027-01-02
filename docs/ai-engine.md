@@ -1787,13 +1787,14 @@ either:
 
 A unit on patrol does both by itself: one with a build arm repairs the army's damaged units
 near its way, and reclaims wreckage and trees there as long as the metal storage is not full.
-Two kinds of platoon patrol:
+These platoons patrol:
 
 - The [`Patrol`](engine-vocabulary.md#task-types) task. It is broken for ground, naval, and
   hover units. With aircraft it is not reliable yet: **Tested** on build 124763, on
   2027-01-02, two Angels repaired a Commander that way in some games and not in others.
 - Groups of fighters, bombers, and orbital lasers, whose `Escort` and `Defense` squads patrol
   round the group's target.
+- An `OrbitalRecon` platoon that has no base left to cover.
 
 **Tested:** on build 124763, headless, on 2027-01-02, in two games of 120 seconds each. Two idle
 vehicle fabbers stood beside a plant at 30% health, and beside ten wrecks of Ants. The AI gave
