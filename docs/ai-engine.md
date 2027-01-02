@@ -1765,6 +1765,9 @@ Commander drop the structure that it is building.
 - **It fires its Uber Cannon at anything in range with `Land` or `Naval` value,** an unarmed
   fabber or scout too, when it is idle or fighting. It never captures or reclaims a unit
   (dev team, 2026-12-30, PA bug 2622).
+- **No other unit gets an order to fire its secondary weapon.** So one with `manual_fire`, as
+  many modded units have, is never used. One with `auto_attack` and no `manual_fire` fires by
+  itself. `Read (source).`
 - **400 is very little.** It adds up every influence type of every known enemy unit within the
   radius, so health, damage, and economy, and then `Land` a second time. That second part also
   counts land units outside the radius whose weapons [reach](#what-reads-reach) into it. An
@@ -2038,6 +2041,16 @@ Their log lines for a wrong unit are `This task currently only supports 1 unit p
 `Un-transportable unit found.`, `Un-teleportable unit found.`, and
 `Unit cannot transfer between planets.`
 
+**`Read (source).`** What these tasks leave out:
+
+- **A transport carries one unit, whatever its `capacity`.** It leaves as soon as that unit is
+  aboard. The Commander's own move works in the same way.
+- **The Exodus is never used.** It carries 12 units and can fly to other planets, but it has no
+  `UNITTYPE_Interplanetary`, which the filter asks for. No task takes an air transport, on one
+  planet or between planets.
+- **No task moves aircraft to another planet,** not even those that can fly there themselves,
+  such as the Phoenix.
+
 ### A land unit on a planet-move task
 
 `OrbitalFabberMoveToPlanet` sends a builder of its item to another planet. Every stock and
@@ -2145,6 +2158,9 @@ the PA dev team's answers of 2026-12-24, read from the code of build 124757 and 
   the other planet's main base. A link stays open while anyone on either side waits for
   that pair of planets, and then goes to the one that has waited longest. A Commander does
   not wait in line: it takes over a teleporter that is linked elsewhere. `Read (source).`
+- **Two teleporters on one planet are never linked,** because only units on their way to
+  another planet ask for a link. So a second one does not shorten an army's walk.
+  `Read (source).`
 - **A teleporter has one link at a time, so one planet's army can wait behind another's.**
   **Seen (build 124757, 2026-12-24 and 2026-12-25)** in recorded games of Harrow against
   Q-Uber on Basilica and EVAK. In one of them 866 land units stood on a third planet for
@@ -2239,6 +2255,15 @@ networks](#what-the-stock-networks-answer): no input that was tried made one say
   pod, and the stock defenders don't hold back a modded cannon with a pod of its own. The
   200 is fixed. A Stingray reaches 225, so one from 200 to 225 away can shoot down pods
   and does not block the shot.
+- **The cannon's own range does not count.** The task never checks whether the cannon can
+  reach the spot. The stock one reaches every planet, but a modded one with a short range
+  stays loaded while its best spot is out of reach, even with another target in range.
+  **Tested:** on Steam's `labs` build 124763, on 2027-01-02, with Legion's Starcannon, which
+  has a range of 600 and fires only at its own planet. In three of three games it fired at 4
+  enemy Energy Plants in range. With 8 more out of range, in three of three games, it never
+  fired in the 4 minutes or more to the end. A stock Unit Cannon in its place fired each time.
+- **A structure that names no pod never fires.** The task ends at once for one without
+  `factory.deploy_projectile`, although its types can match the `UnitCannon` template.
 - **All the full cannons of the platoon fire at the same spot.** Their units become one
   `LandAttack` platoon on the target planet, whatever the platoon items say.
 - **Units inside a cannon still count for `UnitPoolCount` and `UnitPoolRatio`,** though no
