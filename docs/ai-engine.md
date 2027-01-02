@@ -1128,6 +1128,14 @@ empty, and the AI had 9.5. The fair comparison for that is a mod with a plant fo
 makes no energy, because the AI pays next to nothing for a plant there either: 13.9. So avoid
 an item for the energy building that can fail for minutes.
 
+**The wait can have no end.** If the item for the energy building asks for more extractors than
+the AI has, each waits for the other. **Seen in one game** with every test logged, on the same
+build, on 2027-01-02, with the AI of a mod. Its army could get that building only through an
+orbital launcher, and the launcher's item asked for more extractors than it had. With one empty
+energy spot at one of its four bases, the AI founded no base after the first minute, and still
+had three extractors when the log ended, at about six minutes. `UnableToExpand` was false all
+that time, so an item that waits for that condition doesn't help.
+
 **What counts the planet's spots instead.** Energy spots count here as metal spots do, by
 the rule under **Energy spots** above. From build 124761 a planet's metal adds nothing to
 its value for an army that can't build on it (**Reported (dev team), 2026-12-26**). The
